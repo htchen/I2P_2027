@@ -1,0 +1,105 @@
+# Introduction to Programming (in Python)
+
+*Python Programming through the Structure and Interpretation of Computer Programs*
+
+## 課程定位
+
+這門課不以介紹 Python 的各種語法及函式庫為主，而是以經典教科書《Structure and Interpretation of Computer Programs》（SICP）的精神，讓學生理解程式如何描述計算過程，以及如何透過抽象化管理複雜度。Python 是實現這些觀念的工具，而不是課程的最終目的。
+
+教材以 UC Berkeley CS 61A 衍生的 [Composing Programs](https://www.composingprograms.com/3ed/)（第三版；尚未改寫的章節參考[第二版](https://composingprograms.com/pages/)）為基礎，它已將 SICP 的許多重要概念轉換成 Python 實作。本課程保留 SICP 的思想深度，但將實作與評量拆解成大量簡短而精準的 programming problems。
+
+## 課程知識架構
+
+| Part | 主題 | 內容 |
+|---|---|---|
+| I | Elements of Programming | Expressions, functions, control, computation |
+| II | Abstraction with Functions | Recursion, higher-order functions, composition |
+| III | Abstraction with Data | Sequences, trees, symbolic data, representation |
+| IV | Modularity and State | Mutation, closures, objects, environment model |
+| V | Programs as Data | Lazy evaluation, expressions, interpreters |
+
+主要涵蓋 SICP 前三章，第四章選擇最具啟發性的 interpreter 概念。第五章的 register machines、compiler、garbage collection 不列為必修內容。
+
+## 課程進度（草案）
+
+| 週次 | Part | 主題 | 上機考試 | 教材 |
+|---|---|---|---|---|
+| [Week 01](week01/) | I | Expressions and Functions | — | [講義](week01/lectures/week01_lecture.md) · [範例](week01/examples/) · [練習](week01/practice/README.md) |
+| [Week 02](week02/) | I | Conditional Computation | — | [講義](week02/lectures/week02_lecture.md) · [範例](week02/examples/) · [練習](week02/practice/README.md) |
+| [Week 03](week03/) | I | Iteration | Exam 1（Week 01–02） | [講義](week03/lectures/week03_lecture.md) · [範例](week03/examples/) · [練習](week03/practice/README.md) |
+| [Week 04](week04/) | II | Recursion | Exam 2（Week 03） | 準備中 |
+| [Week 05](week05/) | II | Higher-Order Functions | Exam 3（Week 04） | 準備中 |
+| [Week 06](week06/) | III | Data Abstraction | Exam 4（Week 05） | 準備中 |
+| [Week 07](week07/) | III | Sequence Processing | — | 準備中 |
+| [Week 08](week08/) | III | Tree Recursion | Exam 5（Week 06–07） | 準備中 |
+| [Week 09](week09/) | III | Symbolic Computation | Exam 6（Week 08） | 準備中 |
+| [Week 10](week10/) | IV | State and Mutation | Exam 7（Week 09） | 準備中 |
+| [Week 11](week11/) | IV | Objects and Closures | — | 準備中 |
+| [Week 12](week12/) | IV | Iterators and Generators | Exam 8（Week 10–11） | 準備中 |
+| [Week 13](week13/) | V | Lazy Evaluation | — | 準備中 |
+| [Week 14](week14/) | V | Interpretation of Programs I；週末[一日黑客松](#一日黑客松) | Exam 9（Week 12–13） | 準備中 |
+| [Week 15](week15/) | V | Interpretation of Programs II | — | 準備中 |
+| [Week 16](week16/) | — | Review | Exam 10（Week 14–15） | 準備中 |
+
+## 一日黑客松
+
+第十四週週末舉辦一日黑客松，主題是**自創新的程式語言**，當天一天內完成。
+
+- 組隊參加，每隊最多 3 人。
+- 鼓勵使用生成式 AI。
+- 自由參加，不計分。
+- 當天完成並上台分享成果的隊伍可加 1–5 分。
+
+### 分享與評分
+
+1. **分群報告**：所有隊伍分成五群，五群同時進行、同時評分，每組報告 5–7 分鐘。
+2. **決賽報告**：每群選出最好的兩組，共十組，各做 10 分鐘的報告。
+
+## 每週資料夾
+
+| 資料夾 | 內容 |
+|---|---|
+| `lectures/` | 講義：每週一份三小時的 lecture notes，含課堂練習與自我檢查題 |
+| `examples/` | 可以直接執行的範例程式 |
+| `lab/` | Lab 練習 |
+| `practice/` | 練習題（不計分）：每題一個檔案，題目敘述在檔案開頭 |
+
+講義、範例與練習題以英文撰寫，和上機考試使用的語言一致。練習題每週約 13–19 題，分成和考試相同的四個難度，可不限次數練習，不列入成績。
+
+第一次使用請先看 [SETUP.md](SETUP.md)：如何安裝 Python、執行範例，以及用 `python3 -m doctest` 檢查練習題。
+
+## Assessment and Grading
+
+The final grade is determined by ten hands-on programming examinations, each accounting for 10% of the final grade. Bonus points are available through an optional one-day hackathon.
+
+- Each examination lasts 90 minutes and consists of four short programming problems.
+- All submissions are automatically graded using an online judge system, with partial credit awarded based on test case performance.
+- Depending on the number of enrolled students, examinations may be conducted in two separate sessions. Different but comparable sets of problems may be used across sessions, targeting the same learning objectives and comparable levels of difficulty.
+- A substantial collection of ungraded programming exercises will be provided throughout the semester to help students develop their programming skills and prepare for the examinations.
+- All examination problems are presented in English.
+- The use of generative AI tools is prohibited during examinations.
+- There is no final project.
+- An optional one-day team hackathon (up to three students per team) on creating a new programming language is held on the weekend of Week 14. The use of generative AI tools is encouraged during the hackathon. It is not graded, but teams that complete their language and give a 5–7 minute presentation on the day receive 1–5 bonus points. Presentations take place in five parallel groups, and the top two teams from each group give a 10-minute final presentation.
+
+**Grading: Programming Examinations — 100%**
+
+**Bonus: Week 14 Hackathon (optional) — 1–5 points**
+
+### 考試題型
+
+| 題目 | 難度 | 配分 | 預估時間 |
+|---|---|---|---|
+| Problem 1 | Fundamental：基本觀念與直接應用 | 2 | 10 分鐘 |
+| Problem 2 | Standard：單一計算觀念的熟練應用 | 2 | 15 分鐘 |
+| Problem 3 | Intermediate：需要適當的問題分解與抽象化 | 3 | 25 分鐘 |
+| Problem 4 | Challenging：需要較深入的計算思維或觀念整合 | 3 | 30 分鐘 |
+| — | 閱讀、除錯及檢查 | — | 10 分鐘 |
+| **Total** | | **10** | **90 分鐘** |
+
+每題依 weighted test case groups（Basic、General、Edge cases、Advanced）部分給分。部分題目會限制實作方式，例如必須使用 recursion 或 higher-order functions，除了輸出結果之外也會檢查程式碼。
+
+## 核心原則
+
+**Practice extensively. Assess frequently. Think computationally.**
+
+學生平時可以不限次數地練習，沒有繳交作業的壓力，也不需要為了作業分數而尋求 AI 代寫。真正的評量是十次獨立完成的上機考試。
