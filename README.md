@@ -2,6 +2,8 @@
 
 *Python Programming through the Structure and Interpretation of Computer Programs*
 
+**互動網站：** <https://htchen.github.io/I2P_2027/>。講義與練習題的互動版：不需安裝，直接在瀏覽器裡寫 Python 並立即檢查結果，抽象觀念配有可逐步播放的動態圖（目前提供 Week 01–03）。
+
 ## 課程定位
 
 這門課不以介紹 Python 的各種語法及函式庫為主，而是以經典教科書《Structure and Interpretation of Computer Programs》（SICP）的精神，讓學生理解程式如何描述計算過程，以及如何透過抽象化管理複雜度。Python 是實現這些觀念的工具，而不是課程的最終目的。
