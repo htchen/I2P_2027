@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 1, problem 14: Boxes Needed</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=de119d71b4">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 1 lecture</a>
+<a href="index.html">Week 1 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 1 · Practice · Problem 14 of 16</p>
+<h1>Boxes Needed</h1>
+<ul class="facts"><li>Intermediate</li><li>3 points</li><li>about 20 minutes</li></ul>
+</header>
+<div class="statement">
+<p>A box holds at most <code>capacity</code> items. Write a function
+<code>boxes_needed(items, capacity)</code> that returns the smallest number of boxes
+that can hold <code>items</code> items.</p>
+<p><code>items</code> is a non-negative integer and <code>capacity</code> is a positive integer. The
+result is an integer, and it must be exact even when the arguments have
+thirty digits. Use integer arithmetic only.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not use the <code>/</code> operator.</li><li>Do not use <code>math</code>.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p13.html">← Problem 13</a>
+<a href="index.html">All Week 1 problems</a>
+<a href="p15.html">Problem 15 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week01/practice/p14.html","widgets":{"w1":{"id":"01-boxes-needed","points":3,"constraints":["banned-op:Div","banned:math"],"entry":["boxes_needed"],"provided":[],"starter":"def boxes_needed(items, capacity):\n    \"\"\"Return the smallest number of boxes of the given capacity for the items.\n\n    >>> boxes_needed(10, 5)\n    2\n    >>> boxes_needed(11, 5)\n    3\n    >>> boxes_needed(0, 5)\n    0\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"","tests":{"basic":[["boxes_needed(10, 5)","2"],["boxes_needed(11, 5)","3"],["boxes_needed(1, 5)","1"]],"general":[["boxes_needed(100, 7)","15"],["boxes_needed(99, 10)","10"],["boxes_needed(25, 6)","5"],["boxes_needed(365, 12)","31"]],"edge":[["boxes_needed(0, 5)","0"],["boxes_needed(5, 5)","1"],["boxes_needed(6, 5)","2"],["boxes_needed(1, 1)","1"],["boxes_needed(7, 1)","7"],["boxes_needed(4, 100)","1"]],"advanced":[["boxes_needed(10 ** 30, 3)","333333333333333333333333333334"],["boxes_needed(10 ** 18 + 1, 10 ** 9)","1000000001"],["boxes_needed(2 ** 64, 2 ** 32)","4294967296"],["isinstance(boxes_needed(10, 5), int)","True"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"boxes_needed(10, 5)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=de119d71b4"></script>
+<script src="../../assets/site.js?v=de119d71b4"></script>
+</body>
+</html>

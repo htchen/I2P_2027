@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 1, problem 11: Sum of the Two Larger Squares</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=de119d71b4">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 1 lecture</a>
+<a href="index.html">Week 1 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 1 · Practice · Problem 11 of 16</p>
+<h1>Sum of the Two Larger Squares</h1>
+<ul class="facts"><li>Intermediate</li><li>3 points</li><li>about 20 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Write a function <code>two_larger_squares(a, b, c)</code> that takes three numbers and
+returns the sum of the squares of the two larger ones.</p>
+<p>For example, the two larger numbers among 1, 2, and 3 are 2 and 3, so the
+result is 4 + 9 = 13. "Larger" refers to the numbers themselves, not to their
+squares: among -5, 1, and 2 the two larger numbers are 1 and 2. If two of the
+numbers are equal, either of them may be counted.</p>
+<p>Hint: you know the built-in functions <code>max</code> and <code>min</code>.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not use <code>if</code> statements or conditional expressions.</li><li>Do not use <code>sorted</code>.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p10.html">← Problem 10</a>
+<a href="index.html">All Week 1 problems</a>
+<a href="p12.html">Problem 12 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week01/practice/p11.html","widgets":{"w1":{"id":"01-two-larger-squares","points":3,"constraints":["no-if","banned:sorted"],"entry":["two_larger_squares"],"provided":[],"starter":"def two_larger_squares(a, b, c):\n    \"\"\"Return the sum of the squares of the two larger numbers among a, b, c.\n\n    >>> two_larger_squares(1, 2, 3)\n    13\n    >>> two_larger_squares(5, 3, 4)\n    41\n    >>> two_larger_squares(-5, 1, 2)\n    5\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"","tests":{"basic":[["two_larger_squares(1, 2, 3)","13"],["two_larger_squares(3, 2, 1)","13"],["two_larger_squares(2, 3, 1)","13"]],"general":[["two_larger_squares(5, 3, 4)","41"],["two_larger_squares(10, 20, 15)","625"],["two_larger_squares(7, 1, 6)","85"],["two_larger_squares(1.5, 2.5, 0.5)","8.5"]],"edge":[["two_larger_squares(3, 3, 1)","18"],["two_larger_squares(1, 3, 3)","18"],["two_larger_squares(2, 2, 2)","8"],["two_larger_squares(0, 0, 0)","0"],["two_larger_squares(-5, 1, 2)","5"],["two_larger_squares(-1, -2, -3)","5"]],"advanced":[["two_larger_squares(7, -8, 9)","130"],["two_larger_squares(-8, 9, 7)","130"],["two_larger_squares(9, 7, -8)","130"],["two_larger_squares(10 ** 10, 10 ** 10 + 1, 1)","200000000020000000001"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"two_larger_squares(1, 2, 3)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=de119d71b4"></script>
+<script src="../../assets/site.js?v=de119d71b4"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 3, problem 9: Fibonacci</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=de119d71b4">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 3 lecture</a>
+<a href="index.html">Week 3 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 3 · Practice · Problem 9 of 16</p>
+<h1>Fibonacci</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 12 minutes</li></ul>
+</header>
+<div class="statement">
+<p>The Fibonacci numbers are 0, 1, 1, 2, 3, 5, 8, 13, 21, and so on. The first
+two are 0 and 1, and each later number is the sum of the two numbers before
+it.</p>
+<p>Write a function <code>fib(n)</code> that returns the Fibonacci number at position <code>n</code>,
+counting from zero: <code>fib(0)</code> is 0, <code>fib(1)</code> is 1, and <code>fib(7)</code> is 13.</p>
+<p><code>n</code> is a non-negative integer.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not use recursion; no function may call itself.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p08.html">← Problem 8</a>
+<a href="index.html">All Week 3 problems</a>
+<a href="p10.html">Problem 10 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week03/practice/p09.html","widgets":{"w1":{"id":"03-fibonacci","points":2,"constraints":["no-recursion"],"entry":["fib"],"provided":[],"starter":"def fib(n):\n    \"\"\"Return the Fibonacci number at position n, counting from zero.\n\n    >>> fib(0)\n    0\n    >>> fib(1)\n    1\n    >>> fib(7)\n    13\n    >>> fib(10)\n    55\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _fib_pair(n):\n    \"\"\"Return (F(n), F(n + 1)), computed by the doubling formulas.\"\"\"\n    if n == 0:\n        return (0, 1)\n    a, b = _fib_pair(n // 2)\n    c = a * (2 * b - a)\n    d = a * a + b * b\n    return (d, c + d) if n % 2 else (c, d)\n","tests":{"basic":[["fib(7)","13"],["fib(10)","55"],["fib(5)","5"]],"general":[["fib(12)","144"],["fib(15)","610"],["fib(20)","6765"],["fib(30)","832040"]],"edge":[["fib(0)","0"],["fib(1)","1"],["fib(2)","1"],["fib(3)","2"],["result_and_output(fib, 7)","(13, '')"]],"advanced":[["fib(90)","2880067194370816120"],["fib(100)","354224848179261915075"],["fib(300)","222232244629420445529739893461909967206666939096499764990979600"],["fib(1000)","43466557686937456435688527675040625802564660517371780402481729089536555417949051890403879840079255169295922593080322634775209689623239873322471161642996440906533187938298969649928516003704476137795166849228875"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"fib(0)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=de119d71b4"></script>
+<script src="../../assets/site.js?v=de119d71b4"></script>
+</body>
+</html>

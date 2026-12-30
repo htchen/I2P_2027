@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 1, problem 7: Distance Between Two Points</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=de119d71b4">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 1 lecture</a>
+<a href="index.html">Week 1 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 1 · Practice · Problem 7 of 16</p>
+<h1>Distance Between Two Points</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 10 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Write a function <code>distance(x1, y1, x2, y2)</code> that returns the straight-line
+distance between the points (x1, y1) and (x2, y2) in the plane. The distance
+is the square root of the sum of the squared differences of the coordinates.</p>
+<p>The coordinates may be any numbers. The result is a float. The function
+<code>sqrt</code> is already imported for you.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not use <code>hypot</code>.</li><li>Do not use <code>dist</code>.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p06.html">← Problem 6</a>
+<a href="index.html">All Week 1 problems</a>
+<a href="p08.html">Problem 8 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week01/practice/p07.html","widgets":{"w1":{"id":"01-distance-between-two-points","points":2,"constraints":["banned:hypot","banned:dist"],"entry":["distance"],"provided":[],"starter":"from math import sqrt\n\n\ndef distance(x1, y1, x2, y2):\n    \"\"\"Return the distance between the points (x1, y1) and (x2, y2).\n\n    >>> distance(0, 0, 3, 4)\n    5.0\n    >>> distance(1, 1, 4, 5)\n    5.0\n    >>> distance(2, 7, 2, 7)\n    0.0\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"import math\n","tests":{"basic":[["distance(0, 0, 3, 4)","5.0"],["distance(1, 1, 4, 5)","5.0"],["distance(0, 0, 6, 8)","10.0"]],"general":[["distance(0, 0, 1, 1)","1.4142135623730951"],["distance(2, 3, 7, 15)","13.0"],["distance(-1, -1, 2, 3)","5.0"],["distance(4, 5, 1, 1)","5.0"]],"edge":[["distance(2, 7, 2, 7)","0.0"],["distance(0, 0, 0, 9)","9.0"],["distance(-5, 0, 5, 0)","10.0"],["isinstance(distance(0, 0, 3, 4), float)","True"]],"advanced":[["distance(-1.5, 2.5, 2.5, -0.5)","5.0"],["distance(0, 0, 300000000, 400000000)","500000000.0"],["distance(0.1, 0.2, 0.4, 0.6)","0.5"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"distance(0, 0, 3, 4)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=de119d71b4"></script>
+<script src="../../assets/site.js?v=de119d71b4"></script>
+</body>
+</html>

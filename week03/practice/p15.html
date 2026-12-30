@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 3, problem 15: Fast Modular Exponentiation</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=de119d71b4">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 3 lecture</a>
+<a href="index.html">Week 3 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 3 · Practice · Problem 15 of 16</p>
+<h1>Fast Modular Exponentiation</h1>
+<ul class="facts"><li>Challenging</li><li>3 points</li><li>about 30 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Write a function <code>mod_power(b, n, m)</code> that returns the remainder of <code>b</code> to the
+power <code>n</code> when it is divided by <code>m</code>.</p>
+<p><code>b</code> and <code>n</code> are non-negative integers, and <code>m</code> is a positive integer. The
+exponent <code>n</code> may have twenty digits. Multiplying <code>n</code> times is then far too
+slow, and the power itself is far too large to compute. Use successive
+squaring instead:</p>
+<ul>
+<li>if <code>n</code> is even, <code>b</code> to the power <code>n</code> is the square of <code>b</code>, raised to the
+power <code>n // 2</code>;</li>
+<li>if <code>n</code> is odd, <code>b</code> to the power <code>n</code> is <code>b</code> times <code>b</code> to the power <code>n - 1</code>.</li>
+</ul>
+<p>Keep three state variables <code>a</code>, <code>b</code>, and <code>n</code>. Update them so that the value
+of <code>a</code> times <code>b</code> to the power <code>n</code>, taken modulo <code>m</code>, is the same after every
+pass as before it. When <code>n</code> is 0, this value is <code>a</code> modulo <code>m</code>, and it is the
+answer. Take the remainder modulo <code>m</code> after every multiplication, so that no
+number becomes larger than <code>m * m</code>.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not use the <code>**</code> operator.</li><li>Do not use <code>pow</code>.</li><li>Do not use recursion; no function may call itself.</li><li>Do not import anything.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p14.html">← Problem 14</a>
+<a href="index.html">All Week 3 problems</a>
+<a href="p16.html">Problem 16 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week03/practice/p15.html","widgets":{"w1":{"id":"03-fast-modular-exponentiation","points":3,"constraints":["banned-op:Pow","banned:pow","no-recursion","no-imports"],"entry":["mod_power"],"provided":[],"starter":"def mod_power(b, n, m):\n    \"\"\"Return the remainder of b to the power n when divided by m.\n\n    >>> mod_power(2, 10, 1000)\n    24\n    >>> mod_power(3, 4, 5)\n    1\n    >>> mod_power(7, 0, 13)\n    1\n    >>> mod_power(2, 100, 1000000007)\n    976371285\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"","tests":{"basic":[["mod_power(2, 10, 1000)","24"],["mod_power(3, 4, 5)","1"],["mod_power(5, 3, 13)","8"]],"general":[["mod_power(2, 100, 1000000007)","976371285"],["mod_power(7, 222, 1000)","49"],["mod_power(10, 9, 7)","6"],["mod_power(3, 13, 50)","23"],["mod_power(123456789, 1000, 998244353)","215277794"]],"edge":[["mod_power(7, 0, 13)","1"],["mod_power(7, 0, 1)","0"],["mod_power(4, 13, 1)","0"],["mod_power(0, 0, 5)","1"],["mod_power(0, 5, 7)","0"],["mod_power(5, 1, 3)","2"],["mod_power(100, 2, 7)","4"],["mod_power(6, 3, 6)","0"],["result_and_output(mod_power, 2, 10, 1000)","(24, '')"]],"advanced":[["mod_power(3, 10 ** 18, 1000000007)","246336683"],["mod_power(2, 10 ** 18 + 1, 998244353)","484399536"],["mod_power(123456789, 987654321987654321, 10 ** 9 + 9)","715790233"],["mod_power(2, 2 ** 64 - 1, 2 ** 61 - 1)","32768"],["mod_power(5, 10 ** 15, 10 ** 18 + 9)","76621873127035443"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"mod_power(2, 10, 1000)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=de119d71b4"></script>
+<script src="../../assets/site.js?v=de119d71b4"></script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 2, problem 10: Find and Fix: Middle of Three</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=de119d71b4">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 2 lecture</a>
+<a href="index.html">Week 2 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 2 · Practice · Problem 10 of 16</p>
+<h1>Find and Fix: Middle of Three</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 12 minutes</li><li>Find and fix</li></ul>
+</header>
+<div class="statement">
+<p>The middle of three numbers is the one that comes second when the three are
+arranged from smallest to largest. The middle of 7, 2, 5 is 5, and the
+middle of 4, 9, 4 is 4. This function is supposed to return the middle of
+its arguments, but it has a bug:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> middle(a, b, c):
+    <span class="tok-kw">if</span> a &lt; b &lt; c <span class="tok-kw">or</span> c &lt; b &lt; a:
+        <span class="tok-kw">return</span> b
+    <span class="tok-kw">elif</span> b &lt; a &lt; c <span class="tok-kw">or</span> c &lt; a &lt; b:
+        <span class="tok-kw">return</span> a
+    <span class="tok-kw">else</span>:
+        <span class="tok-kw">return</span> c</code></pre>
+<p>Do two things.</p>
+<ol>
+<li>Bind the names <code>a</code>, <code>b</code>, and <code>c</code> to three numbers for which
+<code>middle(a, b, c)</code> returns a wrong result. The function is right for most
+arguments, so choose with care.</li>
+<li>Write <code>fixed_middle(a, b, c)</code>, which returns the middle of any three
+numbers.</li>
+</ol>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p09.html">← Problem 9</a>
+<a href="index.html">All Week 2 problems</a>
+<a href="p11.html">Problem 11 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week02/practice/p10.html","widgets":{"w1":{"id":"02-find-and-fix-middle-of-three","points":2,"constraints":[],"entry":["a","b","c","fixed_middle"],"provided":[],"starter":"a = 1\nb = 2\nc = 3\n\n\ndef fixed_middle(a, b, c):\n    \"\"\"Return the middle of the three numbers a, b, and c.\n\n    >>> fixed_middle(7, 2, 5)\n    5\n    >>> fixed_middle(4, 9, 4)\n    4\n    >>> fixed_middle(1, 2, 3)\n    2\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _buggy_middle(a, b, c):\n    if a \u003c b \u003c c or c \u003c b \u003c a:\n        return b\n    elif b \u003c a \u003c c or c \u003c a \u003c b:\n        return a\n    else:\n        return c\n\ndef _correct_middle(a, b, c):\n    return sorted([a, b, c])[1]\n\ndef _exposes_bug(a, b, c):\n    return _buggy_middle(a, b, c) != _correct_middle(a, b, c)\n","tests":{"basic":[["_exposes_bug(a, b, c)","True"],["fixed_middle(1, 2, 3)","2"],["fixed_middle(7, 2, 5)","5"],["fixed_middle(4, 9, 4)","4"]],"general":[["_exposes_bug(a, b, c)","True"],["fixed_middle(1, 3, 2)","2"],["fixed_middle(2, 1, 3)","2"],["fixed_middle(2, 3, 1)","2"],["fixed_middle(3, 1, 2)","2"],["fixed_middle(3, 2, 1)","2"]],"edge":[["_exposes_bug(a, b, c)","True"],["fixed_middle(1, 1, 2)","1"],["fixed_middle(2, 2, 1)","2"],["fixed_middle(1, 2, 1)","1"],["fixed_middle(2, 1, 2)","2"],["fixed_middle(1, 2, 2)","2"],["fixed_middle(2, 1, 1)","1"],["fixed_middle(5, 5, 5)","5"]],"advanced":[["fixed_middle(-1, -5, -3)","-3"],["fixed_middle(2.5, 1.5, 3.5)","2.5"],["fixed_middle(10 ** 20, 10 ** 20, -1)","100000000000000000000"],["fixed_middle(0, -7, 7)","0"],["result_and_output(fixed_middle, 1, 2, 3)","(2, '')"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"fixed_middle(7, 2, 5)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=de119d71b4"></script>
+<script src="../../assets/site.js?v=de119d71b4"></script>
+</body>
+</html>

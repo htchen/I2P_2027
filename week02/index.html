@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 2: Conditional Computation</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../assets/site.css?v=de119d71b4">
+</head>
+<body data-python="lazy">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../index.html">Introduction to Programming (in Python)</a>
+<a href="index.html" aria-current="page">Week 2 lecture</a>
+<a href="practice/index.html">Week 2 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 2 · Lecture notes</p>
+<h1>Conditional Computation</h1>
+<p class="lede">Part I · Elements of Programming · Reading: <em>Composing Programs</em> 1.5
+(Statements; Compound Statements; Local Assignment; Conditional Statements;
+Testing); <em>SICP</em> 1.1.6 and Exercises 1.5–1.6</p>
+</header>
+<details class="toc">
+<summary>Contents</summary>
+<ul><li><a href="#student-route">Student route</a></li>
+<li><a href="#learning-objectives">Learning objectives</a></li>
+<li><a href="#three-hour-plan">Three-hour plan</a></li>
+<li><a href="#hour-1--asking-questions-booleans-and-predicates">Hour 1 — Asking questions: booleans and predicates</a><ul><li><a href="#1-functions-that-decide">1. Functions that decide</a></li><li><a href="#2-comparisons-and-boolean-values">2. Comparisons and boolean values</a></li><li><a href="#3-predicates">3. Predicates</a></li><li><a href="#4-combining-conditions-and-or-not">4. Combining conditions: <code>and</code>, <code>or</code>, <code>not</code></a></li><li><a href="#5-short-circuit-evaluation">5. Short-circuit evaluation</a></li></ul></li>
+<li><a href="#hour-2--choosing-conditional-statements-and-expressions">Hour 2 — Choosing: conditional statements and expressions</a><ul><li><a href="#6-the-conditional-statement">6. The conditional statement</a></li><li><a href="#7-one-function-three-ways">7. One function, three ways</a></li><li><a href="#8-designing-a-case-analysis">8. Designing a case analysis</a></li><li><a href="#9-saying-it-once">9. Saying it once</a></li></ul></li>
+<li><a href="#hour-3--special-forms-and-testing-every-case">Hour 3 — Special forms, and testing every case</a><ul><li><a href="#10-why-if-is-not-a-function">10. Why <code>if</code> is not a function</a></li><li><a href="#11-testing-a-function-that-has-cases">11. Testing a function that has cases</a></li><li><a href="#12-mistakes-without-messages">12. Mistakes without messages</a></li></ul></li>
+<li><a href="#summary">Summary</a></li>
+<li><a href="#self-check-what-would-python-display">Self-check: what would Python display?</a></li>
+<li><a href="#looking-ahead">Looking ahead</a></li></ul>
+</details>
+<article class="doc">
+<h2 id="student-route">Student route</h2>
+<ul>
+<li><strong>Core:</strong> write a predicate that returns a boolean expression; combine
+conditions with <code>and</code>, <code>or</code>, and <code>not</code>; write a case analysis with <code>if</code>,
+<code>elif</code>, and <code>else</code> that covers every case in a correct order; explain why
+<code>if</code> cannot be an ordinary function.</li>
+<li><strong>Practice:</strong> work through the <a href="practice/index.html">Week 2 practice problems</a>.
+Problems 1–10 are the minimum. The <a href="https://github.com/htchen/I2P_2027/tree/main/week02/examples">examples</a> are complete
+programs that you can run and change.</li>
+<li><strong>Supporting ideas:</strong> true and false values that are not booleans,
+De Morgan's laws, and the comparison of floats matter less this week than
+the evaluation rules and the design of a case analysis.</li>
+<li><strong>Lisp connection:</strong> boxes marked <em>Lisp connection</em> show the same idea in
+Scheme, the language of SICP. They explain where the ideas come from. They
+are not examined.</li>
+</ul>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>By the end of this lecture, you should be able to:</p>
+<ol>
+<li>Evaluate expressions built from comparison operators and from <code>and</code>, <code>or</code>,
+and <code>not</code>, and say which parts of them are evaluated.</li>
+<li>Write a predicate whose body returns a boolean expression directly.</li>
+<li>Use short-circuit evaluation to guard a computation that is not always
+safe.</li>
+<li>Trace a conditional statement: say which conditions are evaluated and
+which suite is executed.</li>
+<li>Design a case analysis that covers every allowed input and tests its
+conditions in a correct order, and write it as a conditional statement or
+as a conditional expression.</li>
+<li>Explain, with the evaluation rule for call expressions, why <code>if</code>, <code>and</code>,
+and <code>or</code> cannot be ordinary functions.</li>
+<li>Choose tests that reach every case and both sides of every boundary, and
+write them as doctests and <code>assert</code> statements.</li>
+</ol>
+<h2 id="three-hour-plan">Three-hour plan</h2>
+<div class="table-scroll"><table class="grid">
+<thead><tr><th>Hour</th><th>Main question</th><th>In-class production</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>How does a program ask a yes-or-no question?</td><td>Write predicates; predict which operands of <code>and</code> and <code>or</code> are evaluated</td></tr>
+<tr><td>2</td><td>How does a program choose what to compute?</td><td>Design a case analysis with its examples first; simplify predicates</td></tr>
+<tr><td>3</td><td>Why is <code>if</code> not a function, and how do we know that every case is right?</td><td>Run an experiment on the order of evaluation; find inputs that expose bugs</td></tr>
+</tbody>
+</table></div>
+<p>As in Week 1, each hour has about 15 minutes of <strong>Try it now</strong> exercises.
+Predict on paper, run the code, and explain the result with a rule from these
+notes. Open <strong>Reveal solution</strong> only after you have made an attempt.</p>
+<h2 id="hour-1--asking-questions-booleans-and-predicates">Hour 1 — Asking questions: booleans and predicates</h2>
+<h3 id="1-functions-that-decide">1. Functions that decide</h3>
+<p>Every function of Week 1 applies one formula to all of its arguments:
+<code>square</code>, <code>circle_area</code>, <code>to_celsius</code>. Many computations are not like that.
+The absolute value of a number is defined by cases:</p>
+<pre class="code" data-language="text"><code>            x     if x &gt; 0
+   |x|  =   0     if x = 0
+           -x     if x &lt; 0</code></pre>
+<p>A definition of this kind is a <strong>case analysis</strong>. To write it as a program we
+need two new things:</p>
+<ul>
+<li>a way to ask a question whose answer is yes or no, such as "is <code>x</code> greater
+than zero?" (Hour 1);</li>
+<li>a way to choose what to compute, depending on the answer (Hour 2).</li>
+</ul>
+<p>Hour 3 explains why choosing needs a rule of its own, and how to test a
+function that has cases.</p>
+<p>There is a second reason to take cases seriously. <a href="../week01/index.html">Week 1</a>
+named three things that remain your job when an AI system writes the code.
+The first was saying exactly what you want. That means saying what happens in
+<em>every</em> case, including the ones at the edges. Most wrong programs, whoever
+wrote them, are right in the typical case and wrong in a case that nobody
+thought about.</p>
+<h3 id="2-comparisons-and-boolean-values">2. Comparisons and boolean values</h3>
+<p>A comparison is an expression. Its value is not a number:</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>3 &lt; 5
+<span class="tok-out">True</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>3 &gt; 5
+<span class="tok-out">False</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>2 + 2 == 4
+<span class="tok-out">True</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>2 + 2 != 4
+<span class="tok-out">False</span></code></pre>
+<p><code>True</code> and <code>False</code> are the two <strong>boolean values</strong>, named after the
+mathematician George Boole. Their type is called <code>bool</code>. Python has six
+<strong>comparison operators</strong>:</p>
+<div class="table-scroll"><table class="grid">
+<thead><tr><th>Operator</th><th>Meaning</th><th>Example</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td><code>&lt;</code></td><td>less than</td><td><code>3 &lt; 5</code></td><td><code>True</code></td></tr>
+<tr><td><code>&lt;=</code></td><td>less than or equal to</td><td><code>5 &lt;= 5</code></td><td><code>True</code></td></tr>
+<tr><td><code>&gt;</code></td><td>greater than</td><td><code>3 &gt; 5</code></td><td><code>False</code></td></tr>
+<tr><td><code>&gt;=</code></td><td>greater than or equal to</td><td><code>3 &gt;= 5</code></td><td><code>False</code></td></tr>
+<tr><td><code>==</code></td><td>equal to</td><td><code>2 + 2 == 4</code></td><td><code>True</code></td></tr>
+<tr><td><code>!=</code></td><td>not equal to</td><td><code>2 + 2 != 4</code></td><td><code>False</code></td></tr>
+</tbody>
+</table></div>
+<p>Arithmetic operators are applied before comparison operators, so
+<code>1 + 2 &lt; 2 * 2</code> compares <code>3</code> with <code>4</code>.</p>
+<p><strong><code>=</code> binds, <code>==</code> asks.</strong> The two are easy to confuse and completely
+different:</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>x = 5
+<span class="tok-prompt">&gt;&gt;&gt; </span>x == 5
+<span class="tok-out">True</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>x == 6
+<span class="tok-out">False</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>x
+<span class="tok-out">5</span></code></pre>
+<p><code>x = 5</code> is an assignment statement. It binds a name and has no value.
+<code>x == 5</code> is an expression. It has a value, and it changes nothing. That value
+is a value like any other: it can be bound to a name, passed as an argument,
+and returned by a function.</p>
+<blockquote class="note--supporting">
+<p><strong>Supporting.</strong> An integer and a float are equal when they stand for the
+same number: <code>7 == 7.0</code> is <code>True</code>. But a float is an approximation
+(Week 1), so <code>0.1 + 0.2 == 0.3</code> is <code>False</code>. To compare two floats, ask
+whether they are close, for example <code>abs(a - b) &lt; 0.000001</code>. Integers
+never have this problem.</p>
+</blockquote>
+<h3 id="3-predicates">3. Predicates</h3>
+<p>A function that returns <code>True</code> or <code>False</code> is called a <strong>predicate</strong>.</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> is_odd(n):
+    <span class="tok-kw">return</span> n % 2 == 1</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>is_odd(7)
+<span class="tok-out">True</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>is_odd(10)
+<span class="tok-out">False</span></code></pre>
+<p>The body returns the value of the comparison: <code>is_odd(7)</code> is the value of
+<code>7 % 2 == 1</code>, which is <code>True</code>. By convention, the name of a predicate reads
+like a question with a yes-or-no answer: <code>is_odd</code>, <code>is_leap_year</code>, <code>divides</code>.</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> divides(d, n):
+    <span class="tok-str">"""Return whether d divides n without a remainder. d is not zero.
+
+    &gt;&gt;&gt; divides(3, 12)
+    True
+    &gt;&gt;&gt; divides(5, 12)
+    False
+    """</span>
+    <span class="tok-kw">return</span> n % d == 0</code></pre>
+<p>A predicate is a function, so everything from Week 1 applies to it. It can be
+documented and tested, it can be used to define other functions, and a call
+to it can stand wherever a boolean value is needed. From Hour 2 on, that is
+its main use.</p>
+<h3 id="4-combining-conditions-and-or-not">4. Combining conditions: <code>and</code>, <code>or</code>, <code>not</code></h3>
+<p>Questions can be combined: "is <code>n</code> at least 0 <em>and</em> at most 9?" Python has
+three <strong>boolean operators</strong> for this. A <strong>truth table</strong> gives their complete
+meaning:</p>
+<div class="table-scroll"><table class="grid">
+<thead><tr><th><code>a</code></th><th><code>b</code></th><th><code>a and b</code></th><th><code>a or b</code></th><th><code>not a</code></th></tr></thead>
+<tbody>
+<tr><td><code>True</code></td><td><code>True</code></td><td><code>True</code></td><td><code>True</code></td><td><code>False</code></td></tr>
+<tr><td><code>True</code></td><td><code>False</code></td><td><code>False</code></td><td><code>True</code></td><td><code>False</code></td></tr>
+<tr><td><code>False</code></td><td><code>True</code></td><td><code>False</code></td><td><code>True</code></td><td><code>True</code></td></tr>
+<tr><td><code>False</code></td><td><code>False</code></td><td><code>False</code></td><td><code>False</code></td><td><code>True</code></td></tr>
+</tbody>
+</table></div>
+<p>Look at the first row: <code>a or b</code> is true when at least one of the two is true,
+and so also when both are. In everyday speech "or" often means "one or the
+other, but not both". In Python it never means that.</p>
+<p>A digit is a whole number from 0 to 9:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> is_digit(n):
+    <span class="tok-kw">return</span> 0 &lt;= n <span class="tok-kw">and</span> n &lt;= 9</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>is_digit(7)
+<span class="tok-out">True</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>is_digit(10)
+<span class="tok-out">False</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span><span class="tok-kw">not</span> is_digit(10)
+<span class="tok-out">True</span></code></pre>
+<p>Python also accepts the notation of mathematics. The <strong>chained comparison</strong>
+<code>0 &lt;= n &lt;= 9</code> means <code>0 &lt;= n and n &lt;= 9</code>.</p>
+<p><strong>Precedence.</strong> In an expression without parentheses, arithmetic operators
+are applied first, then comparison operators, then <code>not</code>, then <code>and</code>, and
+<code>or</code> last.</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span><span class="tok-kw">not</span> 1 == 2
+<span class="tok-out">True</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span><span class="tok-kw">True</span> <span class="tok-kw">or</span> <span class="tok-kw">False</span> <span class="tok-kw">and</span> <span class="tok-kw">False</span>
+<span class="tok-out">True</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>(<span class="tok-kw">True</span> <span class="tok-kw">or</span> <span class="tok-kw">False</span>) <span class="tok-kw">and</span> <span class="tok-kw">False</span>
+<span class="tok-out">False</span></code></pre>
+<p><code>not 1 == 2</code> means <code>not (1 == 2)</code>. The second line means
+<code>True or (False and False)</code>, because <code>and</code> is applied before <code>or</code>. When an
+expression mixes <code>and</code> and <code>or</code>, write the parentheses even where Python does
+not need them. A reader should not have to remember the table.</p>
+<div class="slot" data-widget="eval" data-ref="w1"><pre class="code">not 1 == 2
+not False
+True
+True</pre></div>
+<p><strong>Building a condition in steps.</strong> The rule for leap years in the Gregorian
+calendar has three parts:</p>
+<ol>
+<li>A year that is divisible by 4 is a leap year,</li>
+<li>except that a year divisible by 100 is not,</li>
+<li>except that a year divisible by 400 is.</li>
+</ol>
+<p>Translate one part at a time:</p>
+<pre class="code" data-language="text"><code>part 1               year % 4 == 0
+parts 1 and 2        year % 4 == 0 and year % 100 != 0
+parts 1, 2, and 3    (year % 4 == 0 and year % 100 != 0) or year % 400 == 0</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> is_leap_year(year):
+    <span class="tok-str">"""Return whether year is a leap year in the Gregorian calendar.
+
+    &gt;&gt;&gt; is_leap_year(2028)
+    True
+    &gt;&gt;&gt; is_leap_year(2027)
+    False
+    &gt;&gt;&gt; is_leap_year(1900)
+    False
+    &gt;&gt;&gt; is_leap_year(2000)
+    True
+    """</span>
+    <span class="tok-kw">return</span> (year % 4 == 0 <span class="tok-kw">and</span> year % 100 != 0) <span class="tok-kw">or</span> year % 400 == 0</code></pre>
+<p>The four examples were not picked at random. They are an ordinary leap year,
+an ordinary year, a century that is not a leap year, and a century that is.
+Hour 3 returns to this way of choosing examples.</p>
+<div class="slot" data-widget="eval" data-ref="w2"><pre class="code">is_leap_year(2028)
+2028 % 4 == 0 and 2028 % 100 != 0 or 2028 % 400 == 0
+0 == 0 and 2028 % 100 != 0 or 2028 % 400 == 0
+True and 2028 % 100 != 0 or 2028 % 400 == 0
+2028 % 100 != 0 or 2028 % 400 == 0
+28 != 0 or 2028 % 400 == 0
+True or 2028 % 400 == 0
+True
+True</pre></div>
+<blockquote class="note--supporting">
+<p><strong>Supporting.</strong> Two rules, called <em>De Morgan's laws</em>, say how to negate a
+compound condition: <code>not (a and b)</code> is the same as <code>(not a) or (not b)</code>,
+and <code>not (a or b)</code> is the same as <code>(not a) and (not b)</code>. For example,
+"<code>n</code> is not a digit" is <code>not (0 &lt;= n and n &lt;= 9)</code>, which is the same as
+<code>n &lt; 0 or n &gt; 9</code>. Negating a comparison turns <code>&lt;=</code> into <code>&gt;</code> and <code>&lt;</code> into
+<code>&gt;=</code>.</p>
+</blockquote>
+<section class="try">
+<h4 id="try-it-now-core-live--three-predicates-7-minutes"><span class="try__tag">Try it now</span>three predicates <span class="try__meta">· Core live · 7 minutes</span></h4>
+<p>Define each predicate with a body that is a single <code>return</code> statement.</p>
+<ol>
+<li><code>is_two_digit(n)</code>: the integer <code>n</code> is at least 10 and at most 99.</li>
+<li><code>is_outside(x, low, high)</code>: <code>x</code> is smaller than <code>low</code> or larger than
+<code>high</code>.</li>
+<li><code>same_sign(a, b)</code>: <code>a</code> and <code>b</code> are both positive or both negative.</li>
+</ol>
+<div class="slot" data-widget="exercise" data-ref="w3"></div>
+<details class="solution">
+<summary>Reveal solution</summary>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> is_two_digit(n):
+    <span class="tok-kw">return</span> 10 &lt;= n &lt;= 99
+
+<span class="tok-kw">def</span> is_outside(x, low, high):
+    <span class="tok-kw">return</span> x &lt; low <span class="tok-kw">or</span> x &gt; high
+
+<span class="tok-kw">def</span> same_sign(a, b):
+    <span class="tok-kw">return</span> (a &gt; 0 <span class="tok-kw">and</span> b &gt; 0) <span class="tok-kw">or</span> (a &lt; 0 <span class="tok-kw">and</span> b &lt; 0)</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>is_two_digit(10)
+<span class="tok-out">True</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>is_two_digit(100)
+<span class="tok-out">False</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>is_outside(11, 1, 10)
+<span class="tok-out">True</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>same_sign(-2, -7)
+<span class="tok-out">True</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>same_sign(0, 3)
+<span class="tok-out">False</span></code></pre>
+<p><code>is_outside</code> could also be written <code>not (low &lt;= x &lt;= high)</code>. By De Morgan's
+laws the two say the same. Zero is neither positive nor negative, so
+<code>same_sign(0, 3)</code> is <code>False</code>. The wording of the task decided that, not the
+code: when you write a predicate, read the task again for the cases at the
+edge.</p>
+</details>
+</section>
+<h3 id="5-short-circuit-evaluation">5. Short-circuit evaluation</h3>
+<p>The operators <code>and</code> and <code>or</code> do something that no function of Week 1 can do.
+Look at this expression, with <code>x</code> bound to zero:</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>x = 0
+<span class="tok-prompt">&gt;&gt;&gt; </span>x != 0 <span class="tok-kw">and</span> 1 / x &gt; 2
+<span class="tok-out">False</span></code></pre>
+<p>Dividing by zero is an error, and yet there is no error message. The reason:
+<code>1 / x</code> was never evaluated.</p>
+<blockquote class="note--rule">
+<p><strong>Evaluation rules for <code>and</code> and <code>or</code></strong></p>
+<ul>
+<li><code>&lt;left&gt; and &lt;right&gt;</code>: evaluate <code>&lt;left&gt;</code>. If its value is false, that
+value is the value of the whole expression, and <code>&lt;right&gt;</code> is not
+evaluated. Otherwise, the value of <code>&lt;right&gt;</code> is the value of the whole
+expression.</li>
+<li><code>&lt;left&gt; or &lt;right&gt;</code>: evaluate <code>&lt;left&gt;</code>. If its value is true, that value
+is the value of the whole expression, and <code>&lt;right&gt;</code> is not evaluated.
+Otherwise, the value of <code>&lt;right&gt;</code> is the value of the whole expression.</li>
+</ul>
+</blockquote>
+<p>This is called <strong>short-circuit evaluation</strong>. Python stops as soon as the
+answer is known. If the left side of an <code>and</code> is false, the result is false
+whatever the right side is. If the left side of an <code>or</code> is true, the result is
+true.</p>
+<p><strong>Making evaluation visible.</strong> How can we be sure that the right side is
+skipped? Give the operands a side effect. This function returns its argument
+unchanged, and prints a line while doing so:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> loud(value):
+    print(<span class="tok-str">"evaluating"</span>, value)
+    <span class="tok-kw">return</span> value</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>loud(<span class="tok-kw">False</span>) <span class="tok-kw">and</span> loud(<span class="tok-kw">True</span>)
+<span class="tok-out">evaluating False</span>
+<span class="tok-out">False</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>loud(<span class="tok-kw">False</span>) <span class="tok-kw">or</span> loud(<span class="tok-kw">True</span>)
+<span class="tok-out">evaluating False</span>
+<span class="tok-out">evaluating True</span>
+<span class="tok-out">True</span></code></pre>
+<p>In the first line only one operand is evaluated. <code>loud</code> is a non-pure
+function, used on purpose: its output is a record of what was evaluated and
+in which order. Keep this trick. We use it again in Hour 3.</p>
+<div class="slot" data-widget="eval" data-ref="w4"><pre class="code">loud(False) and loud(True)
+False and loud(True)
+False
+False</pre></div>
+<p><strong>Guards.</strong> Short-circuit evaluation lets the left operand protect the right
+one. A condition that makes the rest of an expression safe is called a
+<strong>guard</strong>. The guard must come first:</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>x = 0.25
+<span class="tok-prompt">&gt;&gt;&gt; </span>x != 0 <span class="tok-kw">and</span> 1 / x &gt; 2
+<span class="tok-out">True</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>x = 0
+<span class="tok-prompt">&gt;&gt;&gt; </span>x != 0 <span class="tok-kw">and</span> 1 / x &gt; 2
+<span class="tok-out">False</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>1 / x &gt; 2 <span class="tok-kw">and</span> x != 0
+<span class="tok-out">Traceback (most recent call last):</span>
+<span class="tok-out">  ...</span>
+<span class="tok-out">ZeroDivisionError: division by zero</span></code></pre>
+<p>In logic, "A and B" and "B and A" mean the same. In Python they have the same
+truth table, but they are not evaluated in the same way.</p>
+<div class="slot" data-widget="eval" data-ref="w5"><pre class="code">x != 0 and 1 / x &gt; 2
+0 != 0 and 1 / x &gt; 2
+False and 1 / x &gt; 2
+False
+False</pre></div>
+<blockquote class="note--supporting">
+<p><strong>Supporting.</strong> <em>True values and false values.</em> The boolean operators also
+accept values that are not booleans. Python treats <code>0</code>, <code>0.0</code>, and <code>None</code>
+as <strong>false values</strong> and every other number as a <strong>true value</strong>. That is why
+the rules above say "false" and "true", not <code>False</code> and <code>True</code>. Because
+the value of the whole expression is the value of one operand, <code>3 and 5</code>
+is <code>5</code>, and <code>0 or 7</code> is <code>7</code>. Only <code>not</code> always gives <code>True</code> or <code>False</code>. In
+this course, give <code>and</code> and <code>or</code> real booleans, and make every predicate
+return <code>True</code> or <code>False</code>. The tests of the practice problems and of the
+examinations treat <code>1</code> and <code>True</code> as different results.</p>
+</blockquote>
+<blockquote class="note--lisp">
+<p><strong>Lisp connection.</strong> SICP introduces predicates and the same three
+operations in section 1.1.6:</p>
+<pre class="code" data-language="scheme"><code>(and (&gt; x 5) (&lt; x 10))
+
+(define (&gt;= x y)
+  (or (&gt; x y) (= x y)))
+
+(define (&gt;= x y)
+  (not (&lt; x y)))</code></pre>
+<p>Scheme writes <code>=</code> where Python writes <code>==</code>. The first expression is
+Python's <code>x &gt; 5 and x &lt; 10</code>. SICP evaluates <code>and</code> and <code>or</code> from left to
+right and stops early, exactly as Python does, and it adds a remark that
+Hour 3 will explain: "<code>and</code> and <code>or</code> are special forms, not procedures,
+because the subexpressions are not necessarily all evaluated. <code>Not</code> is an
+ordinary procedure."</p>
+</blockquote>
+<section class="try">
+<h4 id="try-it-now-core-live--which-operands-are-evaluated-8-minutes"><span class="try__tag">Try it now</span>which operands are evaluated? <span class="try__meta">· Core live · 8 minutes</span></h4>
+<p>With <code>loud</code> defined as above, predict everything that the interpreter
+displays after each line.</p>
+<pre class="code" data-language="python"><code>loud(3 &gt; 2) <span class="tok-kw">or</span> loud(1 &gt; 2)
+loud(1 &gt; 2) <span class="tok-kw">and</span> loud(3 &gt; 2)
+<span class="tok-kw">not</span> loud(<span class="tok-kw">False</span>) <span class="tok-kw">and</span> loud(<span class="tok-kw">True</span>)</code></pre>
+<p>Then repair a predicate. <code>divides(d, n)</code> from section 3 stops with a
+<code>ZeroDivisionError</code> when <code>d</code> is zero. Define <code>divides_safely(d, n)</code>, which
+returns <code>False</code> in that case and otherwise does what <code>divides</code> does.</p>
+<div class="slot" data-widget="predict" data-ref="w6"></div>
+<div class="slot" data-widget="exercise" data-ref="w7"></div>
+<details class="solution">
+<summary>Reveal solution</summary>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>loud(3 &gt; 2) <span class="tok-kw">or</span> loud(1 &gt; 2)
+<span class="tok-out">evaluating True</span>
+<span class="tok-out">True</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>loud(1 &gt; 2) <span class="tok-kw">and</span> loud(3 &gt; 2)
+<span class="tok-out">evaluating False</span>
+<span class="tok-out">False</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span><span class="tok-kw">not</span> loud(<span class="tok-kw">False</span>) <span class="tok-kw">and</span> loud(<span class="tok-kw">True</span>)
+<span class="tok-out">evaluating False</span>
+<span class="tok-out">evaluating True</span>
+<span class="tok-out">True</span></code></pre>
+<p>The operand <code>3 &gt; 2</code> is evaluated to <code>True</code> before <code>loud</code> is applied, so the
+printed line shows <code>True</code>. In the last line <code>not</code> is applied before <code>and</code>:
+the expression is <code>(not loud(False)) and loud(True)</code>. Its left side is true,
+so the right side has to be evaluated.</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> divides_safely(d, n):
+    <span class="tok-kw">return</span> d != 0 <span class="tok-kw">and</span> n % d == 0</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>divides_safely(3, 12)
+<span class="tok-out">True</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>divides_safely(0, 12)
+<span class="tok-out">False</span></code></pre>
+<p>The guard <code>d != 0</code> comes first. When it is false, <code>n % d</code> is never evaluated.</p>
+</details>
+</section>
+<h2 id="hour-2--choosing-conditional-statements-and-expressions">Hour 2 — Choosing: conditional statements and expressions</h2>
+<h3 id="6-the-conditional-statement">6. The conditional statement</h3>
+<p>Now the choice itself. Here is the case analysis from section 1 as a
+function:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> absolute_value(x):
+    <span class="tok-str">"""Return the absolute value of x."""</span>
+    <span class="tok-kw">if</span> x &gt; 0:
+        <span class="tok-kw">return</span> x
+    <span class="tok-kw">elif</span> x == 0:
+        <span class="tok-kw">return</span> 0
+    <span class="tok-kw">else</span>:
+        <span class="tok-kw">return</span> -x</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>absolute_value(-3)
+<span class="tok-out">3</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>absolute_value(0)
+<span class="tok-out">0</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>absolute_value(2.5)
+<span class="tok-out">2.5</span></code></pre>
+<p>The body is one <strong>conditional statement</strong>. It consists of <strong>clauses</strong>:</p>
+<pre class="code" data-language="text"><code>    if x &gt; 0:           if clause:    a header with a condition
+        return x                      and its suite
+    elif x == 0:        elif clause:  a header with a condition
+        return 0                      and its suite
+    else:               else clause:  a header without a condition
+        return -x                     and its suite</code></pre>
+<p>Each clause has a <strong>header</strong>, which ends with a colon, and a <strong>suite</strong>: the
+statements indented below the header. A conditional statement has exactly one
+<code>if</code> clause, then any number of <code>elif</code> clauses (<code>elif</code> is short for "else
+if"), and then at most one <code>else</code> clause. A suite can hold any statements,
+including further conditional statements.</p>
+<blockquote class="note--rule">
+<p><strong>Execution rule for conditional statements</strong></p>
+<p>Consider the clauses in order, from top to bottom.</p>
+<ol>
+<li>Evaluate the condition in the header of the clause. An <code>else</code> clause has
+no condition and always counts as true.</li>
+<li>If the value is true, execute the suite of this clause and skip all the
+clauses that follow.</li>
+<li>If the value is false, go on to the next clause. If there is none, the
+statement is finished and no suite was executed.</li>
+</ol>
+</blockquote>
+<p>Three things follow from the rule. <strong>At most one suite is executed.</strong> A
+condition is evaluated only if all the conditions above it were false. And
+the order of the clauses can matter. Here is the rule at work for the call
+<code>absolute_value(-3)</code>:</p>
+<pre class="code" data-language="text"><code>absolute_value(-3)            local frame:  x → -3
+
+    if x &gt; 0:                 -3 &gt; 0   is False    go to the next clause
+        return x
+    elif x == 0:              -3 == 0  is False    go to the next clause
+        return 0
+    else:                     no condition         execute this suite
+        return -x             the call returns 3</code></pre>
+<div class="slot" data-widget="trace" data-ref="w8"><pre class="code"><span class="tok-kw">def</span> absolute_value(x):
+    <span class="tok-kw">if</span> x &gt; 0:
+        <span class="tok-kw">return</span> x
+    <span class="tok-kw">elif</span> x == 0:
+        <span class="tok-kw">return</span> 0
+    <span class="tok-kw">else</span>:
+        <span class="tok-kw">return</span> -x
+
+print(absolute_value(-3))
+</pre></div>
+<blockquote class="note--lisp">
+<p><strong>Lisp connection.</strong> The absolute value is the first case analysis in SICP
+(section 1.1.6). Scheme has a special form for case analysis, <code>cond</code>:</p>
+<pre class="code" data-language="scheme"><code>(define (abs x)
+  (cond ((&gt; x 0) x)
+        ((= x 0) 0)
+        ((&lt; x 0) (- x))))</code></pre>
+<p>Each clause <code>(&lt;p&gt; &lt;e&gt;)</code> pairs a predicate with an expression. The
+predicates are evaluated in order until one is true, and the value of its
+expression is the value of the whole <code>cond</code>. That is the rule in the box
+above. Python's <code>if</code>, <code>elif</code>, <code>else</code> is <code>cond</code> written line by line.</p>
+</blockquote>
+<h3 id="7-one-function-three-ways">7. One function, three ways</h3>
+<p>The three clauses follow the mathematical definition word for word. Two
+clauses are enough, because <code>x</code> and <code>-x</code> are the same number when <code>x</code> is
+zero:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> absolute_value(x):
+    <span class="tok-kw">if</span> x &lt; 0:
+        <span class="tok-kw">return</span> -x
+    <span class="tok-kw">else</span>:
+        <span class="tok-kw">return</span> x</code></pre>
+<p>The <code>else</code> clause means "in every other case". Here those are zero and all
+positive numbers. Because a <code>return</code> statement ends the call, the same
+function is often written without <code>else</code>:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> absolute_value(x):
+    <span class="tok-kw">if</span> x &lt; 0:
+        <span class="tok-kw">return</span> -x
+    <span class="tok-kw">return</span> x</code></pre>
+<p>The last line is reached only when the condition was false.</p>
+<p>The third way uses no statement at all for the choice. A <strong>conditional
+expression</strong> chooses between two values:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> absolute_value(x):
+    <span class="tok-kw">return</span> -x <span class="tok-kw">if</span> x &lt; 0 <span class="tok-kw">else</span> x</code></pre>
+<blockquote class="note--rule">
+<p><strong>Evaluation rule for <code>&lt;consequent&gt; if &lt;condition&gt; else &lt;alternative&gt;</code></strong></p>
+<ol>
+<li>Evaluate <code>&lt;condition&gt;</code>.</li>
+<li>If its value is true, the value of the whole expression is the value of
+<code>&lt;consequent&gt;</code>, and <code>&lt;alternative&gt;</code> is not evaluated.</li>
+<li>Otherwise, the value of the whole expression is the value of
+<code>&lt;alternative&gt;</code>, and <code>&lt;consequent&gt;</code> is not evaluated.</li>
+</ol>
+</blockquote>
+<p>Read it aloud from left to right: "minus <code>x</code> if <code>x</code> is negative, else <code>x</code>".
+A conditional expression is an expression, so it can appear wherever a value
+is needed, for example in <code>10 + (1 if x &gt; 0 else 0)</code>.</p>
+<p>All three definitions describe the same function, and a caller cannot tell
+which one is in use. Which form should you write?</p>
+<ul>
+<li>Use a <strong>conditional expression</strong> to choose between two simple values.</li>
+<li>Use a <strong>conditional statement</strong> when there are more than two cases, or when
+a case needs more than one statement.</li>
+<li>Do not put a conditional expression inside another one. It is legal, and
+nobody can read it.</li>
+</ul>
+<p>Python has the absolute value built in, as <code>abs</code>.</p>
+<blockquote class="note--lisp">
+<p><strong>Lisp connection.</strong> SICP gives the same shorter versions. The two-way
+choice can be written with <code>cond</code> and <code>else</code>, or with the special form
+<code>if</code>:</p>
+<pre class="code" data-language="scheme"><code>(define (abs x)
+  (cond ((&lt; x 0) (- x))
+        (else x)))
+
+(define (abs x)
+  (if (&lt; x 0)
+      (- x)
+      x))</code></pre>
+<p>The general form is <code>(if &lt;predicate&gt; &lt;consequent&gt; &lt;alternative&gt;)</code>. In
+Scheme, <code>if</code> is an expression: it has a value. So it corresponds to
+Python's conditional expression <code>-x if x &lt; 0 else x</code>, with the three parts
+in a different order. Scheme has no statements at all. Python separates
+statements, which are executed, from expressions, which have values.</p>
+</blockquote>
+<p><strong>Strings as results.</strong> A function can return a piece of text instead of a
+number. A piece of text in quotation marks is a <strong>string</strong>:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> parity(n):
+    <span class="tok-kw">return</span> <span class="tok-str">"even"</span> <span class="tok-kw">if</span> n % 2 == 0 <span class="tok-kw">else</span> <span class="tok-str">"odd"</span></code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>parity(10)
+<span class="tok-out">'even'</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>print(parity(7))
+<span class="tok-out">odd</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>parity(10) == <span class="tok-str">"even"</span>
+<span class="tok-out">True</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span><span class="tok-str">"even"</span> == <span class="tok-str">"Even"</span>
+<span class="tok-out">False</span></code></pre>
+<p>The interpreter displays a string value in quotation marks. <code>print</code> displays
+the text alone. Two strings are equal when they consist of exactly the same
+characters. For now we use a string only as a whole: we return it, print it,
+and compare it with <code>==</code>.</p>
+<h3 id="8-designing-a-case-analysis">8. Designing a case analysis</h3>
+<p>Writing <code>if</code> and <code>elif</code> is the easy part. The work is in choosing the cases.
+Take this task:</p>
+<blockquote>
+<p>A museum sells tickets by age. Children under 6 enter free. Visitors from
+6 to 17 pay 150. Visitors from 18 to 64 pay 300. Visitors of 65 or more pay
+150. The age is a whole number of years, 0 or more.</p>
+</blockquote>
+<p><strong>Step 1: draw the cases.</strong></p>
+<pre class="code" data-language="text"><code>age       0 ......... 5 | 6 ........ 17 | 18 ....... 64 | 65 ........
+price           0       |      150      |      300      |     150</code></pre>
+<p>Check two properties before you write any code. The cases must be
+<strong>exhaustive</strong>: every allowed input belongs to some case. And they should be
+<strong>mutually exclusive</strong>: no input belongs to two cases.</p>
+<p><strong>Step 2: write one clause per case, in order.</strong> The second case could be
+written in full, as <code>elif 6 &lt;= age &lt;= 17</code>. The execution rule makes that
+unnecessary: when the second clause is reached, we already know that
+<code>age &lt; 6</code> is false.</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> ticket_price(age):
+    <span class="tok-str">"""Return the price of a museum ticket for a visitor of the given age.
+
+    &gt;&gt;&gt; ticket_price(5)
+    0
+    &gt;&gt;&gt; ticket_price(6)
+    150
+    &gt;&gt;&gt; ticket_price(40)
+    300
+    &gt;&gt;&gt; ticket_price(65)
+    150
+    """</span>
+    <span class="tok-kw">if</span> age &lt; 6:
+        <span class="tok-kw">return</span> 0
+    <span class="tok-kw">elif</span> age &lt; 18:
+        <span class="tok-kw">return</span> 150
+    <span class="tok-kw">elif</span> age &lt; 65:
+        <span class="tok-kw">return</span> 300
+    <span class="tok-kw">else</span>:
+        <span class="tok-kw">return</span> 150</code></pre>
+<p>This is the usual style. It walks along the number line in one direction, and
+each number of the task (6, 18, 65) appears exactly once.</p>
+<p><strong>The price of the short form: the order now matters.</strong> Here are the same
+four clauses in a different order:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> ticket_price_wrong(age):
+    <span class="tok-kw">if</span> age &lt; 65:
+        <span class="tok-kw">return</span> 300
+    <span class="tok-kw">elif</span> age &lt; 18:
+        <span class="tok-kw">return</span> 150
+    <span class="tok-kw">elif</span> age &lt; 6:
+        <span class="tok-kw">return</span> 0
+    <span class="tok-kw">else</span>:
+        <span class="tok-kw">return</span> 150</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>ticket_price_wrong(40)
+<span class="tok-out">300</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>ticket_price_wrong(3)
+<span class="tok-out">300</span></code></pre>
+<p>The first condition is true for every age below 65, so the second and third
+clauses can never be chosen. Python reports no error. The function is right
+for adults and wrong for children. A mistake of this kind survives a quick
+test with one typical value. When conditions overlap, the narrowest one must
+be tested first.</p>
+<p><strong>Every path must return.</strong> Suppose the last clause is forgotten:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> ticket_price_incomplete(age):
+    <span class="tok-kw">if</span> age &lt; 6:
+        <span class="tok-kw">return</span> 0
+    <span class="tok-kw">elif</span> age &lt; 18:
+        <span class="tok-kw">return</span> 150
+    <span class="tok-kw">elif</span> age &lt; 65:
+        <span class="tok-kw">return</span> 300</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>print(ticket_price_incomplete(70))
+<span class="tok-out">None</span></code></pre>
+<p>For an age of 70 no clause is chosen. The body ends without a <code>return</code>, and
+the call returns <code>None</code> (Week 1). The cases of this function are not
+exhaustive. A final <code>else</code> clause guarantees that they are.</p>
+<p><strong>Separate <code>if</code> statements are separate decisions.</strong> A chain of <code>elif</code>
+clauses is <em>one</em> statement, and at most one of its suites runs. Two <code>if</code>
+statements, one after the other, are two statements: both conditions are
+evaluated, and both suites may run. Use <code>elif</code> for cases that exclude each
+other, and separate <code>if</code> statements for independent questions. Self-check
+item 4 shows the difference.</p>
+<section class="try">
+<h4 id="try-it-now-core-live--write-a-case-analysis-8-minutes"><span class="try__tag">Try it now</span>write a case analysis <span class="try__meta">· Core live · 8 minutes</span></h4>
+<p>Water is ice at 0 degrees Celsius and below, steam at 100 degrees and above,
+and liquid in between. Define <code>water_state(celsius)</code>, which returns one of
+the strings <code>"ice"</code>, <code>"liquid"</code>, and <code>"steam"</code>.</p>
+<p>Write the docstring with five well-chosen examples <em>before</em> you write the
+body.</p>
+<div class="slot" data-widget="exercise" data-ref="w9"></div>
+<details class="solution">
+<summary>Reveal solution</summary>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> water_state(celsius):
+    <span class="tok-str">"""Return the state of water at a temperature in degrees Celsius.
+
+    &gt;&gt;&gt; water_state(-5)
+    'ice'
+    &gt;&gt;&gt; water_state(0)
+    'ice'
+    &gt;&gt;&gt; water_state(20)
+    'liquid'
+    &gt;&gt;&gt; water_state(100)
+    'steam'
+    &gt;&gt;&gt; water_state(250)
+    'steam'
+    """</span>
+    <span class="tok-kw">if</span> celsius &lt;= 0:
+        <span class="tok-kw">return</span> <span class="tok-str">"ice"</span>
+    <span class="tok-kw">elif</span> celsius &lt; 100:
+        <span class="tok-kw">return</span> <span class="tok-str">"liquid"</span>
+    <span class="tok-kw">else</span>:
+        <span class="tok-kw">return</span> <span class="tok-str">"steam"</span></code></pre>
+<p>There is one example inside each case and one at each of the two
+temperatures where the state changes. There the wording of the task decides
+the answer, and <code>&lt;</code> in place of <code>&lt;=</code> is the easiest mistake to make: 0
+belongs to "ice", and 100 does not belong to "liquid".</p>
+</details>
+</section>
+<h3 id="9-saying-it-once">9. Saying it once</h3>
+<p>A condition already has a value. Two habits follow from taking that
+seriously.</p>
+<p><strong>Return the condition itself.</strong> Beginners often write a predicate like
+this:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> is_child(age):
+    <span class="tok-kw">if</span> age &lt; 18:
+        <span class="tok-kw">return</span> <span class="tok-kw">True</span>
+    <span class="tok-kw">else</span>:
+        <span class="tok-kw">return</span> <span class="tok-kw">False</span></code></pre>
+<p>It works, but it says the same thing twice. When <code>age &lt; 18</code> is true the
+function returns <code>True</code>, and when it is false the function returns <code>False</code>.
+So the function returns the value of <code>age &lt; 18</code>, and its body should be the
+one line <code>return age &lt; 18</code>. In the same way, write <code>if is_child(age):</code> and
+never <code>if is_child(age) == True:</code>. The call is already a condition.</p>
+<p><strong>Clauses or one expression?</strong> A case analysis whose results are booleans
+can usually be written both ways. Here is the leap-year rule of section 4 as
+a conditional statement:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> is_leap_year(year):
+    <span class="tok-kw">if</span> year % 400 == 0:
+        <span class="tok-kw">return</span> <span class="tok-kw">True</span>
+    <span class="tok-kw">elif</span> year % 100 == 0:
+        <span class="tok-kw">return</span> <span class="tok-kw">False</span>
+    <span class="tok-kw">else</span>:
+        <span class="tok-kw">return</span> year % 4 == 0</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>is_leap_year(1900)
+<span class="tok-out">False</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>is_leap_year(2000)
+<span class="tok-out">True</span></code></pre>
+<p>Notice the order. A year divisible by 400 is also divisible by 100 and by 4.
+It is the narrowest case, so it comes first. The statement follows the rule
+of the calendar clause by clause; the expression in section 4 states the
+whole condition at once. Both are correct. You should be able to read either
+form and to turn one into the other.</p>
+<section class="try">
+<h4 id="try-it-now-core-live--say-it-once-7-minutes"><span class="try__tag">Try it now</span>say it once <span class="try__meta">· Core live · 7 minutes</span></h4>
+<p>Each function below works, but says too much. Rewrite each body as a single
+<code>return</code> statement. <code>day</code> is a number from 1 (Monday) to 7 (Sunday).</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> is_valid_month(m):
+    <span class="tok-kw">if</span> m &gt;= 1:
+        <span class="tok-kw">if</span> m &lt;= 12:
+            <span class="tok-kw">return</span> <span class="tok-kw">True</span>
+        <span class="tok-kw">else</span>:
+            <span class="tok-kw">return</span> <span class="tok-kw">False</span>
+    <span class="tok-kw">else</span>:
+        <span class="tok-kw">return</span> <span class="tok-kw">False</span>
+
+<span class="tok-kw">def</span> is_weekend(day):
+    <span class="tok-kw">if</span> day == 6 <span class="tok-kw">or</span> day == 7:
+        <span class="tok-kw">return</span> <span class="tok-kw">True</span>
+    <span class="tok-kw">return</span> <span class="tok-kw">False</span></code></pre>
+<div class="slot" data-widget="exercise" data-ref="w10"></div>
+<details class="solution">
+<summary>Reveal solution</summary>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> is_valid_month(m):
+    <span class="tok-kw">return</span> 1 &lt;= m &lt;= 12
+
+<span class="tok-kw">def</span> is_weekend(day):
+    <span class="tok-kw">return</span> day == 6 <span class="tok-kw">or</span> day == 7</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>is_valid_month(12)
+<span class="tok-out">True</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>is_valid_month(13)
+<span class="tok-out">False</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>is_weekend(5)
+<span class="tok-out">False</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>is_weekend(7)
+<span class="tok-out">True</span></code></pre>
+<p>The first function contains a conditional statement inside a suite. Such
+<em>nesting</em> is sometimes needed, but two nested conditions can often be
+combined with <code>and</code>. One warning about <code>is_weekend</code>: the condition cannot be
+shortened to <code>day == 6 or 7</code>. That expression means <code>(day == 6) or 7</code>, and
+<code>7</code> is a true value, so it would be true for every day.</p>
+</details>
+</section>
+<h2 id="hour-3--special-forms-and-testing-every-case">Hour 3 — Special forms, and testing every case</h2>
+<h3 id="10-why-if-is-not-a-function">10. Why <code>if</code> is not a function</h3>
+<p>Week 1 ended with a promise: the rule "operands are evaluated before a
+function is applied" would matter this week. Here is why.</p>
+<p>Python has many built-in functions. Could <code>if</code> be one of them? Let us try to
+define it:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> if_function(condition, true_result, false_result):
+    <span class="tok-str">"""Return true_result if condition is true, and false_result otherwise."""</span>
+    <span class="tok-kw">if</span> condition:
+        <span class="tok-kw">return</span> true_result
+    <span class="tok-kw">else</span>:
+        <span class="tok-kw">return</span> false_result</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>if_function(3 &gt; 2, 10, 20)
+<span class="tok-out">10</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>if_function(3 &lt; 2, 10, 20)
+<span class="tok-out">20</span></code></pre>
+<p>It seems to work. Now use it where the condition is a guard. Both functions
+below are meant to return <code>1 / x</code>, or <code>0</code> when <code>x</code> is zero:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> reciprocal(x):
+    <span class="tok-kw">if</span> x != 0:
+        <span class="tok-kw">return</span> 1 / x
+    <span class="tok-kw">else</span>:
+        <span class="tok-kw">return</span> 0
+
+<span class="tok-kw">def</span> reciprocal_with_function(x):
+    <span class="tok-kw">return</span> if_function(x != 0, 1 / x, 0)</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>reciprocal(0)
+<span class="tok-out">0</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>reciprocal_with_function(4)
+<span class="tok-out">0.25</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>reciprocal_with_function(0)
+<span class="tok-out">Traceback (most recent call last):</span>
+<span class="tok-out">  ...</span>
+<span class="tok-out">ZeroDivisionError: division by zero</span></code></pre>
+<p>Apply the evaluation rule for call expressions (<a href="../week01/index.html#4-call-expressions">Week 1, section 4</a>)
+to <code>if_function(x != 0, 1 / x, 0)</code> with <code>x</code> bound to <code>0</code>:</p>
+<ol>
+<li>Evaluate the operator and the operands. The first operand, <code>x != 0</code>, has
+the value <code>False</code>. The second operand is <code>1 / x</code>, and evaluating it is an
+error.</li>
+<li>Apply the function to the arguments. This step is never reached.</li>
+</ol>
+<div class="slot" data-widget="eval" data-ref="w11"><pre class="code">reciprocal_with_function(4)
+if_function(4 != 0, 1 / 4, 0)
+if_function(True, 1 / 4, 0)
+if_function(True, 0.25, 0)
+0.25
+0.25</pre></div>
+<p>The body of <code>if_function</code> contains a perfectly good <code>if</code> statement, but it
+gets control too late. By the time the body runs, <em>both</em> results have already
+been computed. The function can only choose which one to hand back. The trick
+from section 5 shows the difference directly:</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>if_function(<span class="tok-kw">True</span>, loud(1), loud(2))
+<span class="tok-out">evaluating 1</span>
+<span class="tok-out">evaluating 2</span>
+<span class="tok-out">1</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>loud(1) <span class="tok-kw">if</span> <span class="tok-kw">True</span> <span class="tok-kw">else</span> loud(2)
+<span class="tok-out">evaluating 1</span>
+<span class="tok-out">1</span></code></pre>
+<div class="slot" data-widget="eval" data-ref="w12"><pre class="code">if_function(True, loud(1), loud(2))
+if_function(True, 1, loud(2))
+if_function(True, 1, 2)
+1
+1</pre></div>
+<p>A construct that has an evaluation rule of its own, which decides whether
+and when its parts are evaluated, is called a <strong>special form</strong>. The name
+comes from Lisp. A call expression is not a special form: its rule is always
+the same.</p>
+<div class="table-scroll"><table class="grid">
+<thead><tr><th>Construct</th><th>What is evaluated</th></tr></thead>
+<tbody>
+<tr><td>call expression <code>f(a, b)</code></td><td>the operator and every operand, always</td></tr>
+<tr><td><code>a and b</code></td><td><code>a</code>; then <code>b</code> only if <code>a</code> is true</td></tr>
+<tr><td><code>a or b</code></td><td><code>a</code>; then <code>b</code> only if <code>a</code> is false</td></tr>
+<tr><td><code>x if c else y</code></td><td><code>c</code>; then exactly one of <code>x</code> and <code>y</code></td></tr>
+<tr><td><code>if c:</code> ... <code>else:</code> ...</td><td><code>c</code>; then exactly one of the two suites</td></tr>
+</tbody>
+</table></div>
+<p><code>and</code> and <code>or</code> cannot be functions for the same reason. A function
+<code>and_function(left, right)</code> would be handed the value of <code>1 / x &gt; 2</code> before
+it could look at the value of <code>x != 0</code>. Only <code>not</code> could be an ordinary
+function: it has one operand and always needs its value.</p>
+<p>The rule "evaluate the operands, then apply the function" has a name from
+Week 1: <strong>applicative order</strong>. Python uses it for every call. So a function
+cannot prevent the evaluation of its own arguments. Whenever part of a
+computation must <em>not</em> happen in some case, because it would fail, or take
+very long, or never finish, the decision has to be made by a special form.</p>
+<blockquote class="note--lisp">
+<p><strong>Lisp connection.</strong> <code>if_function</code> is a famous exercise. In SICP
+Exercise 1.6, Alyssa P. Hacker asks why <code>if</code> has to be a special form, and
+her friend Eva Lu Ator defines an ordinary procedure <code>new-if</code> in terms of
+<code>cond</code>:</p>
+<pre class="code" data-language="scheme"><code>(define (new-if predicate then-clause else-clause)
+  (cond (predicate then-clause)
+        (else else-clause)))
+
+(new-if (= 2 3) 0 5)             ; 5
+(new-if (= 1 1) 0 5)             ; 0</code></pre>
+<p>It seems to work, like our first two tests of <code>if_function</code>. Alyssa then
+uses <code>new-if</code> in a program that computes a square root by improving a
+guess again and again:</p>
+<pre class="code" data-language="scheme"><code>(define (sqrt-iter guess x)
+  (new-if (good-enough? guess x)
+          guess
+          (sqrt-iter (improve guess x) x)))</code></pre>
+<p>The exercise asks what happens. The program never finishes. <code>new-if</code> is a
+procedure, so all three of its operands are evaluated before it is
+applied. The third operand calls <code>sqrt-iter</code> again, which again evaluates
+all three operands, and so on without end. With the special form <code>if</code>, the
+third operand is evaluated only while the guess is not yet good enough.
+You will meet this square-root computation next week, written as a loop.</p>
+</blockquote>
+<blockquote class="note--lisp">
+<p><strong>Lisp connection.</strong> Applicative order is a choice. A language could also
+hand the operand <em>expressions</em> to a function unevaluated, and evaluate one
+only when its value is needed. SICP calls that <strong>normal order</strong>. In
+Exercise 1.5, Ben Bitdiddle tests which order his interpreter uses:</p>
+<pre class="code" data-language="scheme"><code>(define (p) (p))
+
+(define (test x y)
+  (if (= x 0)
+      0
+      y))
+
+(test 0 (p))</code></pre>
+<p>The procedure <code>p</code> calls itself and so never returns a value. With
+applicative order, the evaluation of <code>(test 0 (p))</code> begins with the operand
+<code>(p)</code> and never ends. With normal order, <code>(p)</code> is never evaluated, and the
+value is 0. Scheme uses applicative order, as Python does. Our <code>1 / x</code>
+played the part of <code>(p)</code>. In Week 13 you will delay an evaluation on
+purpose, to build sequences that have no end.</p>
+</blockquote>
+<section class="try">
+<h4 id="try-it-now-core-live--function-or-special-form-6-minutes"><span class="try__tag">Try it now</span>function or special form? <span class="try__meta">· Core live · 6 minutes</span></h4>
+<p>With <code>loud</code> and <code>if_function</code> defined as above, predict everything that the
+interpreter displays after each line.</p>
+<pre class="code" data-language="python"><code>if_function(loud(1) &gt; 0, loud(2), loud(3))
+loud(2) <span class="tok-kw">if</span> loud(1) &gt; 0 <span class="tok-kw">else</span> loud(3)
+loud(1) &gt; 0 <span class="tok-kw">and</span> loud(2) &gt; 5 <span class="tok-kw">and</span> loud(3) &gt; 0</code></pre>
+<div class="slot" data-widget="predict" data-ref="w13"></div>
+<details class="solution">
+<summary>Reveal solution</summary>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>if_function(loud(1) &gt; 0, loud(2), loud(3))
+<span class="tok-out">evaluating 1</span>
+<span class="tok-out">evaluating 2</span>
+<span class="tok-out">evaluating 3</span>
+<span class="tok-out">2</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>loud(2) <span class="tok-kw">if</span> loud(1) &gt; 0 <span class="tok-kw">else</span> loud(3)
+<span class="tok-out">evaluating 1</span>
+<span class="tok-out">evaluating 2</span>
+<span class="tok-out">2</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>loud(1) &gt; 0 <span class="tok-kw">and</span> loud(2) &gt; 5 <span class="tok-kw">and</span> loud(3) &gt; 0
+<span class="tok-out">evaluating 1</span>
+<span class="tok-out">evaluating 2</span>
+<span class="tok-out">False</span></code></pre>
+<p>Line 1 is a call expression. All three operands are evaluated, from left to
+right, and then <code>if_function</code> returns its second argument. Line 2 is a
+conditional expression. Its condition is evaluated first, although it is
+written in the middle, and then only the consequent. In line 3, <code>loud(2) &gt; 5</code>
+is false, so the chain of <code>and</code> stops there and <code>loud(3)</code> is never
+evaluated.</p>
+</details>
+</section>
+<h3 id="11-testing-a-function-that-has-cases">11. Testing a function that has cases</h3>
+<p>A function with one formula can be checked with a few values. A function
+with cases needs more thought, because a test tells you something only about
+the clause that it reaches.</p>
+<p><strong>Reach every case.</strong> <code>ticket_price_wrong</code> in section 8 gave the right price
+for an age of 40. If that were the only test, three of its four clauses would
+never have been tried. Each case needs at least one test.</p>
+<p><strong>Test both sides of every boundary.</strong> A <strong>boundary</strong> is a place where the
+result changes: between 5 and 6, between 17 and 18, between 64 and 65. The
+classic mistake, <code>&lt;</code> where <code>&lt;=</code> was meant, changes the result for exactly one
+input, and that input is next to a boundary.</p>
+<pre class="code" data-language="text"><code>age       0 ......... 5 | 6 ........ 17 | 18 ....... 64 | 65 ........
+price           0       |      150      |      300      |     150
+tests     ^           ^   ^           ^   ^           ^   ^         ^
+          0           5   6          17   18         64   65        90</code></pre>
+<p><strong>The <code>assert</code> statement.</strong> A doctest is one way to write a test down. The
+<strong><code>assert</code> statement</strong> is another:</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span><span class="tok-kw">assert</span> ticket_price(5) == 0
+<span class="tok-prompt">&gt;&gt;&gt; </span><span class="tok-kw">assert</span> ticket_price(6) == 150, <span class="tok-str">"visitors from 6 to 17 pay 150"</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span><span class="tok-kw">assert</span> ticket_price(6) == 0
+<span class="tok-out">Traceback (most recent call last):</span>
+<span class="tok-out">  ...</span>
+<span class="tok-out">AssertionError</span></code></pre>
+<p>An <code>assert</code> statement evaluates its expression. If the value is true, nothing
+happens. If it is false, the program stops with an <code>AssertionError</code>. A
+message can be added after a comma, to say what was expected. Many assertions
+fit into one test function:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> test_ticket_price():
+    <span class="tok-kw">assert</span> ticket_price(0) == 0
+    <span class="tok-kw">assert</span> ticket_price(5) == 0
+    <span class="tok-kw">assert</span> ticket_price(6) == 150
+    <span class="tok-kw">assert</span> ticket_price(17) == 150
+    <span class="tok-kw">assert</span> ticket_price(18) == 300
+    <span class="tok-kw">assert</span> ticket_price(64) == 300
+    <span class="tok-kw">assert</span> ticket_price(65) == 150
+    <span class="tok-kw">assert</span> ticket_price(90) == 150</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>test_ticket_price()</code></pre>
+<p>No output means that all eight assertions hold. Doctests are part of the
+documentation, so keep them few and typical. A test function can hold many
+more cases without making the docstring hard to read.</p>
+<p><strong>A checklist for choosing tests.</strong></p>
+<ol>
+<li>One typical value inside each case.</li>
+<li>Both sides of every boundary.</li>
+<li>The special values that the task allows: zero, negative numbers, equal
+arguments, the smallest and the largest allowed value.</li>
+<li>For a predicate: at least one <code>True</code> and one <code>False</code>, and for a compound
+condition one test that depends on each of its parts.</li>
+</ol>
+<p>Item 4 explains the four years in the docstring of <code>is_leap_year</code>. Each one
+is the only example that catches a particular wrong program:</p>
+<div class="table-scroll"><table class="grid">
+<thead><tr><th>A wrong version of the condition</th><th>Caught only by</th></tr></thead>
+<tbody>
+<tr><td><code>year % 400 == 0</code></td><td>2028</td></tr>
+<tr><td><code>year % 100 != 0 or year % 400 == 0</code></td><td>2027</td></tr>
+<tr><td><code>year % 4 == 0</code></td><td>1900</td></tr>
+<tr><td><code>year % 4 == 0 and year % 100 != 0</code></td><td>2000</td></tr>
+</tbody>
+</table></div>
+<p>A good test is one that some plausible wrong program fails.</p>
+<p><strong>Finding the input that exposes a bug.</strong> Testing is not only for code that
+you wrote. When you read code written by a classmate, a library author, or an
+AI system, the question is the same: <em>for which input is this wrong?</em> That is
+the second ability from Week 1, judging whether the result is right. The
+checklist tells you where to look. The practice problems of the kinds <em>debug</em>
+and <em>find-and-fix</em> train exactly this, and so does the next exercise.</p>
+<section class="try">
+<h4 id="try-it-now-core-live--break-it-9-minutes"><span class="try__tag">Try it now</span>break it <span class="try__meta">· Core live · 9 minutes</span></h4>
+<p>Each function has a bug. For each one, give a call that returns a wrong
+value, and say what the right value is. Then repair the function.</p>
+<ol>
+<li><code>shipping_cost(weight)</code> should return 60 for a parcel of at most 1
+kilogram, 100 for a parcel of more than 1 and at most 5 kilograms, and
+200 for a heavier parcel.</li>
+<li><code>largest(a, b, c)</code> should return the largest of three numbers.</li>
+</ol>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> shipping_cost(weight):
+    <span class="tok-kw">if</span> weight &gt; 1:
+        <span class="tok-kw">return</span> 100
+    <span class="tok-kw">elif</span> weight &gt; 5:
+        <span class="tok-kw">return</span> 200
+    <span class="tok-kw">else</span>:
+        <span class="tok-kw">return</span> 60
+
+<span class="tok-kw">def</span> largest(a, b, c):
+    <span class="tok-kw">if</span> a &gt; b <span class="tok-kw">and</span> a &gt; c:
+        <span class="tok-kw">return</span> a
+    <span class="tok-kw">elif</span> b &gt; a <span class="tok-kw">and</span> b &gt; c:
+        <span class="tok-kw">return</span> b
+    <span class="tok-kw">else</span>:
+        <span class="tok-kw">return</span> c</code></pre>
+<div class="slot" data-widget="exercise" data-ref="w14"></div>
+<details class="solution">
+<summary>Reveal solution</summary>
+<p><code>shipping_cost(8)</code> returns <code>100</code> and should return <code>200</code>. This is an error
+of order: <code>weight &gt; 1</code> is true for every parcel that <code>weight &gt; 5</code> is meant to
+catch. The repair is to test the narrower condition, <code>weight &gt; 5</code>, first.</p>
+<p><code>largest(5, 5, 1)</code> returns <code>1</code> and should return <code>5</code>. This is a missing case:
+when the two largest arguments are equal, neither <code>a &gt; b</code> nor <code>b &gt; a</code> is
+true, and the function falls through to <code>c</code>.</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> largest(a, b, c):
+    <span class="tok-kw">if</span> a &gt;= b <span class="tok-kw">and</span> a &gt;= c:
+        <span class="tok-kw">return</span> a
+    <span class="tok-kw">elif</span> b &gt;= c:
+        <span class="tok-kw">return</span> b
+    <span class="tok-kw">else</span>:
+        <span class="tok-kw">return</span> c</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>largest(5, 5, 1)
+<span class="tok-out">5</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>largest(1, 5, 5)
+<span class="tok-out">5</span></code></pre>
+<p>Equal arguments are worth a test in every function that compares its
+arguments with each other.</p>
+</details>
+</section>
+<h3 id="12-mistakes-without-messages">12. Mistakes without messages</h3>
+<p>Last week every mistake produced an error message. This week some of the
+most common ones do not.</p>
+<div class="table-scroll"><table class="grid">
+<thead><tr><th>Mistake</th><th>What happens</th></tr></thead>
+<tbody>
+<tr><td><code>if x = 0:</code></td><td><code>SyntaxError</code>: <code>=</code> binds a name; the comparison is <code>==</code></td></tr>
+<tr><td>a header without its colon</td><td><code>SyntaxError</code></td></tr>
+<tr><td>a suite that is not indented</td><td><code>IndentationError</code></td></tr>
+<tr><td>a case without a <code>return</code></td><td>no message; the call returns <code>None</code>, and a later computation may fail with a <code>TypeError</code></td></tr>
+<tr><td>clauses in the wrong order</td><td>no message; a wrong value for some inputs</td></tr>
+<tr><td><code>&lt;</code> where <code>&lt;=</code> was meant</td><td>no message; a wrong value for one input</td></tr>
+<tr><td><code>day == 6 or 7</code></td><td>no message; the condition is always true</td></tr>
+</tbody>
+</table></div>
+<p>Python finds the first three before the program runs. The last four are
+different. The program runs and returns a wrong value, and nothing tells you
+so. Only a test can find such a mistake. That is why this week's functions
+come with more examples than last week's, and why you should write the
+examples before the body.</p>
+<h2 id="summary">Summary</h2>
+<ul>
+<li>A <strong>comparison</strong> (<code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>, <code>==</code>, <code>!=</code>) is an expression whose
+value is one of the <strong>boolean values</strong> <code>True</code> and <code>False</code>. <code>=</code> binds a
+name; <code>==</code> compares.</li>
+<li>A <strong>predicate</strong> is a function that returns a boolean. Its body returns the
+boolean expression itself.</li>
+<li><code>and</code>, <code>or</code>, and <code>not</code> combine conditions. Comparisons are applied first,
+then <code>not</code>, then <code>and</code>, then <code>or</code>. Use parentheses when you mix them.</li>
+<li><code>and</code> and <code>or</code> evaluate their left operand first and stop as soon as the
+result is known: <strong>short-circuit evaluation</strong>. A <strong>guard</strong> on the left
+protects the expression on the right.</li>
+<li>A <strong>conditional statement</strong> considers its clauses in order and executes
+the suite of the first clause whose condition is true. At most one suite is
+executed.</li>
+<li>A <strong>case analysis</strong> must be exhaustive, and its clauses must be in a
+correct order: the narrowest condition first. An <code>else</code> clause covers every
+remaining case. A path without <code>return</code> returns <code>None</code>.</li>
+<li>A <strong>conditional expression</strong>, <code>a if c else b</code>, chooses between two values.</li>
+<li><code>if</code>, <code>and</code>, <code>or</code>, and the conditional expression are <strong>special forms</strong>
+with evaluation rules of their own. No function can replace them, because
+Python evaluates every operand of a call before it applies the function
+(<strong>applicative order</strong>).</li>
+<li>Test every case and <strong>both sides of every boundary</strong>, with doctests or
+<code>assert</code> statements. The typical mistakes of this week produce no error
+message; only a test finds them.</li>
+</ul>
+<h2 id="self-check-what-would-python-display">Self-check: what would Python display?</h2>
+<p>Predict the display of each numbered item, then open the answers. Each item
+starts in a fresh interpreter.</p>
+<div class="slot" data-widget="predict" data-ref="w15"><p><strong>1.</strong></p>
+<pre class="code" data-language="python"><code>x = 7
+<span class="tok-kw">not</span> x &gt; 3
+x % 2 == 1 <span class="tok-kw">and</span> x &gt; 10 <span class="tok-kw">or</span> x == 7</code></pre>
+<p><strong>2.</strong></p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> check(x):
+    print(<span class="tok-str">"checking"</span>, x)
+    <span class="tok-kw">return</span> x &gt; 0
+
+check(-1) <span class="tok-kw">and</span> check(2)
+check(3) <span class="tok-kw">or</span> check(-4)</code></pre>
+<p><strong>3.</strong></p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> size(n):
+    <span class="tok-kw">if</span> n &gt; 10:
+        <span class="tok-kw">return</span> <span class="tok-str">"big"</span>
+    <span class="tok-kw">elif</span> n &gt; 100:
+        <span class="tok-kw">return</span> <span class="tok-str">"huge"</span>
+    <span class="tok-kw">else</span>:
+        <span class="tok-kw">return</span> <span class="tok-str">"small"</span>
+
+size(500)
+print(size(10))</code></pre>
+<p><strong>4.</strong></p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> report(n):
+    <span class="tok-kw">if</span> n % 2 == 0:
+        print(<span class="tok-str">"even"</span>)
+    <span class="tok-kw">if</span> n % 3 == 0:
+        print(<span class="tok-str">"multiple of three"</span>)
+    <span class="tok-kw">else</span>:
+        print(<span class="tok-str">"not a multiple of three"</span>)
+
+report(6)
+report(4)</code></pre>
+<p><strong>5.</strong></p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> loud(x):
+    print(<span class="tok-str">"evaluating"</span>, x)
+    <span class="tok-kw">return</span> x
+
+<span class="tok-kw">def</span> choose(condition, a, b):
+    <span class="tok-kw">if</span> condition:
+        <span class="tok-kw">return</span> a
+    <span class="tok-kw">else</span>:
+        <span class="tok-kw">return</span> b
+
+choose(<span class="tok-kw">False</span>, loud(1), loud(2))
+loud(1) <span class="tok-kw">if</span> <span class="tok-kw">False</span> <span class="tok-kw">else</span> loud(2)</code></pre>
+<p><strong>6.</strong></p>
+<pre class="code" data-language="python"><code>x = 0
+x == 0 <span class="tok-kw">or</span> 10 / x &gt; 1
+10 / x &gt; 1 <span class="tok-kw">or</span> x == 0</code></pre></div>
+<details class="answers">
+<summary>Reveal answers</summary>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>x = 7
+<span class="tok-prompt">&gt;&gt;&gt; </span><span class="tok-kw">not</span> x &gt; 3
+<span class="tok-out">False</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>x % 2 == 1 <span class="tok-kw">and</span> x &gt; 10 <span class="tok-kw">or</span> x == 7
+<span class="tok-out">True</span></code></pre>
+<p>Item 1: <code>not x &gt; 3</code> means <code>not (x &gt; 3)</code>. In the last line <code>and</code> is applied
+before <code>or</code>, so the expression is <code>(x % 2 == 1 and x &gt; 10) or x == 7</code>. The
+left part is false, because <code>x &gt; 10</code> is false. The right part is true.</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>check(-1) <span class="tok-kw">and</span> check(2)
+<span class="tok-out">checking -1</span>
+<span class="tok-out">False</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>check(3) <span class="tok-kw">or</span> check(-4)
+<span class="tok-out">checking 3</span>
+<span class="tok-out">True</span></code></pre>
+<p>Item 2: in both lines the left operand decides the result, so the right
+operand is never evaluated and prints nothing.</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>size(500)
+<span class="tok-out">'big'</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>print(size(10))
+<span class="tok-out">small</span></code></pre>
+<p>Item 3: the clauses are considered in order, and <code>500 &gt; 10</code> is true, so the
+clause for <code>"huge"</code> can never be chosen. <code>10 &gt; 10</code> is false. The interpreter
+displays a string value in quotation marks; <code>print</code> displays the text alone.</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>report(6)
+<span class="tok-out">even</span>
+<span class="tok-out">multiple of three</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>report(4)
+<span class="tok-out">even</span>
+<span class="tok-out">not a multiple of three</span></code></pre>
+<p>Item 4: the body contains two conditional statements, and both are executed.
+The <code>else</code> clause belongs to the second one only.</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>choose(<span class="tok-kw">False</span>, loud(1), loud(2))
+<span class="tok-out">evaluating 1</span>
+<span class="tok-out">evaluating 2</span>
+<span class="tok-out">2</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>loud(1) <span class="tok-kw">if</span> <span class="tok-kw">False</span> <span class="tok-kw">else</span> loud(2)
+<span class="tok-out">evaluating 2</span>
+<span class="tok-out">2</span></code></pre>
+<p>Item 5: <code>choose</code> is a function, so both <code>loud(1)</code> and <code>loud(2)</code> are evaluated
+before it is applied. The conditional expression evaluates only its
+alternative.</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>x = 0
+<span class="tok-prompt">&gt;&gt;&gt; </span>x == 0 <span class="tok-kw">or</span> 10 / x &gt; 1
+<span class="tok-out">True</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>10 / x &gt; 1 <span class="tok-kw">or</span> x == 0
+<span class="tok-out">Traceback (most recent call last):</span>
+<span class="tok-out">  ...</span>
+<span class="tok-out">ZeroDivisionError: division by zero</span></code></pre>
+<p>Item 6: in the first expression the left operand decides the result, and the
+division is skipped. In the second the division comes first.</p>
+</details>
+<h2 id="looking-ahead">Looking ahead</h2>
+<p>A conditional statement makes one choice and moves on. Next week's programs
+repeat: a <code>while</code> statement executes its suite again and again, for as long
+as a condition is true. The conditions that you learned to write this week
+are what start and stop such a loop.</p>
+<p>Exam 1 takes place next week. It covers Weeks 1 and 2: expressions, names,
+functions, and everything in these notes.</p>
+</article>
+<nav class="pager" aria-label="More"><a href="../week01/index.html">← Week 1 lecture</a>
+<a href="practice/index.html">Week 2 practice problems</a>
+<a href="../week03/index.html">Week 3 lecture →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week02/index.html","widgets":{"w1":{"key":"fig1","setup":"","expand":false,"presets":[{"label":"not 1 == 2","run":{"setup":"","expression":"not 1 == 2","expand":false,"steps":[{"text":"not 1 == 2","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"This is the expression to evaluate."},{"text":"not False","was":[4,10],"now":[4,9],"note":"`1 == 2` is `False`.","out":0,"marks":[[1,"False"]],"skip":[]},{"text":"True","was":[0,9],"now":[0,4],"note":"`not False` is `True`.","out":0,"marks":[[0,"True"]],"skip":[]},{"text":"True","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"The value of the expression is `True`.","end":true}],"nodes":[{"id":0,"parent":null,"label":"not 1 == 2","value":null,"quiet":false},{"id":1,"parent":0,"label":"1 == 2","value":null,"quiet":false},{"id":2,"parent":1,"label":"1","value":null,"quiet":true},{"id":3,"parent":1,"label":"2","value":null,"quiet":true}],"stdout":"","error":null,"truncated":false,"max_steps":150}},{"label":"True or False and False","run":{"setup":"","expression":"True or False and False","expand":false,"steps":[{"text":"True or (False and False)","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"This is the expression to evaluate."},{"text":"True","was":[0,25],"now":[0,4],"note":"The left operand of `or` is a true value, so it is the value of the whole expression. The rest is not evaluated.","out":0,"marks":[[0,"True"]],"skip":[2,3,4]},{"text":"True","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"The value of the expression is `True`.","end":true}],"nodes":[{"id":0,"parent":null,"label":"True or (False and False)","value":null,"quiet":false},{"id":1,"parent":0,"label":"True","value":null,"quiet":true},{"id":2,"parent":0,"label":"False and False","value":null,"quiet":false},{"id":3,"parent":2,"label":"False","value":null,"quiet":true},{"id":4,"parent":2,"label":"False","value":null,"quiet":true}],"stdout":"","error":null,"truncated":false,"max_steps":150}},{"label":"(True or False) and False","run":{"setup":"","expression":"(True or False) and False","expand":false,"steps":[{"text":"(True or False) and False","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"This is the expression to evaluate."},{"text":"True and False","was":[0,15],"now":[0,4],"note":"The left operand of `or` is a true value, so it is the value of the whole expression. The rest is not evaluated.","out":0,"marks":[[1,"True"]],"skip":[3]},{"text":"False","was":[0,14],"now":[0,5],"note":"The left operand of `and` is a true value, so the value of the expression is the value of the rest.","out":0,"marks":[[0,"False"]],"skip":[]},{"text":"False","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"The value of the expression is `False`.","end":true}],"nodes":[{"id":0,"parent":null,"label":"(True or False) and False","value":null,"quiet":false},{"id":1,"parent":0,"label":"True or False","value":null,"quiet":false},{"id":2,"parent":1,"label":"True","value":null,"quiet":true},{"id":3,"parent":1,"label":"False","value":null,"quiet":true},{"id":4,"parent":0,"label":"False","value":null,"quiet":true}],"stdout":"","error":null,"truncated":false,"max_steps":150}}],"start":0},"w2":{"key":"fig2","setup":"def is_leap_year(year):\n    return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0\n","expand":true,"presets":[{"label":"is_leap_year(2028)","run":{"setup":"def is_leap_year(year):\n    return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0\n","expression":"is_leap_year(2028)","expand":true,"steps":[{"text":"is_leap_year(2028)","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"This is the expression to evaluate."},{"text":"2028 % 4 == 0 and 2028 % 100 != 0 or 2028 % 400 == 0","was":[0,18],"now":[0,52],"note":"Apply `is_leap_year` to `2028`: replace the call by the body of `is_leap_year`, with `2028` in place of `year`.","out":0,"marks":[],"skip":[]},{"text":"0 == 0 and 2028 % 100 != 0 or 2028 % 400 == 0","was":[0,8],"now":[0,1],"note":"`2028 % 4` is `0`.","out":0,"marks":[],"skip":[]},{"text":"True and 2028 % 100 != 0 or 2028 % 400 == 0","was":[0,6],"now":[0,4],"note":"`0 == 0` is `True`.","out":0,"marks":[],"skip":[]},{"text":"2028 % 100 != 0 or 2028 % 400 == 0","was":[0,24],"now":[0,15],"note":"The left operand of `and` is a true value, so the value of the expression is the value of the rest.","out":0,"marks":[],"skip":[]},{"text":"28 != 0 or 2028 % 400 == 0","was":[0,10],"now":[0,2],"note":"`2028 % 100` is `28`.","out":0,"marks":[],"skip":[]},{"text":"True or 2028 % 400 == 0","was":[0,7],"now":[0,4],"note":"`28 != 0` is `True`.","out":0,"marks":[],"skip":[]},{"text":"True","was":[0,23],"now":[0,4],"note":"The left operand of `or` is a true value, so it is the value of the whole expression. The rest is not evaluated.","out":0,"marks":[],"skip":[]},{"text":"True","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"The value of the expression is `True`.","end":true}],"nodes":[],"stdout":"","error":null,"truncated":false,"max_steps":150}},{"label":"is_leap_year(2027)","run":{"setup":"def is_leap_year(year):\n    return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0\n","expression":"is_leap_year(2027)","expand":true,"steps":[{"text":"is_leap_year(2027)","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"This is the expression to evaluate."},{"text":"2027 % 4 == 0 and 2027 % 100 != 0 or 2027 % 400 == 0","was":[0,18],"now":[0,52],"note":"Apply `is_leap_year` to `2027`: replace the call by the body of `is_leap_year`, with `2027` in place of `year`.","out":0,"marks":[],"skip":[]},{"text":"3 == 0 and 2027 % 100 != 0 or 2027 % 400 == 0","was":[0,8],"now":[0,1],"note":"`2027 % 4` is `3`.","out":0,"marks":[],"skip":[]},{"text":"False and 2027 % 100 != 0 or 2027 % 400 == 0","was":[0,6],"now":[0,5],"note":"`3 == 0` is `False`.","out":0,"marks":[],"skip":[]},{"text":"False or 2027 % 400 == 0","was":[0,25],"now":[0,5],"note":"The left operand of `and` is a false value, so it is the value of the whole expression. The rest is not evaluated.","out":0,"marks":[],"skip":[]},{"text":"2027 % 400 == 0","was":[0,24],"now":[0,15],"note":"The left operand of `or` is a false value, so the value of the expression is the value of the rest.","out":0,"marks":[],"skip":[]},{"text":"27 == 0","was":[0,10],"now":[0,2],"note":"`2027 % 400` is `27`.","out":0,"marks":[],"skip":[]},{"text":"False","was":[0,7],"now":[0,5],"note":"`27 == 0` is `False`.","out":0,"marks":[],"skip":[]},{"text":"False","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"The value of the expression is `False`.","end":true}],"nodes":[],"stdout":"","error":null,"truncated":false,"max_steps":150}},{"label":"is_leap_year(1900)","run":{"setup":"def is_leap_year(year):\n    return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0\n","expression":"is_leap_year(1900)","expand":true,"steps":[{"text":"is_leap_year(1900)","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"This is the expression to evaluate."},{"text":"1900 % 4 == 0 and 1900 % 100 != 0 or 1900 % 400 == 0","was":[0,18],"now":[0,52],"note":"Apply `is_leap_year` to `1900`: replace the call by the body of `is_leap_year`, with `1900` in place of `year`.","out":0,"marks":[],"skip":[]},{"text":"0 == 0 and 1900 % 100 != 0 or 1900 % 400 == 0","was":[0,8],"now":[0,1],"note":"`1900 % 4` is `0`.","out":0,"marks":[],"skip":[]},{"text":"True and 1900 % 100 != 0 or 1900 % 400 == 0","was":[0,6],"now":[0,4],"note":"`0 == 0` is `True`.","out":0,"marks":[],"skip":[]},{"text":"1900 % 100 != 0 or 1900 % 400 == 0","was":[0,24],"now":[0,15],"note":"The left operand of `and` is a true value, so the value of the expression is the value of the rest.","out":0,"marks":[],"skip":[]},{"text":"0 != 0 or 1900 % 400 == 0","was":[0,10],"now":[0,1],"note":"`1900 % 100` is `0`.","out":0,"marks":[],"skip":[]},{"text":"False or 1900 % 400 == 0","was":[0,6],"now":[0,5],"note":"`0 != 0` is `False`.","out":0,"marks":[],"skip":[]},{"text":"1900 % 400 == 0","was":[0,24],"now":[0,15],"note":"The left operand of `or` is a false value, so the value of the expression is the value of the rest.","out":0,"marks":[],"skip":[]},{"text":"300 == 0","was":[0,10],"now":[0,3],"note":"`1900 % 400` is `300`.","out":0,"marks":[],"skip":[]},{"text":"False","was":[0,8],"now":[0,5],"note":"`300 == 0` is `False`.","out":0,"marks":[],"skip":[]},{"text":"False","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"The value of the expression is `False`.","end":true}],"nodes":[],"stdout":"","error":null,"truncated":false,"max_steps":150}},{"label":"is_leap_year(2000)","run":{"setup":"def is_leap_year(year):\n    return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0\n","expression":"is_leap_year(2000)","expand":true,"steps":[{"text":"is_leap_year(2000)","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"This is the expression to evaluate."},{"text":"2000 % 4 == 0 and 2000 % 100 != 0 or 2000 % 400 == 0","was":[0,18],"now":[0,52],"note":"Apply `is_leap_year` to `2000`: replace the call by the body of `is_leap_year`, with `2000` in place of `year`.","out":0,"marks":[],"skip":[]},{"text":"0 == 0 and 2000 % 100 != 0 or 2000 % 400 == 0","was":[0,8],"now":[0,1],"note":"`2000 % 4` is `0`.","out":0,"marks":[],"skip":[]},{"text":"True and 2000 % 100 != 0 or 2000 % 400 == 0","was":[0,6],"now":[0,4],"note":"`0 == 0` is `True`.","out":0,"marks":[],"skip":[]},{"text":"2000 % 100 != 0 or 2000 % 400 == 0","was":[0,24],"now":[0,15],"note":"The left operand of `and` is a true value, so the value of the expression is the value of the rest.","out":0,"marks":[],"skip":[]},{"text":"0 != 0 or 2000 % 400 == 0","was":[0,10],"now":[0,1],"note":"`2000 % 100` is `0`.","out":0,"marks":[],"skip":[]},{"text":"False or 2000 % 400 == 0","was":[0,6],"now":[0,5],"note":"`0 != 0` is `False`.","out":0,"marks":[],"skip":[]},{"text":"2000 % 400 == 0","was":[0,24],"now":[0,15],"note":"The left operand of `or` is a false value, so the value of the expression is the value of the rest.","out":0,"marks":[],"skip":[]},{"text":"0 == 0","was":[0,10],"now":[0,1],"note":"`2000 % 400` is `0`.","out":0,"marks":[],"skip":[]},{"text":"True","was":[0,6],"now":[0,4],"note":"`0 == 0` is `True`.","out":0,"marks":[],"skip":[]},{"text":"True","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"The value of the expression is `True`.","end":true}],"nodes":[],"stdout":"","error":null,"truncated":false,"max_steps":150}}],"start":0},"w3":{"key":"try1-1","hint":"The checks are the examples of the solution.","starter":"# Define is_two_digit, is_outside and same_sign here.\n","context":20,"session":">>> is_two_digit(10)\nTrue\n>>> is_two_digit(100)\nFalse\n>>> is_outside(11, 1, 10)\nTrue\n>>> same_sign(-2, -7)\nTrue\n>>> same_sign(0, 3)\nFalse\n","examples":[{"source":"is_two_digit(10)","want":"True"},{"source":"is_two_digit(100)","want":"False"},{"source":"is_outside(11, 1, 10)","want":"True"},{"source":"same_sign(-2, -7)","want":"True"},{"source":"same_sign(0, 3)","want":"False"}],"example":"is_two_digit(10)"},"w4":{"key":"fig3","setup":"def loud(value):\n    print(\"evaluating\", value)\n    return value\n","expand":false,"presets":[{"label":"loud(False) and loud(True)","run":{"setup":"def loud(value):\n    print(\"evaluating\", value)\n    return value\n","expression":"loud(False) and loud(True)","expand":false,"steps":[{"text":"loud(False) and loud(True)","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"This is the expression to evaluate."},{"text":"False and loud(True)","was":[0,11],"now":[0,5],"note":"Apply `loud` to `False`. The value is `False`.","out":17,"marks":[[1,"False"]],"skip":[]},{"text":"False","was":[0,20],"now":[0,5],"note":"The left operand of `and` is a false value, so it is the value of the whole expression. The rest is not evaluated.","out":17,"marks":[[0,"False"]],"skip":[4,5,6]},{"text":"False","was":null,"now":null,"out":17,"marks":[],"skip":[],"note":"The value of the expression is `False`.","end":true}],"nodes":[{"id":0,"parent":null,"label":"loud(False) and loud(True)","value":null,"quiet":false},{"id":1,"parent":0,"label":"loud(False)","value":null,"quiet":false},{"id":2,"parent":1,"label":"loud","value":null,"quiet":true},{"id":3,"parent":1,"label":"False","value":null,"quiet":true},{"id":4,"parent":0,"label":"loud(True)","value":null,"quiet":false},{"id":5,"parent":4,"label":"loud","value":null,"quiet":true},{"id":6,"parent":4,"label":"True","value":null,"quiet":true}],"stdout":"evaluating False\n","error":null,"truncated":false,"max_steps":150}},{"label":"loud(False) or loud(True)","run":{"setup":"def loud(value):\n    print(\"evaluating\", value)\n    return value\n","expression":"loud(False) or loud(True)","expand":false,"steps":[{"text":"loud(False) or loud(True)","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"This is the expression to evaluate."},{"text":"False or loud(True)","was":[0,11],"now":[0,5],"note":"Apply `loud` to `False`. The value is `False`.","out":17,"marks":[[1,"False"]],"skip":[]},{"text":"loud(True)","was":[0,19],"now":[0,10],"note":"The left operand of `or` is a false value, so the value of the expression is the value of the rest.","out":17,"marks":[],"skip":[]},{"text":"True","was":[0,10],"now":[0,4],"note":"Apply `loud` to `True`. The value is `True`.","out":33,"marks":[[4,"True"],[0,"True"]],"skip":[]},{"text":"True","was":null,"now":null,"out":33,"marks":[],"skip":[],"note":"The value of the expression is `True`.","end":true}],"nodes":[{"id":0,"parent":null,"label":"loud(False) or loud(True)","value":null,"quiet":false},{"id":1,"parent":0,"label":"loud(False)","value":null,"quiet":false},{"id":2,"parent":1,"label":"loud","value":null,"quiet":true},{"id":3,"parent":1,"label":"False","value":null,"quiet":true},{"id":4,"parent":0,"label":"loud(True)","value":null,"quiet":false},{"id":5,"parent":4,"label":"loud","value":null,"quiet":true},{"id":6,"parent":4,"label":"True","value":null,"quiet":true}],"stdout":"evaluating False\nevaluating True\n","error":null,"truncated":false,"max_steps":150}},{"label":"loud(True) and loud(False)","run":{"setup":"def loud(value):\n    print(\"evaluating\", value)\n    return value\n","expression":"loud(True) and loud(False)","expand":false,"steps":[{"text":"loud(True) and loud(False)","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"This is the expression to evaluate."},{"text":"True and loud(False)","was":[0,10],"now":[0,4],"note":"Apply `loud` to `True`. The value is `True`.","out":16,"marks":[[1,"True"]],"skip":[]},{"text":"loud(False)","was":[0,20],"now":[0,11],"note":"The left operand of `and` is a true value, so the value of the expression is the value of the rest.","out":16,"marks":[],"skip":[]},{"text":"False","was":[0,11],"now":[0,5],"note":"Apply `loud` to `False`. The value is `False`.","out":33,"marks":[[4,"False"],[0,"False"]],"skip":[]},{"text":"False","was":null,"now":null,"out":33,"marks":[],"skip":[],"note":"The value of the expression is `False`.","end":true}],"nodes":[{"id":0,"parent":null,"label":"loud(True) and loud(False)","value":null,"quiet":false},{"id":1,"parent":0,"label":"loud(True)","value":null,"quiet":false},{"id":2,"parent":1,"label":"loud","value":null,"quiet":true},{"id":3,"parent":1,"label":"True","value":null,"quiet":true},{"id":4,"parent":0,"label":"loud(False)","value":null,"quiet":false},{"id":5,"parent":4,"label":"loud","value":null,"quiet":true},{"id":6,"parent":4,"label":"False","value":null,"quiet":true}],"stdout":"evaluating True\nevaluating False\n","error":null,"truncated":false,"max_steps":150}},{"label":"loud(True) or loud(False)","run":{"setup":"def loud(value):\n    print(\"evaluating\", value)\n    return value\n","expression":"loud(True) or loud(False)","expand":false,"steps":[{"text":"loud(True) or loud(False)","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"This is the expression to evaluate."},{"text":"True or loud(False)","was":[0,10],"now":[0,4],"note":"Apply `loud` to `True`. The value is `True`.","out":16,"marks":[[1,"True"]],"skip":[]},{"text":"True","was":[0,19],"now":[0,4],"note":"The left operand of `or` is a true value, so it is the value of the whole expression. The rest is not evaluated.","out":16,"marks":[[0,"True"]],"skip":[4,5,6]},{"text":"True","was":null,"now":null,"out":16,"marks":[],"skip":[],"note":"The value of the expression is `True`.","end":true}],"nodes":[{"id":0,"parent":null,"label":"loud(True) or loud(False)","value":null,"quiet":false},{"id":1,"parent":0,"label":"loud(True)","value":null,"quiet":false},{"id":2,"parent":1,"label":"loud","value":null,"quiet":true},{"id":3,"parent":1,"label":"True","value":null,"quiet":true},{"id":4,"parent":0,"label":"loud(False)","value":null,"quiet":false},{"id":5,"parent":4,"label":"loud","value":null,"quiet":true},{"id":6,"parent":4,"label":"False","value":null,"quiet":true}],"stdout":"evaluating True\n","error":null,"truncated":false,"max_steps":150}}],"start":0},"w5":{"key":"fig4","setup":"x = 0\n","expand":false,"presets":[{"label":"x != 0 and 1 / x > 2","run":{"setup":"x = 0\n","expression":"x != 0 and 1 / x > 2","expand":false,"steps":[{"text":"x != 0 and 1 / x > 2","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"This is the expression to evaluate."},{"text":"0 != 0 and 1 / x > 2","was":[0,1],"now":[0,1],"note":"The name `x` is bound to `0`.","out":0,"marks":[[2,"0"]],"skip":[]},{"text":"False and 1 / x > 2","was":[0,6],"now":[0,5],"note":"`0 != 0` is `False`.","out":0,"marks":[[1,"False"]],"skip":[]},{"text":"False","was":[0,19],"now":[0,5],"note":"The left operand of `and` is a false value, so it is the value of the whole expression. The rest is not evaluated.","out":0,"marks":[[0,"False"]],"skip":[4,5,8,6,7]},{"text":"False","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"The value of the expression is `False`.","end":true}],"nodes":[{"id":0,"parent":null,"label":"x != 0 and 1 / x > 2","value":null,"quiet":false},{"id":1,"parent":0,"label":"x != 0","value":null,"quiet":false},{"id":2,"parent":1,"label":"x","value":null,"quiet":false},{"id":3,"parent":1,"label":"0","value":null,"quiet":true},{"id":4,"parent":0,"label":"1 / x > 2","value":null,"quiet":false},{"id":5,"parent":4,"label":"1 / x","value":null,"quiet":false},{"id":6,"parent":5,"label":"1","value":null,"quiet":true},{"id":7,"parent":5,"label":"x","value":null,"quiet":false},{"id":8,"parent":4,"label":"2","value":null,"quiet":true}],"stdout":"","error":null,"truncated":false,"max_steps":150}},{"label":"1 / x > 2 and x != 0","run":{"setup":"x = 0\n","expression":"1 / x > 2 and x != 0","expand":false,"steps":[{"text":"1 / x > 2 and x != 0","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"This is the expression to evaluate."},{"text":"1 / 0 > 2 and x != 0","was":[4,5],"now":[4,5],"note":"The name `x` is bound to `0`.","out":0,"marks":[[4,"0"]],"skip":[]},{"text":"1 / 0 > 2 and x != 0","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"The evaluation stopped with an error.","end":true}],"nodes":[{"id":0,"parent":null,"label":"1 / x > 2 and x != 0","value":null,"quiet":false},{"id":1,"parent":0,"label":"1 / x > 2","value":null,"quiet":false},{"id":2,"parent":1,"label":"1 / x","value":null,"quiet":false},{"id":3,"parent":2,"label":"1","value":null,"quiet":true},{"id":4,"parent":2,"label":"x","value":null,"quiet":false},{"id":5,"parent":1,"label":"2","value":null,"quiet":true},{"id":6,"parent":0,"label":"x != 0","value":null,"quiet":false},{"id":7,"parent":6,"label":"x","value":null,"quiet":false},{"id":8,"parent":6,"label":"0","value":null,"quiet":true}],"stdout":"","error":"ZeroDivisionError: division by zero\n","truncated":false,"max_steps":150}}],"start":0},"w6":{"key":"try2-1","hint":"Write down what Python displays, then check.","items":[{"label":"","code":">>> loud(3 > 2) or loud(1 > 2)","display":"evaluating True\nTrue","error":null,"note":""},{"label":"","code":">>> loud(1 > 2) and loud(3 > 2)","display":"evaluating False\nFalse","error":null,"note":""},{"label":"","code":">>> not loud(False) and loud(True)","display":"evaluating False\nevaluating True\nTrue","error":null,"note":""}]},"w7":{"key":"try2-2","hint":"The checks are the examples of the solution.","starter":"# Define divides_safely here.\n","context":40,"session":">>> divides_safely(3, 12)\nTrue\n>>> divides_safely(0, 12)\nFalse\n","examples":[{"source":"divides_safely(3, 12)","want":"True"},{"source":"divides_safely(0, 12)","want":"False"}],"example":"divides_safely(3, 12)"},"w8":{"view":"frames","key":"fig5","presets":[{"label":"print(absolute_value(-3))","trace":{"source":"def absolute_value(x):\n    if x > 0:\n        return x\n    elif x == 0:\n        return 0\n    else:\n        return -x\n\nprint(absolute_value(-3))\n","steps":[{"e":"line","line":1,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[]}]},{"e":"line","line":9,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["absolute_value","function absolute_value(x)","function"]]}]},{"e":"call","line":1,"fid":1,"out":0,"label":"absolute_value(-3)","frames":[{"id":0,"title":"Global frame","vars":[["absolute_value","function absolute_value(x)","function"]]},{"id":1,"title":"absolute_value(-3)","vars":[["x","-3","value"]]}]},{"e":"line","line":2,"fid":1,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["absolute_value","function absolute_value(x)","function"]]},{"id":1,"title":"absolute_value(-3)","vars":[["x","-3","value"]]}]},{"e":"line","line":4,"fid":1,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["absolute_value","function absolute_value(x)","function"]]},{"id":1,"title":"absolute_value(-3)","vars":[["x","-3","value"]]}]},{"e":"line","line":7,"fid":1,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["absolute_value","function absolute_value(x)","function"]]},{"id":1,"title":"absolute_value(-3)","vars":[["x","-3","value"]]}]},{"e":"return","line":7,"fid":1,"out":0,"ret":"3","frames":[{"id":0,"title":"Global frame","vars":[["absolute_value","function absolute_value(x)","function"]]},{"id":1,"title":"absolute_value(-3)","vars":[["x","-3","value"]]}]},{"e":"end","line":null,"fid":null,"out":2,"frames":[{"id":0,"title":"Global frame","vars":[["absolute_value","function absolute_value(x)","function"]]}]}],"stdout":"3\n","error":null,"truncated":false,"loops":[],"calls":[{"id":0,"parent":null,"label":"absolute_value(-3)","start":2,"end":6,"ret":"3","raised":false}],"max_steps":1500}},{"label":"print(absolute_value(0))","trace":{"source":"def absolute_value(x):\n    if x > 0:\n        return x\n    elif x == 0:\n        return 0\n    else:\n        return -x\n\nprint(absolute_value(0))\n","steps":[{"e":"line","line":1,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[]}]},{"e":"line","line":9,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["absolute_value","function absolute_value(x)","function"]]}]},{"e":"call","line":1,"fid":1,"out":0,"label":"absolute_value(0)","frames":[{"id":0,"title":"Global frame","vars":[["absolute_value","function absolute_value(x)","function"]]},{"id":1,"title":"absolute_value(0)","vars":[["x","0","value"]]}]},{"e":"line","line":2,"fid":1,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["absolute_value","function absolute_value(x)","function"]]},{"id":1,"title":"absolute_value(0)","vars":[["x","0","value"]]}]},{"e":"line","line":4,"fid":1,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["absolute_value","function absolute_value(x)","function"]]},{"id":1,"title":"absolute_value(0)","vars":[["x","0","value"]]}]},{"e":"line","line":5,"fid":1,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["absolute_value","function absolute_value(x)","function"]]},{"id":1,"title":"absolute_value(0)","vars":[["x","0","value"]]}]},{"e":"return","line":5,"fid":1,"out":0,"ret":"0","frames":[{"id":0,"title":"Global frame","vars":[["absolute_value","function absolute_value(x)","function"]]},{"id":1,"title":"absolute_value(0)","vars":[["x","0","value"]]}]},{"e":"end","line":null,"fid":null,"out":2,"frames":[{"id":0,"title":"Global frame","vars":[["absolute_value","function absolute_value(x)","function"]]}]}],"stdout":"0\n","error":null,"truncated":false,"loops":[],"calls":[{"id":0,"parent":null,"label":"absolute_value(0)","start":2,"end":6,"ret":"0","raised":false}],"max_steps":1500}},{"label":"print(absolute_value(2.5))","trace":{"source":"def absolute_value(x):\n    if x > 0:\n        return x\n    elif x == 0:\n        return 0\n    else:\n        return -x\n\nprint(absolute_value(2.5))\n","steps":[{"e":"line","line":1,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[]}]},{"e":"line","line":9,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["absolute_value","function absolute_value(x)","function"]]}]},{"e":"call","line":1,"fid":1,"out":0,"label":"absolute_value(2.5)","frames":[{"id":0,"title":"Global frame","vars":[["absolute_value","function absolute_value(x)","function"]]},{"id":1,"title":"absolute_value(2.5)","vars":[["x","2.5","value"]]}]},{"e":"line","line":2,"fid":1,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["absolute_value","function absolute_value(x)","function"]]},{"id":1,"title":"absolute_value(2.5)","vars":[["x","2.5","value"]]}]},{"e":"line","line":3,"fid":1,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["absolute_value","function absolute_value(x)","function"]]},{"id":1,"title":"absolute_value(2.5)","vars":[["x","2.5","value"]]}]},{"e":"return","line":3,"fid":1,"out":0,"ret":"2.5","frames":[{"id":0,"title":"Global frame","vars":[["absolute_value","function absolute_value(x)","function"]]},{"id":1,"title":"absolute_value(2.5)","vars":[["x","2.5","value"]]}]},{"e":"end","line":null,"fid":null,"out":4,"frames":[{"id":0,"title":"Global frame","vars":[["absolute_value","function absolute_value(x)","function"]]}]}],"stdout":"2.5\n","error":null,"truncated":false,"loops":[],"calls":[{"id":0,"parent":null,"label":"absolute_value(2.5)","start":2,"end":5,"ret":"2.5","raised":false}],"max_steps":1500}}],"start":0},"w9":{"key":"try3-1","hint":"The checks are the examples of the solution.","starter":"# Define water_state here.\n","context":61,"session":"Return the state of water at a temperature in degrees Celsius.\n\n>>> water_state(-5)\n'ice'\n>>> water_state(0)\n'ice'\n>>> water_state(20)\n'liquid'\n>>> water_state(100)\n'steam'\n>>> water_state(250)\n'steam'\n","examples":[{"source":"water_state(-5)","want":"'ice'"},{"source":"water_state(0)","want":"'ice'"},{"source":"water_state(20)","want":"'liquid'"},{"source":"water_state(100)","want":"'steam'"},{"source":"water_state(250)","want":"'steam'"}],"example":"water_state(-5)"},"w10":{"key":"try4-1","hint":"These checks pass with the code as it is given. Keep them passing while you improve it.","starter":"def is_valid_month(m):\n    if m >= 1:\n        if m \u003c= 12:\n            return True\n        else:\n            return False\n    else:\n        return False\n\ndef is_weekend(day):\n    if day == 6 or day == 7:\n        return True\n    return False\n","context":67,"session":">>> is_valid_month(12)\nTrue\n>>> is_valid_month(13)\nFalse\n>>> is_weekend(5)\nFalse\n>>> is_weekend(7)\nTrue\n","examples":[{"source":"is_valid_month(12)","want":"True"},{"source":"is_valid_month(13)","want":"False"},{"source":"is_weekend(5)","want":"False"},{"source":"is_weekend(7)","want":"True"}],"example":"is_valid_month(12)"},"w11":{"key":"fig6","setup":"def if_function(condition, true_result, false_result):\n    if condition:\n        return true_result\n    else:\n        return false_result\n\ndef reciprocal_with_function(x):\n    return if_function(x != 0, 1 / x, 0)\n","expand":true,"presets":[{"label":"reciprocal_with_function(4)","run":{"setup":"def if_function(condition, true_result, false_result):\n    if condition:\n        return true_result\n    else:\n        return false_result\n\ndef reciprocal_with_function(x):\n    return if_function(x != 0, 1 / x, 0)\n","expression":"reciprocal_with_function(4)","expand":true,"steps":[{"text":"reciprocal_with_function(4)","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"This is the expression to evaluate."},{"text":"if_function(4 != 0, 1 / 4, 0)","was":[0,27],"now":[0,29],"note":"Apply `reciprocal_with_function` to `4`: replace the call by the body of `reciprocal_with_function`, with `4` in place of `x`.","out":0,"marks":[],"skip":[]},{"text":"if_function(True, 1 / 4, 0)","was":[12,18],"now":[12,16],"note":"`4 != 0` is `True`.","out":0,"marks":[],"skip":[]},{"text":"if_function(True, 0.25, 0)","was":[18,23],"now":[18,22],"note":"`1 / 4` is `0.25`.","out":0,"marks":[],"skip":[]},{"text":"0.25","was":[0,26],"now":[0,4],"note":"Apply `if_function` to `True`, `0.25` and `0`. The value is `0.25`.","out":0,"marks":[],"skip":[]},{"text":"0.25","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"The value of the expression is `0.25`.","end":true}],"nodes":[],"stdout":"","error":null,"truncated":false,"max_steps":150}},{"label":"reciprocal_with_function(0)","run":{"setup":"def if_function(condition, true_result, false_result):\n    if condition:\n        return true_result\n    else:\n        return false_result\n\ndef reciprocal_with_function(x):\n    return if_function(x != 0, 1 / x, 0)\n","expression":"reciprocal_with_function(0)","expand":true,"steps":[{"text":"reciprocal_with_function(0)","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"This is the expression to evaluate."},{"text":"if_function(0 != 0, 1 / 0, 0)","was":[0,27],"now":[0,29],"note":"Apply `reciprocal_with_function` to `0`: replace the call by the body of `reciprocal_with_function`, with `0` in place of `x`.","out":0,"marks":[],"skip":[]},{"text":"if_function(False, 1 / 0, 0)","was":[12,18],"now":[12,17],"note":"`0 != 0` is `False`.","out":0,"marks":[],"skip":[]},{"text":"if_function(False, 1 / 0, 0)","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"The evaluation stopped with an error.","end":true}],"nodes":[],"stdout":"","error":"ZeroDivisionError: division by zero\n","truncated":false,"max_steps":150}}],"start":0},"w12":{"key":"fig7","setup":"def loud(value):\n    print(\"evaluating\", value)\n    return value\n\ndef if_function(condition, true_result, false_result):\n    if condition:\n        return true_result\n    else:\n        return false_result\n","expand":false,"presets":[{"label":"if_function(True, loud(1), loud(2))","run":{"setup":"def loud(value):\n    print(\"evaluating\", value)\n    return value\n\ndef if_function(condition, true_result, false_result):\n    if condition:\n        return true_result\n    else:\n        return false_result\n","expression":"if_function(True, loud(1), loud(2))","expand":false,"steps":[{"text":"if_function(True, loud(1), loud(2))","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"This is the expression to evaluate."},{"text":"if_function(True, 1, loud(2))","was":[18,25],"now":[18,19],"note":"Apply `loud` to `1`. The value is `1`.","out":13,"marks":[[3,"1"]],"skip":[]},{"text":"if_function(True, 1, 2)","was":[21,28],"now":[21,22],"note":"Apply `loud` to `2`. The value is `2`.","out":26,"marks":[[6,"2"]],"skip":[]},{"text":"1","was":[0,23],"now":[0,1],"note":"Apply `if_function` to `True`, `1` and `2`. The value is `1`.","out":26,"marks":[[0,"1"]],"skip":[]},{"text":"1","was":null,"now":null,"out":26,"marks":[],"skip":[],"note":"The value of the expression is `1`.","end":true}],"nodes":[{"id":0,"parent":null,"label":"if_function(True, loud(1), loud(2))","value":null,"quiet":false},{"id":1,"parent":0,"label":"if_function","value":null,"quiet":true},{"id":2,"parent":0,"label":"True","value":null,"quiet":true},{"id":3,"parent":0,"label":"loud(1)","value":null,"quiet":false},{"id":4,"parent":3,"label":"loud","value":null,"quiet":true},{"id":5,"parent":3,"label":"1","value":null,"quiet":true},{"id":6,"parent":0,"label":"loud(2)","value":null,"quiet":false},{"id":7,"parent":6,"label":"loud","value":null,"quiet":true},{"id":8,"parent":6,"label":"2","value":null,"quiet":true}],"stdout":"evaluating 1\nevaluating 2\n","error":null,"truncated":false,"max_steps":150}},{"label":"loud(1) if True else loud(2)","run":{"setup":"def loud(value):\n    print(\"evaluating\", value)\n    return value\n\ndef if_function(condition, true_result, false_result):\n    if condition:\n        return true_result\n    else:\n        return false_result\n","expression":"loud(1) if True else loud(2)","expand":false,"steps":[{"text":"loud(1) if True else loud(2)","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"This is the expression to evaluate."},{"text":"loud(1)","was":[0,28],"now":[0,7],"note":"The condition is a true value, so the value of the conditional expression is the value of `loud(1)`. `loud(2)` is not evaluated.","out":0,"marks":[],"skip":[5,6,7]},{"text":"1","was":[0,7],"now":[0,1],"note":"Apply `loud` to `1`. The value is `1`.","out":13,"marks":[[1,"1"],[0,"1"]],"skip":[]},{"text":"1","was":null,"now":null,"out":13,"marks":[],"skip":[],"note":"The value of the expression is `1`.","end":true}],"nodes":[{"id":0,"parent":null,"label":"loud(1) if True else loud(2)","value":null,"quiet":false},{"id":1,"parent":0,"label":"loud(1)","value":null,"quiet":false},{"id":2,"parent":1,"label":"loud","value":null,"quiet":true},{"id":3,"parent":1,"label":"1","value":null,"quiet":true},{"id":4,"parent":0,"label":"True","value":null,"quiet":true},{"id":5,"parent":0,"label":"loud(2)","value":null,"quiet":false},{"id":6,"parent":5,"label":"loud","value":null,"quiet":true},{"id":7,"parent":5,"label":"2","value":null,"quiet":true}],"stdout":"evaluating 1\n","error":null,"truncated":false,"max_steps":150}},{"label":"loud(1) if False else loud(2)","run":{"setup":"def loud(value):\n    print(\"evaluating\", value)\n    return value\n\ndef if_function(condition, true_result, false_result):\n    if condition:\n        return true_result\n    else:\n        return false_result\n","expression":"loud(1) if False else loud(2)","expand":false,"steps":[{"text":"loud(1) if False else loud(2)","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"This is the expression to evaluate."},{"text":"loud(2)","was":[0,29],"now":[0,7],"note":"The condition is a false value, so the value of the conditional expression is the value of `loud(2)`. `loud(1)` is not evaluated.","out":0,"marks":[],"skip":[1,2,3]},{"text":"2","was":[0,7],"now":[0,1],"note":"Apply `loud` to `2`. The value is `2`.","out":13,"marks":[[5,"2"],[0,"2"]],"skip":[]},{"text":"2","was":null,"now":null,"out":13,"marks":[],"skip":[],"note":"The value of the expression is `2`.","end":true}],"nodes":[{"id":0,"parent":null,"label":"loud(1) if False else loud(2)","value":null,"quiet":false},{"id":1,"parent":0,"label":"loud(1)","value":null,"quiet":false},{"id":2,"parent":1,"label":"loud","value":null,"quiet":true},{"id":3,"parent":1,"label":"1","value":null,"quiet":true},{"id":4,"parent":0,"label":"False","value":null,"quiet":true},{"id":5,"parent":0,"label":"loud(2)","value":null,"quiet":false},{"id":6,"parent":5,"label":"loud","value":null,"quiet":true},{"id":7,"parent":5,"label":"2","value":null,"quiet":true}],"stdout":"evaluating 2\n","error":null,"truncated":false,"max_steps":150}}],"start":0},"w13":{"key":"try5-1","hint":"Write down what Python displays, then check.","items":[{"label":"","code":">>> if_function(loud(1) > 0, loud(2), loud(3))","display":"evaluating 1\nevaluating 2\nevaluating 3\n2","error":null,"note":""},{"label":"","code":">>> loud(2) if loud(1) > 0 else loud(3)","display":"evaluating 1\nevaluating 2\n2","error":null,"note":""},{"label":"","code":">>> loud(1) > 0 and loud(2) > 5 and loud(3) > 0","display":"evaluating 1\nevaluating 2\nFalse","error":null,"note":""}]},"w14":{"key":"try6-1","hint":"The checks are the examples of the solution.","starter":"def shipping_cost(weight):\n    if weight > 1:\n        return 100\n    elif weight > 5:\n        return 200\n    else:\n        return 60\n\ndef largest(a, b, c):\n    if a > b and a > c:\n        return a\n    elif b > a and b > c:\n        return b\n    else:\n        return c\n","context":91,"session":">>> largest(5, 5, 1)\n5\n>>> largest(1, 5, 5)\n5\n","examples":[{"source":"largest(5, 5, 1)","want":"5"},{"source":"largest(1, 5, 5)","want":"5"}],"example":"largest(5, 5, 1)"},"w15":{"key":"self-check","hint":"Predict the display of each item, then check.","items":[{"label":"Item 1","code":"x = 7\nnot x > 3\nx % 2 == 1 and x > 10 or x == 7","display":"False\nTrue","error":null,"note":"\u003ccode>not x &gt; 3\u003c/code> means \u003ccode>not (x &gt; 3)\u003c/code>. In the last line \u003ccode>and\u003c/code> is applied before \u003ccode>or\u003c/code>, so the expression is \u003ccode>(x % 2 == 1 and x &gt; 10) or x == 7\u003c/code>. The left part is false, because \u003ccode>x &gt; 10\u003c/code> is false. The right part is true."},{"label":"Item 2","code":"def check(x):\n    print(\"checking\", x)\n    return x > 0\n\ncheck(-1) and check(2)\ncheck(3) or check(-4)","display":"checking -1\nFalse\nchecking 3\nTrue","error":null,"note":"In both lines the left operand decides the result, so the right operand is never evaluated and prints nothing."},{"label":"Item 3","code":"def size(n):\n    if n > 10:\n        return \"big\"\n    elif n > 100:\n        return \"huge\"\n    else:\n        return \"small\"\n\nsize(500)\nprint(size(10))","display":"'big'\nsmall","error":null,"note":"The clauses are considered in order, and \u003ccode>500 &gt; 10\u003c/code> is true, so the clause for \u003ccode>\"huge\"\u003c/code> can never be chosen. \u003ccode>10 &gt; 10\u003c/code> is false. The interpreter displays a string value in quotation marks; \u003ccode>print\u003c/code> displays the text alone."},{"label":"Item 4","code":"def report(n):\n    if n % 2 == 0:\n        print(\"even\")\n    if n % 3 == 0:\n        print(\"multiple of three\")\n    else:\n        print(\"not a multiple of three\")\n\nreport(6)\nreport(4)","display":"even\nmultiple of three\neven\nnot a multiple of three","error":null,"note":"The body contains two conditional statements, and both are executed. The \u003ccode>else\u003c/code> clause belongs to the second one only."},{"label":"Item 5","code":"def loud(x):\n    print(\"evaluating\", x)\n    return x\n\ndef choose(condition, a, b):\n    if condition:\n        return a\n    else:\n        return b\n\nchoose(False, loud(1), loud(2))\nloud(1) if False else loud(2)","display":"evaluating 1\nevaluating 2\n2\nevaluating 2\n2","error":null,"note":"\u003ccode>choose\u003c/code> is a function, so both \u003ccode>loud(1)\u003c/code> and \u003ccode>loud(2)\u003c/code> are evaluated before it is applied. The conditional expression evaluates only its alternative."},{"label":"Item 6","code":"x = 0\nx == 0 or 10 / x > 1\n10 / x > 1 or x == 0","display":"True\nTraceback (most recent call last):\n  ...\nZeroDivisionError: division by zero","error":"ZeroDivisionError","note":"In the first expression the left operand decides the result, and the division is skipped. In the second the division comes first."}]}},"runtime":{"base":"../assets/pyodide/"},"chunks":["3 \u003c 5\n","3 > 5\n","2 + 2 == 4\n","2 + 2 != 4\n","x = 5\n","x == 5\n","x == 6\n","x\n","def is_odd(n):\n    return n % 2 == 1\n","is_odd(7)\n","is_odd(10)\n","def divides(d, n):\n    \"\"\"Return whether d divides n without a remainder. d is not zero.\n\n    >>> divides(3, 12)\n    True\n    >>> divides(5, 12)\n    False\n    \"\"\"\n    return n % d == 0\n","def is_digit(n):\n    return 0 \u003c= n and n \u003c= 9\n","is_digit(7)\n","is_digit(10)\n","not is_digit(10)\n","not 1 == 2\n","True or False and False\n","(True or False) and False\n","def is_leap_year(year):\n    \"\"\"Return whether year is a leap year in the Gregorian calendar.\n\n    >>> is_leap_year(2028)\n    True\n    >>> is_leap_year(2027)\n    False\n    >>> is_leap_year(1900)\n    False\n    >>> is_leap_year(2000)\n    True\n    \"\"\"\n    return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0\n","def is_two_digit(n):\n    return 10 \u003c= n \u003c= 99\n\ndef is_outside(x, low, high):\n    return x \u003c low or x > high\n\ndef same_sign(a, b):\n    return (a > 0 and b > 0) or (a \u003c 0 and b \u003c 0)\n","is_two_digit(10)\n","is_two_digit(100)\n","is_outside(11, 1, 10)\n","same_sign(-2, -7)\n","same_sign(0, 3)\n","x = 0\n","x != 0 and 1 / x > 2\n","def loud(value):\n    print(\"evaluating\", value)\n    return value\n","loud(False) and loud(True)\n","loud(False) or loud(True)\n","x = 0.25\n","x != 0 and 1 / x > 2\n","x = 0\n","x != 0 and 1 / x > 2\n","1 / x > 2 and x != 0\n","loud(3 > 2) or loud(1 > 2)\nloud(1 > 2) and loud(3 > 2)\nnot loud(False) and loud(True)\n","loud(3 > 2) or loud(1 > 2)\n","loud(1 > 2) and loud(3 > 2)\n","not loud(False) and loud(True)\n","def divides_safely(d, n):\n    return d != 0 and n % d == 0\n","divides_safely(3, 12)\n","divides_safely(0, 12)\n","def absolute_value(x):\n    \"\"\"Return the absolute value of x.\"\"\"\n    if x > 0:\n        return x\n    elif x == 0:\n        return 0\n    else:\n        return -x\n","absolute_value(-3)\n","absolute_value(0)\n","absolute_value(2.5)\n","def absolute_value(x):\n    if x \u003c 0:\n        return -x\n    else:\n        return x\n","def absolute_value(x):\n    if x \u003c 0:\n        return -x\n    return x\n","def absolute_value(x):\n    return -x if x \u003c 0 else x\n","def parity(n):\n    return \"even\" if n % 2 == 0 else \"odd\"\n","parity(10)\n","print(parity(7))\n","parity(10) == \"even\"\n","\"even\" == \"Even\"\n","def ticket_price(age):\n    \"\"\"Return the price of a museum ticket for a visitor of the given age.\n\n    >>> ticket_price(5)\n    0\n    >>> ticket_price(6)\n    150\n    >>> ticket_price(40)\n    300\n    >>> ticket_price(65)\n    150\n    \"\"\"\n    if age \u003c 6:\n        return 0\n    elif age \u003c 18:\n        return 150\n    elif age \u003c 65:\n        return 300\n    else:\n        return 150\n","def ticket_price_wrong(age):\n    if age \u003c 65:\n        return 300\n    elif age \u003c 18:\n        return 150\n    elif age \u003c 6:\n        return 0\n    else:\n        return 150\n","ticket_price_wrong(40)\n","ticket_price_wrong(3)\n","def ticket_price_incomplete(age):\n    if age \u003c 6:\n        return 0\n    elif age \u003c 18:\n        return 150\n    elif age \u003c 65:\n        return 300\n","print(ticket_price_incomplete(70))\n","def water_state(celsius):\n    \"\"\"Return the state of water at a temperature in degrees Celsius.\n\n    >>> water_state(-5)\n    'ice'\n    >>> water_state(0)\n    'ice'\n    >>> water_state(20)\n    'liquid'\n    >>> water_state(100)\n    'steam'\n    >>> water_state(250)\n    'steam'\n    \"\"\"\n    if celsius \u003c= 0:\n        return \"ice\"\n    elif celsius \u003c 100:\n        return \"liquid\"\n    else:\n        return \"steam\"\n","def is_child(age):\n    if age \u003c 18:\n        return True\n    else:\n        return False\n","def is_leap_year(year):\n    if year % 400 == 0:\n        return True\n    elif year % 100 == 0:\n        return False\n    else:\n        return year % 4 == 0\n","is_leap_year(1900)\n","is_leap_year(2000)\n","def is_valid_month(m):\n    if m >= 1:\n        if m \u003c= 12:\n            return True\n        else:\n            return False\n    else:\n        return False\n\ndef is_weekend(day):\n    if day == 6 or day == 7:\n        return True\n    return False\n","def is_valid_month(m):\n    return 1 \u003c= m \u003c= 12\n\ndef is_weekend(day):\n    return day == 6 or day == 7\n","is_valid_month(12)\n","is_valid_month(13)\n","is_weekend(5)\n","is_weekend(7)\n","def if_function(condition, true_result, false_result):\n    \"\"\"Return true_result if condition is true, and false_result otherwise.\"\"\"\n    if condition:\n        return true_result\n    else:\n        return false_result\n","if_function(3 > 2, 10, 20)\n","if_function(3 \u003c 2, 10, 20)\n","def reciprocal(x):\n    if x != 0:\n        return 1 / x\n    else:\n        return 0\n\ndef reciprocal_with_function(x):\n    return if_function(x != 0, 1 / x, 0)\n","reciprocal(0)\n","reciprocal_with_function(4)\n","reciprocal_with_function(0)\n","if_function(True, loud(1), loud(2))\n","loud(1) if True else loud(2)\n","if_function(loud(1) > 0, loud(2), loud(3))\nloud(2) if loud(1) > 0 else loud(3)\nloud(1) > 0 and loud(2) > 5 and loud(3) > 0\n","if_function(loud(1) > 0, loud(2), loud(3))\n","loud(2) if loud(1) > 0 else loud(3)\n","loud(1) > 0 and loud(2) > 5 and loud(3) > 0\n","assert ticket_price(5) == 0\n","assert ticket_price(6) == 150, \"visitors from 6 to 17 pay 150\"\n","assert ticket_price(6) == 0\n","def test_ticket_price():\n    assert ticket_price(0) == 0\n    assert ticket_price(5) == 0\n    assert ticket_price(6) == 150\n    assert ticket_price(17) == 150\n    assert ticket_price(18) == 300\n    assert ticket_price(64) == 300\n    assert ticket_price(65) == 150\n    assert ticket_price(90) == 150\n","test_ticket_price()\n","def shipping_cost(weight):\n    if weight > 1:\n        return 100\n    elif weight > 5:\n        return 200\n    else:\n        return 60\n\ndef largest(a, b, c):\n    if a > b and a > c:\n        return a\n    elif b > a and b > c:\n        return b\n    else:\n        return c\n","def largest(a, b, c):\n    if a >= b and a >= c:\n        return a\n    elif b >= c:\n        return b\n    else:\n        return c\n","largest(5, 5, 1)\n","largest(1, 5, 5)\n","x = 7\nnot x > 3\nx % 2 == 1 and x > 10 or x == 7\n","def check(x):\n    print(\"checking\", x)\n    return x > 0\n\ncheck(-1) and check(2)\ncheck(3) or check(-4)\n","def size(n):\n    if n > 10:\n        return \"big\"\n    elif n > 100:\n        return \"huge\"\n    else:\n        return \"small\"\n\nsize(500)\nprint(size(10))\n","def report(n):\n    if n % 2 == 0:\n        print(\"even\")\n    if n % 3 == 0:\n        print(\"multiple of three\")\n    else:\n        print(\"not a multiple of three\")\n\nreport(6)\nreport(4)\n","def loud(x):\n    print(\"evaluating\", x)\n    return x\n\ndef choose(condition, a, b):\n    if condition:\n        return a\n    else:\n        return b\n\nchoose(False, loud(1), loud(2))\nloud(1) if False else loud(2)\n","x = 7\n","not x > 3\n","x % 2 == 1 and x > 10 or x == 7\n","check(-1) and check(2)\n","check(3) or check(-4)\n","size(500)\n","print(size(10))\n","report(6)\n","report(4)\n","choose(False, loud(1), loud(2))\n","loud(1) if False else loud(2)\n","x = 0\n","x == 0 or 10 / x > 1\n","10 / x > 1 or x == 0\n"]}</script>
+<script src="../assets/python.js?v=de119d71b4"></script>
+<script src="../assets/site.js?v=de119d71b4"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 1, problem 12: Fewest Coins</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=de119d71b4">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 1 lecture</a>
+<a href="index.html">Week 1 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 1 · Practice · Problem 12 of 16</p>
+<h1>Fewest Coins</h1>
+<ul class="facts"><li>Intermediate</li><li>3 points</li><li>about 20 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Coins come in four values: 50, 10, 5, and 1. Write a function
+<code>fewest_coins(amount)</code> that returns the smallest number of coins whose values
+add up to <code>amount</code>.</p>
+<p>For these four values the smallest number is reached by taking the largest
+coin as many times as possible, then the next largest, and so on. For
+example, 68 = 50 + 10 + 5 + 1 + 1 + 1 needs 6 coins.</p>
+<p><code>amount</code> is a non-negative integer.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p11.html">← Problem 11</a>
+<a href="index.html">All Week 1 problems</a>
+<a href="p13.html">Problem 13 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week01/practice/p12.html","widgets":{"w1":{"id":"01-fewest-coins","points":3,"constraints":[],"entry":["fewest_coins"],"provided":[],"starter":"def fewest_coins(amount):\n    \"\"\"Return the smallest number of coins of values 50, 10, 5, 1 that make amount.\n\n    >>> fewest_coins(68)\n    6\n    >>> fewest_coins(50)\n    1\n    >>> fewest_coins(9)\n    5\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"","tests":{"basic":[["fewest_coins(68)","6"],["fewest_coins(50)","1"],["fewest_coins(9)","5"]],"general":[["fewest_coins(37)","6"],["fewest_coins(65)","3"],["fewest_coins(99)","10"],["fewest_coins(2027)","45"]],"edge":[["fewest_coins(0)","0"],["fewest_coins(1)","1"],["fewest_coins(4)","4"],["fewest_coins(5)","1"],["fewest_coins(10)","1"],["fewest_coins(49)","9"],["fewest_coins(100)","2"]],"advanced":[["fewest_coins(123456)","2471"],["fewest_coins(10 ** 12 + 99)","20000000010"],["isinstance(fewest_coins(68), int)","True"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"fewest_coins(68)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=de119d71b4"></script>
+<script src="../../assets/site.js?v=de119d71b4"></script>
+</body>
+</html>

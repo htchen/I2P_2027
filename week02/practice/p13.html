@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 2, problem 13: Compare Fractions</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=de119d71b4">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 2 lecture</a>
+<a href="index.html">Week 2 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 2 · Practice · Problem 13 of 16</p>
+<h1>Compare Fractions</h1>
+<ul class="facts"><li>Intermediate</li><li>3 points</li><li>about 20 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Write a function <code>compare_fractions(a, b, c, d)</code> that compares the fraction
+a/b with the fraction c/d. It returns</p>
+<ul>
+<li><code>-1</code> if a/b is smaller than c/d,</li>
+<li><code>0</code> if the two fractions are equal,</li>
+<li><code>1</code> if a/b is larger than c/d.</li>
+</ul>
+<p>All four arguments are integers, and the denominators <code>b</code> and <code>d</code> are
+positive. The result must be exact even when the arguments have thirty
+digits, so compare with integer arithmetic only.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not use the <code>/</code> operator.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p12.html">← Problem 12</a>
+<a href="index.html">All Week 2 problems</a>
+<a href="p14.html">Problem 14 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week02/practice/p13.html","widgets":{"w1":{"id":"02-compare-fractions","points":3,"constraints":["banned-op:Div"],"entry":["compare_fractions"],"provided":[],"starter":"def compare_fractions(a, b, c, d):\n    \"\"\"Return -1, 0, or 1 as a/b is smaller than, equal to, or larger than c/d.\n\n    >>> compare_fractions(1, 2, 3, 4)\n    -1\n    >>> compare_fractions(2, 4, 1, 2)\n    0\n    >>> compare_fractions(3, 4, 2, 3)\n    1\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"","tests":{"basic":[["compare_fractions(1, 2, 3, 4)","-1"],["compare_fractions(2, 4, 1, 2)","0"],["compare_fractions(3, 4, 2, 3)","1"],["compare_fractions(3, 4, 1, 2)","1"],["compare_fractions(1, 2, 2, 4)","0"]],"general":[["compare_fractions(2, 3, 3, 5)","1"],["compare_fractions(5, 7, 3, 4)","-1"],["compare_fractions(7, 3, 9, 4)","1"],["compare_fractions(10, 4, 5, 2)","0"],["compare_fractions(22, 7, 355, 113)","1"],["compare_fractions(3, 8, 5, 12)","-1"]],"edge":[["compare_fractions(0, 5, 0, 9)","0"],["compare_fractions(0, 1, 1, 100)","-1"],["compare_fractions(-1, 2, 1, 3)","-1"],["compare_fractions(-1, 2, -1, 3)","-1"],["compare_fractions(-1, 3, -1, 2)","1"],["compare_fractions(-3, 6, -1, 2)","0"],["compare_fractions(4, 1, 4, 1)","0"],["compare_fractions(5, 1, 9, 2)","1"],["result_and_output(compare_fractions, 1, 2, 3, 4)","(-1, '')"]],"advanced":[["compare_fractions(10 ** 30 + 1, 10 ** 30, 10 ** 30 + 2, 10 ** 30)","-1"],["compare_fractions(10 ** 20 + 1, 10 ** 20, 10 ** 20 + 2, 10 ** 20 + 1)","1"],["compare_fractions(1, 3 * 10 ** 25, 1, 3 * 10 ** 25 + 1)","1"],["compare_fractions(3 * 10 ** 40, 10 ** 40, 3, 1)","0"],["compare_fractions(-(10 ** 30) - 1, 10 ** 30, -(10 ** 30) - 2, 10 ** 30)","1"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"compare_fractions(1, 2, 3, 4)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=de119d71b4"></script>
+<script src="../../assets/site.js?v=de119d71b4"></script>
+</body>
+</html>

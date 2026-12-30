@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 2, problem 1: Even Predicate</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=de119d71b4">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 2 lecture</a>
+<a href="index.html">Week 2 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 2 · Practice · Problem 1 of 16</p>
+<h1>Even Predicate</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 5 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Write a predicate <code>is_even(n)</code> that returns <code>True</code> if the integer <code>n</code> is
+even and <code>False</code> if it is odd.</p>
+<p><code>n</code> may be positive, zero, or negative. The result must be a boolean value,
+not a number.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not use <code>if</code> statements or conditional expressions.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="index.html">All Week 2 problems</a>
+<a href="p02.html">Problem 2 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week02/practice/p01.html","widgets":{"w1":{"id":"02-even-predicate","points":2,"constraints":["no-if"],"entry":["is_even"],"provided":[],"starter":"def is_even(n):\n    \"\"\"Return whether the integer n is even.\n\n    >>> is_even(4)\n    True\n    >>> is_even(7)\n    False\n    >>> is_even(0)\n    True\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"","tests":{"basic":[["is_even(4)","True"],["is_even(7)","False"],["is_even(10)","True"],["is_even(1)","False"]],"general":[["is_even(2)","True"],["is_even(13)","False"],["is_even(100)","True"],["is_even(999)","False"],["is_even(2026)","True"]],"edge":[["is_even(0)","True"],["is_even(-2)","True"],["is_even(-7)","False"],["is_even(-1)","False"],["result_and_output(is_even, 4)","(True, '')"]],"advanced":[["is_even(10 ** 30)","True"],["is_even(10 ** 30 + 1)","False"],["is_even(-(10 ** 30) - 1)","False"],["is_even(3) or is_even(4)","True"],["is_even(3) and is_even(4)","False"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"is_even(4)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=de119d71b4"></script>
+<script src="../../assets/site.js?v=de119d71b4"></script>
+</body>
+</html>

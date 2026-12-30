@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 3, problem 7: Reverse a Number</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=de119d71b4">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 3 lecture</a>
+<a href="index.html">Week 3 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 3 · Practice · Problem 7 of 16</p>
+<h1>Reverse a Number</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 12 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Write a function <code>reverse_number(n)</code> that returns the number whose decimal
+digits are the digits of <code>n</code> in reverse order.</p>
+<p><code>n</code> is a non-negative integer with any number of digits. The result is an
+ordinary number, so zeros that would come first disappear: reversing 1200
+gives 21.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not use <code>str</code>.</li><li>Do not use recursion; no function may call itself.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p06.html">← Problem 6</a>
+<a href="index.html">All Week 3 problems</a>
+<a href="p08.html">Problem 8 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week03/practice/p07.html","widgets":{"w1":{"id":"03-reverse-a-number","points":2,"constraints":["banned:str","no-recursion"],"entry":["reverse_number"],"provided":[],"starter":"def reverse_number(n):\n    \"\"\"Return the number formed by the digits of n in reverse order.\n\n    >>> reverse_number(2027)\n    7202\n    >>> reverse_number(1200)\n    21\n    >>> reverse_number(7)\n    7\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _reversed(n):\n    return int(str(n)[::-1])\n","tests":{"basic":[["reverse_number(2027)","7202"],["reverse_number(123)","321"],["reverse_number(45)","54"]],"general":[["reverse_number(123456789)","987654321"],["reverse_number(907)","709"],["reverse_number(5005)","5005"],["reverse_number(8421)","1248"]],"edge":[["reverse_number(0)","0"],["reverse_number(7)","7"],["reverse_number(10)","1"],["reverse_number(1200)","21"],["reverse_number(1000000)","1"],["reverse_number(101)","101"],["result_and_output(reverse_number, 2027)","(7202, '')"]],"advanced":[["reverse_number(reverse_number(123456789))","123456789"],["reverse_number(reverse_number(1200))","12"],["reverse_number(10 ** 30 + 2)","2000000000000000000000000000001"],["reverse_number(1234567890123456789012345678901234567890)","987654321098765432109876543210987654321"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"reverse_number(2027)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=de119d71b4"></script>
+<script src="../../assets/site.js?v=de119d71b4"></script>
+</body>
+</html>

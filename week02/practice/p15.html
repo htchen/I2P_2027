@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 2, problem 15: Next Day</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=de119d71b4">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 2 lecture</a>
+<a href="index.html">Week 2 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 2 · Practice · Problem 15 of 16</p>
+<h1>Next Day</h1>
+<ul class="facts"><li>Challenging</li><li>3 points</li><li>about 30 minutes</li></ul>
+</header>
+<div class="statement">
+<p>A calendar date is written as one integer <code>yyyymmdd</code>: 14 March 2027 is
+20270314. Write a function <code>next_day(date)</code> that returns the date of the
+following day, in the same form.</p>
+<p><code>date</code> is a valid date of the Gregorian calendar. April, June, September,
+and November have 30 days. February has 28 days, or 29 in a leap year. Every
+other month has 31 days. A year is a leap year if it is divisible by 4,
+except that a year divisible by 100 is a leap year only if it is also
+divisible by 400.</p>
+<p>The year is 1 or more and may have more than four digits: 123450101 is
+1 January of the year 12345.</p>
+<p>Plan before you write. Small helper functions and predicates, each with one
+job, keep the case analysis readable.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not use <code>str</code>.</li><li>Do not use <code>datetime</code>.</li><li>Do not use <code>calendar</code>.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p14.html">← Problem 14</a>
+<a href="index.html">All Week 2 problems</a>
+<a href="p16.html">Problem 16 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week02/practice/p15.html","widgets":{"w1":{"id":"02-next-day","points":3,"constraints":["banned:str","banned:datetime","banned:calendar"],"entry":["next_day"],"provided":[],"starter":"# Define your helper functions here.\n\n\ndef next_day(date):\n    \"\"\"Return the day after date; both are integers of the form yyyymmdd.\n\n    >>> next_day(20270314)\n    20270315\n    >>> next_day(20270131)\n    20270201\n    >>> next_day(20271231)\n    20280101\n    >>> next_day(20280228)\n    20280229\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"import datetime\n\ndef _after(date, days):\n    \"\"\"Apply next_day the given number of times.\"\"\"\n    for _ in range(days):\n        date = next_day(date)\n    return date\n\ndef _encode(day):\n    return day.year * 10000 + day.month * 100 + day.day\n\ndef _agrees_with_datetime(year, month, day, count):\n    \"\"\"Compare next_day with the standard library on count consecutive days.\"\"\"\n    current = datetime.date(year, month, day)\n    for _ in range(count):\n        following = current + datetime.timedelta(days=1)\n        if next_day(_encode(current)) != _encode(following):\n            return False\n        current = following\n    return True\n","tests":{"basic":[["next_day(20270314)","20270315"],["next_day(20270131)","20270201"],["next_day(20271231)","20280101"]],"general":[["next_day(20270101)","20270102"],["next_day(20270430)","20270501"],["next_day(20270630)","20270701"],["next_day(20270731)","20270801"],["next_day(20270831)","20270901"],["next_day(20270930)","20271001"],["next_day(20271130)","20271201"],["next_day(20271109)","20271110"]],"edge":[["next_day(20270228)","20270301"],["next_day(20280228)","20280229"],["next_day(20280229)","20280301"],["next_day(19000228)","19000301"],["next_day(20000228)","20000229"],["next_day(21000228)","21000301"],["next_day(24000228)","24000229"],["next_day(20270429)","20270430"],["next_day(20270130)","20270131"],["next_day(20271130)","20271201"]],"advanced":[["next_day(10101)","10102"],["next_day(11231)","20101"],["next_day(99991231)","100000101"],["next_day(123451231)","123460101"],["_after(20270101, 365)","20280101"],["_after(20280101, 366)","20290101"],["_after(20000101, 146097)","24000101"],["_agrees_with_datetime(1896, 1, 1, 3000)","True"],["_agrees_with_datetime(1999, 6, 1, 1500)","True"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"next_day(20270314)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=de119d71b4"></script>
+<script src="../../assets/site.js?v=de119d71b4"></script>
+</body>
+</html>

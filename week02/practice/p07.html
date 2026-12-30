@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 2, problem 7: Triangle Type</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=de119d71b4">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 2 lecture</a>
+<a href="index.html">Week 2 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 2 · Practice · Problem 7 of 16</p>
+<h1>Triangle Type</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 12 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Three positive integers <code>a</code>, <code>b</code>, and <code>c</code> are the lengths of three sticks.
+Write a function <code>triangle_type(a, b, c)</code> that returns one of four strings:</p>
+<ul>
+<li><code>"not a triangle"</code> if the sticks cannot be the sides of a triangle. That
+is the case when one length is greater than or equal to the sum of the
+other two.</li>
+<li><code>"equilateral"</code> if they form a triangle with three equal sides.</li>
+<li><code>"isosceles"</code> if they form a triangle with exactly two equal sides.</li>
+<li><code>"scalene"</code> if they form a triangle with three different sides.</li>
+</ul>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p06.html">← Problem 6</a>
+<a href="index.html">All Week 2 problems</a>
+<a href="p08.html">Problem 8 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week02/practice/p07.html","widgets":{"w1":{"id":"02-triangle-type","points":2,"constraints":[],"entry":["triangle_type"],"provided":[],"starter":"def triangle_type(a, b, c):\n    \"\"\"Return the type of the triangle with side lengths a, b, and c.\n\n    >>> triangle_type(3, 3, 3)\n    'equilateral'\n    >>> triangle_type(5, 5, 8)\n    'isosceles'\n    >>> triangle_type(3, 4, 5)\n    'scalene'\n    >>> triangle_type(1, 1, 5)\n    'not a triangle'\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"","tests":{"basic":[["triangle_type(3, 3, 3)","'equilateral'"],["triangle_type(5, 5, 8)","'isosceles'"],["triangle_type(3, 4, 5)","'scalene'"],["triangle_type(1, 2, 8)","'not a triangle'"]],"general":[["triangle_type(5, 8, 5)","'isosceles'"],["triangle_type(8, 5, 5)","'isosceles'"],["triangle_type(7, 10, 5)","'scalene'"],["triangle_type(2, 3, 4)","'scalene'"],["triangle_type(10, 1, 1)","'not a triangle'"],["triangle_type(1, 10, 1)","'not a triangle'"],["triangle_type(6, 6, 6)","'equilateral'"]],"edge":[["triangle_type(1, 2, 3)","'not a triangle'"],["triangle_type(3, 1, 2)","'not a triangle'"],["triangle_type(2, 3, 1)","'not a triangle'"],["triangle_type(1, 1, 2)","'not a triangle'"],["triangle_type(1, 1, 5)","'not a triangle'"],["triangle_type(5, 1, 1)","'not a triangle'"],["triangle_type(1, 1, 1)","'equilateral'"],["triangle_type(2, 2, 3)","'isosceles'"],["triangle_type(2, 3, 3)","'isosceles'"],["triangle_type(2, 3, 2)","'isosceles'"],["triangle_type(2, 3, 4)","'scalene'"]],"advanced":[["triangle_type(10 ** 18, 10 ** 18, 10 ** 18)","'equilateral'"],["triangle_type(10 ** 18, 10 ** 18, 2 * 10 ** 18)","'not a triangle'"],["triangle_type(10 ** 18, 10 ** 18, 2 * 10 ** 18 - 1)","'isosceles'"],["triangle_type(10 ** 9, 10 ** 9 + 1, 10 ** 9 + 2)","'scalene'"],["triangle_type(10 ** 9, 1, 10 ** 9)","'isosceles'"],["result_and_output(triangle_type, 3, 4, 5)","('scalene', '')"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"triangle_type(3, 3, 3)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=de119d71b4"></script>
+<script src="../../assets/site.js?v=de119d71b4"></script>
+</body>
+</html>

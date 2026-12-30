@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 2, problem 14: Taxi Fare</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=de119d71b4">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 2 lecture</a>
+<a href="index.html">Week 2 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 2 · Practice · Problem 14 of 16</p>
+<h1>Taxi Fare</h1>
+<ul class="facts"><li>Intermediate</li><li>3 points</li><li>about 20 minutes</li></ul>
+</header>
+<div class="statement">
+<p>A taxi fare depends on the length of the trip in metres and on the time of
+day.</p>
+<ul>
+<li>The first 1000 metres, or any part of them, cost 70.</li>
+<li>The rest of the trip is charged in units of 250 metres, at 5 for each
+unit. A unit that has been started is charged in full: a trip of 1001
+metres and a trip of 1250 metres both cost 75, and a trip of 1251 metres
+costs 80.</li>
+<li>At night, 20 is added to the fare.</li>
+</ul>
+<p>Write a function <code>taxi_fare(distance, at_night)</code> that returns the fare, an
+integer. <code>distance</code> is a positive integer, and <code>at_night</code> is <code>True</code> or
+<code>False</code>.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not use the <code>/</code> operator.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p13.html">← Problem 13</a>
+<a href="index.html">All Week 2 problems</a>
+<a href="p15.html">Problem 15 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week02/practice/p14.html","widgets":{"w1":{"id":"02-taxi-fare","points":3,"constraints":["banned-op:Div"],"entry":["taxi_fare"],"provided":[],"starter":"def taxi_fare(distance, at_night):\n    \"\"\"Return the fare for a trip of the given length in metres.\n\n    >>> taxi_fare(800, False)\n    70\n    >>> taxi_fare(1250, False)\n    75\n    >>> taxi_fare(3000, False)\n    110\n    >>> taxi_fare(3000, True)\n    130\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"","tests":{"basic":[["taxi_fare(800, False)","70"],["taxi_fare(1250, False)","75"],["taxi_fare(3000, False)","110"],["taxi_fare(3000, True)","130"]],"general":[["taxi_fare(500, True)","90"],["taxi_fare(2000, False)","90"],["taxi_fare(2100, False)","95"],["taxi_fare(1750, False)","85"],["taxi_fare(5600, True)","185"],["taxi_fare(1100, True)","95"]],"edge":[["taxi_fare(1, False)","70"],["taxi_fare(1000, False)","70"],["taxi_fare(1001, False)","75"],["taxi_fare(1249, False)","75"],["taxi_fare(1251, False)","80"],["taxi_fare(1500, False)","80"],["taxi_fare(1501, False)","85"],["taxi_fare(1000, True)","90"],["taxi_fare(1001, True)","95"],["taxi_fare(1, True)","90"]],"advanced":[["taxi_fare(10 ** 9, False)","20000050"],["taxi_fare(10 ** 9 + 1, True)","20000075"],["taxi_fare(10 ** 30 + 1000, False)","20000000000000000000000000070"],["taxi_fare(10 ** 30 + 1001, False)","20000000000000000000000000075"],["result_and_output(taxi_fare, 3000, True)","(130, '')"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"taxi_fare(800, False)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=de119d71b4"></script>
+<script src="../../assets/site.js?v=de119d71b4"></script>
+</body>
+</html>

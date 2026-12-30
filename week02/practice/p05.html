@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 2, problem 5: Fix the Grade Function</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=de119d71b4">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 2 lecture</a>
+<a href="index.html">Week 2 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 2 · Practice · Problem 5 of 16</p>
+<h1>Fix the Grade Function</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 8 minutes</li><li>Debugging</li></ul>
+</header>
+<div class="statement">
+<p>The function <code>letter_grade(score)</code> should turn an examination score into a
+letter grade:</p>
+<div class="table-scroll"><table class="grid">
+<thead><tr><th>Score</th><th>Grade</th></tr></thead>
+<tbody>
+<tr><td>90 or more</td><td><code>"A"</code></td></tr>
+<tr><td>80 to 89</td><td><code>"B"</code></td></tr>
+<tr><td>70 to 79</td><td><code>"C"</code></td></tr>
+<tr><td>60 to 69</td><td><code>"D"</code></td></tr>
+<tr><td>below 60</td><td><code>"F"</code></td></tr>
+</tbody>
+</table></div>
+<p><code>score</code> is an integer from 0 to 100. The function in the file returns <code>"D"</code>
+for a score of 95. Find the bug and repair it.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p04.html">← Problem 4</a>
+<a href="index.html">All Week 2 problems</a>
+<a href="p06.html">Problem 6 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week02/practice/p05.html","widgets":{"w1":{"id":"02-fix-the-grade-function","points":2,"constraints":[],"entry":["letter_grade"],"provided":[],"starter":"def letter_grade(score):\n    \"\"\"Return the letter grade for an examination score from 0 to 100.\n\n    >>> letter_grade(95)\n    'A'\n    >>> letter_grade(72)\n    'C'\n    >>> letter_grade(30)\n    'F'\n    \"\"\"\n    if score >= 60:\n        return \"D\"\n    elif score >= 70:\n        return \"C\"\n    elif score >= 80:\n        return \"B\"\n    elif score >= 90:\n        return \"A\"\n    else:\n        return \"F\"\n","support":"def _count(grade):\n    \"\"\"Count the scores from 0 to 100 that receive the given grade.\"\"\"\n    total = 0\n    for score in range(101):\n        if letter_grade(score) == grade:\n            total += 1\n    return total\n","tests":{"basic":[["letter_grade(95)","'A'"],["letter_grade(85)","'B'"],["letter_grade(72)","'C'"],["letter_grade(65)","'D'"],["letter_grade(30)","'F'"]],"general":[["letter_grade(100)","'A'"],["letter_grade(82)","'B'"],["letter_grade(77)","'C'"],["letter_grade(68)","'D'"],["letter_grade(45)","'F'"],["letter_grade(0)","'F'"]],"edge":[["letter_grade(90)","'A'"],["letter_grade(89)","'B'"],["letter_grade(80)","'B'"],["letter_grade(79)","'C'"],["letter_grade(70)","'C'"],["letter_grade(69)","'D'"],["letter_grade(60)","'D'"],["letter_grade(59)","'F'"]],"advanced":[["_count('A')","11"],["_count('B')","10"],["_count('C')","10"],["_count('D')","10"],["_count('F')","60"],["result_and_output(letter_grade, 95)","('A', '')"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"letter_grade(95)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=de119d71b4"></script>
+<script src="../../assets/site.js?v=de119d71b4"></script>
+</body>
+</html>

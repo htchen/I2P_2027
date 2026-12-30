@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 2, problem 4: In Range</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=de119d71b4">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 2 lecture</a>
+<a href="index.html">Week 2 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 2 · Practice · Problem 4 of 16</p>
+<h1>In Range</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 6 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Write a predicate <code>in_range(x, low, high)</code> that returns <code>True</code> if the number
+<code>x</code> lies between <code>low</code> and <code>high</code>, and <code>False</code> otherwise. Both ends belong to
+the range: <code>in_range(1, 1, 10)</code> and <code>in_range(10, 1, 10)</code> are true.</p>
+<p>The arguments are numbers, and <code>low</code> is not larger than <code>high</code>.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not use <code>if</code> statements or conditional expressions.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p03.html">← Problem 3</a>
+<a href="index.html">All Week 2 problems</a>
+<a href="p05.html">Problem 5 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week02/practice/p04.html","widgets":{"w1":{"id":"02-in-range","points":2,"constraints":["no-if"],"entry":["in_range"],"provided":[],"starter":"def in_range(x, low, high):\n    \"\"\"Return whether x is at least low and at most high.\n\n    >>> in_range(5, 1, 10)\n    True\n    >>> in_range(11, 1, 10)\n    False\n    >>> in_range(10, 1, 10)\n    True\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"","tests":{"basic":[["in_range(5, 1, 10)","True"],["in_range(0, 1, 10)","False"],["in_range(11, 1, 10)","False"]],"general":[["in_range(-3, -5, -1)","True"],["in_range(2.5, 2, 3)","True"],["in_range(7, 8, 20)","False"],["in_range(15, 8, 20)","True"],["in_range(-6, -5, -1)","False"],["in_range(100, 8, 20)","False"]],"edge":[["in_range(1, 1, 10)","True"],["in_range(10, 1, 10)","True"],["in_range(0.999, 1, 10)","False"],["in_range(10.001, 1, 10)","False"],["in_range(4, 4, 4)","True"],["in_range(5, 4, 4)","False"],["in_range(3, 4, 4)","False"],["result_and_output(in_range, 5, 1, 10)","(True, '')"]],"advanced":[["in_range(10 ** 30, 0, 10 ** 30)","True"],["in_range(10 ** 30 + 1, 0, 10 ** 30)","False"],["in_range(-(10 ** 30), -(10 ** 30), 0)","True"],["in_range(5, 1, 10) and in_range(-5, -10, -1)","True"],["in_range(0, 1, 10) or in_range(11, 1, 10)","False"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"in_range(5, 1, 10)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=de119d71b4"></script>
+<script src="../../assets/site.js?v=de119d71b4"></script>
+</body>
+</html>

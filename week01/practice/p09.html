@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 1, problem 9: Swap Two Digits</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=de119d71b4">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 1 lecture</a>
+<a href="index.html">Week 1 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 1 · Practice · Problem 9 of 16</p>
+<h1>Swap Two Digits</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 12 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Write a function <code>swap_digits(n)</code> that exchanges the tens digit and the ones
+digit of <code>n</code> and returns the resulting number.</p>
+<p><code>n</code> is an integer with 0 &lt;= n &lt;= 99. A number below 10 has the tens digit 0,
+so swapping 4 gives 40, and swapping 50 gives 5.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not use <code>str</code>.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p08.html">← Problem 8</a>
+<a href="index.html">All Week 1 problems</a>
+<a href="p10.html">Problem 10 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week01/practice/p09.html","widgets":{"w1":{"id":"01-swap-two-digits","points":2,"constraints":["banned:str"],"entry":["swap_digits"],"provided":[],"starter":"def swap_digits(n):\n    \"\"\"Return n with its tens digit and ones digit exchanged.\n\n    >>> swap_digits(37)\n    73\n    >>> swap_digits(50)\n    5\n    >>> swap_digits(4)\n    40\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"","tests":{"basic":[["swap_digits(37)","73"],["swap_digits(12)","21"],["swap_digits(84)","48"]],"general":[["swap_digits(29)","92"],["swap_digits(65)","56"],["swap_digits(91)","19"],["swap_digits(46)","64"]],"edge":[["swap_digits(50)","5"],["swap_digits(10)","1"],["swap_digits(4)","40"],["swap_digits(0)","0"],["swap_digits(11)","11"],["swap_digits(99)","99"]],"advanced":[["swap_digits(swap_digits(47))","47"],["swap_digits(swap_digits(40))","40"],["swap_digits(73) - swap_digits(37)","-36"],["isinstance(swap_digits(86), int)","True"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"swap_digits(37)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=de119d71b4"></script>
+<script src="../../assets/site.js?v=de119d71b4"></script>
+</body>
+</html>

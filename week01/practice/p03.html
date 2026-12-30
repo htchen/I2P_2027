@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 1, problem 3: Sum of Squares</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=de119d71b4">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 1 lecture</a>
+<a href="index.html">Week 1 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 1 · Practice · Problem 3 of 16</p>
+<h1>Sum of Squares</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 6 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Define two functions.</p>
+<ul>
+<li><code>square(x)</code> returns <code>x</code> multiplied by itself.</li>
+<li><code>sum_of_squares(x, y)</code> returns the square of <code>x</code> plus the square of <code>y</code>.
+It must call <code>square</code> to do so.</li>
+</ul>
+<p>The arguments may be any numbers.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Your solution must use <code>square</code>.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p02.html">← Problem 2</a>
+<a href="index.html">All Week 1 problems</a>
+<a href="p04.html">Problem 4 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week01/practice/p03.html","widgets":{"w1":{"id":"01-sum-of-squares","points":2,"constraints":["uses:square"],"entry":["square","sum_of_squares"],"provided":[],"starter":"def square(x):\n    \"\"\"Return x times x.\n\n    >>> square(3)\n    9\n    >>> square(-4)\n    16\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef sum_of_squares(x, y):\n    \"\"\"Return the sum of the squares of x and y.\n\n    >>> sum_of_squares(3, 4)\n    25\n    >>> sum_of_squares(1, 1)\n    2\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"","tests":{"basic":[["square(3)","9"],["sum_of_squares(3, 4)","25"],["sum_of_squares(1, 1)","2"]],"general":[["square(12)","144"],["sum_of_squares(6, 10)","136"],["sum_of_squares(5, 12)","169"],["sum_of_squares(2, 7)","53"]],"edge":[["square(0)","0"],["square(-4)","16"],["sum_of_squares(0, 0)","0"],["sum_of_squares(-3, -4)","25"],["sum_of_squares(-3, 4)","25"]],"advanced":[["square(1.5)","2.25"],["sum_of_squares(0.5, 1.5)","2.5"],["sum_of_squares(10 ** 10, 1)","100000000000000000001"],["sum_of_squares(square(2), square(3))","97"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"square(3)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=de119d71b4"></script>
+<script src="../../assets/site.js?v=de119d71b4"></script>
+</body>
+</html>

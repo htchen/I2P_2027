@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 3, problem 4: Power by Repeated Multiplication</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=de119d71b4">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 3 lecture</a>
+<a href="index.html">Week 3 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 3 · Practice · Problem 4 of 16</p>
+<h1>Power by Repeated Multiplication</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 8 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Write a function <code>power(b, n)</code> that returns <code>b</code> raised to the power <code>n</code>: the
+product of <code>n</code> factors that are all equal to <code>b</code>.</p>
+<p><code>b</code> is any number, and <code>n</code> is a non-negative integer. A product of no factors
+is 1, so <code>power(b, 0)</code> is 1 for every <code>b</code>.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not use the <code>**</code> operator.</li><li>Do not use <code>pow</code>.</li><li>Do not use recursion; no function may call itself.</li><li>Do not import anything.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p03.html">← Problem 3</a>
+<a href="index.html">All Week 3 problems</a>
+<a href="p05.html">Problem 5 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week03/practice/p04.html","widgets":{"w1":{"id":"03-power-by-multiplication","points":2,"constraints":["banned-op:Pow","banned:pow","no-recursion","no-imports"],"entry":["power"],"provided":[],"starter":"def power(b, n):\n    \"\"\"Return b raised to the power n, for a non-negative integer n.\n\n    >>> power(2, 10)\n    1024\n    >>> power(-2, 3)\n    -8\n    >>> power(3, 0)\n    1\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"","tests":{"basic":[["power(2, 10)","1024"],["power(3, 4)","81"],["power(5, 2)","25"]],"general":[["power(7, 3)","343"],["power(10, 6)","1000000"],["power(-2, 3)","-8"],["power(-3, 4)","81"],["power(1.5, 2)","2.25"]],"edge":[["power(3, 0)","1"],["power(0, 0)","1"],["power(0, 5)","0"],["power(9, 1)","9"],["power(1, 1000)","1"],["power(-1, 7)","-1"],["result_and_output(power, 2, 5)","(32, '')"]],"advanced":[["power(2, 200)","1606938044258990275541962092341162602522202993782792835301376"],["power(3, 500)","36360291795869936842385267079543319118023385026001623040346035832580600191583895484198508262979388783308179702534403855752855931517013066142992430916562025780021771247847643450125342836565813209972590371590152578728008385990139795377610001"],["power(10, 100)","10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"],["power(-1, 100001)","-1"],["power(0.5, 10)","0.0009765625"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"power(2, 10)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=de119d71b4"></script>
+<script src="../../assets/site.js?v=de119d71b4"></script>
+</body>
+</html>

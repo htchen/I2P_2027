@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 1, problem 15: Add Seconds to a Clock Time</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=de119d71b4">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 1 lecture</a>
+<a href="index.html">Week 1 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 1 · Practice · Problem 15 of 16</p>
+<h1>Add Seconds to a Clock Time</h1>
+<ul class="facts"><li>Challenging</li><li>3 points</li><li>about 30 minutes</li></ul>
+</header>
+<div class="statement">
+<p>A 24-hour clock time is written as one integer <code>hhmmss</code>: 23:59:59 is 235959,
+00:07:30 is 730, and midnight is 0.</p>
+<p>Write a function <code>add_seconds(time, delta)</code> that returns the clock time
+<code>delta</code> seconds after <code>time</code>, in the same form. The clock starts again at
+midnight after 23:59:59.</p>
+<p><code>time</code> is a valid clock time in this form and <code>delta</code> is a non-negative
+integer, which may be longer than a day.</p>
+<p>Plan before you write. One way: turn the clock time into a number of seconds
+since midnight, add, bring the result back into one day, and turn it into a
+clock time again. Each of these steps deserves a function of its own.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not use <code>str</code>.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p14.html">← Problem 14</a>
+<a href="index.html">All Week 1 problems</a>
+<a href="p16.html">Problem 16 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week01/practice/p15.html","widgets":{"w1":{"id":"01-add-seconds","points":3,"constraints":["banned:str"],"entry":["add_seconds"],"provided":[],"starter":"# Define your helper functions here.\n\n\ndef add_seconds(time, delta):\n    \"\"\"Return the clock time hhmmss that is delta seconds after time.\n\n    >>> add_seconds(120000, 60)\n    120100\n    >>> add_seconds(95959, 1)\n    100000\n    >>> add_seconds(235959, 1)\n    0\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"","tests":{"basic":[["add_seconds(120000, 1)","120001"],["add_seconds(120000, 60)","120100"],["add_seconds(120000, 3600)","130000"]],"general":[["add_seconds(123456, 100)","123636"],["add_seconds(95959, 1)","100000"],["add_seconds(5, 55)","100"],["add_seconds(730, 45)","815"],["add_seconds(125959, 1)","130000"]],"edge":[["add_seconds(235959, 1)","0"],["add_seconds(0, 0)","0"],["add_seconds(235959, 0)","235959"],["add_seconds(0, 86399)","235959"],["add_seconds(0, 86400)","0"],["add_seconds(235959, 2)","1"]],"advanced":[["add_seconds(120000, 86400 * 365 + 1)","120001"],["add_seconds(1, 10 ** 12)","14641"],["add_seconds(add_seconds(60000, 43200), 43200)","60000"],["isinstance(add_seconds(120000, 1), int)","True"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"add_seconds(120000, 60)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=de119d71b4"></script>
+<script src="../../assets/site.js?v=de119d71b4"></script>
+</body>
+</html>

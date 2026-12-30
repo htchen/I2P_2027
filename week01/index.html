@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 1: Expressions and Functions</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../assets/site.css?v=de119d71b4">
+</head>
+<body data-python="lazy">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../index.html">Introduction to Programming (in Python)</a>
+<a href="index.html" aria-current="page">Week 1 lecture</a>
+<a href="practice/index.html">Week 1 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 1 · Lecture notes</p>
+<h1>Expressions and Functions</h1>
+<p class="lede">Part I · Elements of Programming · Reading: <em>Composing Programs</em> 1.1–1.4;
+<em>SICP</em> 1.1.1–1.1.5 and 1.1.8</p>
+</header>
+<details class="toc">
+<summary>Contents</summary>
+<ul><li><a href="#student-route">Student route</a></li>
+<li><a href="#learning-objectives">Learning objectives</a></li>
+<li><a href="#three-hour-plan">Three-hour plan</a></li>
+<li><a href="#hour-1--programs-describe-computations">Hour 1 — Programs describe computations</a><ul><li><a href="#1-why-learn-to-program-now">1. Why learn to program now?</a></li><li><a href="#2-the-interpreter">2. The interpreter</a></li><li><a href="#3-expressions-numbers-and-arithmetic">3. Expressions: numbers and arithmetic</a></li><li><a href="#4-call-expressions">4. Call expressions</a></li><li><a href="#5-the-three-mechanisms-of-a-language">5. The three mechanisms of a language</a></li></ul></li>
+<li><a href="#hour-2--names-functions-and-environments">Hour 2 — Names, functions, and environments</a><ul><li><a href="#6-names-and-assignment">6. Names and assignment</a></li><li><a href="#7-defining-functions">7. Defining functions</a></li><li><a href="#8-what-happens-in-a-call-the-substitution-model">8. What happens in a call: the substitution model</a></li><li><a href="#9-what-happens-in-a-call-frames">9. What happens in a call: frames</a></li></ul></li>
+<li><a href="#hour-3--functions-as-abstractions">Hour 3 — Functions as abstractions</a><ul><li><a href="#10-functions-as-black-boxes">10. Functions as black boxes</a></li><li><a href="#11-return-versus-print">11. <code>return</code> versus <code>print</code></a></li><li><a href="#12-documenting-and-testing-a-function">12. Documenting and testing a function</a></li><li><a href="#13-reading-error-messages">13. Reading error messages</a></li></ul></li>
+<li><a href="#summary">Summary</a></li>
+<li><a href="#self-check-what-would-python-display">Self-check: what would Python display?</a></li>
+<li><a href="#looking-ahead">Looking ahead</a></li></ul>
+</details>
+<article class="doc">
+<h2 id="student-route">Student route</h2>
+<ul>
+<li><strong>Core:</strong> evaluate a nested call expression by hand; bind a name to a value;
+define a function with <code>def</code> and trace a call to it; tell <code>return</code> from
+<code>print</code>.</li>
+<li><strong>Practice:</strong> work through the <a href="practice/index.html">Week 1 practice problems</a>.
+Problems 1–10 are the minimum. The <a href="https://github.com/htchen/I2P_2027/tree/main/week01/examples">examples</a> are complete
+programs that you can run and change.</li>
+<li><strong>Supporting ideas:</strong> the inexactness of floating-point numbers, the
+<code>operator</code> module, and the exact wording of error messages matter less this
+week than the evaluation rules.</li>
+<li><strong>Lisp connection:</strong> boxes marked <em>Lisp connection</em> show the same idea in
+Scheme, the language of SICP. They explain where the ideas come from. They
+are not examined.</li>
+</ul>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>By the end of this lecture, you should be able to:</p>
+<ol>
+<li>Explain what a programmer still has to do when an AI system can write the
+code.</li>
+<li>Name the three mechanisms of a programming language — primitive
+expressions, means of combination, means of abstraction — and point to
+each in a Python program.</li>
+<li>Evaluate a nested call expression step by step and draw its expression
+tree.</li>
+<li>Bind names with assignment and <code>import</code> statements, and say what an
+environment is.</li>
+<li>Define a function with <code>def</code>, and trace a call with the substitution model
+and with frames.</li>
+<li>Distinguish a function that returns a value from one that prints, and
+predict the result of mixing them.</li>
+<li>Write a function with a docstring and doctests, and run the doctests.</li>
+</ol>
+<h2 id="three-hour-plan">Three-hour plan</h2>
+<div class="table-scroll"><table class="grid">
+<thead><tr><th>Hour</th><th>Main question</th><th>In-class production</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>How does a program describe a computation?</td><td>Evaluate nested expressions by hand and draw their trees</td></tr>
+<tr><td>2</td><td>How do we name things and build new operations?</td><td>Define functions and trace calls with frames</td></tr>
+<tr><td>3</td><td>How do we build programs from functions that we can trust?</td><td>Write, document, and test small functions</td></tr>
+</tbody>
+</table></div>
+<p>Each hour mixes explanation and live coding with about 15 minutes of short
+exercises called <strong>Try it now</strong>. Work through each one in the same way:</p>
+<ol>
+<li>predict the result on paper;</li>
+<li>type the code and run it;</li>
+<li>explain the result with a rule from these notes.</li>
+</ol>
+<p>Only the question is visible at first. Open <strong>Reveal solution</strong> after you have
+made an attempt. Exercises marked <strong>[Core live]</strong> are done in class; those
+marked <strong>[Extension]</strong> are for the lab or for later study.</p>
+<h2 id="hour-1--programs-describe-computations">Hour 1 — Programs describe computations</h2>
+<h3 id="1-why-learn-to-program-now">1. Why learn to program now?</h3>
+<p>An AI system can write a correct-looking program for most small tasks in a few
+seconds. Why spend a semester learning to program?</p>
+<p>Because typing the code was never the hard part. Three things remain, and they
+matter more than before:</p>
+<ol>
+<li><strong>Saying exactly what you want.</strong> A request for a program has to settle
+every case: which inputs are allowed, what happens at the boundaries, what
+"correct" means. A vague request gets a confident answer to a different
+question.</li>
+<li><strong>Judging whether the result is right.</strong> Generated code usually <em>looks</em>
+right. To know whether it <em>is</em> right you must read it and predict what it
+does. That takes an accurate model, in your own head, of how a program
+runs.</li>
+<li><strong>Taking a large problem apart.</strong> Nobody, human or machine, writes a large
+correct system in one piece. Someone has to choose the parts, give each one
+a clear job, and check each one.</li>
+</ol>
+<p>This course trains these three abilities. The book behind it, <em>Structure and
+Interpretation of Computer Programs</em> (SICP), made the same point in 1985:
+"programs must be written for people to read, and only incidentally for
+machines to execute."</p>
+<p>We use Python because it is a clear notation for computational ideas. It is
+also the notation that AI systems write most often, so you need to read it
+well. Python is the tool of this course, not its goal.</p>
+<p>The rules of the course follow from this. You may practise as much as you
+like, with any help you like. The ten examinations are written without AI, so
+that they show what <em>you</em> understand. The hackathon in Week 14 encourages AI,
+because by then you will know enough to direct it.</p>
+<h3 id="2-the-interpreter">2. The interpreter</h3>
+<p>Start the Python interpreter by typing <code>python3</code> in a terminal (see
+<a href="https://github.com/htchen/I2P_2027/blob/main/SETUP.md">SETUP.md</a>). The prompt <code>&gt;&gt;&gt;</code> means that Python is waiting.
+Type an expression and press Enter:</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>42
+<span class="tok-out">42</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>1 + 2
+<span class="tok-out">3</span></code></pre>
+<p>Python <strong>reads</strong> what you typed, <strong>evaluates</strong> it, <strong>prints</strong> the value, and
+waits again. This cycle is the <em>read-eval-print loop</em>. In these notes, a line
+that starts with <code>&gt;&gt;&gt;</code> is something typed into the interpreter, and the line
+below it is what Python displays.</p>
+<p>To leave the interpreter, type <code>exit()</code>.</p>
+<blockquote class="note--lisp">
+<p><strong>Lisp connection.</strong> The read-eval-print loop comes from Lisp, the family of
+languages that SICP uses. In Lisp the whole loop can be written as one
+expression, <code>(loop (print (eval (read))))</code>, which is where the name comes
+from. In Week 14 you will write such a loop yourself, for a small language
+of your own.</p>
+</blockquote>
+<h3 id="3-expressions-numbers-and-arithmetic">3. Expressions: numbers and arithmetic</h3>
+<p>An <strong>expression</strong> describes a computation. Evaluating an expression produces a
+<strong>value</strong>. A number is the simplest kind of expression: it evaluates to
+itself. Python has two kinds of numbers that we use from the first day:</p>
+<ul>
+<li><strong>integers</strong> (<code>int</code>), such as <code>42</code>, <code>0</code>, and <code>-7</code>, which are exact and can
+be as large as you like;</li>
+<li><strong>floating-point numbers</strong> (<code>float</code>), such as <code>3.5</code> and <code>0.001</code>, which have
+a decimal point and limited precision.</li>
+</ul>
+<p>Numbers are combined with <strong>operators</strong>:</p>
+<div class="table-scroll"><table class="grid">
+<thead><tr><th>Operator</th><th>Meaning</th><th>Example</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td><code>+</code> <code>-</code> <code>*</code></td><td>add, subtract, multiply</td><td><code>6 * 7</code></td><td><code>42</code></td></tr>
+<tr><td><code>/</code></td><td>divide; the result is always a float</td><td><code>7 / 2</code></td><td><code>3.5</code></td></tr>
+<tr><td><code>//</code></td><td>floor division: the quotient rounded down</td><td><code>7 // 2</code></td><td><code>3</code></td></tr>
+<tr><td><code>%</code></td><td>remainder</td><td><code>7 % 2</code></td><td><code>1</code></td></tr>
+<tr><td><code>**</code></td><td>power</td><td><code>2 ** 10</code></td><td><code>1024</code></td></tr>
+</tbody>
+</table></div>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>7 / 2
+<span class="tok-out">3.5</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>8 / 2
+<span class="tok-out">4.0</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>7 // 2
+<span class="tok-out">3</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>7 % 2
+<span class="tok-out">1</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>2 ** 10
+<span class="tok-out">1024</span></code></pre>
+<p>Notice <code>8 / 2</code>: the operator <code>/</code> gives a float even when the division is
+exact. When a problem asks for an integer result, use <code>//</code>.</p>
+<p>The pair <code>//</code> and <code>%</code> takes a number apart. For a non-negative integer <code>n</code>,
+<code>n % 10</code> is its last digit and <code>n // 10</code> is what remains when the last digit
+is removed:</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>2027 % 10
+<span class="tok-out">7</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>2027 // 10
+<span class="tok-out">202</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>2027 // 10 % 10
+<span class="tok-out">2</span></code></pre>
+<p>You will use this pair again and again: for digits, for clock arithmetic, and
+for anything that repeats in a cycle.</p>
+<p><strong>Precedence.</strong> When an expression has several operators, <code>**</code> is applied
+first, then <code>*</code>, <code>/</code>, <code>//</code>, and <code>%</code>, then <code>+</code> and <code>-</code>. Operators of the same
+level are applied from left to right. Parentheses override these rules.</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>1 + 2 * 3
+<span class="tok-out">7</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>(1 + 2) * 3
+<span class="tok-out">9</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>10 - 4 - 3
+<span class="tok-out">3</span></code></pre>
+<div class="slot" data-widget="eval" data-ref="w1"><pre class="code">1 + 2 * 3
+1 + 6
+7
+7</pre></div>
+<blockquote class="note--supporting">
+<p><strong>Supporting.</strong> A float is an approximation, because it is stored in a fixed
+number of binary digits:</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>0.1 + 0.2
+<span class="tok-out">0.30000000000000004</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>2 ** 100
+<span class="tok-out">1267650600228229401496703205376</span></code></pre>
+<p>Integer arithmetic is exact at any size. To compare a float result with an
+expected value, round it first, for example <code>round(0.1 + 0.2, 6)</code>.</p>
+</blockquote>
+<section class="try">
+<h4 id="try-it-now-core-live--predict-seven-values-3-minutes"><span class="try__tag">Try it now</span>predict seven values <span class="try__meta">· Core live · 3 minutes</span></h4>
+<p>Write down the value of each expression, then check in the interpreter. Pay
+attention to whether the value is an <code>int</code> or a <code>float</code>.</p>
+<pre class="code" data-language="python"><code>17 // 5
+17 % 5
+17 / 5
+2 + 3 * 4
+(2 + 3) * 4
+2 * 3 ** 2
+20 - 8 - 2</code></pre>
+<div class="slot" data-widget="predict" data-ref="w2"></div>
+<details class="solution">
+<summary>Reveal solution</summary>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>17 // 5
+<span class="tok-out">3</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>17 % 5
+<span class="tok-out">2</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>17 / 5
+<span class="tok-out">3.4</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>2 + 3 * 4
+<span class="tok-out">14</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>(2 + 3) * 4
+<span class="tok-out">20</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>2 * 3 ** 2
+<span class="tok-out">18</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>20 - 8 - 2
+<span class="tok-out">10</span></code></pre>
+<p><code>17</code> is <code>3 * 5 + 2</code>, so the quotient is 3 and the remainder is 2. In
+<code>2 * 3 ** 2</code> the power is applied before the multiplication. In <code>20 - 8 - 2</code>
+the subtractions go from left to right: <code>(20 - 8) - 2</code>.</p>
+</details>
+</section>
+<h3 id="4-call-expressions">4. Call expressions</h3>
+<p>The most important kind of expression applies a <strong>function</strong> to some
+<strong>arguments</strong>. It is called a <strong>call expression</strong>:</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>max(7.5, 9.5)
+<span class="tok-out">9.5</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>pow(2, 10)
+<span class="tok-out">1024</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>abs(-3)
+<span class="tok-out">3</span></code></pre>
+<p>A call expression has two parts: an <strong>operator</strong>, which says which function to
+use, and <strong>operands</strong> in parentheses, separated by commas.</p>
+<pre class="code" data-language="text"><code>     max     (  7.5  ,  9.5  )
+   operator    operand operand</code></pre>
+<p>Python comes with a few built-in functions, such as <code>max</code>, <code>min</code>, <code>abs</code>,
+<code>pow</code>, and <code>round</code>. Many more live in <em>modules</em> and must be imported before
+use. An <code>import</code> statement makes a name from a module available:</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span><span class="tok-kw">from</span> math <span class="tok-kw">import</span> sqrt
+<span class="tok-prompt">&gt;&gt;&gt; </span>sqrt(16)
+<span class="tok-out">4.0</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span><span class="tok-kw">from</span> operator <span class="tok-kw">import</span> add, sub, mul
+<span class="tok-prompt">&gt;&gt;&gt; </span>add(2, 3)
+<span class="tok-out">5</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>mul(2, 3)
+<span class="tok-out">6</span></code></pre>
+<p>The functions <code>add</code>, <code>sub</code>, and <code>mul</code> do the same work as the operators <code>+</code>,
+<code>-</code>, and <code>*</code>. So <code>add(2, 3)</code> and <code>2 + 3</code> are two ways to write one
+computation. We use the function form in the first two hours because it shows
+the structure of a computation more plainly.</p>
+<p><strong>Nesting.</strong> An operand can itself be a call expression:</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>add(mul(2, 3), 4)
+<span class="tok-out">10</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>mul(add(2, mul(4, 6)), add(3, 5))
+<span class="tok-out">208</span></code></pre>
+<p>There is no limit to the depth of nesting. How does Python know what to do?
+It follows one rule.</p>
+<blockquote class="note--rule">
+<p><strong>Evaluation rule for call expressions</strong></p>
+<ol>
+<li>Evaluate the operator and the operand subexpressions.</li>
+<li>Apply the function that is the value of the operator to the
+<strong>arguments</strong> that are the values of the operands.</li>
+</ol>
+</blockquote>
+<p>Step 1 may require evaluating other call expressions, with the same rule. The
+rule is defined in terms of itself, and that is why it works at any depth. A
+picture makes this clear. Here is the <strong>expression tree</strong> for
+<code>mul(add(2, mul(4, 6)), add(3, 5))</code>, with the value of each subexpression
+written beside it:</p>
+<pre class="code" data-language="text"><code>                 mul(add(2, mul(4, 6)), add(3, 5))            208
+                /               |                \
+             mul       add(2, mul(4, 6))   26     add(3, 5)     8
+                       /    |      \              /    |   \
+                    add     2    mul(4, 6)  24  add    3    5
+                                 /   |  \
+                              mul    4   6</code></pre>
+<p>The leaves of the tree are numbers and names of functions. Values flow upward:
+each inner node gets its value when its function is applied to the values
+below it.</p>
+<div class="slot" data-widget="eval" data-ref="w3"><pre class="code">mul(add(2, mul(4, 6)), add(3, 5))
+mul(add(2, 24), add(3, 5))
+mul(26, add(3, 5))
+mul(26, 8)
+208
+208</pre></div>
+<p>Two words are easy to mix up. An <strong>operand</strong> is an expression, a piece of the
+program text. An <strong>argument</strong> is the value of an operand. In <code>add(mul(2, 3), 4)</code>
+the first operand is <code>mul(2, 3)</code> and the first argument is <code>6</code>.</p>
+<blockquote class="note--lisp">
+<p><strong>Lisp connection.</strong> In Scheme, the same computations are written with the
+operator <em>inside</em> the parentheses and no commas:</p>
+<pre class="code" data-language="scheme"><code>(+ (* 2 3) 4)                    ; 10
+(* (+ 2 (* 4 6)) (+ 3 5))        ; 208</code></pre>
+<p>Every combination has the same shape, so there are no precedence rules to
+remember, and an operator can take any number of operands: <code>(+ 1 2 3 4)</code>.
+Python's <code>add(mul(2, 3), 4)</code> is the same tree with the operator moved in
+front of the parentheses. The two-step evaluation rule above is the rule of
+SICP section 1.1.3.</p>
+</blockquote>
+<section class="try">
+<h4 id="try-it-now-core-live--tree-and-value-4-minutes"><span class="try__tag">Try it now</span>tree and value <span class="try__meta">· Core live · 4 minutes</span></h4>
+<p>Draw the expression tree of the expression below and write the value of each
+subexpression beside it. How many times is a function applied?</p>
+<pre class="code" data-language="python"><code>mul(add(2, mul(4, 6)), add(add(3, 5), 7))</code></pre>
+<div class="slot" data-widget="predict" data-ref="w4"></div>
+<details class="solution">
+<summary>Reveal solution</summary>
+<pre class="code" data-language="text"><code>            mul(add(2, mul(4, 6)), add(add(3, 5), 7))              390
+           /               |                    \
+        mul       add(2, mul(4, 6))   26         add(add(3, 5), 7)   15
+                  /    |      \                  /       |      \
+               add     2    mul(4, 6)  24     add    add(3, 5) 8  7
+                            /   |  \                 /   |  \
+                         mul    4   6             add    3   5</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>mul(add(2, mul(4, 6)), add(add(3, 5), 7))
+<span class="tok-out">390</span></code></pre>
+<p>A function is applied five times, once for each call expression in the tree.
+This is the Python form of the SICP example <code>(* (+ 2 (* 4 6)) (+ 3 5 7))</code>.</p>
+</details>
+</section>
+<h3 id="5-the-three-mechanisms-of-a-language">5. The three mechanisms of a language</h3>
+<p>SICP opens with an observation about every powerful programming language. It
+has three mechanisms for building complex ideas from simple ones:</p>
+<div class="table-scroll"><table class="grid">
+<thead><tr><th>Mechanism</th><th>Question it answers</th><th>In Python this week</th></tr></thead>
+<tbody>
+<tr><td><strong>Primitive expressions</strong></td><td>What are the simplest things?</td><td>numbers; built-in functions such as <code>max</code> and <code>add</code></td></tr>
+<tr><td><strong>Means of combination</strong></td><td>How are compound things built from simpler ones?</td><td>operators; nested call expressions</td></tr>
+<tr><td><strong>Means of abstraction</strong></td><td>How is a compound thing named and then used as a unit?</td><td>assignment; <code>def</code></td></tr>
+</tbody>
+</table></div>
+<p>Hour 1 covered the first two. The next hour is about the third, which is the
+one that makes large programs possible. When you meet a new feature, in Python
+or in any other language, ask which of the three it is.</p>
+<h2 id="hour-2--names-functions-and-environments">Hour 2 — Names, functions, and environments</h2>
+<h3 id="6-names-and-assignment">6. Names and assignment</h3>
+<p>A value can be given a <strong>name</strong> with an <strong>assignment statement</strong>:</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>radius = 10
+<span class="tok-prompt">&gt;&gt;&gt; </span>radius
+<span class="tok-out">10</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>2 * radius
+<span class="tok-out">20</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span><span class="tok-kw">from</span> math <span class="tok-kw">import</span> pi
+<span class="tok-prompt">&gt;&gt;&gt; </span>pi * radius * radius
+<span class="tok-out">314.1592653589793</span></code></pre>
+<blockquote class="note--rule">
+<p><strong>Execution rule for assignment statements</strong></p>
+<ol>
+<li>Evaluate the expression to the right of <code>=</code>.</li>
+<li>Bind the name to the left of <code>=</code> to that value.</li>
+</ol>
+</blockquote>
+<p>An assignment is a <strong>statement</strong>, not an expression. A statement is
+<em>executed</em>; it has no value, so the interpreter displays nothing after
+<code>radius = 10</code>. We say that the name <code>radius</code> is <strong>bound</strong> to the value <code>10</code>.</p>
+<p>Names are also bound by <code>import</code> statements (<code>pi</code>, <code>sqrt</code>, <code>add</code>) and, as we
+will see in a moment, by <code>def</code> statements. The memory that keeps track of
+names and the values they are bound to is called the <strong>environment</strong>.</p>
+<p><strong>A name is bound to a value, not to an expression.</strong> Predict the last line
+before reading it:</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>x = 2
+<span class="tok-prompt">&gt;&gt;&gt; </span>y = x + 1
+<span class="tok-prompt">&gt;&gt;&gt; </span>x = 10
+<span class="tok-prompt">&gt;&gt;&gt; </span>y
+<span class="tok-out">3</span></code></pre>
+<p>When <code>y = x + 1</code> was executed, the right side was evaluated to <code>3</code> and <code>y</code> was
+bound to <code>3</code>. The later statement <code>x = 10</code> binds <code>x</code> to a new value. It does
+not touch <code>y</code>. A program is not a spreadsheet: nothing is recalculated.</p>
+<div class="slot" data-widget="trace" data-ref="w5"><pre class="code">x = 2
+y = x + 1
+x = 10
+print(y)
+</pre></div>
+<p><strong>Functions are values too.</strong> A name can be bound to a function, and a name
+means whatever it was bound to most recently:</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>max
+<span class="tok-out">&lt;built-in function max&gt;</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>largest = max
+<span class="tok-prompt">&gt;&gt;&gt; </span>largest(3, 8)
+<span class="tok-out">8</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>largest = 7
+<span class="tok-prompt">&gt;&gt;&gt; </span>largest(3, 8)
+<span class="tok-out">Traceback (most recent call last):</span>
+<span class="tok-out">  ...</span>
+<span class="tok-out">TypeError: 'int' object is not callable</span></code></pre>
+<p>After <code>largest = 7</code>, the name <code>largest</code> is a number, and a number cannot be
+called. The same thing happens if you write <code>max = 7</code> by accident: <code>max(3, 8)</code>
+stops working until you restart the interpreter. Choose names that do not
+collide with built-in functions.</p>
+<blockquote class="note--lisp">
+<p><strong>Lisp connection.</strong> In Scheme, a name is bound with <code>define</code>:</p>
+<pre class="code" data-language="scheme"><code>(define radius 10)
+(* pi (* radius radius))         ; 314.159...</code></pre>
+<p>SICP calls <code>define</code> "our language's simplest means of abstraction", because
+a name lets us refer to the result of a computation without repeating the
+computation.</p>
+</blockquote>
+<section class="try">
+<h4 id="try-it-now-core-live--follow-the-bindings-3-minutes"><span class="try__tag">Try it now</span>follow the bindings <span class="try__meta">· Core live · 3 minutes</span></h4>
+<p>Predict what the last two lines display.</p>
+<pre class="code" data-language="python"><code>a = 5
+b = a * 2
+a = b - 3
+c = add(a, b)
+a
+c</code></pre>
+<div class="slot" data-widget="predict" data-ref="w6"></div>
+<details class="solution">
+<summary>Reveal solution</summary>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>a = 5
+<span class="tok-prompt">&gt;&gt;&gt; </span>b = a * 2
+<span class="tok-prompt">&gt;&gt;&gt; </span>a = b - 3
+<span class="tok-prompt">&gt;&gt;&gt; </span>c = add(a, b)
+<span class="tok-prompt">&gt;&gt;&gt; </span>a
+<span class="tok-out">7</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>c
+<span class="tok-out">17</span></code></pre>
+<p><code>b</code> is bound to <code>10</code>. Then <code>a</code> is bound to <code>10 - 3</code>, which is <code>7</code>; the old
+value <code>5</code> is gone. Finally <code>c</code> is bound to <code>7 + 10</code>.</p>
+</details>
+</section>
+<h3 id="7-defining-functions">7. Defining functions</h3>
+<p>Assignment names a value. A <strong><code>def</code> statement</strong> names a <em>computation</em>. Here is
+how to say "to square something, multiply it by itself":</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> square(x):
+    <span class="tok-kw">return</span> mul(x, x)</code></pre>
+<pre class="code" data-language="text"><code>     def  square ( x ) :
+      |      |     |
+      |      |     formal parameter: a name for the argument
+      |      name of the function
+      keyword that starts a definition
+
+         return mul(x, x)
+           |        |
+           |        return expression: its value is the value of the call
+           keyword that ends the call</code></pre>
+<p>The first line is the <strong>header</strong>. The indented lines below it are the
+<strong>body</strong>. Python uses the indentation (four spaces) to know where the body
+ends, so the spaces are part of the program.</p>
+<p>Once defined, <code>square</code> is used exactly like a built-in function:</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>square(21)
+<span class="tok-out">441</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>square(add(2, 5))
+<span class="tok-out">49</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>square(square(3))
+<span class="tok-out">81</span></code></pre>
+<p>A user-defined function can be used to define another one:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> sum_squares(x, y):
+    <span class="tok-kw">return</span> add(square(x), square(y))</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>sum_squares(3, 4)
+<span class="tok-out">25</span></code></pre>
+<p>and that one to define a third:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> f(a):
+    <span class="tok-kw">return</span> sum_squares(add(a, 1), mul(a, 2))</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>f(5)
+<span class="tok-out">136</span></code></pre>
+<p>Nothing in the call <code>square(21)</code> tells you whether <code>square</code> is built into
+Python or was defined a minute ago. That is the purpose of abstraction: a
+compound operation, once named, is used as if it were primitive.</p>
+<p>A <code>def</code> statement does not run the body. It creates a function and binds the
+name to it, just as an assignment binds a name to a number:</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>square
+<span class="tok-out">&lt;function square at 0x...&gt;</span></code></pre>
+<p>The body runs later, each time the function is called.</p>
+<blockquote class="note--lisp">
+<p><strong>Lisp connection.</strong> These three definitions are the first procedures in
+SICP (section 1.1.4). In Scheme:</p>
+<pre class="code" data-language="scheme"><code>(define (square x) (* x x))
+
+(define (sum-of-squares x y)
+  (+ (square x) (square y)))
+
+(define (f a)
+  (sum-of-squares (+ a 1) (* a 2)))
+
+(f 5)                            ; 136</code></pre>
+<p>The Python and the Scheme correspond part by part: <code>def</code> and <code>define</code>, the
+name, the parameters, the body. Scheme needs no <code>return</code>, because the value
+of the body is the value of the call.</p>
+</blockquote>
+<section class="try">
+<h4 id="try-it-now-core-live--define-three-functions-5-minutes"><span class="try__tag">Try it now</span>define three functions <span class="try__meta">· Core live · 5 minutes</span></h4>
+<ol>
+<li>Define <code>cube(x)</code>, which returns <code>x</code> multiplied by itself twice.</li>
+<li>Define <code>sum_cubes(x, y)</code> using <code>cube</code>.</li>
+<li>Define <code>average(x, y)</code>, which returns the number halfway between <code>x</code> and
+<code>y</code>.</li>
+</ol>
+<p>What do <code>sum_cubes(1, 2)</code> and <code>average(3, 4)</code> evaluate to?</p>
+<div class="slot" data-widget="exercise" data-ref="w7"></div>
+<details class="solution">
+<summary>Reveal solution</summary>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> cube(x):
+    <span class="tok-kw">return</span> mul(x, mul(x, x))
+
+<span class="tok-kw">def</span> sum_cubes(x, y):
+    <span class="tok-kw">return</span> add(cube(x), cube(y))
+
+<span class="tok-kw">def</span> average(x, y):
+    <span class="tok-kw">return</span> (x + y) / 2</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>sum_cubes(1, 2)
+<span class="tok-out">9</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>average(3, 4)
+<span class="tok-out">3.5</span></code></pre>
+<p><code>cube</code> could also return <code>x * x * x</code> or <code>x ** 3</code>; a caller cannot tell the
+difference. In <code>average</code>, the parentheses are necessary: <code>x + y / 2</code> would
+divide only <code>y</code>.</p>
+</details>
+</section>
+<h3 id="8-what-happens-in-a-call-the-substitution-model">8. What happens in a call: the substitution model</h3>
+<p>How is <code>f(5)</code> evaluated? A first answer is the <strong>substitution model</strong>:</p>
+<blockquote>
+<p>To apply a user-defined function to arguments, evaluate the return
+expression of the function with each parameter replaced by the
+corresponding argument.</p>
+</blockquote>
+<p>Applying this rule again and again reduces <code>f(5)</code> to a number:</p>
+<pre class="code" data-language="text"><code>f(5)
+sum_squares(add(5, 1), mul(5, 2))
+sum_squares(6, 10)
+add(square(6), square(10))
+add(mul(6, 6), mul(10, 10))
+add(36, 100)
+136</code></pre>
+<div class="slot" data-widget="eval" data-ref="w8"><pre class="code">f(5)
+sum_squares(add(5, 1), mul(5, 2))
+sum_squares(6, mul(5, 2))
+sum_squares(6, 10)
+add(square(6), square(10))
+add(mul(6, 6), square(10))
+add(36, square(10))
+add(36, mul(10, 10))
+add(36, 100)
+136
+136</pre></div>
+<p>Read the second and third lines carefully. Before <code>sum_squares</code> is applied,
+its operands <code>add(5, 1)</code> and <code>mul(5, 2)</code> are evaluated to <code>6</code> and <code>10</code>.
+Python always evaluates the operands first and then applies the function.
+This is called <strong>applicative order</strong>, and it will matter next week.</p>
+<p>The substitution model is a way of thinking, and it is enough for the first
+nine weeks of this course. It stops being enough when functions begin to
+change the values of names (Week 10).</p>
+<blockquote class="note--lisp">
+<p><strong>Lisp connection.</strong> This trace is the one in SICP section 1.1.5, where the
+substitution model is introduced with <code>(f 5)</code>. SICP adds a warning that is
+worth repeating: the model helps us think about a call, but it is not a
+description of how the interpreter really works.</p>
+</blockquote>
+<h3 id="9-what-happens-in-a-call-frames">9. What happens in a call: frames</h3>
+<p>So how does the interpreter really work? It does not rewrite the text of the
+program. It keeps tables of bindings called <strong>frames</strong>.</p>
+<ul>
+<li>The <strong>global frame</strong> holds the names bound at the top level: by
+assignments, imports, and <code>def</code> statements typed directly into the
+interpreter or written at the left margin of a file.</li>
+<li>Each call to a user-defined function gets a <strong>local frame</strong> of its own.</li>
+</ul>
+<blockquote class="note--rule">
+<p><strong>Rule for calling a user-defined function</strong></p>
+<ol>
+<li>Create a new local frame.</li>
+<li>In that frame, bind the parameters of the function to the argument
+values.</li>
+<li>Execute the body of the function. To find the value of a name, look in
+the local frame first, and then in the global frame.</li>
+</ol>
+<p>The value of the return expression is the value of the call. The local
+frame is then no longer needed.</p>
+</blockquote>
+<p>Consider this program:</p>
+<pre class="code" data-language="python"><code>x = 3
+
+<span class="tok-kw">def</span> square(x):
+    <span class="tok-kw">return</span> mul(x, x)</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>square(add(x, 4))
+<span class="tok-out">49</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>x
+<span class="tok-out">3</span></code></pre>
+<p>While the body of <code>square</code> is being executed, the environment looks like this:</p>
+<pre class="code" data-language="text"><code>Global frame
+    mul      →  built-in function mul
+    add      →  built-in function add
+    x        →  3
+    square   →  function square(x)
+
+Local frame of the call square(7)
+    x              →  7
+    return value   →  49</code></pre>
+<div class="slot" data-widget="trace" data-ref="w9"><pre class="code"><span class="tok-kw">from</span> operator <span class="tok-kw">import</span> add, mul
+
+x = 3
+
+<span class="tok-kw">def</span> square(x):
+    <span class="tok-kw">return</span> mul(x, x)
+
+print(square(add(x, 4)))
+print(x)
+</pre></div>
+<p>There are two different names <code>x</code>. The operand <code>add(x, 4)</code> is evaluated in the
+global frame, where <code>x</code> is <code>3</code>, and gives <code>7</code>. Inside the body, <code>x</code> is found
+in the local frame, where it is <code>7</code>. The global <code>x</code> is still <code>3</code> afterwards.</p>
+<p>This has an important consequence: <strong>the name of a parameter is the business
+of the function alone.</strong> The definitions</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> square(x):
+    <span class="tok-kw">return</span> mul(x, x)
+
+<span class="tok-kw">def</span> square(y):
+    <span class="tok-kw">return</span> mul(y, y)</code></pre>
+<p>describe the same function. A caller cannot tell them apart and never has to
+know which names are used inside.</p>
+<p>A name that is not in the local frame is looked up in the global frame. In the
+body of <code>square</code>, the name <code>mul</code> is found there. A function can use a global
+name of your own in the same way:</p>
+<pre class="code" data-language="python"><code>seconds_per_minute = 60
+
+<span class="tok-kw">def</span> to_seconds(minutes):
+    <span class="tok-kw">return</span> minutes * seconds_per_minute</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>to_seconds(5)
+<span class="tok-out">300</span></code></pre>
+<p>Here <code>minutes</code> is local and <code>seconds_per_minute</code> is global.</p>
+<p><strong>Every call gets its own frame.</strong> The call <code>square(square(3))</code> creates two
+frames, one after the other: first one in which <code>x</code> is <code>3</code>, which returns <code>9</code>,
+and then one in which <code>x</code> is <code>9</code>, which returns <code>81</code>.</p>
+<blockquote class="note--supporting">
+<p><strong>Supporting.</strong> Python Tutor (pythontutor.com) draws these frames for you,
+step by step. Paste in a short program from these notes and press
+<em>Visualize Execution</em>. Draw the frames by hand first, then compare.</p>
+</blockquote>
+<section class="try">
+<h4 id="try-it-now-core-live--count-the-frames-4-minutes"><span class="try__tag">Try it now</span>count the frames <span class="try__meta">· Core live · 4 minutes</span></h4>
+<p>With <code>square</code>, <code>sum_squares</code>, and <code>f</code> defined as in section 7, the call <code>f(2)</code>
+is evaluated. How many local frames are created in total? List them in the
+order in which they are created, with their bindings and return values.</p>
+<div class="slot" data-widget="predict" data-ref="w11"></div>
+<details class="solution">
+<summary>Reveal solution</summary>
+<p>Four frames:</p>
+<div class="table-scroll"><table class="grid">
+<thead><tr><th>Order</th><th>Call</th><th>Bindings</th><th>Return value</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><code>f(2)</code></td><td><code>a → 2</code></td><td><code>25</code></td></tr>
+<tr><td>2</td><td><code>sum_squares(3, 4)</code></td><td><code>x → 3</code>, <code>y → 4</code></td><td><code>25</code></td></tr>
+<tr><td>3</td><td><code>square(3)</code></td><td><code>x → 3</code></td><td><code>9</code></td></tr>
+<tr><td>4</td><td><code>square(4)</code></td><td><code>x → 4</code></td><td><code>16</code></td></tr>
+</tbody>
+</table></div>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>f(2)
+<span class="tok-out">25</span></code></pre>
+<p>The frame of <code>f</code> is created first but finishes last, because it has to wait
+for <code>sum_squares</code>, which has to wait for both calls to <code>square</code>. The two
+frames of <code>square</code> each have their own <code>x</code>, and neither is the <code>x</code> of
+<code>sum_squares</code>.</p>
+<div class="slot" data-widget="trace" data-ref="w10"><pre class="code"><span class="tok-kw">from</span> operator <span class="tok-kw">import</span> add, mul
+
+<span class="tok-kw">def</span> square(x):
+    <span class="tok-kw">return</span> mul(x, x)
+
+<span class="tok-kw">def</span> sum_squares(x, y):
+    <span class="tok-kw">return</span> add(square(x), square(y))
+
+<span class="tok-kw">def</span> f(a):
+    <span class="tok-kw">return</span> sum_squares(add(a, 1), mul(a, 2))
+
+print(f(2))
+</pre></div>
+</details>
+</section>
+<h2 id="hour-3--functions-as-abstractions">Hour 3 — Functions as abstractions</h2>
+<p>From here on we write <code>x * x</code> instead of <code>mul(x, x)</code>. You now know that the two
+mean the same thing.</p>
+<h3 id="10-functions-as-black-boxes">10. Functions as black boxes</h3>
+<p>To use <code>square</code> you need to know three things:</p>
+<ul>
+<li>what arguments it takes (one number);</li>
+<li>what kind of value it returns (a number);</li>
+<li>how the two are related (the result is the argument times itself).</li>
+</ul>
+<p>You do not need to know <em>how</em> it computes the result. Any of these definitions
+would do:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> square(x):
+    <span class="tok-kw">return</span> x * x
+
+<span class="tok-kw">def</span> square(x):
+    <span class="tok-kw">return</span> pow(x, 2)
+
+<span class="tok-kw">def</span> square(x):
+    <span class="tok-kw">return</span> x ** 2</code></pre>
+<p>A function used in this way is a <strong>black box</strong>, or a <strong>functional
+abstraction</strong>. The idea lets us build a program in layers. Suppose we want the
+area of a ring: a disc of radius <code>outer</code> with a hole of radius <code>inner</code>.</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> circle_area(radius):
+    <span class="tok-kw">return</span> pi * square(radius)
+
+<span class="tok-kw">def</span> ring_area(outer, inner):
+    <span class="tok-kw">return</span> circle_area(outer) - circle_area(inner)</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>ring_area(2, 1)
+<span class="tok-out">9.42477796076938</span></code></pre>
+<p><code>ring_area</code> is written in terms of <code>circle_area</code>, which is written in terms of
+<code>square</code>. Each function can be understood, tested, and repaired on its own.</p>
+<p>Compare this with the version that does everything at once:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> ring_area(outer, inner):
+    <span class="tok-kw">return</span> pi * outer * outer - pi * inner * inner</code></pre>
+<p>It gives the same value, but it hides an idea (the area of a circle) inside an
+expression, and it writes that idea twice. Three habits follow:</p>
+<ul>
+<li><strong>Each function does one job.</strong> If you need the word "and" to describe a
+function, it is probably two functions.</li>
+<li><strong>Name the idea.</strong> <code>circle_area(outer) - circle_area(inner)</code> reads like the
+explanation you would give to a classmate.</li>
+<li><strong>Do not repeat yourself.</strong> A formula that appears in two places must be
+corrected in two places.</li>
+</ul>
+<p><strong>Local names.</strong> The body of a function may contain several statements. An
+assignment inside a function binds a name in the <em>local</em> frame, so it is
+invisible outside. Use local names to give intermediate results a meaning:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> distance(x1, y1, x2, y2):
+    dx = x2 - x1
+    dy = y2 - y1
+    <span class="tok-kw">return</span> sqrt(square(dx) + square(dy))</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>distance(0, 0, 3, 4)
+<span class="tok-out">5.0</span></code></pre>
+<p>The statements of a body are executed in order, from top to bottom, until a
+<code>return</code> statement is reached.</p>
+<section class="try">
+<h4 id="try-it-now-core-live--build-on-what-exists-5-minutes"><span class="try__tag">Try it now</span>build on what exists <span class="try__meta">· Core live · 5 minutes</span></h4>
+<p>Using <code>square</code> and <code>sqrt</code>, define <code>hypotenuse(a, b)</code>, which returns the length
+of the longest side of a right triangle whose other sides have lengths <code>a</code> and
+<code>b</code>. Then rewrite <code>distance</code> in one line using <code>hypotenuse</code>.</p>
+<div class="slot" data-widget="exercise" data-ref="w12"></div>
+<details class="solution">
+<summary>Reveal solution</summary>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> hypotenuse(a, b):
+    <span class="tok-kw">return</span> sqrt(square(a) + square(b))
+
+<span class="tok-kw">def</span> distance(x1, y1, x2, y2):
+    <span class="tok-kw">return</span> hypotenuse(x2 - x1, y2 - y1)</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>hypotenuse(3, 4)
+<span class="tok-out">5.0</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>distance(1, 1, 4, 5)
+<span class="tok-out">5.0</span></code></pre>
+<p>The second <code>distance</code> says what a distance <em>is</em>: the hypotenuse of the triangle
+formed by the horizontal and vertical differences. Callers of <code>distance</code> see
+no change.</p>
+</details>
+</section>
+<h3 id="11-return-versus-print">11. <code>return</code> versus <code>print</code></h3>
+<p>These two functions look almost the same:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> square(x):
+    <span class="tok-kw">return</span> x * x
+
+<span class="tok-kw">def</span> print_square(x):
+    print(x * x)</code></pre>
+<p>In the interpreter they even seem to behave the same:</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>square(4)
+<span class="tok-out">16</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>print_square(4)
+<span class="tok-out">16</span></code></pre>
+<p>They are very different. Try to <em>use</em> the results:</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>square(4) + 1
+<span class="tok-out">17</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>result = print_square(4)
+<span class="tok-out">16</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>print(result)
+<span class="tok-out">None</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>result + 1
+<span class="tok-out">Traceback (most recent call last):</span>
+<span class="tok-out">  ...</span>
+<span class="tok-out">TypeError: unsupported operand type(s) for +: 'NoneType' and 'int'</span></code></pre>
+<ul>
+<li><code>return</code> hands a value back to the caller, which can go on computing with
+it.</li>
+<li><code>print</code> displays text on the screen for a human to read. That is a <strong>side
+effect</strong>. The value handed back is <code>None</code>.</li>
+</ul>
+<p><code>None</code> is a special value that means "nothing". A function that finishes
+without a <code>return</code> statement returns <code>None</code>. The interpreter displays the value
+of every expression you type, except when the value is <code>None</code>.</p>
+<p>A function whose only job is to return a value computed from its arguments is
+a <strong>pure function</strong>: <code>square</code>, <code>add</code>, <code>max</code>. A function that also does
+something else, such as displaying text, is a <strong>non-pure function</strong>: <code>print</code>,
+<code>print_square</code>. Pure functions can be nested and combined freely. Non-pure
+functions cannot.</p>
+<p>Here is the classic test of whether you understand the difference:</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>print(print(1), print(2))
+<span class="tok-out">1</span>
+<span class="tok-out">2</span>
+<span class="tok-out">None None</span></code></pre>
+<p>Use the evaluation rule. The operands are evaluated first. Evaluating
+<code>print(1)</code> displays <code>1</code> and has the value <code>None</code>. Evaluating <code>print(2)</code>
+displays <code>2</code> and has the value <code>None</code>. Then the outer <code>print</code> is applied to
+the two arguments <code>None</code> and <code>None</code>, and displays them.</p>
+<div class="slot" data-widget="eval" data-ref="w13"><pre class="code">print(print(1), print(2))
+print(None, print(2))
+print(None, None)
+None
+None</pre></div>
+<p><strong>In this course, functions return their results.</strong> Use <code>print</code> only when a
+problem asks for output. The practice problems and the examinations check the
+values that your functions return.</p>
+<section class="try">
+<h4 id="try-it-now-core-live--predict-the-display-4-minutes"><span class="try__tag">Try it now</span>predict the display <span class="try__meta">· Core live · 4 minutes</span></h4>
+<p>What does the interpreter display after each of the last four lines?</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> double(x):
+    <span class="tok-kw">return</span> 2 * x
+
+<span class="tok-kw">def</span> show_double(x):
+    print(2 * x)
+
+double(double(3))
+show_double(double(3))
+value = show_double(3)
+print(double(1), show_double(2))</code></pre>
+<div class="slot" data-widget="predict" data-ref="w14"></div>
+<details class="solution">
+<summary>Reveal solution</summary>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>double(double(3))
+<span class="tok-out">12</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>show_double(double(3))
+<span class="tok-out">12</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>value = show_double(3)
+<span class="tok-out">6</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>print(double(1), show_double(2))
+<span class="tok-out">4</span>
+<span class="tok-out">2 None</span></code></pre>
+<p>The first <code>12</code> is a value, displayed by the interpreter. The second <code>12</code> is
+printed by <code>show_double</code>, which returns <code>None</code>, so the interpreter adds
+nothing. The assignment displays <code>6</code> because <code>show_double</code> runs; <code>value</code> is
+then <code>None</code>. In the last line the operand <code>show_double(2)</code> prints <code>4</code> while
+the operands are being evaluated, and then <code>print</code> displays its two
+arguments, <code>2</code> and <code>None</code>.</p>
+</details>
+</section>
+<h3 id="12-documenting-and-testing-a-function">12. Documenting and testing a function</h3>
+<p>A function needs two more things before it is finished: a description for
+people, and evidence that it works. Python lets you write both in one place,
+the <strong>docstring</strong>, a string in triple quotes on the first line of the body.</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> to_celsius(fahrenheit):
+    <span class="tok-str">"""Return the Celsius temperature for a Fahrenheit temperature.
+
+    &gt;&gt;&gt; to_celsius(212)
+    100.0
+    &gt;&gt;&gt; to_celsius(32)
+    0.0
+    """</span>
+    <span class="tok-kw">return</span> (fahrenheit - 32) * 5 / 9</code></pre>
+<p>The first line says what the function returns. The lines that start with
+<code>&gt;&gt;&gt;</code> are examples, written exactly as they would appear in the interpreter.
+They are called <strong>doctests</strong>, because Python can run them. If the definition
+is saved in a file named <code>temperature.py</code>, this command runs every example in
+the file and compares the results:</p>
+<pre class="code" data-language="sh"><code>python3 -m doctest temperature.py</code></pre>
+<p>No output means that every example gave the expected result. Add <code>-v</code> to see
+each example as it runs. If an example fails, Python shows what was expected
+and what it got.</p>
+<p>A useful order of work:</p>
+<ol>
+<li>Choose the name and the parameters.</li>
+<li>Write the first line of the docstring: what does the function return?</li>
+<li>Write the examples, including at least one unusual case (zero, a negative
+number, the largest allowed value).</li>
+<li>Write the body.</li>
+<li>Run the doctests.</li>
+</ol>
+<p>Steps 2 and 3 come before the body on purpose. They make you decide what the
+function should do before you write it. That is the first of the three
+abilities from the start of this lecture: saying exactly what you want.</p>
+<p>Every practice problem in this course is a file with a docstring, examples,
+and a place for your code. You work in exactly this cycle.</p>
+<section class="try">
+<h4 id="try-it-now-extension--write-the-examples-first-5-minutes"><span class="try__tag">Try it now</span>write the examples first <span class="try__meta">· Extension · 5 minutes</span></h4>
+<p>Write the header, docstring, and three doctests for a function
+<code>to_fahrenheit(celsius)</code> <em>before</em> writing the body. Then write the body and
+check your examples in the interpreter.</p>
+<div class="slot" data-widget="exercise" data-ref="w15"></div>
+<details class="solution">
+<summary>Reveal solution</summary>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> to_fahrenheit(celsius):
+    <span class="tok-str">"""Return the Fahrenheit temperature for a Celsius temperature.
+
+    &gt;&gt;&gt; to_fahrenheit(100)
+    212.0
+    &gt;&gt;&gt; to_fahrenheit(0)
+    32.0
+    &gt;&gt;&gt; to_fahrenheit(-40)
+    -40.0
+    """</span>
+    <span class="tok-kw">return</span> celsius * 9 / 5 + 32</code></pre>
+<p>Good examples are easy to check by hand and cover different situations: the
+boiling point, the freezing point, and the one temperature at which the two
+scales agree. The results are floats because <code>/</code> always produces a float.</p>
+</details>
+</section>
+<h3 id="13-reading-error-messages">13. Reading error messages</h3>
+<p>Everyone who programs sees error messages all day. Read the <strong>last line</strong>
+first: it names the kind of error and says what went wrong.</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>squar(3)
+<span class="tok-out">Traceback (most recent call last):</span>
+<span class="tok-out">  ...</span>
+<span class="tok-out">NameError: name 'squar' is not defined. Did you mean: 'square'?</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>square(1, 2)
+<span class="tok-out">Traceback (most recent call last):</span>
+<span class="tok-out">  ...</span>
+<span class="tok-out">TypeError: square() takes 1 positional argument but 2 were given</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>1 / 0
+<span class="tok-out">Traceback (most recent call last):</span>
+<span class="tok-out">  ...</span>
+<span class="tok-out">ZeroDivisionError: division by zero</span></code></pre>
+<div class="table-scroll"><table class="grid">
+<thead><tr><th>Error</th><th>Usual cause this week</th></tr></thead>
+<tbody>
+<tr><td><code>NameError</code></td><td>a misspelled name, or a name used before it was bound</td></tr>
+<tr><td><code>TypeError</code></td><td>the wrong number of arguments, or <code>None</code> used as a number because a function printed instead of returning</td></tr>
+<tr><td><code>ZeroDivisionError</code></td><td>a divisor that evaluated to zero</td></tr>
+<tr><td><code>SyntaxError</code></td><td>a missing colon, comma, or parenthesis</td></tr>
+<tr><td><code>IndentationError</code></td><td>a body that is not indented, or indented unevenly</td></tr>
+</tbody>
+</table></div>
+<p>The last two are reported before the program runs at all, because Python
+cannot understand the text:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> square(x)
+    <span class="tok-kw">return</span> x * x</code></pre>
+<pre class="code" data-language="text"><code>  File "&lt;stdin&gt;", line 1
+    def square(x)
+                 ^
+SyntaxError: expected ':'</code></pre>
+<p>Here the colon at the end of the header is missing. The wording of a message
+depends on the version of Python: versions before 3.10 report this error only
+as <code>invalid syntax</code>, and they do not suggest a correction for a misspelled
+name.</p>
+<p>An error message is not a judgment. It is the fastest information you can
+get about the difference between what you meant and what you wrote.</p>
+<h2 id="summary">Summary</h2>
+<ul>
+<li>A program describes a computation. An <strong>expression</strong> is evaluated to a
+<strong>value</strong>; a <strong>statement</strong> is executed.</li>
+<li>A language has <strong>primitive expressions</strong>, <strong>means of combination</strong>, and
+<strong>means of abstraction</strong>.</li>
+<li>A <strong>call expression</strong> is evaluated by evaluating its operator and operands
+and then applying the function to the arguments. The rule applies to nested
+expressions at any depth, and an expression tree shows how.</li>
+<li><code>//</code> and <code>%</code> give the quotient and the remainder; <code>/</code> always gives a float.</li>
+<li>An <strong>assignment</strong> evaluates its right side and binds the name to the value.
+A name is bound to a value, never to an expression.</li>
+<li>A <strong><code>def</code> statement</strong> binds a name to a new function. The body runs when the
+function is called.</li>
+<li>A call can be traced by <strong>substitution</strong>, or with <strong>frames</strong>: a new local
+frame binds the parameters to the arguments, and names are looked up in the
+local frame and then in the global frame. Operands are evaluated before the
+function is applied.</li>
+<li>A function is a <strong>black box</strong>. Build programs in layers of small functions
+that each do one job.</li>
+<li><code>return</code> hands a value to the caller; <code>print</code> displays text and returns
+<code>None</code>.</li>
+<li>A <strong>docstring</strong> with <strong>doctests</strong> says what a function does and checks it.</li>
+</ul>
+<h2 id="self-check-what-would-python-display">Self-check: what would Python display?</h2>
+<p>Predict the display of each numbered item, then open the answers. Each item
+starts in a fresh interpreter in which only this line has been executed:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">from</span> operator <span class="tok-kw">import</span> add, sub, mul</code></pre>
+<div class="slot" data-widget="predict" data-ref="w16"><p><strong>1.</strong></p>
+<pre class="code" data-language="python"><code>add(mul(3, 4), sub(10, 4))</code></pre>
+<p><strong>2.</strong></p>
+<pre class="code" data-language="python"><code>17 // 5 + 17 % 5</code></pre>
+<p><strong>3.</strong></p>
+<pre class="code" data-language="python"><code>2 + 3 * 4 ** 2</code></pre>
+<p><strong>4.</strong></p>
+<pre class="code" data-language="python"><code>a = 5
+b = a
+a = 7
+b</code></pre>
+<p><strong>5.</strong></p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> double(x):
+    <span class="tok-kw">return</span> 2 * x
+
+double(double(3)) + double(1)</code></pre>
+<p><strong>6.</strong></p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> mystery(x):
+    print(x + 1)
+
+y = mystery(3)
+print(y)</code></pre>
+<p><strong>7.</strong></p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> square(x):
+    <span class="tok-kw">return</span> x * x
+
+print(square(3), print(4))</code></pre>
+<p><strong>8.</strong></p>
+<pre class="code" data-language="python"><code>x = 10
+
+<span class="tok-kw">def</span> add_x(y):
+    <span class="tok-kw">return</span> x + y
+
+add_x(5)
+x = 20
+add_x(5)</code></pre></div>
+<details class="answers">
+<summary>Reveal answers</summary>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>add(mul(3, 4), sub(10, 4))
+<span class="tok-out">18</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>17 // 5 + 17 % 5
+<span class="tok-out">5</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>2 + 3 * 4 ** 2
+<span class="tok-out">50</span></code></pre>
+<p>Item 3: the power first (<code>16</code>), then the product (<code>48</code>), then the sum.</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>a = 5
+<span class="tok-prompt">&gt;&gt;&gt; </span>b = a
+<span class="tok-prompt">&gt;&gt;&gt; </span>a = 7
+<span class="tok-prompt">&gt;&gt;&gt; </span>b
+<span class="tok-out">5</span></code></pre>
+<p>Item 4: <code>b</code> was bound to the value <code>5</code>. Rebinding <code>a</code> does not change <code>b</code>.</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>double(double(3)) + double(1)
+<span class="tok-out">14</span></code></pre>
+<p>Item 5: <code>double(3)</code> is <code>6</code>, <code>double(6)</code> is <code>12</code>, and <code>double(1)</code> is <code>2</code>.</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>y = mystery(3)
+<span class="tok-out">4</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>print(y)
+<span class="tok-out">None</span></code></pre>
+<p>Item 6: <code>mystery</code> prints <code>4</code> and returns <code>None</code>, so <code>y</code> is <code>None</code>.</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>print(square(3), print(4))
+<span class="tok-out">4</span>
+<span class="tok-out">9 None</span></code></pre>
+<p>Item 7: the operands are evaluated before <code>print</code> is applied. Evaluating the
+second operand displays <code>4</code>. Then the outer <code>print</code> displays <code>9</code> and <code>None</code>.</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>x = 10
+<span class="tok-prompt">&gt;&gt;&gt; </span>add_x(5)
+<span class="tok-out">15</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>x = 20
+<span class="tok-prompt">&gt;&gt;&gt; </span>add_x(5)
+<span class="tok-out">25</span></code></pre>
+<p>Item 8: <code>x</code> is not a parameter of <code>add_x</code>, so it is looked up in the global
+frame each time the body runs. The second call finds the new value.</p>
+</details>
+<h2 id="looking-ahead">Looking ahead</h2>
+<p>Every function this week computes the same formula for every argument. Next
+week's functions make decisions: they test a condition and choose what to
+compute. You will also see why <code>if</code> cannot be an ordinary function, and the
+reason is the rule you learned today: operands are evaluated before a
+function is applied.</p>
+</article>
+<nav class="pager" aria-label="More"><a href="practice/index.html">Week 1 practice problems</a>
+<a href="../week02/index.html">Week 2 lecture →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week01/index.html","widgets":{"w1":{"key":"fig1","setup":"","expand":false,"presets":[{"label":"1 + 2 * 3","run":{"setup":"","expression":"1 + 2 * 3","expand":false,"steps":[{"text":"1 + 2 * 3","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"This is the expression to evaluate."},{"text":"1 + 6","was":[4,9],"now":[4,5],"note":"`2 * 3` is `6`.","out":0,"marks":[[2,"6"]],"skip":[]},{"text":"7","was":[0,5],"now":[0,1],"note":"`1 + 6` is `7`.","out":0,"marks":[[0,"7"]],"skip":[]},{"text":"7","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"The value of the expression is `7`.","end":true}],"nodes":[{"id":0,"parent":null,"label":"1 + 2 * 3","value":null,"quiet":false},{"id":1,"parent":0,"label":"1","value":null,"quiet":true},{"id":2,"parent":0,"label":"2 * 3","value":null,"quiet":false},{"id":3,"parent":2,"label":"2","value":null,"quiet":true},{"id":4,"parent":2,"label":"3","value":null,"quiet":true}],"stdout":"","error":null,"truncated":false,"max_steps":150}},{"label":"(1 + 2) * 3","run":{"setup":"","expression":"(1 + 2) * 3","expand":false,"steps":[{"text":"(1 + 2) * 3","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"This is the expression to evaluate."},{"text":"3 * 3","was":[0,7],"now":[0,1],"note":"`1 + 2` is `3`.","out":0,"marks":[[1,"3"]],"skip":[]},{"text":"9","was":[0,5],"now":[0,1],"note":"`3 * 3` is `9`.","out":0,"marks":[[0,"9"]],"skip":[]},{"text":"9","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"The value of the expression is `9`.","end":true}],"nodes":[{"id":0,"parent":null,"label":"(1 + 2) * 3","value":null,"quiet":false},{"id":1,"parent":0,"label":"1 + 2","value":null,"quiet":false},{"id":2,"parent":1,"label":"1","value":null,"quiet":true},{"id":3,"parent":1,"label":"2","value":null,"quiet":true},{"id":4,"parent":0,"label":"3","value":null,"quiet":true}],"stdout":"","error":null,"truncated":false,"max_steps":150}},{"label":"10 - 4 - 3","run":{"setup":"","expression":"10 - 4 - 3","expand":false,"steps":[{"text":"10 - 4 - 3","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"This is the expression to evaluate."},{"text":"6 - 3","was":[0,6],"now":[0,1],"note":"`10 - 4` is `6`.","out":0,"marks":[[1,"6"]],"skip":[]},{"text":"3","was":[0,5],"now":[0,1],"note":"`6 - 3` is `3`.","out":0,"marks":[[0,"3"]],"skip":[]},{"text":"3","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"The value of the expression is `3`.","end":true}],"nodes":[{"id":0,"parent":null,"label":"10 - 4 - 3","value":null,"quiet":false},{"id":1,"parent":0,"label":"10 - 4","value":null,"quiet":false},{"id":2,"parent":1,"label":"10","value":null,"quiet":true},{"id":3,"parent":1,"label":"4","value":null,"quiet":true},{"id":4,"parent":0,"label":"3","value":null,"quiet":true}],"stdout":"","error":null,"truncated":false,"max_steps":150}},{"label":"2 + 3 * 4 ** 2","run":{"setup":"","expression":"2 + 3 * 4 ** 2","expand":false,"steps":[{"text":"2 + 3 * 4 ** 2","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"This is the expression to evaluate."},{"text":"2 + 3 * 16","was":[8,14],"now":[8,10],"note":"`4 ** 2` is `16`.","out":0,"marks":[[4,"16"]],"skip":[]},{"text":"2 + 48","was":[4,10],"now":[4,6],"note":"`3 * 16` is `48`.","out":0,"marks":[[2,"48"]],"skip":[]},{"text":"50","was":[0,6],"now":[0,2],"note":"`2 + 48` is `50`.","out":0,"marks":[[0,"50"]],"skip":[]},{"text":"50","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"The value of the expression is `50`.","end":true}],"nodes":[{"id":0,"parent":null,"label":"2 + 3 * 4 ** 2","value":null,"quiet":false},{"id":1,"parent":0,"label":"2","value":null,"quiet":true},{"id":2,"parent":0,"label":"3 * 4 ** 2","value":null,"quiet":false},{"id":3,"parent":2,"label":"3","value":null,"quiet":true},{"id":4,"parent":2,"label":"4 ** 2","value":null,"quiet":false},{"id":5,"parent":4,"label":"4","value":null,"quiet":true},{"id":6,"parent":4,"label":"2","value":null,"quiet":true}],"stdout":"","error":null,"truncated":false,"max_steps":150}}],"start":0},"w2":{"key":"try1-1","hint":"Write down what Python displays, then check.","items":[{"label":"","code":">>> 17 // 5","display":"3","error":null,"note":""},{"label":"","code":">>> 17 % 5","display":"2","error":null,"note":""},{"label":"","code":">>> 17 / 5","display":"3.4","error":null,"note":""},{"label":"","code":">>> 2 + 3 * 4","display":"14","error":null,"note":""},{"label":"","code":">>> (2 + 3) * 4","display":"20","error":null,"note":""},{"label":"","code":">>> 2 * 3 ** 2","display":"18","error":null,"note":""},{"label":"","code":">>> 20 - 8 - 2","display":"10","error":null,"note":""}]},"w3":{"key":"fig2","setup":"from operator import add, sub, mul\n","expand":false,"presets":[{"label":"mul(add(2, mul(4, 6)), add(3, 5))","run":{"setup":"from operator import add, sub, mul\n","expression":"mul(add(2, mul(4, 6)), add(3, 5))","expand":false,"steps":[{"text":"mul(add(2, mul(4, 6)), add(3, 5))","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"This is the expression to evaluate."},{"text":"mul(add(2, 24), add(3, 5))","was":[11,20],"now":[11,13],"note":"Apply `mul` to `4` and `6`. The value is `24`.","out":0,"marks":[[5,"24"]],"skip":[]},{"text":"mul(26, add(3, 5))","was":[4,14],"now":[4,6],"note":"Apply `add` to `2` and `24`. The value is `26`.","out":0,"marks":[[2,"26"]],"skip":[]},{"text":"mul(26, 8)","was":[8,17],"now":[8,9],"note":"Apply `add` to `3` and `5`. The value is `8`.","out":0,"marks":[[9,"8"]],"skip":[]},{"text":"208","was":[0,10],"now":[0,3],"note":"Apply `mul` to `26` and `8`. The value is `208`.","out":0,"marks":[[0,"208"]],"skip":[]},{"text":"208","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"The value of the expression is `208`.","end":true}],"nodes":[{"id":0,"parent":null,"label":"mul(add(2, mul(4, 6)), add(3, 5))","value":null,"quiet":false},{"id":1,"parent":0,"label":"mul","value":null,"quiet":true},{"id":2,"parent":0,"label":"add(2, mul(4, 6))","value":null,"quiet":false},{"id":3,"parent":2,"label":"add","value":null,"quiet":true},{"id":4,"parent":2,"label":"2","value":null,"quiet":true},{"id":5,"parent":2,"label":"mul(4, 6)","value":null,"quiet":false},{"id":6,"parent":5,"label":"mul","value":null,"quiet":true},{"id":7,"parent":5,"label":"4","value":null,"quiet":true},{"id":8,"parent":5,"label":"6","value":null,"quiet":true},{"id":9,"parent":0,"label":"add(3, 5)","value":null,"quiet":false},{"id":10,"parent":9,"label":"add","value":null,"quiet":true},{"id":11,"parent":9,"label":"3","value":null,"quiet":true},{"id":12,"parent":9,"label":"5","value":null,"quiet":true}],"stdout":"","error":null,"truncated":false,"max_steps":150}},{"label":"add(mul(2, 3), 4)","run":{"setup":"from operator import add, sub, mul\n","expression":"add(mul(2, 3), 4)","expand":false,"steps":[{"text":"add(mul(2, 3), 4)","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"This is the expression to evaluate."},{"text":"add(6, 4)","was":[4,13],"now":[4,5],"note":"Apply `mul` to `2` and `3`. The value is `6`.","out":0,"marks":[[2,"6"]],"skip":[]},{"text":"10","was":[0,9],"now":[0,2],"note":"Apply `add` to `6` and `4`. The value is `10`.","out":0,"marks":[[0,"10"]],"skip":[]},{"text":"10","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"The value of the expression is `10`.","end":true}],"nodes":[{"id":0,"parent":null,"label":"add(mul(2, 3), 4)","value":null,"quiet":false},{"id":1,"parent":0,"label":"add","value":null,"quiet":true},{"id":2,"parent":0,"label":"mul(2, 3)","value":null,"quiet":false},{"id":3,"parent":2,"label":"mul","value":null,"quiet":true},{"id":4,"parent":2,"label":"2","value":null,"quiet":true},{"id":5,"parent":2,"label":"3","value":null,"quiet":true},{"id":6,"parent":0,"label":"4","value":null,"quiet":true}],"stdout":"","error":null,"truncated":false,"max_steps":150}}],"start":0},"w4":{"key":"try2-1","hint":"Write down what Python displays, then check.","items":[{"label":"","code":">>> mul(add(2, mul(4, 6)), add(add(3, 5), 7))","display":"390","error":null,"note":""}]},"w5":{"view":"frames","key":"fig3","presets":[{"label":"this program","trace":{"source":"x = 2\ny = x + 1\nx = 10\nprint(y)\n","steps":[{"e":"line","line":1,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[]}]},{"e":"line","line":2,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["x","2","value"]]}]},{"e":"line","line":3,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["x","2","value"],["y","3","value"]]}]},{"e":"line","line":4,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["x","10","value"],["y","3","value"]]}]},{"e":"end","line":null,"fid":null,"out":2,"frames":[{"id":0,"title":"Global frame","vars":[["x","10","value"],["y","3","value"]]}]}],"stdout":"3\n","error":null,"truncated":false,"loops":[],"calls":[],"max_steps":1500}}],"start":0},"w6":{"key":"try3-1","hint":"Write down what Python displays, then check.","items":[{"label":"","code":">>> a = 5\n>>> b = a * 2\n>>> a = b - 3\n>>> c = add(a, b)\n>>> a","display":"7","error":null,"note":""},{"label":"","code":">>> c","display":"17","error":null,"note":""}]},"w7":{"key":"try4-1","hint":"The checks are the examples of the solution.","starter":"# Define cube, sum_cubes and average here.\n","context":65,"session":">>> sum_cubes(1, 2)\n9\n>>> average(3, 4)\n3.5\n","examples":[{"source":"sum_cubes(1, 2)","want":"9"},{"source":"average(3, 4)","want":"3.5"}],"example":"sum_cubes(1, 2)"},"w8":{"key":"fig4","setup":"from operator import add, mul\n\ndef square(x):\n    return mul(x, x)\n\ndef sum_squares(x, y):\n    return add(square(x), square(y))\n\ndef f(a):\n    return sum_squares(add(a, 1), mul(a, 2))\n","expand":true,"presets":[{"label":"f(5)","run":{"setup":"from operator import add, mul\n\ndef square(x):\n    return mul(x, x)\n\ndef sum_squares(x, y):\n    return add(square(x), square(y))\n\ndef f(a):\n    return sum_squares(add(a, 1), mul(a, 2))\n","expression":"f(5)","expand":true,"steps":[{"text":"f(5)","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"This is the expression to evaluate."},{"text":"sum_squares(add(5, 1), mul(5, 2))","was":[0,4],"now":[0,33],"note":"Apply `f` to `5`: replace the call by the body of `f`, with `5` in place of `a`.","out":0,"marks":[],"skip":[]},{"text":"sum_squares(6, mul(5, 2))","was":[12,21],"now":[12,13],"note":"Apply `add` to `5` and `1`. The value is `6`.","out":0,"marks":[],"skip":[]},{"text":"sum_squares(6, 10)","was":[15,24],"now":[15,17],"note":"Apply `mul` to `5` and `2`. The value is `10`.","out":0,"marks":[],"skip":[]},{"text":"add(square(6), square(10))","was":[0,18],"now":[0,26],"note":"Apply `sum_squares` to `6` and `10`: replace the call by the body of `sum_squares`, with `6` in place of `x`, `10` in place of `y`.","out":0,"marks":[],"skip":[]},{"text":"add(mul(6, 6), square(10))","was":[4,13],"now":[4,13],"note":"Apply `square` to `6`: replace the call by the body of `square`, with `6` in place of `x`.","out":0,"marks":[],"skip":[]},{"text":"add(36, square(10))","was":[4,13],"now":[4,6],"note":"Apply `mul` to `6` and `6`. The value is `36`.","out":0,"marks":[],"skip":[]},{"text":"add(36, mul(10, 10))","was":[8,18],"now":[8,19],"note":"Apply `square` to `10`: replace the call by the body of `square`, with `10` in place of `x`.","out":0,"marks":[],"skip":[]},{"text":"add(36, 100)","was":[8,19],"now":[8,11],"note":"Apply `mul` to `10` and `10`. The value is `100`.","out":0,"marks":[],"skip":[]},{"text":"136","was":[0,12],"now":[0,3],"note":"Apply `add` to `36` and `100`. The value is `136`.","out":0,"marks":[],"skip":[]},{"text":"136","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"The value of the expression is `136`.","end":true}],"nodes":[],"stdout":"","error":null,"truncated":false,"max_steps":150}},{"label":"sum_squares(3, 4)","run":{"setup":"from operator import add, mul\n\ndef square(x):\n    return mul(x, x)\n\ndef sum_squares(x, y):\n    return add(square(x), square(y))\n\ndef f(a):\n    return sum_squares(add(a, 1), mul(a, 2))\n","expression":"sum_squares(3, 4)","expand":true,"steps":[{"text":"sum_squares(3, 4)","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"This is the expression to evaluate."},{"text":"add(square(3), square(4))","was":[0,17],"now":[0,25],"note":"Apply `sum_squares` to `3` and `4`: replace the call by the body of `sum_squares`, with `3` in place of `x`, `4` in place of `y`.","out":0,"marks":[],"skip":[]},{"text":"add(mul(3, 3), square(4))","was":[4,13],"now":[4,13],"note":"Apply `square` to `3`: replace the call by the body of `square`, with `3` in place of `x`.","out":0,"marks":[],"skip":[]},{"text":"add(9, square(4))","was":[4,13],"now":[4,5],"note":"Apply `mul` to `3` and `3`. The value is `9`.","out":0,"marks":[],"skip":[]},{"text":"add(9, mul(4, 4))","was":[7,16],"now":[7,16],"note":"Apply `square` to `4`: replace the call by the body of `square`, with `4` in place of `x`.","out":0,"marks":[],"skip":[]},{"text":"add(9, 16)","was":[7,16],"now":[7,9],"note":"Apply `mul` to `4` and `4`. The value is `16`.","out":0,"marks":[],"skip":[]},{"text":"25","was":[0,10],"now":[0,2],"note":"Apply `add` to `9` and `16`. The value is `25`.","out":0,"marks":[],"skip":[]},{"text":"25","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"The value of the expression is `25`.","end":true}],"nodes":[],"stdout":"","error":null,"truncated":false,"max_steps":150}},{"label":"square(square(3))","run":{"setup":"from operator import add, mul\n\ndef square(x):\n    return mul(x, x)\n\ndef sum_squares(x, y):\n    return add(square(x), square(y))\n\ndef f(a):\n    return sum_squares(add(a, 1), mul(a, 2))\n","expression":"square(square(3))","expand":true,"steps":[{"text":"square(square(3))","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"This is the expression to evaluate."},{"text":"square(mul(3, 3))","was":[7,16],"now":[7,16],"note":"Apply `square` to `3`: replace the call by the body of `square`, with `3` in place of `x`.","out":0,"marks":[],"skip":[]},{"text":"square(9)","was":[7,16],"now":[7,8],"note":"Apply `mul` to `3` and `3`. The value is `9`.","out":0,"marks":[],"skip":[]},{"text":"mul(9, 9)","was":[0,9],"now":[0,9],"note":"Apply `square` to `9`: replace the call by the body of `square`, with `9` in place of `x`.","out":0,"marks":[],"skip":[]},{"text":"81","was":[0,9],"now":[0,2],"note":"Apply `mul` to `9` and `9`. The value is `81`.","out":0,"marks":[],"skip":[]},{"text":"81","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"The value of the expression is `81`.","end":true}],"nodes":[],"stdout":"","error":null,"truncated":false,"max_steps":150}}],"start":0},"w9":{"view":"frames","key":"fig5","presets":[{"label":"this program","trace":{"source":"from operator import add, mul\n\nx = 3\n\ndef square(x):\n    return mul(x, x)\n\nprint(square(add(x, 4)))\nprint(x)\n","steps":[{"e":"line","line":1,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[]}]},{"e":"line","line":3,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["add","built-in function add","function"],["mul","built-in function mul","function"]]}]},{"e":"line","line":5,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["add","built-in function add","function"],["mul","built-in function mul","function"],["x","3","value"]]}]},{"e":"line","line":8,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["add","built-in function add","function"],["mul","built-in function mul","function"],["x","3","value"],["square","function square(x)","function"]]}]},{"e":"call","line":5,"fid":1,"out":0,"label":"square(7)","frames":[{"id":0,"title":"Global frame","vars":[["add","built-in function add","function"],["mul","built-in function mul","function"],["x","3","value"],["square","function square(x)","function"]]},{"id":1,"title":"square(7)","vars":[["x","7","value"]]}]},{"e":"line","line":6,"fid":1,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["add","built-in function add","function"],["mul","built-in function mul","function"],["x","3","value"],["square","function square(x)","function"]]},{"id":1,"title":"square(7)","vars":[["x","7","value"]]}]},{"e":"return","line":6,"fid":1,"out":0,"ret":"49","frames":[{"id":0,"title":"Global frame","vars":[["add","built-in function add","function"],["mul","built-in function mul","function"],["x","3","value"],["square","function square(x)","function"]]},{"id":1,"title":"square(7)","vars":[["x","7","value"]]}]},{"e":"line","line":9,"fid":0,"out":3,"frames":[{"id":0,"title":"Global frame","vars":[["add","built-in function add","function"],["mul","built-in function mul","function"],["x","3","value"],["square","function square(x)","function"]]}]},{"e":"end","line":null,"fid":null,"out":5,"frames":[{"id":0,"title":"Global frame","vars":[["add","built-in function add","function"],["mul","built-in function mul","function"],["x","3","value"],["square","function square(x)","function"]]}]}],"stdout":"49\n3\n","error":null,"truncated":false,"loops":[],"calls":[{"id":0,"parent":null,"label":"square(7)","start":4,"end":6,"ret":"49","raised":false}],"max_steps":1500}}],"start":0},"w10":{"view":"tree","key":"fig6","presets":[{"label":"print(f(2))","trace":{"source":"from operator import add, mul\n\ndef square(x):\n    return mul(x, x)\n\ndef sum_squares(x, y):\n    return add(square(x), square(y))\n\ndef f(a):\n    return sum_squares(add(a, 1), mul(a, 2))\n\nprint(f(2))\n","steps":[{"e":"line","line":1,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[]}]},{"e":"line","line":3,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["add","built-in function add","function"],["mul","built-in function mul","function"]]}]},{"e":"line","line":6,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["add","built-in function add","function"],["mul","built-in function mul","function"],["square","function square(x)","function"]]}]},{"e":"line","line":9,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["add","built-in function add","function"],["mul","built-in function mul","function"],["square","function square(x)","function"],["sum_squares","function sum_squares(x, y)","function"]]}]},{"e":"line","line":12,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["add","built-in function add","function"],["mul","built-in function mul","function"],["square","function square(x)","function"],["sum_squares","function sum_squares(x, y)","function"],["f","function f(a)","function"]]}]},{"e":"call","line":9,"fid":1,"out":0,"label":"f(2)","frames":[{"id":0,"title":"Global frame","vars":[["add","built-in function add","function"],["mul","built-in function mul","function"],["square","function square(x)","function"],["sum_squares","function sum_squares(x, y)","function"],["f","function f(a)","function"]]},{"id":1,"title":"f(2)","vars":[["a","2","value"]]}]},{"e":"line","line":10,"fid":1,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["add","built-in function add","function"],["mul","built-in function mul","function"],["square","function square(x)","function"],["sum_squares","function sum_squares(x, y)","function"],["f","function f(a)","function"]]},{"id":1,"title":"f(2)","vars":[["a","2","value"]]}]},{"e":"call","line":6,"fid":2,"out":0,"label":"sum_squares(3, 4)","frames":[{"id":0,"title":"Global frame","vars":[["add","built-in function add","function"],["mul","built-in function mul","function"],["square","function square(x)","function"],["sum_squares","function sum_squares(x, y)","function"],["f","function f(a)","function"]]},{"id":1,"title":"f(2)","vars":[["a","2","value"]]},{"id":2,"title":"sum_squares(3, 4)","vars":[["x","3","value"],["y","4","value"]]}]},{"e":"line","line":7,"fid":2,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["add","built-in function add","function"],["mul","built-in function mul","function"],["square","function square(x)","function"],["sum_squares","function sum_squares(x, y)","function"],["f","function f(a)","function"]]},{"id":1,"title":"f(2)","vars":[["a","2","value"]]},{"id":2,"title":"sum_squares(3, 4)","vars":[["x","3","value"],["y","4","value"]]}]},{"e":"call","line":3,"fid":3,"out":0,"label":"square(3)","frames":[{"id":0,"title":"Global frame","vars":[["add","built-in function add","function"],["mul","built-in function mul","function"],["square","function square(x)","function"],["sum_squares","function sum_squares(x, y)","function"],["f","function f(a)","function"]]},{"id":1,"title":"f(2)","vars":[["a","2","value"]]},{"id":2,"title":"sum_squares(3, 4)","vars":[["x","3","value"],["y","4","value"]]},{"id":3,"title":"square(3)","vars":[["x","3","value"]]}]},{"e":"line","line":4,"fid":3,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["add","built-in function add","function"],["mul","built-in function mul","function"],["square","function square(x)","function"],["sum_squares","function sum_squares(x, y)","function"],["f","function f(a)","function"]]},{"id":1,"title":"f(2)","vars":[["a","2","value"]]},{"id":2,"title":"sum_squares(3, 4)","vars":[["x","3","value"],["y","4","value"]]},{"id":3,"title":"square(3)","vars":[["x","3","value"]]}]},{"e":"return","line":4,"fid":3,"out":0,"ret":"9","frames":[{"id":0,"title":"Global frame","vars":[["add","built-in function add","function"],["mul","built-in function mul","function"],["square","function square(x)","function"],["sum_squares","function sum_squares(x, y)","function"],["f","function f(a)","function"]]},{"id":1,"title":"f(2)","vars":[["a","2","value"]]},{"id":2,"title":"sum_squares(3, 4)","vars":[["x","3","value"],["y","4","value"]]},{"id":3,"title":"square(3)","vars":[["x","3","value"]]}]},{"e":"call","line":3,"fid":4,"out":0,"label":"square(4)","frames":[{"id":0,"title":"Global frame","vars":[["add","built-in function add","function"],["mul","built-in function mul","function"],["square","function square(x)","function"],["sum_squares","function sum_squares(x, y)","function"],["f","function f(a)","function"]]},{"id":1,"title":"f(2)","vars":[["a","2","value"]]},{"id":2,"title":"sum_squares(3, 4)","vars":[["x","3","value"],["y","4","value"]]},{"id":4,"title":"square(4)","vars":[["x","4","value"]]}]},{"e":"line","line":4,"fid":4,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["add","built-in function add","function"],["mul","built-in function mul","function"],["square","function square(x)","function"],["sum_squares","function sum_squares(x, y)","function"],["f","function f(a)","function"]]},{"id":1,"title":"f(2)","vars":[["a","2","value"]]},{"id":2,"title":"sum_squares(3, 4)","vars":[["x","3","value"],["y","4","value"]]},{"id":4,"title":"square(4)","vars":[["x","4","value"]]}]},{"e":"return","line":4,"fid":4,"out":0,"ret":"16","frames":[{"id":0,"title":"Global frame","vars":[["add","built-in function add","function"],["mul","built-in function mul","function"],["square","function square(x)","function"],["sum_squares","function sum_squares(x, y)","function"],["f","function f(a)","function"]]},{"id":1,"title":"f(2)","vars":[["a","2","value"]]},{"id":2,"title":"sum_squares(3, 4)","vars":[["x","3","value"],["y","4","value"]]},{"id":4,"title":"square(4)","vars":[["x","4","value"]]}]},{"e":"return","line":7,"fid":2,"out":0,"ret":"25","frames":[{"id":0,"title":"Global frame","vars":[["add","built-in function add","function"],["mul","built-in function mul","function"],["square","function square(x)","function"],["sum_squares","function sum_squares(x, y)","function"],["f","function f(a)","function"]]},{"id":1,"title":"f(2)","vars":[["a","2","value"]]},{"id":2,"title":"sum_squares(3, 4)","vars":[["x","3","value"],["y","4","value"]]}]},{"e":"return","line":10,"fid":1,"out":0,"ret":"25","frames":[{"id":0,"title":"Global frame","vars":[["add","built-in function add","function"],["mul","built-in function mul","function"],["square","function square(x)","function"],["sum_squares","function sum_squares(x, y)","function"],["f","function f(a)","function"]]},{"id":1,"title":"f(2)","vars":[["a","2","value"]]}]},{"e":"end","line":null,"fid":null,"out":3,"frames":[{"id":0,"title":"Global frame","vars":[["add","built-in function add","function"],["mul","built-in function mul","function"],["square","function square(x)","function"],["sum_squares","function sum_squares(x, y)","function"],["f","function f(a)","function"]]}]}],"stdout":"25\n","error":null,"truncated":false,"loops":[],"calls":[{"id":0,"parent":null,"label":"f(2)","start":5,"end":16,"ret":"25","raised":false},{"id":1,"parent":0,"label":"sum_squares(3, 4)","start":7,"end":15,"ret":"25","raised":false},{"id":2,"parent":1,"label":"square(3)","start":9,"end":11,"ret":"9","raised":false},{"id":3,"parent":1,"label":"square(4)","start":12,"end":14,"ret":"16","raised":false}],"max_steps":1500}},{"label":"print(f(5))","trace":{"source":"from operator import add, mul\n\ndef square(x):\n    return mul(x, x)\n\ndef sum_squares(x, y):\n    return add(square(x), square(y))\n\ndef f(a):\n    return sum_squares(add(a, 1), mul(a, 2))\n\nprint(f(5))\n","steps":[{"e":"line","line":1,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[]}]},{"e":"line","line":3,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["add","built-in function add","function"],["mul","built-in function mul","function"]]}]},{"e":"line","line":6,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["add","built-in function add","function"],["mul","built-in function mul","function"],["square","function square(x)","function"]]}]},{"e":"line","line":9,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["add","built-in function add","function"],["mul","built-in function mul","function"],["square","function square(x)","function"],["sum_squares","function sum_squares(x, y)","function"]]}]},{"e":"line","line":12,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["add","built-in function add","function"],["mul","built-in function mul","function"],["square","function square(x)","function"],["sum_squares","function sum_squares(x, y)","function"],["f","function f(a)","function"]]}]},{"e":"call","line":9,"fid":1,"out":0,"label":"f(5)","frames":[{"id":0,"title":"Global frame","vars":[["add","built-in function add","function"],["mul","built-in function mul","function"],["square","function square(x)","function"],["sum_squares","function sum_squares(x, y)","function"],["f","function f(a)","function"]]},{"id":1,"title":"f(5)","vars":[["a","5","value"]]}]},{"e":"line","line":10,"fid":1,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["add","built-in function add","function"],["mul","built-in function mul","function"],["square","function square(x)","function"],["sum_squares","function sum_squares(x, y)","function"],["f","function f(a)","function"]]},{"id":1,"title":"f(5)","vars":[["a","5","value"]]}]},{"e":"call","line":6,"fid":2,"out":0,"label":"sum_squares(6, 10)","frames":[{"id":0,"title":"Global frame","vars":[["add","built-in function add","function"],["mul","built-in function mul","function"],["square","function square(x)","function"],["sum_squares","function sum_squares(x, y)","function"],["f","function f(a)","function"]]},{"id":1,"title":"f(5)","vars":[["a","5","value"]]},{"id":2,"title":"sum_squares(6, 10)","vars":[["x","6","value"],["y","10","value"]]}]},{"e":"line","line":7,"fid":2,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["add","built-in function add","function"],["mul","built-in function mul","function"],["square","function square(x)","function"],["sum_squares","function sum_squares(x, y)","function"],["f","function f(a)","function"]]},{"id":1,"title":"f(5)","vars":[["a","5","value"]]},{"id":2,"title":"sum_squares(6, 10)","vars":[["x","6","value"],["y","10","value"]]}]},{"e":"call","line":3,"fid":3,"out":0,"label":"square(6)","frames":[{"id":0,"title":"Global frame","vars":[["add","built-in function add","function"],["mul","built-in function mul","function"],["square","function square(x)","function"],["sum_squares","function sum_squares(x, y)","function"],["f","function f(a)","function"]]},{"id":1,"title":"f(5)","vars":[["a","5","value"]]},{"id":2,"title":"sum_squares(6, 10)","vars":[["x","6","value"],["y","10","value"]]},{"id":3,"title":"square(6)","vars":[["x","6","value"]]}]},{"e":"line","line":4,"fid":3,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["add","built-in function add","function"],["mul","built-in function mul","function"],["square","function square(x)","function"],["sum_squares","function sum_squares(x, y)","function"],["f","function f(a)","function"]]},{"id":1,"title":"f(5)","vars":[["a","5","value"]]},{"id":2,"title":"sum_squares(6, 10)","vars":[["x","6","value"],["y","10","value"]]},{"id":3,"title":"square(6)","vars":[["x","6","value"]]}]},{"e":"return","line":4,"fid":3,"out":0,"ret":"36","frames":[{"id":0,"title":"Global frame","vars":[["add","built-in function add","function"],["mul","built-in function mul","function"],["square","function square(x)","function"],["sum_squares","function sum_squares(x, y)","function"],["f","function f(a)","function"]]},{"id":1,"title":"f(5)","vars":[["a","5","value"]]},{"id":2,"title":"sum_squares(6, 10)","vars":[["x","6","value"],["y","10","value"]]},{"id":3,"title":"square(6)","vars":[["x","6","value"]]}]},{"e":"call","line":3,"fid":4,"out":0,"label":"square(10)","frames":[{"id":0,"title":"Global frame","vars":[["add","built-in function add","function"],["mul","built-in function mul","function"],["square","function square(x)","function"],["sum_squares","function sum_squares(x, y)","function"],["f","function f(a)","function"]]},{"id":1,"title":"f(5)","vars":[["a","5","value"]]},{"id":2,"title":"sum_squares(6, 10)","vars":[["x","6","value"],["y","10","value"]]},{"id":4,"title":"square(10)","vars":[["x","10","value"]]}]},{"e":"line","line":4,"fid":4,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["add","built-in function add","function"],["mul","built-in function mul","function"],["square","function square(x)","function"],["sum_squares","function sum_squares(x, y)","function"],["f","function f(a)","function"]]},{"id":1,"title":"f(5)","vars":[["a","5","value"]]},{"id":2,"title":"sum_squares(6, 10)","vars":[["x","6","value"],["y","10","value"]]},{"id":4,"title":"square(10)","vars":[["x","10","value"]]}]},{"e":"return","line":4,"fid":4,"out":0,"ret":"100","frames":[{"id":0,"title":"Global frame","vars":[["add","built-in function add","function"],["mul","built-in function mul","function"],["square","function square(x)","function"],["sum_squares","function sum_squares(x, y)","function"],["f","function f(a)","function"]]},{"id":1,"title":"f(5)","vars":[["a","5","value"]]},{"id":2,"title":"sum_squares(6, 10)","vars":[["x","6","value"],["y","10","value"]]},{"id":4,"title":"square(10)","vars":[["x","10","value"]]}]},{"e":"return","line":7,"fid":2,"out":0,"ret":"136","frames":[{"id":0,"title":"Global frame","vars":[["add","built-in function add","function"],["mul","built-in function mul","function"],["square","function square(x)","function"],["sum_squares","function sum_squares(x, y)","function"],["f","function f(a)","function"]]},{"id":1,"title":"f(5)","vars":[["a","5","value"]]},{"id":2,"title":"sum_squares(6, 10)","vars":[["x","6","value"],["y","10","value"]]}]},{"e":"return","line":10,"fid":1,"out":0,"ret":"136","frames":[{"id":0,"title":"Global frame","vars":[["add","built-in function add","function"],["mul","built-in function mul","function"],["square","function square(x)","function"],["sum_squares","function sum_squares(x, y)","function"],["f","function f(a)","function"]]},{"id":1,"title":"f(5)","vars":[["a","5","value"]]}]},{"e":"end","line":null,"fid":null,"out":4,"frames":[{"id":0,"title":"Global frame","vars":[["add","built-in function add","function"],["mul","built-in function mul","function"],["square","function square(x)","function"],["sum_squares","function sum_squares(x, y)","function"],["f","function f(a)","function"]]}]}],"stdout":"136\n","error":null,"truncated":false,"loops":[],"calls":[{"id":0,"parent":null,"label":"f(5)","start":5,"end":16,"ret":"136","raised":false},{"id":1,"parent":0,"label":"sum_squares(6, 10)","start":7,"end":15,"ret":"136","raised":false},{"id":2,"parent":1,"label":"square(6)","start":9,"end":11,"ret":"36","raised":false},{"id":3,"parent":1,"label":"square(10)","start":12,"end":14,"ret":"100","raised":false}],"max_steps":1500}}],"start":0},"w11":{"key":"try5-1","hint":"Write down what Python displays, then check.","items":[{"label":"","code":">>> f(2)","display":"25","error":null,"note":""}]},"w12":{"key":"try6-1","hint":"The checks are the examples of the solution.","starter":"# Define hypotenuse and distance here.\n","context":81,"session":">>> hypotenuse(3, 4)\n5.0\n>>> distance(1, 1, 4, 5)\n5.0\n","examples":[{"source":"hypotenuse(3, 4)","want":"5.0"},{"source":"distance(1, 1, 4, 5)","want":"5.0"}],"example":"hypotenuse(3, 4)"},"w13":{"key":"fig7","setup":"","expand":false,"presets":[{"label":"print(print(1), print(2))","run":{"setup":"","expression":"print(print(1), print(2))","expand":false,"steps":[{"text":"print(print(1), print(2))","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"This is the expression to evaluate."},{"text":"print(None, print(2))","was":[6,14],"now":[6,10],"note":"Apply `print` to `1`. The value is `None`.","out":2,"marks":[[2,"None"]],"skip":[]},{"text":"print(None, None)","was":[12,20],"now":[12,16],"note":"Apply `print` to `2`. The value is `None`.","out":4,"marks":[[5,"None"]],"skip":[]},{"text":"None","was":[0,17],"now":[0,4],"note":"Apply `print` to `None` and `None`. The value is `None`.","out":14,"marks":[[0,"None"]],"skip":[]},{"text":"None","was":null,"now":null,"out":14,"marks":[],"skip":[],"note":"The value of the expression is `None`.","end":true}],"nodes":[{"id":0,"parent":null,"label":"print(print(1), print(2))","value":null,"quiet":false},{"id":1,"parent":0,"label":"print","value":null,"quiet":true},{"id":2,"parent":0,"label":"print(1)","value":null,"quiet":false},{"id":3,"parent":2,"label":"print","value":null,"quiet":true},{"id":4,"parent":2,"label":"1","value":null,"quiet":true},{"id":5,"parent":0,"label":"print(2)","value":null,"quiet":false},{"id":6,"parent":5,"label":"print","value":null,"quiet":true},{"id":7,"parent":5,"label":"2","value":null,"quiet":true}],"stdout":"1\n2\nNone None\n","error":null,"truncated":false,"max_steps":150}}],"start":0},"w14":{"key":"try7-1","hint":"Write down what Python displays, then check.","items":[{"label":"","code":">>> double(double(3))","display":"12","error":null,"note":""},{"label":"","code":">>> show_double(double(3))","display":"12","error":null,"note":""},{"label":"","code":">>> value = show_double(3)","display":"6","error":null,"note":""},{"label":"","code":">>> print(double(1), show_double(2))","display":"4\n2 None","error":null,"note":""}]},"w15":{"key":"try8-1","hint":"The checks are the examples of the solution.","starter":"# Define to_fahrenheit here.\n","context":98,"session":"Return the Fahrenheit temperature for a Celsius temperature.\n\n>>> to_fahrenheit(100)\n212.0\n>>> to_fahrenheit(0)\n32.0\n>>> to_fahrenheit(-40)\n-40.0\n","examples":[{"source":"to_fahrenheit(100)","want":"212.0"},{"source":"to_fahrenheit(0)","want":"32.0"},{"source":"to_fahrenheit(-40)","want":"-40.0"}],"example":"to_fahrenheit(100)"},"w16":{"key":"self-check","hint":"Predict the display of each item, then check.","items":[{"label":"Item 1","code":"add(mul(3, 4), sub(10, 4))","display":"18","error":null,"note":""},{"label":"Item 2","code":"17 // 5 + 17 % 5","display":"5","error":null,"note":""},{"label":"Item 3","code":"2 + 3 * 4 ** 2","display":"50","error":null,"note":"The power first (\u003ccode>16\u003c/code>), then the product (\u003ccode>48\u003c/code>), then the sum."},{"label":"Item 4","code":"a = 5\nb = a\na = 7\nb","display":"5","error":null,"note":"\u003ccode>b\u003c/code> was bound to the value \u003ccode>5\u003c/code>. Rebinding \u003ccode>a\u003c/code> does not change \u003ccode>b\u003c/code>."},{"label":"Item 5","code":"def double(x):\n    return 2 * x\n\ndouble(double(3)) + double(1)","display":"14","error":null,"note":"\u003ccode>double(3)\u003c/code> is \u003ccode>6\u003c/code>, \u003ccode>double(6)\u003c/code> is \u003ccode>12\u003c/code>, and \u003ccode>double(1)\u003c/code> is \u003ccode>2\u003c/code>."},{"label":"Item 6","code":"def mystery(x):\n    print(x + 1)\n\ny = mystery(3)\nprint(y)","display":"4\nNone","error":null,"note":"\u003ccode>mystery\u003c/code> prints \u003ccode>4\u003c/code> and returns \u003ccode>None\u003c/code>, so \u003ccode>y\u003c/code> is \u003ccode>None\u003c/code>."},{"label":"Item 7","code":"def square(x):\n    return x * x\n\nprint(square(3), print(4))","display":"4\n9 None","error":null,"note":"The operands are evaluated before \u003ccode>print\u003c/code> is applied. Evaluating the second operand displays \u003ccode>4\u003c/code>. Then the outer \u003ccode>print\u003c/code> displays \u003ccode>9\u003c/code> and \u003ccode>None\u003c/code>."},{"label":"Item 8","code":"x = 10\n\ndef add_x(y):\n    return x + y\n\nadd_x(5)\nx = 20\nadd_x(5)","display":"15\n25","error":null,"note":"\u003ccode>x\u003c/code> is not a parameter of \u003ccode>add_x\u003c/code>, so it is looked up in the global frame each time the body runs. The second call finds the new value."}]}},"runtime":{"base":"../assets/pyodide/"},"chunks":["42\n","1 + 2\n","7 / 2\n","8 / 2\n","7 // 2\n","7 % 2\n","2 ** 10\n","2027 % 10\n","2027 // 10\n","2027 // 10 % 10\n","1 + 2 * 3\n","(1 + 2) * 3\n","10 - 4 - 3\n","0.1 + 0.2\n","2 ** 100\n","17 // 5\n17 % 5\n17 / 5\n2 + 3 * 4\n(2 + 3) * 4\n2 * 3 ** 2\n20 - 8 - 2\n","17 // 5\n","17 % 5\n","17 / 5\n","2 + 3 * 4\n","(2 + 3) * 4\n","2 * 3 ** 2\n","20 - 8 - 2\n","max(7.5, 9.5)\n","pow(2, 10)\n","abs(-3)\n","from math import sqrt\n","sqrt(16)\n","from operator import add, sub, mul\n","add(2, 3)\n","mul(2, 3)\n","add(mul(2, 3), 4)\n","mul(add(2, mul(4, 6)), add(3, 5))\n","mul(add(2, mul(4, 6)), add(add(3, 5), 7))\n","mul(add(2, mul(4, 6)), add(add(3, 5), 7))\n","radius = 10\n","radius\n","2 * radius\n","from math import pi\n","pi * radius * radius\n","x = 2\n","y = x + 1\n","x = 10\n","y\n","max\n","largest = max\n","largest(3, 8)\n","largest = 7\n","largest(3, 8)\n","a = 5\nb = a * 2\na = b - 3\nc = add(a, b)\na\nc\n","a = 5\n","b = a * 2\n","a = b - 3\n","c = add(a, b)\n","a\n","c\n","def square(x):\n    return mul(x, x)\n","square(21)\n","square(add(2, 5))\n","square(square(3))\n","def sum_squares(x, y):\n    return add(square(x), square(y))\n","sum_squares(3, 4)\n","def f(a):\n    return sum_squares(add(a, 1), mul(a, 2))\n","f(5)\n","square\n","def cube(x):\n    return mul(x, mul(x, x))\n\ndef sum_cubes(x, y):\n    return add(cube(x), cube(y))\n\ndef average(x, y):\n    return (x + y) / 2\n","sum_cubes(1, 2)\n","average(3, 4)\n","x = 3\n\ndef square(x):\n    return mul(x, x)\n","square(add(x, 4))\n","x\n","def square(x):\n    return mul(x, x)\n\ndef square(y):\n    return mul(y, y)\n","seconds_per_minute = 60\n\ndef to_seconds(minutes):\n    return minutes * seconds_per_minute\n","to_seconds(5)\n","f(2)\n","def square(x):\n    return x * x\n\ndef square(x):\n    return pow(x, 2)\n\ndef square(x):\n    return x ** 2\n","def circle_area(radius):\n    return pi * square(radius)\n\ndef ring_area(outer, inner):\n    return circle_area(outer) - circle_area(inner)\n","ring_area(2, 1)\n","def ring_area(outer, inner):\n    return pi * outer * outer - pi * inner * inner\n","def distance(x1, y1, x2, y2):\n    dx = x2 - x1\n    dy = y2 - y1\n    return sqrt(square(dx) + square(dy))\n","distance(0, 0, 3, 4)\n","def hypotenuse(a, b):\n    return sqrt(square(a) + square(b))\n\ndef distance(x1, y1, x2, y2):\n    return hypotenuse(x2 - x1, y2 - y1)\n","hypotenuse(3, 4)\n","distance(1, 1, 4, 5)\n","def square(x):\n    return x * x\n\ndef print_square(x):\n    print(x * x)\n","square(4)\n","print_square(4)\n","square(4) + 1\n","result = print_square(4)\n","print(result)\n","result + 1\n","print(print(1), print(2))\n","def double(x):\n    return 2 * x\n\ndef show_double(x):\n    print(2 * x)\n\ndouble(double(3))\nshow_double(double(3))\nvalue = show_double(3)\nprint(double(1), show_double(2))\n","double(double(3))\n","show_double(double(3))\n","value = show_double(3)\n","print(double(1), show_double(2))\n","def to_celsius(fahrenheit):\n    \"\"\"Return the Celsius temperature for a Fahrenheit temperature.\n\n    >>> to_celsius(212)\n    100.0\n    >>> to_celsius(32)\n    0.0\n    \"\"\"\n    return (fahrenheit - 32) * 5 / 9\n","def to_fahrenheit(celsius):\n    \"\"\"Return the Fahrenheit temperature for a Celsius temperature.\n\n    >>> to_fahrenheit(100)\n    212.0\n    >>> to_fahrenheit(0)\n    32.0\n    >>> to_fahrenheit(-40)\n    -40.0\n    \"\"\"\n    return celsius * 9 / 5 + 32\n","squar(3)\n","square(1, 2)\n","1 / 0\n","from operator import add, sub, mul\n","add(mul(3, 4), sub(10, 4))\n","17 // 5 + 17 % 5\n","2 + 3 * 4 ** 2\n","a = 5\nb = a\na = 7\nb\n","def double(x):\n    return 2 * x\n\ndouble(double(3)) + double(1)\n","def mystery(x):\n    print(x + 1)\n\ny = mystery(3)\nprint(y)\n","def square(x):\n    return x * x\n\nprint(square(3), print(4))\n","x = 10\n\ndef add_x(y):\n    return x + y\n\nadd_x(5)\nx = 20\nadd_x(5)\n","add(mul(3, 4), sub(10, 4))\n","17 // 5 + 17 % 5\n","2 + 3 * 4 ** 2\n","a = 5\n","b = a\n","a = 7\n","b\n","double(double(3)) + double(1)\n","y = mystery(3)\n","print(y)\n","print(square(3), print(4))\n","x = 10\n","add_x(5)\n","x = 20\n","add_x(5)\n"]}</script>
+<script src="../assets/python.js?v=de119d71b4"></script>
+<script src="../assets/site.js?v=de119d71b4"></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 3, problem 16: Integer Square Root</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=de119d71b4">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 3 lecture</a>
+<a href="index.html">Week 3 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 3 · Practice · Problem 16 of 16</p>
+<h1>Integer Square Root</h1>
+<ul class="facts"><li>Challenging</li><li>3 points</li><li>about 30 minutes</li></ul>
+</header>
+<div class="statement">
+<p>The integer square root of a non-negative integer <code>n</code> is the largest integer
+<code>r</code> whose square is not larger than <code>n</code>. For example, the integer square root
+of 17 is 4, because 4 * 4 = 16 is not larger than 17, and 5 * 5 = 25 is.</p>
+<p>Write a function <code>integer_sqrt(n)</code> that returns the integer square root of
+<code>n</code>. The argument may have seventy digits. Trying r = 0, 1, 2, ... in turn is
+then far too slow, and floats are not exact enough. Use integers only, and
+search by bisection:</p>
+<ul>
+<li>keep two integers <code>low</code> and <code>high</code> such that <code>low * low &lt;= n</code> and
+<code>n &lt; high * high</code>;</li>
+<li>in every pass, take the integer in the middle of the two, and move either
+<code>low</code> or <code>high</code> to it, so that both conditions stay true;</li>
+<li>stop when <code>high</code> is <code>low + 1</code>. Then <code>low</code> is the answer.</li>
+</ul>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not use the <code>/</code> operator.</li><li>Do not use the <code>**</code> operator.</li><li>Do not use <code>pow</code>.</li><li>Do not use recursion; no function may call itself.</li><li>Do not import anything.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p15.html">← Problem 15</a>
+<a href="index.html">All Week 3 problems</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week03/practice/p16.html","widgets":{"w1":{"id":"03-integer-square-root","points":3,"constraints":["banned-op:Div","banned-op:Pow","banned:pow","no-recursion","no-imports"],"entry":["integer_sqrt"],"provided":[],"starter":"def integer_sqrt(n):\n    \"\"\"Return the largest integer whose square is not larger than n.\n\n    >>> integer_sqrt(17)\n    4\n    >>> integer_sqrt(16)\n    4\n    >>> integer_sqrt(0)\n    0\n    >>> integer_sqrt(1000000)\n    1000\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"import math as _math\n","tests":{"basic":[["integer_sqrt(17)","4"],["integer_sqrt(16)","4"],["integer_sqrt(99)","9"],["integer_sqrt(100)","10"]],"general":[["integer_sqrt(2)","1"],["integer_sqrt(1000)","31"],["integer_sqrt(2027)","45"],["integer_sqrt(123456789)","11111"],["integer_sqrt(1000000000000)","1000000"]],"edge":[["integer_sqrt(0)","0"],["integer_sqrt(1)","1"],["integer_sqrt(3)","1"],["integer_sqrt(4)","2"],["integer_sqrt(8)","2"],["integer_sqrt(9)","3"],["integer_sqrt(24)","4"],["integer_sqrt(25)","5"],["result_and_output(integer_sqrt, 17)","(4, '')"]],"advanced":[["integer_sqrt(10 ** 18)","1000000000"],["integer_sqrt(10 ** 18 - 1)","999999999"],["integer_sqrt((10 ** 9 + 7) ** 2 - 1)","1000000006"],["integer_sqrt(10 ** 60)","1000000000000000000000000000000"],["integer_sqrt(10 ** 60 - 1)","999999999999999999999999999999"],["integer_sqrt((10 ** 30 + 1) ** 2 - 1)","1000000000000000000000000000000"],["integer_sqrt(2 ** 200 + 12345)","1267650600228229401496703205376"],["integer_sqrt(7 * 10 ** 69)","83666002653407554797817202578518748"],["integer_sqrt(12345678901234567890123456789012345678901234567890)","3513641828820144253111222"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"integer_sqrt(17)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=de119d71b4"></script>
+<script src="../../assets/site.js?v=de119d71b4"></script>
+</body>
+</html>

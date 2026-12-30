@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 3, problem 1: Sum to N</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=de119d71b4">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 3 lecture</a>
+<a href="index.html">Week 3 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 3 · Practice · Problem 1 of 16</p>
+<h1>Sum to N</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 5 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Write a function <code>sum_to(n)</code> that returns the sum of the integers from 1 to
+<code>n</code>, that is, 1 + 2 + ... + n.</p>
+<p><code>n</code> is a non-negative integer. A sum of no numbers is 0, so <code>sum_to(0)</code> is 0.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Use a <code>while</code> loop.</li><li>Do not use recursion; no function may call itself.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="index.html">All Week 3 problems</a>
+<a href="p02.html">Problem 2 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week03/practice/p01.html","widgets":{"w1":{"id":"03-sum-to-n","points":2,"constraints":["uses-while","no-recursion"],"entry":["sum_to"],"provided":[],"starter":"def sum_to(n):\n    \"\"\"Return the sum of the integers from 1 to n.\n\n    >>> sum_to(4)\n    10\n    >>> sum_to(1)\n    1\n    >>> sum_to(0)\n    0\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"","tests":{"basic":[["sum_to(4)","10"],["sum_to(1)","1"],["sum_to(10)","55"]],"general":[["sum_to(100)","5050"],["sum_to(7)","28"],["sum_to(36)","666"],["sum_to(250)","31375"]],"edge":[["sum_to(0)","0"],["sum_to(2)","3"],["sum_to(3)","6"],["result_and_output(sum_to, 5)","(15, '')"]],"advanced":[["sum_to(100000)","5000050000"],["sum_to(123456)","7620753696"],["sum_to(300000)","45000150000"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"sum_to(4)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=de119d71b4"></script>
+<script src="../../assets/site.js?v=de119d71b4"></script>
+</body>
+</html>

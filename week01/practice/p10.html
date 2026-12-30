@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 1, problem 10: Find and Fix: Average</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=de119d71b4">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 1 lecture</a>
+<a href="index.html">Week 1 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 1 · Practice · Problem 10 of 16</p>
+<h1>Find and Fix: Average</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 12 minutes</li><li>Find and fix</li></ul>
+</header>
+<div class="statement">
+<p>This function is supposed to return the average of two numbers, but it has a
+bug:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> average(a, b):
+    <span class="tok-kw">return</span> a + b / 2</code></pre>
+<p>Do two things.</p>
+<ol>
+<li>Bind the names <code>a</code> and <code>b</code> to two numbers for which <code>average(a, b)</code>
+returns a wrong result. For some arguments the buggy function happens to
+be right, so choose with care.</li>
+<li>Write <code>fixed_average(a, b)</code>, which returns the correct average of any two
+numbers.</li>
+</ol>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p09.html">← Problem 9</a>
+<a href="index.html">All Week 1 problems</a>
+<a href="p11.html">Problem 11 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week01/practice/p10.html","widgets":{"w1":{"id":"01-find-and-fix-average","points":2,"constraints":[],"entry":["a","b","fixed_average"],"provided":[],"starter":"a = 0\nb = 0\n\n\ndef fixed_average(a, b):\n    \"\"\"Return the average of a and b.\n\n    >>> fixed_average(1, 2)\n    1.5\n    >>> fixed_average(4, 6)\n    5.0\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _buggy_average(a, b):\n    return a + b / 2\n\ndef _correct_average(a, b):\n    return (a + b) / 2\n\ndef _exposes_bug(a, b):\n    return _buggy_average(a, b) != _correct_average(a, b)\n","tests":{"basic":[["_exposes_bug(a, b)","True"],["fixed_average(1, 2)","1.5"],["fixed_average(4, 6)","5.0"]],"general":[["_exposes_bug(a, b)","True"],["fixed_average(10, 20)","15.0"],["fixed_average(3, 4)","3.5"],["fixed_average(100, 1)","50.5"]],"edge":[["_exposes_bug(a, b)","True"],["fixed_average(0, 0)","0.0"],["fixed_average(7, 7)","7.0"],["fixed_average(-3, 3)","0.0"],["fixed_average(0, 9)","4.5"]],"advanced":[["fixed_average(-2.5, -7.5)","-5.0"],["fixed_average(1000000, 1000001)","1000000.5"],["fixed_average(fixed_average(0, 8), 8)","6.0"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"fixed_average(1, 2)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=de119d71b4"></script>
+<script src="../../assets/site.js?v=de119d71b4"></script>
+</body>
+</html>

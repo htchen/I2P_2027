@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 3, problem 14: Largest Prime Factor</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=de119d71b4">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 3 lecture</a>
+<a href="index.html">Week 3 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 3 · Practice · Problem 14 of 16</p>
+<h1>Largest Prime Factor</h1>
+<ul class="facts"><li>Intermediate</li><li>3 points</li><li>about 25 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Every integer greater than 1 is a product of prime numbers, its prime
+factors. For example, 360 = 2 * 2 * 2 * 3 * 3 * 5, so the prime factors of
+360 are 2, 3, and 5.</p>
+<p>Write a function <code>largest_prime_factor(n)</code> that returns the largest prime
+factor of <code>n</code>. A prime number is its own largest prime factor.</p>
+<p><code>n</code> is an integer with 2 &lt;= n &lt;= 999999999999, so it has at most twelve
+digits. Trying every number up to <code>n</code> as a divisor is far too slow for a
+prime with twelve digits. Divide each factor out of <code>n</code> as soon as you find
+it, and think about when the search can stop.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not use recursion; no function may call itself.</li><li>Do not import anything.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p13.html">← Problem 13</a>
+<a href="index.html">All Week 3 problems</a>
+<a href="p15.html">Problem 15 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week03/practice/p14.html","widgets":{"w1":{"id":"03-largest-prime-factor","points":3,"constraints":["no-recursion","no-imports"],"entry":["largest_prime_factor"],"provided":[],"starter":"def largest_prime_factor(n):\n    \"\"\"Return the largest prime factor of the integer n, for n >= 2.\n\n    >>> largest_prime_factor(360)\n    5\n    >>> largest_prime_factor(91)\n    13\n    >>> largest_prime_factor(13)\n    13\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"","tests":{"basic":[["largest_prime_factor(360)","5"],["largest_prime_factor(91)","13"],["largest_prime_factor(13)","13"],["largest_prime_factor(100)","5"]],"general":[["largest_prime_factor(2027)","2027"],["largest_prime_factor(1001)","13"],["largest_prime_factor(5040)","7"],["largest_prime_factor(123456)","643"],["largest_prime_factor(1999966)","999983"],["largest_prime_factor(600851475143)","6857"]],"edge":[["largest_prime_factor(2)","2"],["largest_prime_factor(3)","3"],["largest_prime_factor(4)","2"],["largest_prime_factor(6)","3"],["largest_prime_factor(9)","3"],["largest_prime_factor(49)","7"],["largest_prime_factor(1024)","2"],["largest_prime_factor(97)","97"],["result_and_output(largest_prime_factor, 360)","(5, '')"]],"advanced":[["largest_prime_factor(1000000007)","1000000007"],["largest_prime_factor(10000600009)","100003"],["largest_prime_factor(960000001824)","10000000019"],["largest_prime_factor(999999999958)","499999999979"],["largest_prime_factor(999999999989)","999999999989"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"largest_prime_factor(360)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=de119d71b4"></script>
+<script src="../../assets/site.js?v=de119d71b4"></script>
+</body>
+</html>

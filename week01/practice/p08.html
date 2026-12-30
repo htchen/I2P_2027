@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 1, problem 8: Clock Parts</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=de119d71b4">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 1 lecture</a>
+<a href="index.html">Week 1 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 1 · Practice · Problem 8 of 16</p>
+<h1>Clock Parts</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 12 minutes</li></ul>
+</header>
+<div class="statement">
+<p>A digital clock stores the time of day as the number of seconds since
+midnight, an integer <code>t</code> with 0 &lt;= t &lt; 86400. Define three functions that
+give the numbers the clock displays.</p>
+<ul>
+<li><code>hours_part(t)</code> returns the hours, from 0 to 23.</li>
+<li><code>minutes_part(t)</code> returns the minutes, from 0 to 59.</li>
+<li><code>seconds_part(t)</code> returns the seconds, from 0 to 59.</li>
+</ul>
+<p>For example, 3725 seconds after midnight the clock shows 1:02:05.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p07.html">← Problem 7</a>
+<a href="index.html">All Week 1 problems</a>
+<a href="p09.html">Problem 9 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week01/practice/p08.html","widgets":{"w1":{"id":"01-clock-parts","points":2,"constraints":[],"entry":["hours_part","minutes_part","seconds_part"],"provided":[],"starter":"def hours_part(t):\n    \"\"\"Return the hours shown t seconds after midnight.\n\n    >>> hours_part(3725)\n    1\n    >>> hours_part(86399)\n    23\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef minutes_part(t):\n    \"\"\"Return the minutes shown t seconds after midnight.\n\n    >>> minutes_part(3725)\n    2\n    >>> minutes_part(86399)\n    59\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef seconds_part(t):\n    \"\"\"Return the seconds shown t seconds after midnight.\n\n    >>> seconds_part(3725)\n    5\n    >>> seconds_part(86399)\n    59\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _parts(t):\n    return (hours_part(t), minutes_part(t), seconds_part(t))\n\ndef _total(t):\n    return hours_part(t) * 3600 + minutes_part(t) * 60 + seconds_part(t)\n","tests":{"basic":[["_parts(3725)","(1, 2, 5)"],["_parts(45296)","(12, 34, 56)"],["_parts(7384)","(2, 3, 4)"]],"general":[["hours_part(50000)","13"],["minutes_part(50000)","53"],["seconds_part(50000)","20"],["_parts(36610)","(10, 10, 10)"]],"edge":[["_parts(0)","(0, 0, 0)"],["_parts(86399)","(23, 59, 59)"],["_parts(59)","(0, 0, 59)"],["_parts(60)","(0, 1, 0)"],["_parts(3599)","(0, 59, 59)"],["_parts(3600)","(1, 0, 0)"]],"advanced":[["_total(12345)","12345"],["_total(77777)","77777"],["_parts(43200)","(12, 0, 0)"],["isinstance(minutes_part(3725), int)","True"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"hours_part(3725)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=de119d71b4"></script>
+<script src="../../assets/site.js?v=de119d71b4"></script>
+</body>
+</html>

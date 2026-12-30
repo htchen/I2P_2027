@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 2, problem 9: Days in a Month</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=de119d71b4">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 2 lecture</a>
+<a href="index.html">Week 2 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 2 · Practice · Problem 9 of 16</p>
+<h1>Days in a Month</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 12 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Define two functions.</p>
+<ul>
+<li><code>is_leap_year(year)</code> returns <code>True</code> if <code>year</code> is a leap year and <code>False</code>
+otherwise. A year is a leap year if it is divisible by 4, except that a
+year divisible by 100 is a leap year only if it is also divisible by 400.</li>
+<li><code>days_in_month(year, month)</code> returns the number of days of the given month
+in the given year. It must call <code>is_leap_year</code>.</li>
+</ul>
+<p><code>year</code> is a positive integer, and <code>month</code> is an integer from 1 (January) to
+12 (December). April, June, September, and November have 30 days. February
+has 28 days, or 29 in a leap year. Every other month has 31 days.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Your solution must use <code>is_leap_year</code>.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p08.html">← Problem 8</a>
+<a href="index.html">All Week 2 problems</a>
+<a href="p10.html">Problem 10 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week02/practice/p09.html","widgets":{"w1":{"id":"02-days-in-a-month","points":2,"constraints":["uses:is_leap_year"],"entry":["is_leap_year","days_in_month"],"provided":[],"starter":"def is_leap_year(year):\n    \"\"\"Return whether year is a leap year in the Gregorian calendar.\n\n    >>> is_leap_year(2028)\n    True\n    >>> is_leap_year(1900)\n    False\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef days_in_month(year, month):\n    \"\"\"Return the number of days of the given month in the given year.\n\n    >>> days_in_month(2027, 1)\n    31\n    >>> days_in_month(2027, 4)\n    30\n    >>> days_in_month(2027, 2)\n    28\n    >>> days_in_month(2028, 2)\n    29\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"import calendar\n\ndef _days_in_year(year):\n    total = 0\n    for month in range(1, 13):\n        total += days_in_month(year, month)\n    return total\n\ndef _agrees_with_calendar(first, last):\n    \"\"\"Compare days_in_month with the standard library for a range of years.\"\"\"\n    for year in range(first, last + 1):\n        for month in range(1, 13):\n            if days_in_month(year, month) != calendar.monthrange(year, month)[1]:\n                return False\n    return True\n","tests":{"basic":[["days_in_month(2027, 1)","31"],["days_in_month(2027, 4)","30"],["days_in_month(2027, 2)","28"],["days_in_month(2028, 2)","29"],["is_leap_year(2028)","True"]],"general":[["days_in_month(2027, 3)","31"],["days_in_month(2027, 5)","31"],["days_in_month(2027, 6)","30"],["days_in_month(2027, 7)","31"],["days_in_month(2027, 8)","31"],["days_in_month(2027, 9)","30"],["days_in_month(2027, 10)","31"],["days_in_month(2027, 11)","30"],["days_in_month(2027, 12)","31"]],"edge":[["days_in_month(1900, 2)","28"],["days_in_month(2000, 2)","29"],["days_in_month(2100, 2)","28"],["days_in_month(2400, 2)","29"],["days_in_month(2028, 1)","31"],["days_in_month(2028, 12)","31"],["is_leap_year(1900)","False"],["is_leap_year(2000)","True"],["is_leap_year(2027)","False"],["result_and_output(days_in_month, 2027, 2)","(28, '')"]],"advanced":[["_days_in_year(2027)","365"],["_days_in_year(2028)","366"],["_days_in_year(1900)","365"],["_days_in_year(2000)","366"],["_agrees_with_calendar(1890, 2110)","True"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"is_leap_year(2028)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=de119d71b4"></script>
+<script src="../../assets/site.js?v=de119d71b4"></script>
+</body>
+</html>
