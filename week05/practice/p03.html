@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 5, problem 3: Three Sums from One Function</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 5 lecture</a>
+<a href="index.html">Week 5 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 5 · Practice · Problem 3 of 16</p>
+<h1>Three Sums from One Function</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 8 minutes</li></ul>
+</header>
+<div class="statement">
+<p>The function <code>summation(n, term)</code> of the lecture is given. It returns
+<code>term(1) + term(2) + ... + term(n)</code>.</p>
+<p>Write three functions. The body of each one is a single <code>return</code> statement
+that calls <code>summation</code> with a lambda expression. <code>n</code> is a non-negative
+integer in the first two functions and a positive integer in the third.</p>
+<ul>
+<li><code>sum_of_evens(n)</code> returns the sum of the first <code>n</code> even positive integers:
+2 + 4 + ... + 2<code>n</code>.</li>
+<li><code>alternating_sum(n)</code> returns 1 - 2 + 3 - 4 + ... up to <code>n</code>: the odd numbers
+are added and the even numbers are subtracted.</li>
+<li><code>count_divisors(n)</code> returns how many of the integers 1, 2, ..., <code>n</code> divide
+<code>n</code>. Counting is adding: add 1 for every divisor.</li>
+</ul>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>The body of each required function must be a single <code>return</code> statement.</li><li>Your solution must use <code>summation</code>.</li><li>Do not use loops or comprehensions.</li><li>Do not use recursion; no function may call itself.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p02.html">← Problem 2</a>
+<a href="index.html">All Week 5 problems</a>
+<a href="p04.html">Problem 4 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week05/practice/p03.html","widgets":{"w1":{"id":"05-three-sums-from-one-function","points":2,"constraints":["one-expression","uses:summation","no-loops","no-recursion"],"entry":["sum_of_evens","alternating_sum","count_divisors"],"provided":["summation"],"starter":"def summation(n, term):\n    \"\"\"Return term(1) + term(2) + ... + term(n).\"\"\"\n    total, k = 0, 1\n    while k \u003c= n:\n        total, k = total + term(k), k + 1\n    return total\n\n\ndef sum_of_evens(n):\n    \"\"\"Return 2 + 4 + ... + 2n.\n\n    >>> sum_of_evens(4)\n    20\n    >>> sum_of_evens(0)\n    0\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef alternating_sum(n):\n    \"\"\"Return 1 - 2 + 3 - 4 + ... up to n.\n\n    >>> alternating_sum(4)\n    -2\n    >>> alternating_sum(5)\n    3\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef count_divisors(n):\n    \"\"\"Return how many of the integers 1, 2, ..., n divide n.\n\n    >>> count_divisors(12)\n    6\n    >>> count_divisors(7)\n    2\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"","tests":{"basic":[["sum_of_evens(4)","20"],["alternating_sum(4)","-2"],["alternating_sum(5)","3"],["count_divisors(12)","6"]],"general":[["sum_of_evens(10)","110"],["sum_of_evens(7)","56"],["alternating_sum(10)","-5"],["alternating_sum(11)","6"],["count_divisors(36)","9"],["count_divisors(100)","9"],["count_divisors(30)","8"]],"edge":[["sum_of_evens(0)","0"],["sum_of_evens(1)","2"],["alternating_sum(0)","0"],["alternating_sum(1)","1"],["alternating_sum(2)","-1"],["count_divisors(1)","1"],["count_divisors(2)","2"],["count_divisors(7)","2"],["result_and_output(count_divisors, 12)","(6, '')"]],"advanced":[["sum_of_evens(100000)","10000100000"],["alternating_sum(99999)","50000"],["alternating_sum(100000)","-50000"],["count_divisors(5040)","60"],["count_divisors(9973)","2"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"sum_of_evens(4)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

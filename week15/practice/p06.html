@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 15, problem 6: Too Few Arguments</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 15 lecture</a>
+<a href="index.html">Week 15 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 15 · Practice · Problem 6 of 16</p>
+<h1>Too Few Arguments</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 15 minutes</li></ul>
+</header>
+<div class="statement">
+<p>In the lecture a call with the wrong number of arguments is a mistake.
+In this problem a call with too few arguments is useful instead. When a
+function with the parameters <code>a b c</code> is called with one argument, the
+result is a function that waits for <code>b</code> and <code>c</code>. So <code>(add3 1 2 3)</code>,
+<code>((add3 1) 2 3)</code>, <code>((add3 1 2) 3)</code>, and <code>(((add3 1) 2) 3)</code> all have the
+same value. Week 5 called such a function curried. Here every function
+of the language is curried, and the place to arrange that is the
+function that applies a function.</p>
+<p>The file gives you the classes <code>Frame</code> and <code>Function</code> of the lecture and
+a small evaluator, <code>evaluate(e, env)</code>, for numbers, names, <code>define</code>,
+<code>if</code>, <code>lambda</code>, and calls. For a call it evaluates the operator and the
+operands. A primitive is called with the list of the arguments. A
+<code>Function</code> goes to <code>apply_function</code> with that list, and this is the
+function that you write.</p>
+<p><code>apply_function(function, arguments)</code> works in four steps.</p>
+<ol>
+<li>If there are more arguments than parameters, it raises a <code>LispError</code>
+with the message <code>too many arguments</code>.</li>
+<li>It makes a new frame whose parent is the environment of the function,
+and binds parameters to the arguments in it: the first parameter to
+the first argument, and so on, as far as the arguments go.</li>
+<li>If every parameter is bound now, it returns the value of the body of
+the function in the new frame.</li>
+<li>Otherwise it returns a new <code>Function</code>. Its parameters are the
+parameters that are not bound yet, its body is the body of the old
+function, and its environment is the new frame.</li>
+</ol>
+<p>No frame that existed before the call is changed, and no function.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p05.html">← Problem 5</a>
+<a href="index.html">All Week 15 problems</a>
+<a href="p07.html">Problem 7 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week15/practice/p06.html","widgets":{"w1":{"id":"15-too-few-arguments","points":2,"constraints":[],"entry":["apply_function"],"provided":["LispError","Frame","Function","evaluate","global_frame"],"starter":"class LispError(Exception):\n    \"\"\"A mistake in a program of the small Lisp. (Given.)\"\"\"\n\n\nclass Frame:\n    \"\"\"A frame of an environment: bindings of names, and a parent frame. (Given.)\"\"\"\n\n    def __init__(self, parent):\n        self.bindings = {}\n        self.parent = parent\n\n    def define(self, name, value):\n        \"\"\"Bind the name to the value in this frame.\"\"\"\n        self.bindings[name] = value\n\n    def lookup(self, name):\n        \"\"\"Return the value of the name in the environment that begins here.\"\"\"\n        if name in self.bindings:\n            return self.bindings[name]\n        if self.parent is None:\n            raise LispError(\"unknown name: \" + name)\n        return self.parent.lookup(name)\n\n\nclass Function:\n    \"\"\"A function of the small Lisp: parameters, a body, an environment. (Given.)\"\"\"\n\n    def __init__(self, parameters, body, env):\n        self.parameters = parameters\n        self.body = body\n        self.env = env\n\n\ndef evaluate(e, env):\n    \"\"\"Return the value of the expression e in the environment env. (Given.)\"\"\"\n    if isinstance(e, (int, float)):\n        return e\n    if isinstance(e, str):\n        return env.lookup(e)\n    if e[0] == \"define\":\n        target, expression = e[1], e[2]\n        if isinstance(target, tuple):\n            target, expression = target[0], (\"lambda\", target[1:], expression)\n        env.define(target, evaluate(expression, env))\n        return target\n    if e[0] == \"if\":\n        if evaluate(e[1], env) is not False:\n            return evaluate(e[2], env)\n        return evaluate(e[3], env)\n    if e[0] == \"lambda\":\n        return Function(e[1], e[2], env)\n    function = evaluate(e[0], env)\n    arguments = [evaluate(operand, env) for operand in e[1:]]\n    if isinstance(function, Function):\n        return apply_function(function, arguments)\n    return function(arguments)\n\n\ndef global_frame():\n    \"\"\"Return a new global frame with five primitive functions. (Given.)\"\"\"\n    frame = Frame(None)\n    frame.define(\"+\", sum)\n    frame.define(\"-\", lambda numbers: numbers[0] - numbers[1])\n    frame.define(\"*\", lambda numbers: numbers[0] * numbers[1])\n    frame.define(\"=\", lambda numbers: numbers[0] == numbers[1])\n    frame.define(\"\u003c\", lambda numbers: numbers[0] \u003c numbers[1])\n    return frame\n\n\ndef apply_function(function, arguments):\n    \"\"\"Apply a Function to a list of arguments, which may be too few.\n\n    >>> env = global_frame()\n    >>> evaluate((\"define\", (\"add3\", \"a\", \"b\", \"c\"), (\"+\", \"a\", \"b\", \"c\")), env)\n    'add3'\n    >>> evaluate((\"add3\", 1, 2, 3), env)\n    6\n    >>> evaluate(((\"add3\", 1), 2, 3), env)\n    6\n    >>> evaluate((((\"add3\", 1), 2), 3), env)\n    6\n    >>> waiting = evaluate((\"add3\", 1, 2), env)\n    >>> waiting.parameters, waiting.env.bindings\n    (('c',), {'a': 1, 'b': 2})\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"_ADD3 = (\"define\", (\"add3\", \"a\", \"b\", \"c\"), (\"+\", \"a\", \"b\", \"c\"))\n\n_SUB = (\"define\", (\"sub\", \"a\", \"b\"), (\"-\", \"a\", \"b\"))\n\n_FACT = (\"define\", (\"fact\", \"n\"),\n         (\"if\", (\"=\", \"n\", 0), 1, (\"*\", \"n\", (\"fact\", (\"-\", \"n\", 1)))))\n\n_POWER = (\"define\", (\"power\", \"b\", \"n\"),\n          (\"if\", (\"=\", \"n\", 0), 1, (\"*\", \"b\", (\"power\", \"b\", (\"-\", \"n\", 1)))))\n\ndef _show(value):\n    \"\"\"A value as plain data: a function is shown by its parameters.\"\"\"\n    if isinstance(value, Function):\n        return \"function of \" + \" \".join(value.parameters)\n    if callable(value):\n        return \"primitive\"\n    return value\n\ndef _session(expressions):\n    \"\"\"The values of the expressions in one new environment; an error ends the session.\"\"\"\n    env = global_frame()\n    values = []\n    for e in expressions:\n        try:\n            values.append(_show(evaluate(e, env)))\n        except LispError as problem:\n            values.append(\"LispError: \" + str(problem))\n            break\n        except Exception as problem:\n            values.append(\"another class: \" + type(problem).__name__)\n            break\n    return values\n\ndef _waiting(expressions):\n    \"\"\"The function that the last expression gives: its parameters, and its frames.\"\"\"\n    env = global_frame()\n    for e in expressions[:-1]:\n        evaluate(e, env)\n    function = evaluate(expressions[-1], env)\n    frames = []\n    frame = function.env\n    while frame is not env and frame is not None:\n        frames.append(dict(frame.bindings))\n        frame = frame.parent\n    return function.parameters, frames, frame is env\n\ndef _untouched(expressions):\n    \"\"\"Whether the function add3 and the global frame are as they were before the calls.\"\"\"\n    env = global_frame()\n    evaluate(_ADD3, env)\n    function = env.lookup(\"add3\")\n    names = sorted(env.bindings)\n    values = [_show(evaluate(e, env)) for e in expressions]\n    same = (function.parameters == (\"a\", \"b\", \"c\") and function.env is env\n            and function.body == (\"+\", \"a\", \"b\", \"c\") and env.lookup(\"add3\") is function)\n    return values, same, [name for name in sorted(env.bindings) if name not in names]\n\ndef _direct(parameters, body, arguments):\n    \"\"\"apply_function called directly with a Function in a new global frame.\"\"\"\n    env = global_frame()\n    try:\n        return _show(apply_function(Function(parameters, body, env), arguments))\n    except LispError as problem:\n        return \"LispError: \" + str(problem)\n","tests":{"basic":[["_session([_ADD3, ('add3', 1, 2, 3)])","['add3', 6]"],["_session([_ADD3, (('add3', 1), 2, 3), (('add3', 1, 2), 3)])","['add3', 6, 6]"],["_session([_ADD3, ((('add3', 1), 2), 3)])","['add3', 6]"],["_waiting([_ADD3, ('add3', 1, 2)])","(('c',), [{'a': 1, 'b': 2}], True)"],["_session([_SUB, ('sub', 10, 3), (('sub', 10), 3)])","['sub', 7, 7]"]],"general":[["_session([_SUB, ('define', 'from10', ('sub', 10)), ('from10', 1), ('from10', 4)])","['sub', 'from10', 9, 6]"],["_session([_ADD3, ('add3', 1), ('add3', 1, 2), ('add3',)])","['add3', 'function of b c', 'function of c', 'function of a b c']"],["_waiting([_ADD3, ('add3', 1)])","(('b', 'c'), [{'a': 1}], True)"],["_waiting([_ADD3, (('add3', 1), 2)])","(('c',), [{'b': 2}, {'a': 1}], True)"],["_session([_FACT, ('fact', 5), _POWER, ('power', 2, 10), (('power', 3), 4)])","['fact', 120, 'power', 1024, 81]"],["_session([('define', ('compose', 'f', 'g', 'x'), ('f', ('g', 'x'))), _SUB, ('define', 'h', ('compose', ('sub', 100), ('sub', 10))), ('h', 3), ('h', 4)])","['compose', 'sub', 'h', 93, 94]"],["_session([(('lambda', ('x', 'y'), ('*', 'x', 'y')), 6, 7), ((('lambda', ('x', 'y'), ('*', 'x', 'y')), 6), 7)])","[42, 42]"],["_session([_ADD3, ('add3', 1, 2, 3, 4)])","['add3', 'LispError: too many arguments']"]],"edge":[["_session([('define', ('five',), 5), ('five',)])","['five', 5]"],["_session([('define', ('five',), 5), ('five', 1)])","['five', 'LispError: too many arguments']"],["_session([_SUB, ((('sub',),), 9, 4), (('sub',), 9, 4)])","['sub', 5, 5]"],["_session([_SUB, ('define', 'same', ('sub',)), ('same', 9, 4), (('same',), 9), 'same'])","['sub', 'same', 5, 'function of b', 'function of a b']"],["_session([_SUB, (('sub', 1), 2, 3)])","['sub', 'LispError: too many arguments']"],["_session([_SUB, ('define', 'p', ('sub', 10)), ('define', 'q', ('sub', 20)), ('p', 1), ('q', 1), ('p', 2)])","['sub', 'p', 'q', 9, 19, 8]"],["_direct(('x',), ('*', 'x', 'x'), [7])","49"],["_direct(('x', 'y'), ('*', 'x', 'y'), [7])","'function of y'"],["_direct((), 5, [])","5"],["_direct(('x',), 'x', [1, 2])","'LispError: too many arguments'"],["result_and_output(_session, [_SUB, (('sub', 3), 1)])","(['sub', 2], '')"]],"advanced":[["_untouched([('add3', 1), ('add3', 1, 2), ('add3', 1, 2, 3), (('add3', 5), 5, 5)])","(['function of b c', 'function of c', 6, 15], True, [])"],["_session([_ADD3, ('define', 'p', ('add3', 1)), ('define', 'q', ('p', 2)), ('define', 'r', ('p', 10)), ('q', 3), ('r', 3), ('q', 4), ('p', 0, 0)])","['add3', 'p', 'q', 'r', 6, 14, 7, 1]"],["_session([('define', ('make', 'n'), ('lambda', ('a', 'b'), ('+', 'n', 'a', 'b'))), ('define', 'm', (('make', 100), 20)), ('m', 3), ((('make', 1), 2), 3)])","['make', 'm', 123, 6]"],["_waiting([('define', ('make', 'n'), ('lambda', ('a', 'b'), ('+', 'n', 'a', 'b'))), (('make', 100), 20)])","(('b',), [{'a': 20}, {'n': 100}], True)"],["_session([('define', ('f', 'a', 'b', 'c', 'd', 'e'), ('+', 'a', 'b', 'c', 'd', 'e')), ((((('f', 1), 2), 3), 4), 5), (('f', 1, 2), 3, 4, 5), ((('f',), 1, 2, 3, 4), 5)])","['f', 15, 15, 15]"],["_session([('define', 'x', 1), ('define', ('g', 'x', 'y'), ('+', 'x', 'y')), ('define', 'h', ('g', 10)), ('define', 'x', 2), ('h', 5), 'x'])","['x', 'g', 'h', 'x', 15, 2]"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"env = global_frame()"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

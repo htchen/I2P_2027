@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 7, problem 6: No Repeats in a Row</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 7 lecture</a>
+<a href="index.html">Week 7 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 7 · Practice · Problem 6 of 16</p>
+<h1>No Repeats in a Row</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 12 minutes</li></ul>
+</header>
+<div class="statement">
+<p><code>compress(s)</code> takes a linked list and returns a linked list in which every
+run of equal neighbours is replaced by one item. The order of the items is
+kept. An item may still occur more than once in the result, if its
+occurrences were not next to each other.</p>
+<p>For example, the list (1 1 2 3 3 3 1) becomes (1 2 3 1).</p>
+<p>Work with <code>pair</code>, <code>first</code>, <code>rest</code>, <code>nil</code>, and <code>is_nil</code>. The examples build
+their lists with <code>llist</code>, which your own code may not use. The lists of the
+hidden tests have at most 200 items.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Work on linked lists with <code>pair</code>, <code>first</code>, <code>rest</code>, <code>nil</code>, and <code>is_nil</code>: no Python lists, no indexing or slicing, no <code>for</code> and no comprehensions, and no <code>llist</code> or <code>to_list</code>.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p05.html">← Problem 5</a>
+<a href="index.html">All Week 7 problems</a>
+<a href="p07.html">Problem 7 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week07/practice/p06.html","widgets":{"w1":{"id":"07-no-repeats-in-a-row","points":2,"constraints":["linked-lists-only"],"entry":["compress"],"provided":[],"starter":"from sicp import pair, first, rest, nil, is_nil\n\n\n# Define your helper functions here.\n\n\ndef compress(s):\n    \"\"\"Return the linked list s with every run of equal neighbours as one item.\n\n    >>> from sicp import llist\n    >>> compress(llist(1, 1, 2, 3, 3, 3, 1))\n    pair(1, pair(2, pair(3, pair(1, nil))))\n    >>> compress(llist(\"a\", \"b\", \"b\", \"a\"))\n    pair('a', pair('b', pair('a', nil)))\n    >>> compress(nil)\n    nil\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"from sicp import llist, to_list\n","tests":{"basic":[["to_list(compress(llist(1, 1, 2, 3, 3, 3, 1)))","[1, 2, 3, 1]"],["to_list(compress(llist('a', 'b', 'b', 'a')))","['a', 'b', 'a']"],["repr(compress(nil))","'nil'"],["repr(compress(llist(1, 1, 2)))","'pair(1, pair(2, nil))'"]],"general":[["to_list(compress(llist(1, 2, 3)))","[1, 2, 3]"],["to_list(compress(llist(5, 5, 5, 5)))","[5]"],["to_list(compress(llist(1, 1, 2, 2, 3, 3)))","[1, 2, 3]"],["to_list(compress(llist(1, 2, 2, 2, 2, 3)))","[1, 2, 3]"],["to_list(compress(llist(1, 2, 1, 2, 1, 2)))","[1, 2, 1, 2, 1, 2]"],["to_list(compress(llist(4, 4, 7, 4, 4, 7, 7)))","[4, 7, 4, 7]"],["to_list(compress(llist('x', 'x', 'y', 'x', 'x')))","['x', 'y', 'x']"],["to_list(compress(llist(0, 0, 0, 1, 0, 0)))","[0, 1, 0]"],["to_list(compress(llist(3, 1, 1, 4, 1, 5, 5, 9)))","[3, 1, 4, 1, 5, 9]"]],"edge":[["to_list(compress(llist(7)))","[7]"],["to_list(compress(llist(7, 7)))","[7]"],["to_list(compress(llist(7, 8)))","[7, 8]"],["to_list(compress(llist(1, 2, 2)))","[1, 2]"],["to_list(compress(llist(1, 1, 2)))","[1, 2]"],["to_list(compress(llist('', '', 'a', '')))","['', 'a', '']"],["to_list(compress(llist(False, False, True, True, False)))","[False, True, False]"],["[to_list(x) for x in to_list(compress(llist(llist(1, 2), llist(1, 2), llist(2, 1))))]","[[1, 2], [2, 1]]"],["result_and_output(lambda: to_list(compress(llist(1, 1, 2))))","([1, 2], '')"]],"advanced":[["to_list(compress(llist(*[k // 4 for k in range(200)]))) == list(range(50))","True"],["to_list(compress(llist(*[k % 2 for k in range(200)]))) == [k % 2 for k in range(200)]","True"],["to_list(compress(llist(*[9] * 200)))","[9]"],["to_list(compress(llist(*([1] * 99 + [2] + [1] * 100))))","[1, 2, 1]"],["to_list(compress(compress(llist(1, 1, 2, 2, 1, 1))))","[1, 2, 1]"],["to_list(compress(llist(*[(k * k) % 7 for k in range(60)])))","[0, 1, 4, 2, 4, 1, 0, 1, 4, 2, 4, 1, 0, 1, 4, 2, 4, 1, 0, 1, 4, 2, 4, 1, 0, 1, 4, 2, 4, 1, 0, 1, 4, 2, 4, 1, 0, 1, 4, 2, 4, 1, 0, 1, 4, 2, 4, 1, 0, 1, 4, 2]"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"from sicp import llist"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

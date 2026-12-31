@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 11, problem 2: A Water Tank</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 11 lecture</a>
+<a href="index.html">Week 11 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 11 · Practice · Problem 2 of 16</p>
+<h1>A Water Tank</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 8 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Write the class <code>Tank</code>. A tank holds water, up to its capacity. Both
+numbers are whole litres.</p>
+<ul>
+<li><code>Tank(capacity)</code> makes an empty tank. It has two attributes: <code>capacity</code>,
+the number that was given, and <code>level</code>, the number of litres in the tank,
+which is 0 at first.</li>
+<li><code>tank.fill(litres)</code> pours that many litres into the tank. The tank takes
+what fits, and the rest runs over. The method returns the number of
+litres that ran over, which is 0 if everything fitted.</li>
+<li><code>tank.drain(litres)</code> takes that many litres out of the tank, or all the
+water if the tank holds less. The method returns the number of litres
+that came out.</li>
+<li><code>tank.is_full()</code> returns <code>True</code> if the tank holds as much as its
+capacity, and <code>False</code> otherwise.</li>
+</ul>
+<p>The arguments of <code>fill</code> and <code>drain</code> are never negative. Every tank has a
+level of its own.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p01.html">← Problem 1</a>
+<a href="index.html">All Week 11 problems</a>
+<a href="p03.html">Problem 3 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week11/practice/p02.html","widgets":{"w1":{"id":"11-a-water-tank","points":2,"constraints":[],"entry":["Tank"],"provided":[],"starter":"class Tank:\n    \"\"\"A tank that holds water, up to its capacity.\n\n    >>> tank = Tank(50)\n    >>> tank.fill(30)\n    0\n    >>> tank.level\n    30\n    >>> tank.fill(30)\n    10\n    >>> tank.level, tank.is_full()\n    (50, True)\n    >>> tank.drain(20)\n    20\n    >>> tank.drain(100)\n    30\n    >>> tank.level, tank.capacity, tank.is_full()\n    (0, 50, False)\n    \"\"\"\n\n    def __init__(self, capacity):\n        \"*** YOUR CODE HERE ***\"\n\n    def fill(self, litres):\n        \"\"\"Pour litres into the tank. Return what ran over.\"\"\"\n        \"*** YOUR CODE HERE ***\"\n\n    def drain(self, litres):\n        \"\"\"Take litres out of the tank. Return what came out.\"\"\"\n        \"*** YOUR CODE HERE ***\"\n\n    def is_full(self):\n        \"\"\"Return True if the tank holds as much as its capacity.\"\"\"\n        \"*** YOUR CODE HERE ***\"\n","support":"F, D = \"fill\", \"drain\"\n\ndef _run(capacity, script):\n    \"\"\"Make a tank and play the script, a list of (F or D, litres). The result is the list\n    of pairs (value of the call, level after it), and at the end is_full() and the capacity.\"\"\"\n    tank = Tank(capacity)\n    seen = []\n    for which, litres in script:\n        value = tank.fill(litres) if which == F else tank.drain(litres)\n        seen.append((value, tank.level))\n    return seen + [tank.is_full(), tank.capacity]\n\ndef _two(first, second, script):\n    \"\"\"Make two tanks with the capacities first and second. The script is a list of\n    (tank, F or D, litres) with 0 or 1 for the tank. The result is the list of the values\n    of the calls, and at the end the two levels.\"\"\"\n    tanks = [Tank(first), Tank(second)]\n    seen = []\n    for which, action, litres in script:\n        seen.append(tanks[which].fill(litres) if action == F else tanks[which].drain(litres))\n    return seen + [tanks[0].level, tanks[1].level]\n","tests":{"basic":[["_run(50, [(F, 30)])","[(0, 30), False, 50]"],["_run(50, [(F, 30), (F, 30)])","[(0, 30), (10, 50), True, 50]"],["_run(50, [(F, 30), (D, 20)])","[(0, 30), (20, 10), False, 50]"],["_run(50, [(F, 30), (D, 100)])","[(0, 30), (30, 0), False, 50]"],["_run(8, [(F, 8)])","[(0, 8), True, 8]"],["(Tank(5).level, Tank(5).capacity, Tank(5).is_full())","(0, 5, False)"]],"general":[["_run(10, [(F, 4), (F, 4), (F, 4)])","[(0, 4), (0, 8), (2, 10), True, 10]"],["_run(10, [(F, 25), (D, 3), (F, 1)])","[(15, 10), (3, 7), (0, 8), False, 10]"],["_run(10, [(D, 3), (F, 6), (D, 2), (D, 2), (D, 2), (D, 2)])","[(0, 0), (0, 6), (2, 4), (2, 2), (2, 0), (0, 0), False, 10]"],["_run(10, [(F, 10), (F, 5), (D, 10), (D, 1)])","[(0, 10), (5, 10), (10, 0), (0, 0), False, 10]"],["_run(7, [(F, 3), (D, 5), (F, 9), (D, 4), (F, 4)])","[(0, 3), (3, 0), (2, 7), (4, 3), (0, 7), True, 7]"],["_run(100, [(F, 99), (F, 2), (D, 1), (F, 1)])","[(0, 99), (1, 100), (1, 99), (0, 100), True, 100]"],["_two(10, 20, [(0, F, 15), (1, F, 15), (0, D, 4), (1, D, 4)])","[5, 0, 4, 4, 6, 11]"],["_two(5, 5, [(0, F, 5), (1, F, 2), (1, D, 9), (0, D, 1)])","[0, 0, 2, 1, 4, 0]"],["_two(3, 30, [(0, F, 2), (0, F, 2), (1, F, 2), (1, F, 2)])","[0, 1, 0, 0, 3, 4]"]],"edge":[["_run(10, [(F, 0), (D, 0)])","[(0, 0), (0, 0), False, 10]"],["_run(10, [(F, 10), (F, 0), (D, 0)])","[(0, 10), (0, 10), (0, 10), True, 10]"],["_run(0, [(F, 3), (D, 3)])","[(3, 0), (0, 0), True, 0]"],["(Tank(0).is_full(), Tank(1).is_full())","(True, False)"],["_run(1, [(F, 1), (D, 1), (F, 2), (D, 2)])","[(0, 1), (1, 0), (1, 1), (1, 0), False, 1]"],["_run(6, [(D, 6), (D, 6)])","[(0, 0), (0, 0), False, 6]"],["_run(6, [(F, 6), (F, 6), (F, 6)])","[(0, 6), (6, 6), (6, 6), True, 6]"],["_run(10 ** 9, [(F, 10 ** 9 + 5), (D, 7)])","[(5, 1000000000), (7, 999999993), False, 1000000000]"],["type(Tank(4).is_full()) is bool and Tank(4).is_full() is False","True"],["result_and_output(Tank(9).fill, 12)","(3, '')"],["_two(4, 4, [(0, F, 4)] + [(1, D, 1)] * 2 + [(1, F, 1)])","[0, 0, 0, 0, 4, 1]"]],"advanced":[["_run(1000, [(F, k) for k in range(60)])[-3:]","[(59, 1000), True, 1000]"],["_run(1000, [(F, k) for k in range(46)])[-4:]","[(0, 990), (35, 1000), True, 1000]"],["_run(1000, [(F, 700), (D, 1)] * 20)[-4:]","[(699, 1000), (1, 999), False, 1000]"],["sum([value for value, level in _run(500, [(F, 37)] * 40)[:-2]])","980"],["[level for value, level in _run(12, [(F, 5), (D, 3)] * 6)[:-2]]","[5, 2, 7, 4, 9, 6, 11, 8, 12, 9, 12, 9]"],["_two(50, 60, [(k % 2, F, k) for k in range(20)])[-2:]","[50, 60]"],["[Tank(k).fill(10) for k in [0, 5, 10, 15]]","[10, 5, 0, 0]"],["_run(9, [(F, 4), (D, 6), (F, 20), (D, 9), (D, 1), (F, 9)])","[(0, 4), (4, 0), (11, 9), (9, 0), (0, 0), (0, 9), True, 9]"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":""}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

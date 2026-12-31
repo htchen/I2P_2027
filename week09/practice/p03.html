@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 9, problem 3: Union and Difference</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 9 lecture</a>
+<a href="index.html">Week 9 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 9 · Practice · Problem 3 of 16</p>
+<h1>Union and Difference</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 8 minutes</li></ul>
+</header>
+<div class="statement">
+<p>A set is stored as an unordered list, as in the lecture: a list in which no
+value occurs twice. The elements are numbers or symbols. The functions
+<code>is_element</code> and <code>adjoin</code> of the lecture are given.</p>
+<p>Write three more operations on such sets.</p>
+<ul>
+<li><code>union(s, t)</code> returns the set of the values that are elements of <code>s</code> or
+of <code>t</code>. The result holds the elements of <code>s</code> in their order, and after
+them the elements of <code>t</code> that are not in <code>s</code>, in their order.</li>
+<li><code>difference(s, t)</code> returns the set of the elements of <code>s</code> that are not
+elements of <code>t</code>, in their order.</li>
+<li><code>is_subset(s, t)</code> returns <code>True</code> if every element of <code>s</code> is an element of
+<code>t</code>, and <code>False</code> otherwise.</li>
+</ul>
+<p>The lists <code>s</code> and <code>t</code> must stay as they are. Python has a type of its own
+for sets, which Week 10 introduces. This problem is about the lists, so do
+not use it.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not use <code>set</code>.</li><li>Do not use <code>frozenset</code>.</li><li>Do not use <code>dict</code>.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p02.html">← Problem 2</a>
+<a href="index.html">All Week 9 problems</a>
+<a href="p04.html">Problem 4 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week09/practice/p03.html","widgets":{"w1":{"id":"09-union-and-difference","points":2,"constraints":["banned:set","banned:frozenset","banned:dict"],"entry":["union","difference","is_subset"],"provided":["is_element","adjoin"],"starter":"def is_element(x, s):\n    \"\"\"Return True if x is an element of the set s.\"\"\"\n    for y in s:\n        if y == x:\n            return True\n    return False\n\n\ndef adjoin(x, s):\n    \"\"\"Return the set that holds x and the elements of the set s.\"\"\"\n    if is_element(x, s):\n        return s\n    return s + [x]\n\n\ndef union(s, t):\n    \"\"\"Return the set of the values that are in the set s or in the set t.\n\n    >>> union([3, 1, 4], [4, 5, 3, 9])\n    [3, 1, 4, 5, 9]\n    >>> union([\"a\", \"b\"], [\"c\"])\n    ['a', 'b', 'c']\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef difference(s, t):\n    \"\"\"Return the set of the elements of the set s that are not in the set t.\n\n    >>> difference([3, 1, 4, 5], [4, 9, 3])\n    [1, 5]\n    >>> difference([\"a\", \"b\"], [\"c\"])\n    ['a', 'b']\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef is_subset(s, t):\n    \"\"\"Return True if every element of the set s is an element of the set t.\n\n    >>> is_subset([4, 3], [3, 1, 4])\n    True\n    >>> is_subset([4, 2], [3, 1, 4])\n    False\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _kept(function, s, t):\n    \"\"\"Call function on copies of s and t. Return the result, and whether the copies\n    still equal s and t.\"\"\"\n    one, two = list(s), list(t)\n    result = function(one, two)\n    return result, one == s and two == t\n\ndef _evens(n):\n    \"\"\"The even numbers below 2 * n, largest first.\"\"\"\n    return list(range(2 * n - 2, -2, -2))\n\ndef _threes(n):\n    \"\"\"The multiples of 3 below 3 * n.\"\"\"\n    return list(range(0, 3 * n, 3))\n","tests":{"basic":[["union([3, 1, 4], [4, 5, 3, 9])","[3, 1, 4, 5, 9]"],["union(['a', 'b'], ['c'])","['a', 'b', 'c']"],["difference([3, 1, 4, 5], [4, 9, 3])","[1, 5]"],["difference(['a', 'b'], ['c'])","['a', 'b']"],["is_subset([4, 3], [3, 1, 4])","True"],["is_subset([4, 2], [3, 1, 4])","False"]],"general":[["union([1, 2, 3], [3, 4, 5])","[1, 2, 3, 4, 5]"],["union([5, 4, 3], [1, 2, 3])","[5, 4, 3, 1, 2]"],["union([9, 7], [8, 7, 9, 6])","[9, 7, 8, 6]"],["union(['x', 'y'], ['y', 'z', 'x', 'w'])","['x', 'y', 'z', 'w']"],["union([1, 'one'], ['one', 2, 'two', 1])","[1, 'one', 2, 'two']"],["difference([1, 2, 3, 4, 5], [2, 4])","[1, 3, 5]"],["difference([5, 4, 3, 2, 1], [1, 3, 5, 7])","[4, 2]"],["difference(['x', 'y', 'z'], ['y'])","['x', 'z']"],["difference([2, 4], [1, 2, 3, 4, 5])","[]"],["difference([1, 'one', 2, 'two'], ['two', 1])","['one', 2]"],["is_subset([1, 2], [2, 1])","True"],["is_subset(['b'], ['a', 'b', 'c'])","True"],["is_subset(['a', 'b', 'c'], ['b'])","False"],["is_subset([1, 2, 3], [3, 2, 4, 1])","True"],["is_subset([1, 2, 5], [3, 2, 4, 1])","False"],["is_subset([5, 1, 2], [3, 2, 4, 1])","False"],["is_subset([4, 2, 3], [3, 1, 4])","False"]],"edge":[["union([], [])","[]"],["union([], [2, 1])","[2, 1]"],["union([2, 1], [])","[2, 1]"],["union([1, 2], [1, 2])","[1, 2]"],["union([1, 2], [2, 1])","[1, 2]"],["union([7], [7])","[7]"],["difference([], [1, 2])","[]"],["difference([1, 2], [])","[1, 2]"],["difference([1, 2], [2, 1])","[]"],["difference([], [])","[]"],["is_subset([], [1, 2])","True"],["is_subset([], [])","True"],["is_subset([1], [])","False"],["is_subset([1, 2], [1, 2])","True"],["is_subset([1, 2], [1])","False"],["is_subset(['a', 'z'], ['a', 'b'])","False"],["union(['3'], [3])","['3', 3]"],["difference([3, '3'], ['3'])","[3]"],["is_subset(['3'], [3, 4])","False"],["_kept(union, [3, 1, 4], [4, 5, 3, 9])","([3, 1, 4, 5, 9], True)"],["_kept(difference, [3, 1, 4, 5], [4, 9, 3])","([1, 5], True)"],["_kept(is_subset, [4, 3], [3, 1, 4])","(True, True)"],["result_and_output(union, [1], [2])","([1, 2], '')"],["result_and_output(difference, [1], [2])","([1], '')"],["result_and_output(is_subset, [1], [2])","(False, '')"]],"advanced":[["union(_evens(150), _threes(100)) == _evens(150) + [k for k in range(0, 300, 3) if k % 2 == 1]","True"],["len(union(_evens(150), _threes(100)))","200"],["difference(_evens(150), _threes(100)) == [k for k in range(298, -2, -2) if k % 3 != 0]","True"],["len(difference(_threes(100), _evens(150)))","50"],["is_subset(_threes(100), union(_evens(150), _threes(100)))","True"],["is_subset(_evens(150), _threes(100))","False"],["is_subset(list(range(0, 300, 6)), _evens(150))","True"],["is_subset(list(range(0, 306, 6)), _evens(150))","False"],["is_subset([0, 1], _evens(150))","False"],["union(list('symbolic'), list('compute'))","['s', 'y', 'm', 'b', 'o', 'l', 'i', 'c', 'p', 'u', 't', 'e']"],["difference(list('abcdefgh'), list('hgfe'))","['a', 'b', 'c', 'd']"],["len(union(union(_evens(100), _threes(100)), list(range(0, 300, 5))))","193"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"union([3, 1, 4], [4, 5, 3, 9])"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

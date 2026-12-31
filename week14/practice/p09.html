@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 14, problem 9: A Calculator of Integers</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 14 lecture</a>
+<a href="index.html">Week 14 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 14 · Practice · Problem 9 of 16</p>
+<h1>A Calculator of Integers</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 14 minutes</li></ul>
+</header>
+<div class="statement">
+<p>An expression of this problem is an <code>int</code>, or a tuple <code>(op, left, right)</code>
+of an operator and two operands. The operator is one of the strings
+<code>"+"</code>, <code>"-"</code>, <code>"*"</code>, <code>"//"</code>, <code>"%"</code>, and it means what it means in Python.
+The operands are expressions.</p>
+<p>Define a class of exceptions <code>EvalError</code>, a subclass of <code>Exception</code>, for
+the mistakes in an expression. Then write <code>int_eval(e)</code>, which returns
+the value of the expression <code>e</code>, an integer.</p>
+<p>If <code>e</code> is no expression, or if it has no value, <code>int_eval</code> raises an
+<code>EvalError</code>. It looks for the mistakes in this order, and each mistake
+has its message.</p>
+<ol>
+<li><code>e</code> is neither an <code>int</code> nor a tuple: <code>"not an expression"</code>.</li>
+<li><code>e</code> is a tuple, and its length is not 3: <code>"two operands needed"</code>.</li>
+<li>The first item of the tuple is none of the five operators:
+<code>"unknown operator"</code>.</li>
+<li>Now the two operands are evaluated, the left one first. A mistake in
+an operand is found here.</li>
+<li>The operator is <code>//</code> or <code>%</code>, and the value of the right operand is 0:
+<code>"division by zero"</code>.</li>
+</ol>
+<p>So no <code>ZeroDivisionError</code> leaves <code>int_eval</code>. For the person who uses the
+calculator, a division by zero is one more mistake in the expression.</p>
+<p>The tests do not use <code>True</code> or <code>False</code> as an expression.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p08.html">← Problem 8</a>
+<a href="index.html">All Week 14 problems</a>
+<a href="p10.html">Problem 10 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week14/practice/p09.html","widgets":{"w1":{"id":"14-a-calculator-of-integers","points":2,"constraints":[],"entry":["EvalError","int_eval"],"provided":[],"starter":"# Define the class EvalError here.\n\n\ndef int_eval(e):\n    \"\"\"Return the value of the expression e.\n\n    >>> int_eval((\"+\", 1, (\"*\", 2, 3)))\n    7\n    >>> int_eval((\"//\", 17, (\"%\", 17, 5)))\n    8\n    >>> try:\n    ...     print(int_eval((\"//\", 5, (\"-\", 2, 2))))\n    ... except EvalError as problem:\n    ...     print(\"EvalError:\", problem)\n    EvalError: division by zero\n    >>> issubclass(EvalError, Exception)\n    True\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _mistake(e):\n    \"\"\"The message of the EvalError that int_eval raises for e. For any other exception,\n    its class; for a value, the value.\"\"\"\n    try:\n        value = int_eval(e)\n    except EvalError as problem:\n        return \"EvalError: \" + str(problem)\n    except Exception as problem:\n        return \"another class: \" + type(problem).__name__\n    return \"no exception\", value\n\ndef _class():\n    \"\"\"EvalError is a class of exceptions, and it is no class of Python itself under\n    another name.\"\"\"\n    return (isinstance(EvalError, type) and issubclass(EvalError, Exception),\n            EvalError.__module__ == \"builtins\")\n\ndef _chain(op, count):\n    \"\"\"((1 op 2) op 3) op ... with count numbers.\"\"\"\n    e = 1\n    for k in range(2, count + 1):\n        e = (op, e, k)\n    return e\n\n_ZERO = \"EvalError: division by zero\"\n\n_SHAPE = \"EvalError: two operands needed\"\n\n_UNKNOWN = \"EvalError: unknown operator\"\n\n_NOT = \"EvalError: not an expression\"\n","tests":{"basic":[["int_eval(('+', 1, ('*', 2, 3)))","7"],["int_eval(('//', 17, ('%', 17, 5)))","8"],["_mistake(('//', 5, ('-', 2, 2)))","'EvalError: division by zero'"],["_class()","(True, False)"],["int_eval(42)","42"]],"general":[["int_eval(('-', ('*', 6, 7), ('+', 1, 1)))","40"],["int_eval(('%', ('*', 9, 9), 7))","4"],["int_eval(('//', -7, 2))","-4"],["_mistake(('+', 1))","'EvalError: two operands needed'"],["_mistake(('^', 2, 3))","'EvalError: unknown operator'"],["_mistake('seven')","'EvalError: not an expression'"],["_mistake(('%', 8, 0))","'EvalError: division by zero'"],["_mistake(('+', 1, ('*', 2, ('/', 6, 3))))","'EvalError: unknown operator'"]],"edge":[["_mistake(())","'EvalError: two operands needed'"],["_mistake(('+', 1, 2, 3))","'EvalError: two operands needed'"],["_mistake(2.5)","'EvalError: not an expression'"],["_mistake(('+', 1, 2.5))","'EvalError: not an expression'"],["_mistake([1, 2, 3])","'EvalError: not an expression'"],["_mistake(None)","'EvalError: not an expression'"],["_mistake(('?', ('//', 1, 0), 'x'))","'EvalError: unknown operator'"],["_mistake(('+', ('//', 1, 0), 2.5))","'EvalError: division by zero'"],["_mistake(('+', 2.5, ('//', 1, 0)))","'EvalError: not an expression'"],["_mistake(('//', ('+', 1), 0))","'EvalError: two operands needed'"],["_mistake(('*', 0, ('//', 3, 0)))","'EvalError: division by zero'"],["int_eval(('//', 0, 5))","0"],["int_eval(('%', -7, 3))","2"],["result_and_output(int_eval, ('-', 1, 2))","(-1, '')"]],"advanced":[["int_eval(_chain('+', 300))","45150"],["int_eval(_chain('*', 25)) == 15511210043330985984000000","True"],["_mistake(('-', _chain('+', 200), ('%', 1, ('-', 5, 5))))","'EvalError: division by zero'"],["_mistake(('+', _chain('-', 100), ('+', 1, ('+', 2, ()))))","'EvalError: two operands needed'"],["int_eval(('//', 10 ** 40, ('+', 10 ** 20, 0))) == 10 ** 20","True"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"int_eval((\"+\", 1, (\"*\", 2, 3)))"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 10, problem 5: Fix the Times Table</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 10 lecture</a>
+<a href="index.html">Week 10 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 10 · Practice · Problem 5 of 16</p>
+<h1>Fix the Times Table</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 8 minutes</li><li>Debugging</li></ul>
+</header>
+<div class="statement">
+<p><code>times_table(n)</code> should return the multiplication table of the numbers 1 to
+<code>n</code> as a list of <code>n</code> rows. Each row is a list of <code>n</code> numbers: the item at
+position <code>j</code> of the row at position <code>i</code> is <code>(i + 1) * (j + 1)</code>.</p>
+<p>For every <code>n</code> above 1 the function below returns a table whose rows all
+show the same numbers. Find the mistake and repair it.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p04.html">← Problem 4</a>
+<a href="index.html">All Week 10 problems</a>
+<a href="p06.html">Problem 6 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week10/practice/p05.html","widgets":{"w1":{"id":"10-fix-the-times-table","points":2,"constraints":[],"entry":["times_table"],"provided":[],"starter":"def times_table(n):\n    \"\"\"Return the multiplication table of the numbers 1 to n as a list of rows.\n\n    >>> times_table(3)\n    [[1, 2, 3], [2, 4, 6], [3, 6, 9]]\n    >>> times_table(1)\n    [[1]]\n    \"\"\"\n    table = [[0] * n] * n\n    for i in range(n):\n        for j in range(n):\n            table[i][j] = (i + 1) * (j + 1)\n    return table\n","support":"def _shared(table):\n    \"\"\"How many rows of the table are the same list as an earlier row.\"\"\"\n    count = 0\n    for i in range(len(table)):\n        if any([table[i] is table[k] for k in range(i)]):\n            count += 1\n    return count\n\ndef _poked(n, i, j):\n    \"\"\"The table of n, after the item at position j of the row at position i was\n    replaced by 0.\"\"\"\n    table = times_table(n)\n    table[i][j] = 0\n    return table\n","tests":{"basic":[["times_table(3)","[[1, 2, 3], [2, 4, 6], [3, 6, 9]]"],["times_table(1)","[[1]]"],["times_table(2)","[[1, 2], [2, 4]]"],["times_table(4)","[[1, 2, 3, 4], [2, 4, 6, 8], [3, 6, 9, 12], [4, 8, 12, 16]]"],["times_table(3)[0]","[1, 2, 3]"]],"general":[["times_table(5)[1]","[2, 4, 6, 8, 10]"],["times_table(5)[4]","[5, 10, 15, 20, 25]"],["times_table(6)[0]","[1, 2, 3, 4, 5, 6]"],["[row[0] for row in times_table(6)]","[1, 2, 3, 4, 5, 6]"],["[row[2] for row in times_table(7)]","[3, 6, 9, 12, 15, 18, 21]"],["[times_table(8)[k][k] for k in range(8)]","[1, 4, 9, 16, 25, 36, 49, 64]"],["[sum(row) for row in times_table(4)]","[10, 20, 30, 40]"],["times_table(9)[6][7]","56"],["(_shared(times_table(4)), times_table(2))","(0, [[1, 2], [2, 4]])"],["_poked(3, 0, 0)","[[0, 2, 3], [2, 4, 6], [3, 6, 9]]"]],"edge":[["times_table(0)","[]"],["(_shared(times_table(1)), times_table(1))","(0, [[1]])"],["(_shared(times_table(2)), len(times_table(2)))","(0, 2)"],["_poked(2, 1, 1)","[[1, 2], [2, 0]]"],["_poked(2, 0, 1)","[[1, 0], [2, 4]]"],["_poked(3, 2, 0)","[[1, 2, 3], [2, 4, 6], [0, 6, 9]]"],["_poked(4, 1, 3)[0]","[1, 2, 3, 4]"],["times_table(2)[0]","[1, 2]"],["[len(row) for row in times_table(5)] + [times_table(5)[0][4]]","[5, 5, 5, 5, 5, 5]"],["times_table(3)[1] == times_table(3)[2]","False"],["result_and_output(times_table, 2)","([[1, 2], [2, 4]], '')"]],"advanced":[["times_table(12)[11]","[12, 24, 36, 48, 60, 72, 84, 96, 108, 120, 132, 144]"],["times_table(12)[0]","[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]"],["sum([sum(row) for row in times_table(20)])","44100"],["[row[9] for row in times_table(10)]","[10, 20, 30, 40, 50, 60, 70, 80, 90, 100]"],["(_shared(times_table(30)), times_table(30)[29][29])","(0, 900)"],["[times_table(n)[0][n - 1] for n in range(1, 8)]","[1, 2, 3, 4, 5, 6, 7]"],["[_shared(times_table(n)) for n in range(2, 7)]","[0, 0, 0, 0, 0]"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"times_table(3)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

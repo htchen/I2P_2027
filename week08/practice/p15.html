@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 8, problem 15: Hanoi with Adjacent Pegs</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 8 lecture</a>
+<a href="index.html">Week 8 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 8 · Practice · Problem 15 of 16</p>
+<h1>Hanoi with Adjacent Pegs</h1>
+<ul class="facts"><li>Challenging</li><li>3 points</li><li>about 25 minutes</li></ul>
+</header>
+<div class="statement">
+<p>The three pegs of the Towers of Hanoi stand in a row: peg 1 on the left,
+peg 2 in the middle, and peg 3 on the right. This puzzle has one more
+rule: a disk moves only to a peg next to its own. So the only moves are
+<code>(1, 2)</code>, <code>(2, 1)</code>, <code>(2, 3)</code>, and <code>(3, 2)</code>, and no disk goes from peg 1 to
+peg 3 in one move. The old rules stay: only the top disk of a peg moves,
+and a disk never lies on a smaller disk.</p>
+<p>Write <code>adjacent_hanoi(n, start, end)</code>, which returns the shortest list of
+moves that takes a tower of <code>n</code> disks from the peg <code>start</code> to the peg
+<code>end</code>. <code>n</code> is a non-negative integer, <code>start</code> and <code>end</code> are two different
+pegs, and a move is a tuple <code>(from, to)</code>, as in the lecture.</p>
+<p>There is exactly one shortest list of moves. Between the two outer pegs it
+has 3 ** <code>n</code> - 1 moves, and between the middle peg and an outer peg it has
+half as many.</p>
+<p>Plan before you write. Think about the largest disk: which moves does it
+make, and where must all the other disks be at each of these moves? A
+tower that goes from one end of the row to the other end needs three
+recursive calls, and a tower that goes to the next peg needs two.</p>
+<p>The hidden tests use towers of at most 7 disks.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Your solution must be recursive.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p14.html">← Problem 14</a>
+<a href="index.html">All Week 8 problems</a>
+<a href="p16.html">Problem 16 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week08/practice/p15.html","widgets":{"w1":{"id":"08-hanoi-with-adjacent-pegs","points":3,"constraints":["recursive"],"entry":["adjacent_hanoi"],"provided":[],"starter":"def adjacent_hanoi(n, start, end):\n    \"\"\"Return the shortest list of moves between adjacent pegs that takes n disks\n    from the peg start to the peg end.\n\n    >>> adjacent_hanoi(1, 1, 3)\n    [(1, 2), (2, 3)]\n    >>> adjacent_hanoi(1, 2, 1)\n    [(2, 1)]\n    >>> adjacent_hanoi(2, 1, 2)\n    [(1, 2), (2, 3), (1, 2), (3, 2)]\n    >>> len(adjacent_hanoi(3, 1, 3))\n    26\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _moves_from(pegs):\n    \"\"\"The moves that the rules allow when the disks lie as in pegs, a list of three\n    lists from the bottom to the top.\"\"\"\n    result = []\n    for a, b in [(1, 2), (2, 1), (2, 3), (3, 2)]:\n        source, target = pegs[a - 1], pegs[b - 1]\n        if len(source) > 0 and (len(target) == 0 or target[-1] > source[-1]):\n            result.append((a, b))\n    return result\n\ndef _after(pegs, move):\n    a, b = move\n    pegs = [list(peg) for peg in pegs]\n    pegs[b - 1].append(pegs[a - 1].pop())\n    return pegs\n\ndef _tower(n, peg):\n    return [list(range(n, 0, -1)) if k == peg else [] for k in (1, 2, 3)]\n\ndef _replay(n, start, end):\n    \"\"\"Make the moves of adjacent_hanoi(n, start, end) one by one. Return the number\n    of moves and the pegs at the end, or a description of the first bad move. There\n    is one shortest list of moves, so a list of that length that obeys the rules and\n    ends with the tower on the right peg is the right list.\"\"\"\n    moves = adjacent_hanoi(n, start, end)\n    if type(moves) is not list:\n        return \"not a list\"\n    pegs = _tower(n, start)\n    for k in range(len(moves)):\n        if type(moves[k]) is not tuple or moves[k] not in _moves_from(pegs):\n            return \"move %d is not allowed: %r\" % (k, moves[k])\n        pegs = _after(pegs, moves[k])\n    return len(moves), pegs\n","tests":{"basic":[["adjacent_hanoi(1, 1, 3)","[(1, 2), (2, 3)]"],["adjacent_hanoi(1, 2, 1)","[(2, 1)]"],["adjacent_hanoi(2, 1, 2)","[(1, 2), (2, 3), (1, 2), (3, 2)]"],["len(adjacent_hanoi(3, 1, 3))","26"],["adjacent_hanoi(1, 1, 2)","[(1, 2)]"]],"general":[["adjacent_hanoi(1, 3, 1)","[(3, 2), (2, 1)]"],["adjacent_hanoi(2, 1, 3)","[(1, 2), (2, 3), (1, 2), (3, 2), (2, 1), (2, 3), (1, 2), (2, 3)]"],["adjacent_hanoi(2, 3, 1)","[(3, 2), (2, 1), (3, 2), (1, 2), (2, 3), (2, 1), (3, 2), (2, 1)]"],["adjacent_hanoi(2, 2, 3)","[(2, 1), (2, 3), (1, 2), (2, 3)]"],["adjacent_hanoi(2, 3, 2)","[(3, 2), (2, 1), (3, 2), (1, 2)]"],["adjacent_hanoi(2, 2, 1)","[(2, 3), (2, 1), (3, 2), (2, 1)]"],["adjacent_hanoi(3, 1, 2)","[(1, 2), (2, 3), (1, 2), (3, 2), (2, 1), (2, 3), (1, 2), (2, 3), (1, 2), (3, 2), (2, 1), (3, 2), (1, 2)]"],["adjacent_hanoi(3, 2, 3)","[(2, 3), (2, 1), (3, 2), (2, 1), (2, 3), (1, 2), (2, 3), (1, 2), (3, 2), (2, 1), (2, 3), (1, 2), (2, 3)]"],["_replay(3, 1, 3)","(26, [[], [], [3, 2, 1]])"],["_replay(3, 3, 1)","(26, [[3, 2, 1], [], []])"],["_replay(4, 1, 2)","(40, [[], [4, 3, 2, 1], []])"],["_replay(4, 2, 1)","(40, [[4, 3, 2, 1], [], []])"]],"edge":[["adjacent_hanoi(0, 1, 3)","[]"],["adjacent_hanoi(0, 2, 1)","[]"],["adjacent_hanoi(1, 2, 3)","[(2, 3)]"],["adjacent_hanoi(1, 3, 2)","[(3, 2)]"],["len(adjacent_hanoi(2, 1, 3))","8"],["len(adjacent_hanoi(2, 3, 2))","4"],["type(adjacent_hanoi(1, 1, 3)[0]) is tuple","True"],["_replay(1, 3, 1)","(2, [[1], [], []])"],["_replay(2, 2, 3)","(4, [[], [], [2, 1]])"],["result_and_output(adjacent_hanoi, 1, 1, 3)","([(1, 2), (2, 3)], '')"]],"advanced":[["_replay(4, 1, 3)","(80, [[], [], [4, 3, 2, 1]])"],["_replay(4, 3, 2)","(40, [[], [4, 3, 2, 1], []])"],["_replay(5, 3, 1)","(242, [[5, 4, 3, 2, 1], [], []])"],["_replay(5, 2, 3)","(121, [[], [], [5, 4, 3, 2, 1]])"],["_replay(6, 1, 3)","(728, [[], [], [6, 5, 4, 3, 2, 1]])"],["_replay(6, 2, 1)","(364, [[6, 5, 4, 3, 2, 1], [], []])"],["_replay(6, 3, 1)","(728, [[6, 5, 4, 3, 2, 1], [], []])"],["adjacent_hanoi(5, 3, 1)[:6]","[(3, 2), (2, 1), (3, 2), (1, 2), (2, 3), (2, 1)]"],["adjacent_hanoi(5, 2, 3)[-5:]","[(3, 2), (2, 1), (2, 3), (1, 2), (2, 3)]"],["_replay(7, 1, 3)","(2186, [[], [], [7, 6, 5, 4, 3, 2, 1]])"],["_replay(7, 1, 2)","(1093, [[], [7, 6, 5, 4, 3, 2, 1], []])"],["adjacent_hanoi(6, 1, 3)[360:368]","[(1, 2), (2, 3), (1, 2), (3, 2), (2, 1), (2, 3), (1, 2), (2, 3)]"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"adjacent_hanoi(1, 1, 3)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

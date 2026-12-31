@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <title>Week 1, problem 15: Add Seconds to a Clock Time</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="../../assets/site.css?v=de119d71b4">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
 </head>
 <body data-python="eager">
 <header class="topbar"><nav class="topbar__inner" aria-label="Site">
@@ -46,7 +46,7 @@ clock time again. Each of these steps deserves a function of its own.</p>
 </footer>
 </div>
 <script type="application/json" id="page-data">{"page":"week01/practice/p15.html","widgets":{"w1":{"id":"01-add-seconds","points":3,"constraints":["banned:str"],"entry":["add_seconds"],"provided":[],"starter":"# Define your helper functions here.\n\n\ndef add_seconds(time, delta):\n    \"\"\"Return the clock time hhmmss that is delta seconds after time.\n\n    >>> add_seconds(120000, 60)\n    120100\n    >>> add_seconds(95959, 1)\n    100000\n    >>> add_seconds(235959, 1)\n    0\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"","tests":{"basic":[["add_seconds(120000, 1)","120001"],["add_seconds(120000, 60)","120100"],["add_seconds(120000, 3600)","130000"]],"general":[["add_seconds(123456, 100)","123636"],["add_seconds(95959, 1)","100000"],["add_seconds(5, 55)","100"],["add_seconds(730, 45)","815"],["add_seconds(125959, 1)","130000"]],"edge":[["add_seconds(235959, 1)","0"],["add_seconds(0, 0)","0"],["add_seconds(235959, 0)","235959"],["add_seconds(0, 86399)","235959"],["add_seconds(0, 86400)","0"],["add_seconds(235959, 2)","1"]],"advanced":[["add_seconds(120000, 86400 * 365 + 1)","120001"],["add_seconds(1, 10 ** 12)","14641"],["add_seconds(add_seconds(60000, 43200), 43200)","60000"],["isinstance(add_seconds(120000, 1), int)","True"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"add_seconds(120000, 60)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
-<script src="../../assets/python.js?v=de119d71b4"></script>
-<script src="../../assets/site.js?v=de119d71b4"></script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
 </body>
 </html>

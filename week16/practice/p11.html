@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 16, problem 11: A Pattern Inside Itself</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 16 lecture</a>
+<a href="index.html">Week 16 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 16 · Practice · Problem 11 of 16</p>
+<h1>A Pattern Inside Itself</h1>
+<ul class="facts"><li>Intermediate</li><li>3 points</li><li>about 20 minutes</li></ul>
+</header>
+<div class="statement">
+<p>The triangle and the carpet of the lecture follow one plan. Take a small
+pattern, and put a copy of the whole picture into every place of the
+pattern that is marked. Then do the same with the result.</p>
+<p>Write <code>fractal(pattern, n)</code>. <code>pattern</code> is a list of strings of the same
+length, the rows of the pattern. A character that is not a space marks a
+place. <code>n</code> is an integer that is not negative.</p>
+<ul>
+<li><code>fractal(pattern, 0)</code> is the picture of one character, <code>picture("#")</code>.</li>
+<li>For <code>n</code> &gt; 0, let <code>small</code> be <code>fractal(pattern, n - 1)</code>. The result has
+one part for every character of the pattern, in the arrangement of the
+pattern: the picture <code>small</code> for a place that is marked, and a blank
+picture of the size of <code>small</code> for a space.</li>
+</ul>
+<p>The pattern <code>["###", "# #", "###"]</code> gives the carpet of the lecture, and
+<code>["# ", "##"]</code> gives a triangle:</p>
+<pre class="code" data-language="text"><code>fractal(["# ", "##"], 1)     fractal(["# ", "##"], 2)     fractal(["# ", "##"], 3)
+
+#                            #                            #
+##                           ##                           ##
+                             # #                          # #
+                             ####                         ####
+                                                          #   #
+                                                          ##  ##
+                                                          # # # #
+                                                          ########</code></pre>
+<p>The file gives you the pictures of the first hour of the lecture. Stay
+above their barrier: make and combine pictures with <code>picture</code>, <code>blank</code>,
+<code>width</code>, <code>height</code>, <code>beside</code>, and <code>above</code>, and do not look inside a
+picture. The pattern is not a picture. It is a list of strings, and you
+may go through it as you like.</p>
+<p>The hidden tests also run your function with the second representation
+of the lecture, in which a picture is a rule. There a picture can be
+larger than any memory: the tests go up to <code>n</code> = 30. So call
+<code>fractal(pattern, n - 1)</code> once, and name its value.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p10.html">← Problem 10</a>
+<a href="index.html">All Week 16 problems</a>
+<a href="p12.html">Problem 12 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week16/practice/p11.html","widgets":{"w1":{"id":"16-a-pattern-inside-itself","points":3,"constraints":[],"entry":["fractal"],"provided":["picture","blank","width","height","beside","above","show"],"starter":"def picture(*lines):\n    \"\"\"Return the picture with these lines, from top to bottom. (Given.)\"\"\"\n    longest = max([len(line) for line in lines])\n    return tuple([line + \" \" * (longest - len(line)) for line in lines])\n\n\ndef blank(w, h):\n    \"\"\"Return a picture of w columns and h rows that shows nothing. (Given.)\"\"\"\n    return tuple([\" \" * w for _ in range(h)])\n\n\ndef width(p):\n    \"\"\"Return the number of columns of the picture p. (Given.)\"\"\"\n    return len(p[0])\n\n\ndef height(p):\n    \"\"\"Return the number of rows of the picture p. (Given.)\"\"\"\n    return len(p)\n\n\ndef beside(p, q):\n    \"\"\"Return the picture with p on the left and q on the right. The tops are level.\n    (Given.)\"\"\"\n    h = max(height(p), height(q))\n    left = p + blank(width(p), h - height(p))\n    right = q + blank(width(q), h - height(q))\n    return tuple([a + b for a, b in zip(left, right)])\n\n\ndef above(p, q):\n    \"\"\"Return the picture with p on top of q. The left sides are level. (Given.)\"\"\"\n    w = max(width(p), width(q))\n    return tuple([row + \" \" * (w - len(row)) for row in p + q])\n\n\ndef show(p):\n    \"\"\"Print the picture p. (Given.)\"\"\"\n    for row in p:\n        print(row.rstrip())\n\n\ndef fractal(pattern, n):\n    \"\"\"Return the picture that has the pattern inside itself, n levels deep.\n\n    >>> fractal([\"###\", \"# #\", \"###\"], 1)\n    ('###', '# #', '###')\n    >>> fractal([\"# \", \"##\"], 2)\n    ('#   ', '##  ', '# # ', '####')\n    >>> fractal([\"# #\"], 2)\n    ('# #   # #',)\n    >>> fractal([\"###\", \"# #\", \"###\"], 0)\n    ('#',)\n    >>> show(fractal([\" # \", \"###\", \" # \"], 2))\n        #\n       ###\n        #\n     #  #  #\n    #########\n     #  #  #\n        #\n       ###\n        #\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _r_picture(*lines):\n    longest = max([len(line) for line in lines])\n\n    def at(x, y):\n        if x \u003c len(lines[y]):\n            return lines[y][x]\n        return \" \"\n    return (longest, len(lines), at)\n\ndef _r_blank(w, h):\n    return (w, h, lambda x, y: \" \")\n\ndef _r_width(p):\n    return p[0]\n\ndef _r_height(p):\n    return p[1]\n\ndef _r_char_at(p, x, y):\n    if 0 \u003c= x \u003c p[0] and 0 \u003c= y \u003c p[1]:\n        return p[2](x, y)\n    return \" \"\n\ndef _r_beside(p, q):\n    w = _r_width(p)\n\n    def at(x, y):\n        if x \u003c w:\n            return _r_char_at(p, x, y)\n        return _r_char_at(q, x - w, y)\n    return (w + _r_width(q), max(_r_height(p), _r_height(q)), at)\n\ndef _r_above(p, q):\n    h = _r_height(p)\n\n    def at(x, y):\n        if y \u003c h:\n            return _r_char_at(p, x, y)\n        return _r_char_at(q, x, y - h)\n    return (max(_r_width(p), _r_width(q)), h + _r_height(q), at)\n\n_RULES = {\"picture\": _r_picture, \"blank\": _r_blank, \"width\": _r_width,\n          \"height\": _r_height, \"beside\": _r_beside, \"above\": _r_above}\n\ndef _by_rules(pattern, n, left=0, top=0, w=None, h=None):\n    \"\"\"Run fractal with the pictures of section 6 of the lecture, in which a picture is\n    a tuple of a width, a height, and a rule. Return the size of the result and its\n    rows: all of them, or the rows of a window.\"\"\"\n    space = globals()\n    saved = {name: space[name] for name in _RULES}\n    try:\n        space.update(_RULES)\n        p = fractal(pattern, n)\n    finally:\n        space.update(saved)\n    w = _r_width(p) if w is None else w\n    h = _r_height(p) if h is None else h\n    rows = tuple([\"\".join([_r_char_at(p, left + x, top + y) for x in range(w)])\n                  for y in range(h)])\n    return (_r_width(p), _r_height(p)), rows\n\ndef _count(pattern, n):\n    \"\"\"The size of the picture and the number of its marks.\"\"\"\n    p = fractal(pattern, n)\n    return width(p), height(p), sum([row.count(\"#\") for row in p])\n\ndef _kept():\n    \"\"\"The pattern is not changed.\"\"\"\n    pattern = [\"# \", \"##\"]\n    result = fractal(pattern, 2)\n    return result, pattern == [\"# \", \"##\"]\n\n_CARPET = [\"###\", \"# #\", \"###\"]\n\n_CARPET_2 = (\"#########\", \"# ## ## #\", \"#########\", \"###   ###\", \"# #   # #\", \"###   ###\",\n             \"#########\", \"# ## ## #\", \"#########\")\n\n_TRIANGLE_3 = (\"#       \", \"##      \", \"# #     \", \"####    \", \"#   #   \", \"##  ##  \",\n               \"# # # # \", \"########\")\n\n_CROSS_2 = (\"    #    \", \"   ###   \", \"    #    \", \" #  #  # \", \"#########\", \" #  #  # \",\n            \"    #    \", \"   ###   \", \"    #    \")\n","tests":{"basic":[["fractal(['###', '# #', '###'], 1)","('###', '# #', '###')"],["fractal(['# ', '##'], 2)","('#   ', '##  ', '# # ', '####')"],["fractal(['# #'], 2)","('# #   # #',)"],["fractal(['###', '# #', '###'], 0)","('#',)"],["fractal([' # ', '###', ' # '], 2)","('    #    ', '   ###   ', '    #    ', ' #  #  # ', '#########', ' #  #  # ', '    #    ', '   ###   ', '    #    ')"]],"general":[["fractal(_CARPET, 2)","('#########', '# ## ## #', '#########', '###   ###', '# #   # #', '###   ###', '#########', '# ## ## #', '#########')"],["fractal(['# ', '##'], 3)","('#       ', '##      ', '# #     ', '####    ', '#   #   ', '##  ##  ', '# # # # ', '########')"],["fractal(['# ', '##'], 1)","('# ', '##')"],["fractal(['# #'], 3)","('# #   # #         # #   # #',)"],["fractal(['#', ' ', '#'], 2)","('#', ' ', '#', ' ', ' ', ' ', '#', ' ', '#')"],["fractal(['##'], 3)","('########',)"],["fractal(['#', '#'], 2)","('#', '#', '#', '#')"],["fractal(['x ', 'xx'], 1)","('# ', '##')"],["fractal(['ab', ' c'], 2)","('####', ' # #', '  ##', '   #')"],["_count(['## #', '#  #'], 3)","(64, 8, 125)"]],"edge":[["fractal(['#'], 5)","('#',)"],["fractal([' '], 3)","(' ',)"],["fractal(['  ', '  '], 2)","('    ', '    ', '    ', '    ')"],["fractal([' #'], 3)","('       #',)"],["fractal(['# ', '##'], 0)","('#',)"],["fractal([' '], 0)","('#',)"],["_kept()","(('#   ', '##  ', '# # ', '####'), True)"],["result_and_output(fractal, ['# ', '##'], 1)","(('# ', '##'), '')"],["_by_rules(_CARPET, 2)","((9, 9), ('#########', '# ## ## #', '#########', '###   ###', '# #   # #', '###   ###', '#########', '# ## ## #', '#########'))"],["_by_rules(['# ', '##'], 3)","((8, 8), ('#       ', '##      ', '# #     ', '####    ', '#   #   ', '##  ##  ', '# # # # ', '########'))"],["_by_rules(['# #'], 0)","((1, 1), ('#',))"]],"advanced":[["_count(_CARPET, 4)","(81, 81, 4096)"],["_count(['# ', '##'], 7)","(128, 128, 2187)"],["fractal(_CARPET, 4)[27]","'###########################                           ###########################'"],["fractal(['# ', '##'], 7)[127] == '#' * 128","True"],["_by_rules(_CARPET, 20, 0, 0, 9, 9)","((3486784401, 3486784401), ('#########', '# ## ## #', '#########', '###   ###', '# #   # #', '###   ###', '#########', '# ## ## #', '#########'))"],["_by_rules(_CARPET, 20, 3 ** 20 - 9, 3 ** 20 - 9, 9, 9)","((3486784401, 3486784401), ('#########', '# ## ## #', '#########', '###   ###', '# #   # #', '###   ###', '#########', '# ## ## #', '#########'))"],["_by_rules(['# ', '##'], 30, 0, 2 ** 30 - 8, 8, 8)","((1073741824, 1073741824), ('#       ', '##      ', '# #     ', '####    ', '#   #   ', '##  ##  ', '# # # # ', '########'))"],["_by_rules(['# ', '##'], 30, 2 ** 29, 0, 6, 2)","((1073741824, 1073741824), ('      ', '      '))"],["_by_rules([' # ', '###', ' # '], 12, (3 ** 12 - 9) // 2, 0, 9, 9)","((531441, 531441), ('    #    ', '   ###   ', '    #    ', ' #  #  # ', '#########', ' #  #  # ', '    #    ', '   ###   ', '    #    '))"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"fractal([\"###\", \"# #\", \"###\"], 1)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

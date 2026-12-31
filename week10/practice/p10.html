@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 10, problem 10: Find and Fix: Removing Items</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 10 lecture</a>
+<a href="index.html">Week 10 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 10 · Practice · Problem 10 of 16</p>
+<h1>Find and Fix: Removing Items</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 15 minutes</li><li>Find and fix</li></ul>
+</header>
+<div class="statement">
+<p><code>remove_all(s, x)</code> is supposed to remove every item that is equal to <code>x</code>
+from the list <code>s</code>. It changes the list <code>s</code> itself, the items that remain
+keep their order, and it returns <code>None</code>.</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> remove_all(s, x):
+    <span class="tok-kw">for</span> item <span class="tok-kw">in</span> s:
+        <span class="tok-kw">if</span> item == x:
+            s.remove(item)</code></pre>
+<p>For many lists the function does what it should. For others, an item that
+is equal to <code>x</code> is still in the list afterwards. Do two things.</p>
+<ol>
+<li>Bind the name <code>counterexample</code> to a tuple <code>(s, x)</code>: a list <code>s</code> of at
+most 6 integers and an integer <code>x</code>, such that the list still has an
+item equal to <code>x</code> after the call <code>remove_all(s, x)</code>.</li>
+<li>Write <code>fixed_remove_all(s, x)</code>, which does for every list what
+<code>remove_all</code> is supposed to do.</li>
+</ol>
+<p>The lists of the hidden tests have at most 1000 items.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p09.html">← Problem 9</a>
+<a href="index.html">All Week 10 problems</a>
+<a href="p11.html">Problem 11 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week10/practice/p10.html","widgets":{"w1":{"id":"10-find-and-fix-removing-items","points":2,"constraints":[],"entry":["counterexample","fixed_remove_all"],"provided":[],"starter":"counterexample = ([1, 2, 1, 3], 1)\n\n\ndef fixed_remove_all(s, x):\n    \"\"\"Remove every item that is equal to x from the list s.\n\n    >>> numbers = [1, 2, 1, 3]\n    >>> fixed_remove_all(numbers, 1)\n    >>> numbers\n    [2, 3]\n    >>> numbers = [5, 5, 1, 5, 5, 5]\n    >>> print(fixed_remove_all(numbers, 5))\n    None\n    >>> numbers\n    [1]\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _remove_all(s, x):\n    \"\"\"The function of the statement, with its mistake.\"\"\"\n    for item in s:\n        if item == x:\n            s.remove(item)\n\ndef _exposes_bug(example):\n    \"\"\"True if example is a tuple (s, x) that follows the rules of the statement and for\n    which the list still has an item equal to x after remove_all.\"\"\"\n    if type(example) is not tuple or len(example) != 2:\n        return False\n    s, x = example\n    if type(s) is not list or len(s) > 6 or type(x) is not int:\n        return False\n    if not all([type(item) is int for item in s]):\n        return False\n    mine = s[:]\n    _remove_all(mine, x)\n    return x in mine\n\ndef _after(s, x):\n    \"\"\"What fixed_remove_all(s, x) returned, and the list s after the call.\"\"\"\n    result = fixed_remove_all(s, x)\n    return result, s\n","tests":{"basic":[["_exposes_bug(counterexample)","True"],["_after([1, 2, 1, 3], 1)","(None, [2, 3])"],["_after([5, 5, 1, 5, 5, 5], 5)","(None, [1])"],["_after([1, 1], 1)","(None, [])"],["_after([3, 3, 3, 4], 3)","(None, [4])"],["_after([1, 2, 2, 3, 2, 2], 2)","(None, [1, 3])"]],"general":[["_exposes_bug(counterexample)","True"],["_after([5, 1, 5, 2, 5], 5)","(None, [1, 2])"],["_after([5, 5, 1, 5, 5, 2, 5, 5], 5)","(None, [1, 2])"],["_after(['a', 'b', 'a', 'a'], 'a')","(None, ['b'])"],["_after([1, 2, 3, 4, 4], 4)","(None, [1, 2, 3])"],["_after([4, 4, 1, 2, 3], 4)","(None, [1, 2, 3])"],["_after([0, 0, 1, 0, 0, 0, 2], 0)","(None, [1, 2])"],["_after([1, 2, 1, 2, 1, 2], 2)","(None, [1, 1, 1])"],["_after([2, 2, 2, 2], 2)","(None, [])"],["_after([3, 1, 3, 3, 1, 3], 3)","(None, [1, 1])"],["_after([[1], [2], [1], [1]], [1])","(None, [[2]])"],["(_after([1, 2, 3], 9), _after([9, 9, 1, 9], 9))","((None, [1, 2, 3]), (None, [1]))"]],"edge":[["_exposes_bug(counterexample)","True"],["(_after([], 1), _after([1, 1, 1], 1))","((None, []), (None, []))"],["_after([7], 7)","(None, [])"],["(_after([7], 8), _after([8, 8, 7], 8))","((None, [7]), (None, [7]))"],["_after([1, 1, 1, 1, 1, 1, 1], 1)","(None, [])"],["_after([1, 1, 2], 1)","(None, [2])"],["_after([2, 1, 1], 1)","(None, [2])"],["_after([1, 2, 1, 1], 1)","(None, [2])"],["_after([1, 1.0, 2.5], 1)","(None, [2.5])"],["_after(['', '', 'a', ''], '')","(None, ['a'])"],["_after([None, None, 0], None)","(None, [0])"],["_after([(1, 2), (1, 2), (2, 1)], (1, 2))","(None, [(2, 1)])"],["_after([-1, 1, -1], -1)","(None, [1])"],["(_after([3, 3, 1, 2], 3), output_of(fixed_remove_all, [3, 3], 3))","((None, [1, 2]), '')"]],"advanced":[["_exposes_bug(counterexample)","True"],["_after([k // 2 % 3 for k in range(300)], 0)[1][:6]","[1, 1, 2, 2, 1, 1]"],["len(_after([k // 3 % 3 for k in range(900)], 1)[1])","600"],["_after([1] * 500 + [2] + [1] * 499, 1)","(None, [2])"],["_after([7] * 1000, 7)","(None, [])"],["_after(list(range(50)) * 4, 49)[1][45:55]","[45, 46, 47, 48, 0, 1, 2, 3, 4, 5]"],["sum(_after([k // 4 % 10 for k in range(1000)], 5)[1])","4000"],["(_after(list(range(400)), -1)[1] == list(range(400)), _after([2, 2, 2, 3], 2))","(True, (None, [3]))"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"numbers = [1, 2, 1, 3]"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

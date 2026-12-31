@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 11, problem 8: A Stack That Knows Its Minimum</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 11 lecture</a>
+<a href="index.html">Week 11 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 11 · Practice · Problem 8 of 16</p>
+<h1>A Stack That Knows Its Minimum</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 15 minutes</li></ul>
+</header>
+<div class="statement">
+<p>The class <code>Stack</code> below is a pile of items. <code>push</code> puts an item on top,
+<code>pop</code> takes the top item off and returns it, <code>top</code> returns the top item
+and leaves it there, and <code>size</code> returns the number of items.</p>
+<p>Write the class <code>MinStack</code>, a kind of <code>Stack</code> for items that can be
+compared with <code>&lt;</code>. It has one more method.</p>
+<ul>
+<li><code>stack.minimum()</code> returns the smallest item that is on the stack now.
+The item stays where it is.</li>
+</ul>
+<p><code>minimum</code> must not look through the items: <code>minimum</code>, <code>push</code>, and <code>pop</code>
+must each take a number of steps that does not depend on how many items
+the stack holds. So a <code>MinStack</code> has to remember more than a <code>Stack</code>
+does, and it has to keep that up to date when an item is pushed or
+popped. One way is a second list that holds, for every height of the
+stack, the smallest item up to that height.</p>
+<p>Rules:</p>
+<ul>
+<li><code>MinStack</code> inherits from <code>Stack</code>, and it does not define <code>top</code> and
+<code>size</code> again.</li>
+<li>The <code>push</code> and the <code>pop</code> of <code>MinStack</code> call the <code>push</code> and the <code>pop</code> of
+<code>Stack</code> to do the work on the items, and add what a <code>MinStack</code> needs.</li>
+<li>Do not change <code>Stack</code>.</li>
+</ul>
+<p><code>minimum</code>, <code>pop</code>, and <code>top</code> are never called on an empty stack.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p07.html">← Problem 7</a>
+<a href="index.html">All Week 11 problems</a>
+<a href="p09.html">Problem 9 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week11/practice/p08.html","widgets":{"w1":{"id":"11-a-stack-that-knows-its-minimum","points":2,"constraints":[],"entry":["MinStack"],"provided":["Stack"],"starter":"class Stack:\n    \"\"\"A pile of items: the item that was pushed last is popped first.\"\"\"\n\n    def __init__(self):\n        self.items = []\n\n    def push(self, item):\n        \"\"\"Put the item on top of the stack.\"\"\"\n        self.items.append(item)\n\n    def pop(self):\n        \"\"\"Take the top item off the stack and return it.\"\"\"\n        return self.items.pop()\n\n    def top(self):\n        \"\"\"Return the top item, which stays on the stack.\"\"\"\n        return self.items[-1]\n\n    def size(self):\n        \"\"\"Return the number of items.\"\"\"\n        return len(self.items)\n\n\nclass MinStack(Stack):\n    \"\"\"A stack that tells its smallest item in one step.\n\n    >>> stack = MinStack()\n    >>> stack.push(5)\n    >>> stack.push(3)\n    >>> stack.push(7)\n    >>> stack.minimum()\n    3\n    >>> stack.pop(), stack.pop()\n    (7, 3)\n    >>> stack.minimum()\n    5\n    >>> stack.top(), stack.size()\n    (5, 1)\n    >>> isinstance(stack, Stack)\n    True\n    \"\"\"\n\n    def __init__(self):\n        \"*** YOUR CODE HERE ***\"\n\n    def push(self, item):\n        \"\"\"Put the item on top of the stack.\"\"\"\n        \"*** YOUR CODE HERE ***\"\n\n    def pop(self):\n        \"\"\"Take the top item off the stack and return it.\"\"\"\n        \"*** YOUR CODE HERE ***\"\n\n    def minimum(self):\n        \"\"\"Return the smallest item on the stack.\"\"\"\n        \"*** YOUR CODE HERE ***\"\n","support":"CALLS = {\"pop\": lambda stack: stack.pop(), \"min\": lambda stack: stack.minimum(),\n         \"top\": lambda stack: stack.top(), \"size\": lambda stack: stack.size()}\n\ndef _step(stack, step, seen):\n    \"\"\"Carry out one step on the stack: the name of a call, or an item to push.\"\"\"\n    if type(step) is str:\n        seen.append(CALLS[step](stack))\n    if type(step) is not str:\n        stack.push(step)\n\ndef _play(script):\n    \"\"\"Play a script on a new MinStack. A step is one of the strings \"pop\", \"min\", \"top\",\n    and \"size\", or an item, which is pushed. The result is the list of the values of the\n    calls that the strings name.\"\"\"\n    stack, seen = MinStack(), []\n    for step in script:\n        _step(stack, step, seen)\n    return seen\n\ndef _two(script):\n    \"\"\"Play a script on two stacks. A step is a pair (0 or 1, step).\"\"\"\n    stacks, seen = [MinStack(), MinStack()], []\n    for which, step in script:\n        _step(stacks[which], step, seen)\n    return seen\n\ndef _inherits():\n    \"\"\"How MinStack is related to Stack, and what a small script gives.\"\"\"\n    return [issubclass(MinStack, Stack), MinStack.top is Stack.top,\n            MinStack.size is Stack.size] + _play([9, 2, \"top\", \"size\", \"min\"])\n\ndef _plain(script):\n    \"\"\"Play a script without \"min\" on a Stack that is no MinStack. The result is the\n    values of the calls, and whether that stack has a method minimum.\"\"\"\n    stack, seen = Stack(), []\n    for step in script:\n        _step(stack, step, seen)\n    return seen, hasattr(stack, \"minimum\")\n\ndef _watched(script):\n    \"\"\"Play a script while the push and the pop of Stack are watched. The result is the\n    values of the calls, and how many times Stack.push and Stack.pop were called for the\n    stack of the script.\"\"\"\n    calls = []\n    push, pop = Stack.push, Stack.pop\n\n    def watched_push(self, item):\n        calls.append((\"push\", self))\n        return push(self, item)\n\n    def watched_pop(self):\n        calls.append((\"pop\", self))\n        return pop(self)\n\n    Stack.push, Stack.pop = watched_push, watched_pop\n    try:\n        stack, seen = MinStack(), []\n        for step in script:\n            _step(stack, step, seen)\n    finally:\n        Stack.push, Stack.pop = push, pop\n    return (seen, len([1 for name, receiver in calls if name == \"push\" and receiver is stack]),\n            len([1 for name, receiver in calls if name == \"pop\" and receiver is stack]))\n\nclass _Counted(int):\n    \"\"\"An integer that counts how many times integers of this kind are compared.\"\"\"\n    count = 0\n\n    def __lt__(self, other):\n        _Counted.count += 1\n        return int.__lt__(self, other)\n\n    def __le__(self, other):\n        _Counted.count += 1\n        return int.__le__(self, other)\n\n    def __gt__(self, other):\n        _Counted.count += 1\n        return int.__gt__(self, other)\n\n    def __ge__(self, other):\n        _Counted.count += 1\n        return int.__ge__(self, other)\n\n    def __eq__(self, other):\n        _Counted.count += 1\n        return int.__eq__(self, other)\n\n    def __ne__(self, other):\n        _Counted.count += 1\n        return int.__ne__(self, other)\n\n    __hash__ = int.__hash__\n\ndef _compared(script):\n    \"\"\"Play a script whose items are integers that count their comparisons. The result is\n    the values of the calls, and True if the script needed at most three comparisons of\n    items for each of its steps.\"\"\"\n    _Counted.count = 0\n    seen = _play([step if type(step) is str else _Counted(step) for step in script])\n    return [int(value) for value in seen], _Counted.count \u003c= 3 * len(script)\n\ndef _summary(script):\n    \"\"\"For a long script: the number of values, their sum, the last five of them, and\n    whether the comparisons stayed within three for each step.\"\"\"\n    seen, few = _compared(script)\n    return len(seen), sum(seen), seen[-5:], few\n","tests":{"basic":[["_play([5, 3, 'min', 7, 'min', 'pop', 'pop', 'min'])","[3, 3, 7, 3, 5]"],["_play([4, 'min', 'top', 'size'])","[4, 4, 1]"],["_play([1, 2, 3, 'min', 'pop', 'min', 'pop', 'min'])","[1, 3, 1, 2, 1]"],["_play([3, 2, 1, 'min', 'pop', 'min', 'pop', 'min'])","[1, 1, 2, 2, 3]"],["_inherits()","[True, True, True, 2, 2, 2]"]],"general":[["_play([2, 2, 'pop', 'min'])","[2, 2]"],["_play([2, 2, 2, 'pop', 'pop', 'min', 'size'])","[2, 2, 2, 1]"],["_play([5, 1, 'pop', 'min', 1, 'min', 'pop', 'min'])","[1, 5, 1, 1, 5]"],["_play([3, 'pop', 8, 'min', 6, 'min', 'pop', 'min'])","[3, 8, 6, 6, 8]"],["_play([4, 6, 2, 8, 'min', 'pop', 'min', 'pop', 'min', 'pop', 'min'])","[2, 8, 2, 2, 4, 6, 4]"],["_play([(2, 'b'), (1, 'z'), 'min', (1, 'a'), 'min', 'pop', 'min'])","[(1, 'z'), (1, 'a'), (1, 'a'), (1, 'z')]"],["_watched([5, 3, 7, 'pop', 'min', 'pop', 'min'])","([7, 3, 3, 5], 3, 2)"],["_watched([1, 'pop', 2, 'pop', 3, 'top', 'size', 'min'])","([1, 2, 3, 1, 3], 3, 2)"],["_two([(0, 5), (1, 1), (0, 'min'), (1, 'min'), (0, 'size'), (1, 'size')])","[5, 1, 1, 1]"],["_two([(0, 3), (0, 1), (1, 2), (0, 'pop'), (0, 'min'), (1, 'min')])","[1, 3, 2]"],["_compared([6, 4, 9, 'min', 'pop', 'min', 'pop', 'min'])","([4, 9, 4, 4, 6], True)"]],"edge":[["_play([7, 'min', 'pop', 'size'])","[7, 7, 0]"],["_play([0, -1, 'min', 'pop', 'min'])","[-1, -1, 0]"],["_play([1.5, 1, 'min', 'pop', 'min'])","[1, 1, 1.5]"],["_play([5, 5, 5, 'min', 'pop', 'min', 'pop', 'min', 'pop', 'size'])","[5, 5, 5, 5, 5, 5, 0]"],["_play([1, 2, 1, 'pop', 'min', 'pop', 'min'])","[1, 1, 2, 1]"],["_play([2, 1, 2, 1, 'pop', 'min', 'pop', 'min', 'pop', 'min'])","[1, 1, 2, 1, 1, 2]"],["_play(['size', 3, 'size', 'pop', 'size', 4, 'min'])","[0, 1, 3, 0, 4]"],["(_plain([1, 2, 'pop', 'top', 'size']), _play([1, 2, 'pop', 'min']))","(([2, 1, 1], False), [2, 1])"],["(MinStack().push(3), _play([3, 'min']))","(None, [3])"],["result_and_output(_play, [3, 1, 'min'])","([1], '')"],["_watched([4, 4, 'pop', 'pop', 4, 'min'])","([4, 4, 4], 3, 2)"]],"advanced":[["_summary(list(range(200)) + ['min'] * 200)","(200, 0, [0, 0, 0, 0, 0], True)"],["_summary(list(range(200, 0, -1)) + ['min', 'pop'] * 199 + ['min'])","(399, 40000, [198, 198, 199, 199, 200], True)"],["_summary(list(range(200)) + ['pop', 'min'] * 199)","(398, 19900, [0, 2, 0, 1, 0], True)"],["_summary([k * 37 % 101 for k in range(300)] + ['min', 'pop'] * 299 + ['min'])","(599, 14968, [0, 74, 0, 37, 0], True)"],["_summary([step for k in range(150) for step in [k * 53 % 97, 'min']] + ['pop', 'min'] * 149)","(448, 7074, [0, 9, 0, 53, 0], True)"],["_watched(list(range(50)) + ['pop'] * 20 + list(range(5)) + ['min', 'size'])","([49, 48, 47, 46, 45, 44, 43, 42, 41, 40, 39, 38, 37, 36, 35, 34, 33, 32, 31, 30, 0, 35], 55, 20)"],["_two([(k % 2, k * 7 % 31 + 100 * (k % 2)) for k in range(40)] + [(0, 'min'), (1, 'min'), (0, 'size')])","[0, 100, 20]"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":""}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

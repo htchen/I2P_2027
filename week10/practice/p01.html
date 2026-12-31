@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 10, problem 1: An Accumulator</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 10 lecture</a>
+<a href="index.html">Week 10 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 10 · Practice · Problem 1 of 16</p>
+<h1>An Accumulator</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 8 minutes</li></ul>
+</header>
+<div class="statement">
+<p>An accumulator is a function that keeps a running total. Each time it is
+called with a number, it adds the number to its total and returns the new
+total.</p>
+<p>Write <code>make_accumulator(total)</code>. It returns an accumulator whose total
+starts at the number <code>total</code>. Every accumulator has a total of its own:
+adding to one of them does not change another.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="index.html">All Week 10 problems</a>
+<a href="p02.html">Problem 2 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week10/practice/p01.html","widgets":{"w1":{"id":"10-an-accumulator","points":2,"constraints":[],"entry":["make_accumulator"],"provided":[],"starter":"def make_accumulator(total):\n    \"\"\"Return a function that adds its argument to a running total and\n    returns the new total. The total starts at the number total.\n\n    >>> acc = make_accumulator(100)\n    >>> acc(10)\n    110\n    >>> acc(10)\n    120\n    >>> other = make_accumulator(0)\n    >>> other(5)\n    5\n    >>> acc(1)\n    121\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _feed(function, arguments):\n    \"\"\"The values of the calls of function with each of the arguments, in order.\"\"\"\n    return [function(x) for x in arguments]\n\ndef _turns(first, second, turns):\n    \"\"\"Two accumulators that start at first and second and take turns: turns is a\n    list of pairs (which accumulator, number). The result is the list of the values.\"\"\"\n    one, two = make_accumulator(first), make_accumulator(second)\n    return [(one if which == 0 else two)(x) for which, x in turns]\n","tests":{"basic":[["_feed(make_accumulator(100), [10, 10])","[110, 120]"],["make_accumulator(0)(5)","5"],["_turns(100, 0, [(0, 10), (1, 5), (0, 10)])","[110, 5, 120]"],["_feed(make_accumulator(0), [1, 2, 3, 4])","[1, 3, 6, 10]"],["_turns(100, 0, [(0, 10), (0, 10), (1, 5), (0, 1)])","[110, 120, 5, 121]"]],"general":[["make_accumulator(7)(3)","10"],["_feed(make_accumulator(50), [-20, -20, -20])","[30, 10, -10]"],["_feed(make_accumulator(10), [5, -5, 5, -5])","[15, 10, 15, 10]"],["_feed(make_accumulator(1), [1, 2, 4, 8, 16])","[2, 4, 8, 16, 32]"],["_feed(make_accumulator(0.5), [0.25, 0.25])","[0.75, 1.0]"],["_turns(1000, 1, [(0, 250), (1, 1), (0, 250), (1, 1), (0, 500)])","[1250, 2, 1500, 3, 2000]"],["_turns(0, 0, [(0, 1), (1, 10), (0, 2), (1, 20), (0, 3)])","[1, 10, 3, 30, 6]"],["_turns(5, 500, [(1, 1), (1, 1), (0, 1), (1, 1)])","[501, 502, 6, 503]"],["_turns(10, 10, [(0, 1), (1, 2), (0, 3), (1, 4)])","[11, 12, 14, 16]"]],"edge":[["_feed(make_accumulator(0), [0, 0, 0])","[0, 0, 0]"],["_turns(3, 4, [(0, 0), (1, 0), (0, 0)])","[3, 4, 3]"],["_feed(make_accumulator(-8), [8, 8])","[0, 8]"],["_turns(0, 0, [(0, -1), (1, -1), (0, -1), (1, -1)])","[-1, -1, -2, -2]"],["_feed(make_accumulator(2), [1.5, 1])","[3.5, 4.5]"],["_feed(make_accumulator(1), [1.0])","[2.0]"],["_feed(make_accumulator(10 ** 20), [1, -10 ** 20])","[100000000000000000001, 1]"],["_turns(7, 7, [(0, 0), (1, 0), (0, 7), (1, -7)])","[7, 7, 14, 0]"],["_turns(1, 2, [(1, 2), (1, 2), (1, 2), (0, 1)])","[4, 6, 8, 2]"],["result_and_output(make_accumulator(5), 1)","(6, '')"]],"advanced":[["_feed(make_accumulator(0), list(range(1, 101)))[-1]","5050"],["_turns(0, 0, [(0 if k % 3 else 1, 1) for k in range(60)])[-3:]","[20, 39, 40]"],["_feed(make_accumulator(0), [3] * 200)[::40]","[3, 123, 243, 363, 483]"],["_turns(0, 1000, [(k % 2, k) for k in range(1, 21)])[-4:]","[1081, 90, 1100, 110]"],["[acc(1) for acc in [make_accumulator(k) for k in range(6)]]","[1, 2, 3, 4, 5, 6]"],["[_feed(make_accumulator(k), [k, k])[-1] for k in range(1, 6)]","[3, 6, 9, 12, 15]"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"acc = make_accumulator(100)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

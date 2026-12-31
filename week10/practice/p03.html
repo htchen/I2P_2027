@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 10, problem 3: Map in Place</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 10 lecture</a>
+<a href="index.html">Week 10 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 10 · Practice · Problem 3 of 16</p>
+<h1>Map in Place</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 8 minutes</li></ul>
+</header>
+<div class="statement">
+<p>The list comprehension <code>[f(x) for x in s]</code> makes a new list and leaves the
+list <code>s</code> as it is. Write <code>map_in_place(f, s)</code>, which changes the list <code>s</code>
+itself: every item <code>x</code> is replaced by <code>f(x)</code>.</p>
+<p>The function calls <code>f</code> once for each item, from the first item to the
+last, and it returns <code>None</code>.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p02.html">← Problem 2</a>
+<a href="index.html">All Week 10 problems</a>
+<a href="p04.html">Problem 4 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week10/practice/p03.html","widgets":{"w1":{"id":"10-map-in-place","points":2,"constraints":[],"entry":["map_in_place"],"provided":[],"starter":"def map_in_place(f, s):\n    \"\"\"Replace every item x of the list s by f(x).\n\n    >>> numbers = [1, 2, 3]\n    >>> map_in_place(lambda x: x * x, numbers)\n    >>> numbers\n    [1, 4, 9]\n    >>> words = [\"to\", \"be\", \"or\"]\n    >>> print(map_in_place(len, words))\n    None\n    >>> words\n    [2, 2, 2]\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _after(f, s):\n    \"\"\"What the call map_in_place(f, s) returned, and the list s after the call.\"\"\"\n    result = map_in_place(f, s)\n    return result, s\n\ndef _order(s):\n    \"\"\"The arguments of the calls that map_in_place made of its function for the list s,\n    in order, and the list after the call. The function returns its argument times 10.\"\"\"\n    seen = []\n\n    def record(x):\n        seen.append(x)\n        return x * 10\n\n    map_in_place(record, s)\n    return seen, s\n\ndef _two_names(f, s):\n    \"\"\"The list under a second name, after map_in_place has changed it under the first.\"\"\"\n    other = s\n    map_in_place(f, s)\n    return other is s, other\n","tests":{"basic":[["_after(lambda x: x * x, [1, 2, 3])","(None, [1, 4, 9])"],["_after(len, ['to', 'be', 'or'])","(None, [2, 2, 2])"],["_after(lambda x: x + 1, [10, 20])","(None, [11, 21])"],["_after(abs, [-3, 4, -5])","(None, [3, 4, 5])"],["_order([1, 2, 3])","([1, 2, 3], [10, 20, 30])"]],"general":[["_after(lambda x: 2 * x, [5, 0, -5, 7])","(None, [10, 0, -10, 14])"],["_after(lambda x: x % 3, [3, 4, 5, 6, 7])","(None, [0, 1, 2, 0, 1])"],["_after(str, [1, 2.5, True])","(None, ['1', '2.5', 'True'])"],["_after(lambda w: w + '!', ['hi', 'ho'])","(None, ['hi!', 'ho!'])"],["_after(lambda x: x > 2, [1, 2, 3, 4])","(None, [False, False, True, True])"],["_after(lambda x: (x, x), [1, 2])","(None, [(1, 1), (2, 2)])"],["_after(lambda x: x / 2, [1, 2, 3])","(None, [0.5, 1.0, 1.5])"],["_order([7, 7, 8])","([7, 7, 8], [70, 70, 80])"],["_two_names(lambda x: -x, [1, 2, 3])","(True, [-1, -2, -3])"]],"edge":[["_after(lambda x: x + 1, [0])","(None, [1])"],["_after(lambda x: None, [1, 2])","(None, [None, None])"],["_after(lambda row: row + [0], [[1], [], [2, 3]])","(None, [[1, 0], [0], [2, 3, 0]])"],["_after(len, [[1], [1, 2], []])","(None, [1, 2, 0])"],["_after(lambda x: [x], [1, 2])","(None, [[1], [2]])"],["_after(lambda x: 0, [5, 5, 5])","(None, [0, 0, 0])"],["_after(lambda x: x * 2, [1, 1.5, 'ab', [0]])","(None, [2, 3.0, 'abab', [0, 0]])"],["_order([5])","([5], [50])"],["_order([3, 1, 2, 1])","([3, 1, 2, 1], [30, 10, 20, 10])"],["_two_names(lambda x: x + 1, [0, 0])","(True, [1, 1])"],["(_after(abs, [-1, -2]), output_of(map_in_place, abs, [-3]))","((None, [1, 2]), '')"]],"advanced":[["_after(lambda x: x * x, list(range(1000)))[1][-3:]","[994009, 996004, 998001]"],["sum(_after(lambda x: x + 1, list(range(500)))[1])","125250"],["_order(list(range(1, 200)))[0][::40]","[1, 41, 81, 121, 161]"],["_order(list(range(300)))[1][-2:]","[2980, 2990]"],["_after(lambda x: x % 7, list(range(100)))[1][93:]","[2, 3, 4, 5, 6, 0, 1]"],["[_after(lambda x: x + n, [1, 2])[1] for n in range(1, 4)]","[[2, 3], [3, 4], [4, 5]]"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"numbers = [1, 2, 3]"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

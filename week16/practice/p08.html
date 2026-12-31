@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 16, problem 8: A Spiral Without End</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 16 lecture</a>
+<a href="index.html">Week 16 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 16 · Practice · Problem 8 of 16</p>
+<h1>A Spiral Without End</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 15 minutes</li></ul>
+</header>
+<div class="statement">
+<p>The turtle of the lecture walks a spiral that never ends. It starts on
+the square (0, 0) and looks to the right. It walks 1 square and turns
+right, walks 1 square and turns right, then 2 squares and a turn, 2
+squares and a turn, then 3 and 3, 4 and 4, and so on:</p>
+<pre class="code" data-language="text"><code>  (-1,-1)  ( 0,-1)  ( 1,-1)  ( 2,-1)          7 --- 8 --- 9 --- 10
+  (-1, 0)  ( 0, 0)  ( 1, 0)  ( 2, 0)          |                  |
+  (-1, 1)  ( 0, 1)  ( 1, 1)  ( 2, 1)          6     1 --- 2     11
+                                              |           |      |
+                                              5 --- 4 --- 3     12</code></pre>
+<p>As in the lecture, <code>x</code> grows to the right and <code>y</code> grows downwards, and a
+turn to the right takes the direction <code>(dx, dy)</code> to <code>(-dy, dx)</code>.</p>
+<p>Write the generator function <code>spiral()</code>. It yields every square that the
+turtle stands on, as a tuple <code>(x, y)</code>, in the order of the walk. The
+first one is <code>(0, 0)</code>. The walk has no end, so the generator has none.</p>
+<p>The turtle of the lecture keeps a set of all its marks. Do not do that
+here: a generator that has no end must not keep what it has yielded. A
+few numbers are all the state that the walk needs.</p>
+<p>The file gives you <code>take</code>, to look at the beginning of the walk.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not import anything.</li><li>Do not use the class statement.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p07.html">← Problem 7</a>
+<a href="index.html">All Week 16 problems</a>
+<a href="p09.html">Problem 9 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week16/practice/p08.html","widgets":{"w1":{"id":"16-a-spiral-without-end","points":2,"constraints":["no-imports","no-classes"],"entry":["spiral"],"provided":["take"],"starter":"def take(n, iterable):\n    \"\"\"Return a list of the first n items of the iterable. (Given.)\"\"\"\n    return [item for _, item in zip(range(n), iterable)]\n\n\ndef spiral():\n    \"\"\"Yield the squares of an endless spiral around (0, 0), as tuples (x, y).\n\n    >>> take(4, spiral())\n    [(0, 0), (1, 0), (1, 1), (0, 1)]\n    >>> take(12, spiral())[4:]\n    [(-1, 1), (-1, 0), (-1, -1), (0, -1), (1, -1), (2, -1), (2, 0), (2, 1)]\n    >>> walk = spiral()\n    >>> next(walk), next(walk)\n    ((0, 0), (1, 0))\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _at(k):\n    \"\"\"The item at position k of the walk (the first has position 0).\"\"\"\n    walk = spiral()\n    for _ in range(k):\n        next(walk)\n    return next(walk)\n\ndef _square(k):\n    \"\"\"The first (2k + 1) ** 2 items are exactly the squares with -k \u003c= x, y \u003c= k.\"\"\"\n    size = (2 * k + 1) ** 2\n    found = take(size, spiral())\n    wanted = {(x, y) for x in range(-k, k + 1) for y in range(-k, k + 1)}\n    return len(found), len(set(found)) == size, set(found) == wanted\n\ndef _steps(n):\n    \"\"\"Every item is a tuple of two integers, and it is one square away from the item\n    before it.\"\"\"\n    found = take(n, spiral())\n    shapes = all(type(s) is tuple and len(s) == 2 and type(s[0]) is int\n                 and type(s[1]) is int for s in found)\n    near = all(abs(a[0] - b[0]) + abs(a[1] - b[1]) == 1 for a, b in zip(found, found[1:]))\n    return len(found), shapes, near\n\ndef _two_walks():\n    \"\"\"Two generators do not disturb each other, and a generator goes on where it was.\"\"\"\n    first, second = spiral(), spiral()\n    a = take(3, first)\n    b = take(5, second)\n    return a, b, next(first), next(second)\n\ndef _is_generator():\n    \"\"\"spiral() runs nothing: it returns an iterator that is its own iterator.\"\"\"\n    walk = spiral()\n    return iter(walk) is walk, next(walk)\n\ndef _small_state(n):\n    \"\"\"After n items, the frame of the generator holds no list, set, or dictionary\n    with more than 8 items.\"\"\"\n    walk = spiral()\n    for _ in range(n):\n        last = next(walk)\n    frame = getattr(walk, \"gi_frame\", None)\n    if frame is None:\n        return last, False\n    large = [name for name, value in frame.f_locals.items()\n             if isinstance(value, (list, set, dict, tuple, str)) and len(value) > 8]\n    return last, large == []\n\n_FIRST = [(0, 0), (1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1), (0, -1), (1, -1),\n          (2, -1), (2, 0), (2, 1), (2, 2), (1, 2), (0, 2), (-1, 2), (-2, 2), (-2, 1),\n          (-2, 0), (-2, -1), (-2, -2), (-1, -2), (0, -2), (1, -2), (2, -2), (3, -2)]\n","tests":{"basic":[["take(4, spiral())","[(0, 0), (1, 0), (1, 1), (0, 1)]"],["take(12, spiral())[4:]","[(-1, 1), (-1, 0), (-1, -1), (0, -1), (1, -1), (2, -1), (2, 0), (2, 1)]"],["_two_walks()[2:]","((0, 1), (-1, 0))"],["take(2, spiral())","[(0, 0), (1, 0)]"]],"general":[["take(26, spiral()) == _FIRST","True"],["_at(8)","(1, -1)"],["_at(9)","(2, -1)"],["_at(12)","(2, 2)"],["_at(16)","(-2, 2)"],["_at(20)","(-2, -2)"],["_at(24)","(2, -2)"],["_square(1)","(9, True, True)"],["_square(2)","(25, True, True)"],["_steps(100)","(100, True, True)"]],"edge":[["take(1, spiral())","[(0, 0)]"],["take(0, spiral())","[]"],["_at(0)","(0, 0)"],["_at(1)","(1, 0)"],["_at(2)","(1, 1)"],["_at(3)","(0, 1)"],["_is_generator()","(True, (0, 0))"],["_two_walks()","([(0, 0), (1, 0), (1, 1)], [(0, 0), (1, 0), (1, 1), (0, 1), (-1, 1)], (0, 1), (-1, 0))"],["result_and_output(take, 3, spiral())","([(0, 0), (1, 0), (1, 1)], '')"]],"advanced":[["_square(10)","(441, True, True)"],["_square(30)","(3721, True, True)"],["_steps(20000)","(20000, True, True)"],["_at(10000)","(-50, 50)"],["_at(10200)","(50, -50)"],["_at(99 * 99 - 1)","(49, -49)"],["_small_state(5000)","((-6, -35), True)"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"take(4, spiral())"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

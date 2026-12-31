@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 12, problem 4: Round and Round</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 12 lecture</a>
+<a href="index.html">Week 12 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 12 · Practice · Problem 4 of 16</p>
+<h1>Round and Round</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 8 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Write the generator function <code>cycle(items)</code>. <code>items</code> is a sequence: a list,
+a tuple, a string, or a range. The generator yields the items in order, and
+after the last one it starts again with the first, without end.</p>
+<p>If the sequence is empty there is nothing to yield, and the generator ends
+at once.</p>
+<p>The tests do not change <code>items</code> while a generator is in use.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not import anything.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p03.html">← Problem 3</a>
+<a href="index.html">All Week 12 problems</a>
+<a href="p05.html">Problem 5 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week12/practice/p04.html","widgets":{"w1":{"id":"12-round-and-round","points":2,"constraints":["no-imports"],"entry":["cycle"],"provided":[],"starter":"def cycle(items):\n    \"\"\"Yield the items of a sequence again and again, without end.\n\n    >>> lights = cycle([\"red\", \"green\", \"amber\"])\n    >>> [next(lights) for _ in range(5)]\n    ['red', 'green', 'amber', 'red', 'green']\n    >>> [turn for turn, _ in zip(cycle(\"ab\"), range(5))]\n    ['a', 'b', 'a', 'b', 'a']\n    >>> list(cycle([]))\n    []\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"_END = [\"the end\"]\n\ndef _first(count, iterable):\n    \"\"\"The first count items of an iterable, or all of them if it has fewer, in a list.\"\"\"\n    reader = iter(iterable)\n    found = []\n    while len(found) \u003c count:\n        got = next(reader, _END)\n        if got is _END:\n            break\n        found.append(got)\n    return found\n\ndef _turns(a, b, rounds):\n    \"\"\"Two generators at once: an item of cycle(a), then one of cycle(b), and so on.\"\"\"\n    left, right = cycle(a), cycle(b)\n    seen = []\n    for _ in range(rounds):\n        seen.append(next(left))\n        seen.append(next(right))\n    return seen\n","tests":{"basic":[["_first(7, cycle([1, 2, 3]))","[1, 2, 3, 1, 2, 3, 1]"],["_first(5, cycle('ab'))","['a', 'b', 'a', 'b', 'a']"],["_first(4, cycle((9,)))","[9, 9, 9, 9]"],["_first(3, cycle([5, 6, 7, 8]))","[5, 6, 7]"],["_first(5, cycle(['red', 'green', 'amber']))","['red', 'green', 'amber', 'red', 'green']"]],"general":[["_first(8, cycle((1, 2, 3, 4)))","[1, 2, 3, 4, 1, 2, 3, 4]"],["_first(7, cycle(range(1, 4)))","[1, 2, 3, 1, 2, 3, 1]"],["_turns([1, 2], 'xyz', 4)","[1, 'x', 2, 'y', 1, 'z', 2, 'x']"],["_turns([0, 1], [0, 1], 3)","[0, 0, 1, 1, 0, 0]"],["[turn for turn, _ in zip(cycle('ab'), range(5))]","['a', 'b', 'a', 'b', 'a']"],["(_first(2, cycle([4, 5, 6])), _first(4, cycle([4, 5, 6])))","([4, 5], [4, 5, 6, 4])"],["_first(6, cycle([[1], [2]]))","[[1], [2], [1], [2], [1], [2]]"],["_first(5, cycle('a'))","['a', 'a', 'a', 'a', 'a']"]],"edge":[["_first(1, cycle([3, 4]))","[3]"],["_first(0, cycle([1])) + _first(3, cycle([1]))","[1, 1, 1]"],["_first(5, cycle([None, 0]))","[None, 0, None, 0, None]"],["_first(4, cycle([False, '']))","[False, '', False, '']"],["result_and_output(_first, 3, cycle('xy'))","(['x', 'y', 'x'], '')"],["(_first(3, cycle([])), _first(2, cycle('')), _first(1, cycle(())))","([], [], [])"],["(_first(3, cycle([4])), _first(2, cycle('z')))","([4, 4, 4], ['z', 'z'])"]],"advanced":[["_first(6, cycle(tuple(range(4))))","[0, 1, 2, 3, 0, 1]"],["[x for x, y in zip(cycle('xyz'), range(20)) if y % 5 == 0]","['x', 'z', 'y', 'x']"],["sum(_first(999, cycle(range(10))))","4491"],["_turns('abc', 'de', 3000)[-4:]","['b', 'd', 'c', 'e']"],["_first(100000, cycle([1, 2, 3]))[-3:]","[2, 3, 1]"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"lights = cycle([\"red\", \"green\", \"amber\"])"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

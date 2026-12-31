@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 7, problem 2: Ends and Middle</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 7 lecture</a>
+<a href="index.html">Week 7 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 7 · Practice · Problem 2 of 16</p>
+<h1>Ends and Middle</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 8 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Write three functions that take a list apart with indices and slices. None
+of them needs a loop.</p>
+<ul>
+<li><code>middle(s)</code> returns the list <code>s</code> without its first item and without its
+last item. <code>s</code> has at least two items.</li>
+<li><code>swap_ends(s)</code> returns the list <code>s</code> with its first item and its last item
+exchanged. <code>s</code> has at least two items.</li>
+<li><code>halves(s)</code> returns a tuple of two lists: the first half of <code>s</code> and the
+second half. If the number of items is odd, the first half is the shorter
+one.</li>
+</ul>
+<p>Each function returns new lists. None of them changes <code>s</code>.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not use loops or comprehensions.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p01.html">← Problem 1</a>
+<a href="index.html">All Week 7 problems</a>
+<a href="p03.html">Problem 3 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week07/practice/p02.html","widgets":{"w1":{"id":"07-ends-and-middle","points":2,"constraints":["no-loops"],"entry":["middle","swap_ends","halves"],"provided":[],"starter":"def middle(s):\n    \"\"\"Return the list s without its first and its last item.\n\n    >>> middle([3, 1, 4, 1, 5])\n    [1, 4, 1]\n    >>> middle([3, 1])\n    []\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef swap_ends(s):\n    \"\"\"Return the list s with its first and its last item exchanged.\n\n    >>> swap_ends([3, 1, 4, 1, 5])\n    [5, 1, 4, 1, 3]\n    >>> swap_ends([3, 1])\n    [1, 3]\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef halves(s):\n    \"\"\"Return the first half and the second half of the list s, as a tuple.\n\n    >>> halves([3, 1, 4, 1])\n    ([3, 1], [4, 1])\n    >>> halves([3, 1, 4, 1, 5])\n    ([3, 1], [4, 1, 5])\n    >>> halves([])\n    ([], [])\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _kept(function, s):\n    \"\"\"Call function on a copy of s. Return the result, and whether the copy still\n    equals s.\"\"\"\n    given = list(s)\n    result = function(given)\n    return result, given == s\n","tests":{"basic":[["middle([3, 1, 4, 1, 5])","[1, 4, 1]"],["middle([3, 1])","[]"],["swap_ends([3, 1, 4, 1, 5])","[5, 1, 4, 1, 3]"],["swap_ends([3, 1])","[1, 3]"],["halves([3, 1, 4, 1])","([3, 1], [4, 1])"],["halves([3, 1, 4, 1, 5])","([3, 1], [4, 1, 5])"],["halves([])","([], [])"]],"general":[["middle([1, 2, 3])","[2]"],["middle(['a', 'b', 'c', 'd'])","['b', 'c']"],["middle([10, 20, 30, 40, 50, 60])","[20, 30, 40, 50]"],["swap_ends([1, 2, 3])","[3, 2, 1]"],["swap_ends(['a', 'b', 'c', 'd'])","['d', 'b', 'c', 'a']"],["swap_ends([10, 20, 30, 40, 50, 60])","[60, 20, 30, 40, 50, 10]"],["halves([1, 2])","([1], [2])"],["halves([1, 2, 3])","([1], [2, 3])"],["halves(['a', 'b', 'c', 'd', 'e', 'f'])","(['a', 'b', 'c'], ['d', 'e', 'f'])"],["halves([1, 2, 3, 4, 5, 6, 7])","([1, 2, 3], [4, 5, 6, 7])"]],"edge":[["halves([7])","([], [7])"],["middle([7, 7])","[]"],["swap_ends([7, 7])","[7, 7]"],["swap_ends([1, 2, 1])","[1, 2, 1]"],["middle([[1, 2], [3], [4, 5]])","[[3]]"],["swap_ends([[1, 2], [3], [4, 5]])","[[4, 5], [3], [1, 2]]"],["type(halves([1, 2, 3, 4])) is tuple","True"],["_kept(middle, [3, 1, 4, 1, 5])","([1, 4, 1], True)"],["_kept(swap_ends, [3, 1, 4, 1, 5])","([5, 1, 4, 1, 3], True)"],["_kept(halves, [3, 1, 4, 1, 5])","(([3, 1], [4, 1, 5]), True)"],["result_and_output(lambda: swap_ends([1, 2, 3]))","([3, 2, 1], '')"]],"advanced":[["middle(list(range(1000))) == list(range(1, 999))","True"],["swap_ends(list(range(1000))) == [999] + list(range(1, 999)) + [0]","True"],["halves(list(range(1001))) == (list(range(500)), list(range(500, 1001)))","True"],["middle(middle([1, 2, 3, 4, 5, 6]))","[3, 4]"],["swap_ends(swap_ends([4, 5, 6, 7]))","[4, 5, 6, 7]"],["halves(halves([1, 2, 3, 4, 5, 6, 7, 8])[1])","([5, 6], [7, 8])"],["[len(halves(list(range(n)))[0]) for n in range(8)]","[0, 0, 1, 1, 2, 2, 3, 3]"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"middle([3, 1, 4, 1, 5])"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 11, problem 1: A Counter That Takes Messages</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 11 lecture</a>
+<a href="index.html">Week 11 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 11 · Practice · Problem 1 of 16</p>
+<h1>A Counter That Takes Messages</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 8 minutes</li></ul>
+</header>
+<div class="statement">
+<p>A machine at the door of an office hands out numbered tickets. Write
+<code>make_tickets(start)</code>. It returns the counter of such a machine: a
+function that takes one message, a string, and answers it.</p>
+<ul>
+<li><code>"next"</code>: the counter returns its number and then moves on to the next
+one. The first answer is <code>start</code>, the second is <code>start + 1</code>, and so on.</li>
+<li><code>"peek"</code>: the counter returns the number that the message <code>"next"</code> would
+get now, and stays where it is.</li>
+<li><code>"reset"</code>: the counter goes back to <code>start</code> and returns the number of
+times that <code>"next"</code> was answered since the counter was made or last
+reset.</li>
+<li>Any other message is answered with the string <code>"Unknown request"</code>, and
+nothing changes.</li>
+</ul>
+<p>Every counter has a state of its own.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="index.html">All Week 11 problems</a>
+<a href="p02.html">Problem 2 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week11/practice/p01.html","widgets":{"w1":{"id":"11-a-counter-that-takes-messages","points":2,"constraints":[],"entry":["make_tickets"],"provided":[],"starter":"def make_tickets(start):\n    \"\"\"Return a counter that begins at start: a function that answers the\n    messages \"next\", \"peek\", and \"reset\".\n\n    >>> counter = make_tickets(7)\n    >>> counter(\"next\")\n    7\n    >>> counter(\"next\")\n    8\n    >>> counter(\"peek\")\n    9\n    >>> counter(\"peek\")\n    9\n    >>> counter(\"reset\")\n    2\n    >>> counter(\"next\")\n    7\n    >>> counter(\"jump\")\n    'Unknown request'\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _ask(start, messages):\n    \"\"\"Make a counter and send it the messages. The result is the list of the answers.\"\"\"\n    counter = make_tickets(start)\n    return [counter(message) for message in messages]\n\ndef _two(first, second, script):\n    \"\"\"Make two counters that begin at first and at second. The script is a list of\n    (counter, message), with 0 or 1 for the counter. The result is the list of the answers.\"\"\"\n    counters = [make_tickets(first), make_tickets(second)]\n    return [counters[which](message) for which, message in script]\n","tests":{"basic":[["_ask(7, ['next', 'next', 'next'])","[7, 8, 9]"],["_ask(7, ['next', 'peek', 'peek', 'next'])","[7, 8, 8, 8]"],["_ask(7, ['next', 'next', 'reset', 'next'])","[7, 8, 2, 7]"],["_ask(1, ['peek', 'next', 'jump', 'next'])","[1, 1, 'Unknown request', 2]"],["_ask(100, ['next'])","[100]"]],"general":[["_ask(0, ['next'] * 6)","[0, 1, 2, 3, 4, 5]"],["_ask(5, ['peek', 'peek', 'next', 'peek'])","[5, 5, 5, 6]"],["_ask(5, ['next', 'next', 'next', 'reset', 'peek', 'next', 'next', 'reset', 'next'])","[5, 6, 7, 3, 5, 5, 6, 2, 5]"],["_ask(5, ['reset', 'next', 'reset', 'reset'])","[0, 5, 1, 0]"],["_ask(3, ['next', 'stop', 'next', '', 'peek'])","[3, 'Unknown request', 4, 'Unknown request', 5]"],["_ask(3, ['next', 'peek', 'next', 'peek', 'reset'])","[3, 4, 4, 5, 2]"],["_two(1, 50, [(0, 'next'), (1, 'next'), (0, 'next'), (1, 'next'), (0, 'peek')])","[1, 50, 2, 51, 3]"],["_two(1, 50, [(0, 'next'), (0, 'next'), (1, 'reset'), (0, 'reset'), (1, 'next'), (0, 'next')])","[1, 2, 0, 2, 50, 1]"],["_two(4, 4, [(0, 'next'), (0, 'next'), (1, 'peek'), (1, 'next'), (0, 'peek')])","[4, 5, 4, 4, 6]"]],"edge":[["_ask(-3, ['next', 'next', 'next', 'next', 'peek'])","[-3, -2, -1, 0, 1]"],["_ask(-3, ['next', 'next', 'reset', 'peek'])","[-3, -2, 2, -3]"],["_ask(0, ['peek', 'reset', 'peek', 'next'])","[0, 0, 0, 0]"],["_ask(9, ['Next', 'NEXT', ' next', 'next'])","['Unknown request', 'Unknown request', 'Unknown request', 9]"],["_ask(9, ['next', 'resets', 'peeks', 'peek', 'reset'])","[9, 'Unknown request', 'Unknown request', 10, 1]"],["_ask(2, ['next', 'reset', 'reset', 'next', 'next', 'reset'])","[2, 1, 0, 2, 3, 2]"],["_ask(10 ** 12, ['next', 'next', 'peek'])","[1000000000000, 1000000000001, 1000000000002]"],["result_and_output(make_tickets(4), 'next')","(4, '')"],["result_and_output(make_tickets(4), 'what')","('Unknown request', '')"],["_two(0, 0, [(0, 'next')] * 3 + [(1, 'reset'), (1, 'peek'), (0, 'reset')])","[0, 1, 2, 0, 0, 3]"]],"advanced":[["_ask(1, ['next'] * 500)[-3:]","[498, 499, 500]"],["_ask(1, ['next'] * 500 + ['reset', 'next'])[-2:]","[500, 1]"],["_ask(20, (['next'] * 4 + ['reset']) * 30)[-5:]","[20, 21, 22, 23, 4]"],["_ask(6, ['next', 'peek'] * 40 + ['reset'])[-3:]","[45, 46, 40]"],["[make_tickets(k)('next') for k in range(5)]","[0, 1, 2, 3, 4]"],["_two(0, 1000, [(k % 2, 'next') for k in range(40)])[-4:]","[18, 1018, 19, 1019]"],["_ask(3, ['next', 'x', 'next', 'y', 'reset', 'z', 'peek'])","[3, 'Unknown request', 4, 'Unknown request', 2, 'Unknown request', 3]"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"counter = make_tickets(7)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

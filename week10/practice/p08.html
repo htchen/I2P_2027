@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 10, problem 8: Turning a Table Around</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 10 lecture</a>
+<a href="index.html">Week 10 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 10 · Practice · Problem 8 of 16</p>
+<h1>Turning a Table Around</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 12 minutes</li></ul>
+</header>
+<div class="statement">
+<p>A dictionary finds the value of a key at once. The question in the other
+direction, "which keys have this value?", needs a second table.</p>
+<p>Write <code>invert(table)</code>. It returns a new dictionary whose keys are the
+values of the dictionary <code>table</code>. The value of each of them is the list of
+all keys of <code>table</code> that have that value, in the order in which <code>table</code>
+gives them. For the table <code>{"ann": "tea", "bob": "milk", "cho": "tea"}</code>
+the result is <code>{"tea": ["ann", "cho"], "milk": ["bob"]}</code>.</p>
+<p><code>table</code> stays as it is. Its values are numbers, strings, or tuples of
+these. The hidden tests look at the order of the keys inside each list, but
+not at the order of the keys of the result.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not import anything.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p07.html">← Problem 7</a>
+<a href="index.html">All Week 10 problems</a>
+<a href="p09.html">Problem 9 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week10/practice/p08.html","widgets":{"w1":{"id":"10-turning-a-table-around","points":2,"constraints":["no-imports"],"entry":["invert"],"provided":[],"starter":"def invert(table):\n    \"\"\"Return a dictionary from each value of the dictionary table to the\n    list of the keys that have that value.\n\n    >>> drinks = {\"ann\": \"tea\", \"bob\": \"milk\", \"cho\": \"tea\"}\n    >>> invert(drinks)\n    {'tea': ['ann', 'cho'], 'milk': ['bob']}\n    >>> invert({1: 1, 2: 4, -2: 4, -1: 1, 0: 0})[4]\n    [2, -2]\n    >>> invert({})\n    {}\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _kept(table):\n    \"\"\"The result of invert(table), and the dictionary table after the call.\"\"\"\n    return invert(table), table\n\ndef _grown(table, value, key):\n    \"\"\"Add the key to the list of value in the result of invert(table). The result says\n    how many lists of that dictionary show the key afterwards.\"\"\"\n    turned = invert(table)\n    turned[value].append(key)\n    return len([keys for keys in turned.values() if key in keys])\n\ndef _squares(n):\n    \"\"\"The table from each of the numbers -n to n to its square, largest number first.\"\"\"\n    return {k: k * k for k in range(n, -n - 1, -1)}\n","tests":{"basic":[["invert({'ann': 'tea', 'bob': 'milk', 'cho': 'tea'})","{'tea': ['ann', 'cho'], 'milk': ['bob']}"],["invert({1: 1, 2: 4, -2: 4, -1: 1, 0: 0})","{1: [1, -1], 4: [2, -2], 0: [0]}"],["invert({})","{}"],["_kept({'a': 1, 'b': 2, 'c': 3})","({1: ['a'], 2: ['b'], 3: ['c']}, {'a': 1, 'b': 2, 'c': 3})"],["invert({'a': 1, 'b': 1, 'c': 1})","{1: ['a', 'b', 'c']}"]],"general":[["invert({'x': 'y'})","{'y': ['x']}"],["invert({'c': 1, 'a': 1, 'b': 1})","{1: ['c', 'a', 'b']}"],["invert({3: 'odd', 4: 'even', 5: 'odd', 6: 'even', 7: 'odd'})","{'odd': [3, 5, 7], 'even': [4, 6]}"],["invert({'one': 3, 'two': 3, 'three': 5, 'four': 4, 'five': 4})","{3: ['one', 'two'], 5: ['three'], 4: ['four', 'five']}"],["invert({(0, 0): 'a', (0, 1): 'b', (1, 0): 'b', (1, 1): 'a'})","{'a': [(0, 0), (1, 1)], 'b': [(0, 1), (1, 0)]}"],["invert({'a': (1, 2), 'b': (2, 1), 'c': (1, 2)})","{(1, 2): ['a', 'c'], (2, 1): ['b']}"],["invert({'z': 0.5, 'y': 0.5, 'x': 1.5})","{0.5: ['z', 'y'], 1.5: ['x']}"],["len(invert({k: k % 4 for k in range(20)}))","4"],["invert({k: k % 4 for k in range(10)})[1]","[1, 5, 9]"],["_kept({'ann': 'tea', 'bob': 'milk'})","({'tea': ['ann'], 'milk': ['bob']}, {'ann': 'tea', 'bob': 'milk'})"],["_grown({'a': 1, 'b': 2, 'c': 3}, 2, 'new')","1"]],"edge":[["invert({'a': 'a'})","{'a': ['a']}"],["invert({'a': 'b', 'b': 'a'})","{'b': ['a'], 'a': ['b']}"],["invert({1: 2, 2: 1, 3: 3})","{2: [1], 1: [2], 3: [3]}"],["invert({'': 0, 'a': 0})","{0: ['', 'a']}"],["invert({'k': ''})","{'': ['k']}"],["invert({'b': 2, 'a': 2})","{2: ['b', 'a']}"],["invert({'p': True, 'q': False, 'r': True})","{True: ['p', 'r'], False: ['q']}"],["invert({'a': 'x', 'b': 'X'})","{'x': ['a'], 'X': ['b']}"],["invert({'a': None, 'b': None})","{None: ['a', 'b']}"],["invert(invert({'a': 1, 'b': 2})[1] and {'only': ()})","{(): ['only']}"],["_kept({1: 1, 2: 1})","({1: [1, 2]}, {1: 1, 2: 1})"],["_grown({'a': 1, 'b': 1, 'c': 2, 'd': 3}, 3, 'new')","1"],["result_and_output(invert, {'a': 1})","({1: ['a']}, '')"]],"advanced":[["invert(_squares(3))","{9: [3, -3], 4: [2, -2], 1: [1, -1], 0: [0]}"],["invert(_squares(50))[2500]","[50, -50]"],["len(invert(_squares(200)))","201"],["invert({k: k % 3 for k in range(300)})[2][-3:]","[293, 296, 299]"],["[len(keys) for keys in invert({k: k // 100 for k in range(450)}).values()]","[100, 100, 100, 100, 50]"],["invert({k: 'same' for k in range(500)})['same'] == list(range(500))","True"],["_grown({k: k % 5 for k in range(100)}, 4, 'new')","1"],["_kept(_squares(2))","({4: [2, -2], 1: [1, -1], 0: [0]}, {2: 4, 1: 1, 0: 0, -1: 1, -2: 4})"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"drinks = {\"ann\": \"tea\", \"bob\": \"milk\", \"cho\": \"tea\"}"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

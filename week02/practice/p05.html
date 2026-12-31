@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <title>Week 2, problem 5: Fix the Grade Function</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="../../assets/site.css?v=de119d71b4">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
 </head>
 <body data-python="eager">
 <header class="topbar"><nav class="topbar__inner" aria-label="Site">
@@ -49,7 +49,7 @@ for a score of 95. Find the bug and repair it.</p>
 </footer>
 </div>
 <script type="application/json" id="page-data">{"page":"week02/practice/p05.html","widgets":{"w1":{"id":"02-fix-the-grade-function","points":2,"constraints":[],"entry":["letter_grade"],"provided":[],"starter":"def letter_grade(score):\n    \"\"\"Return the letter grade for an examination score from 0 to 100.\n\n    >>> letter_grade(95)\n    'A'\n    >>> letter_grade(72)\n    'C'\n    >>> letter_grade(30)\n    'F'\n    \"\"\"\n    if score >= 60:\n        return \"D\"\n    elif score >= 70:\n        return \"C\"\n    elif score >= 80:\n        return \"B\"\n    elif score >= 90:\n        return \"A\"\n    else:\n        return \"F\"\n","support":"def _count(grade):\n    \"\"\"Count the scores from 0 to 100 that receive the given grade.\"\"\"\n    total = 0\n    for score in range(101):\n        if letter_grade(score) == grade:\n            total += 1\n    return total\n","tests":{"basic":[["letter_grade(95)","'A'"],["letter_grade(85)","'B'"],["letter_grade(72)","'C'"],["letter_grade(65)","'D'"],["letter_grade(30)","'F'"]],"general":[["letter_grade(100)","'A'"],["letter_grade(82)","'B'"],["letter_grade(77)","'C'"],["letter_grade(68)","'D'"],["letter_grade(45)","'F'"],["letter_grade(0)","'F'"]],"edge":[["letter_grade(90)","'A'"],["letter_grade(89)","'B'"],["letter_grade(80)","'B'"],["letter_grade(79)","'C'"],["letter_grade(70)","'C'"],["letter_grade(69)","'D'"],["letter_grade(60)","'D'"],["letter_grade(59)","'F'"]],"advanced":[["_count('A')","11"],["_count('B')","10"],["_count('C')","10"],["_count('D')","10"],["_count('F')","60"],["result_and_output(letter_grade, 95)","('A', '')"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"letter_grade(95)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
-<script src="../../assets/python.js?v=de119d71b4"></script>
-<script src="../../assets/site.js?v=de119d71b4"></script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
 </body>
 </html>

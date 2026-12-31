@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 6, problem 5: Fix the Subtraction</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 6 lecture</a>
+<a href="index.html">Week 6 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 6 · Practice · Problem 5 of 16</p>
+<h1>Fix the Subtraction</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 6 minutes</li><li>Debugging</li></ul>
+</header>
+<div class="statement">
+<p>Rational numbers are represented as in the lecture. <code>make_rat(n, d)</code> returns
+a rational number in lowest terms with a positive denominator, and <code>numer</code>
+and <code>denom</code> are its selectors. Every rational number in a program must keep
+that promise, because other functions rely on it.</p>
+<p><code>sub_rat(x, y)</code> should return the difference <code>x</code> - <code>y</code>. The function below
+computes the right fraction, but some of its results break the promise, and
+its docstring examples fail. Find the mistake and repair it. Change only
+<code>sub_rat</code>.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p04.html">← Problem 4</a>
+<a href="index.html">All Week 6 problems</a>
+<a href="p06.html">Problem 6 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week06/practice/p05.html","widgets":{"w1":{"id":"06-fix-the-subtraction","points":2,"constraints":[],"entry":["sub_rat"],"provided":["gcd","make_rat","numer","denom"],"starter":"from sicp import pair, first, rest\n\n\ndef gcd(a, b):\n    \"\"\"Return the greatest common divisor of the non-negative integers a and b.\"\"\"\n    while b != 0:\n        a, b = b, a % b\n    return a\n\n\ndef make_rat(n, d):\n    \"\"\"Return the rational number n/d, for integers n and d with d not 0.\n\n    The numerator and the denominator of the result have no common factor,\n    and the denominator is positive.\n    \"\"\"\n    assert d != 0, \"the denominator of a rational number cannot be 0\"\n    g = gcd(abs(n), abs(d))\n    if d \u003c 0:\n        g = -g\n    return pair(n // g, d // g)\n\n\ndef numer(x):\n    \"\"\"Return the numerator of the rational number x.\"\"\"\n    return first(x)\n\n\ndef denom(x):\n    \"\"\"Return the denominator of the rational number x.\"\"\"\n    return rest(x)\n\n\ndef sub_rat(x, y):\n    \"\"\"Return the difference x - y of the rational numbers x and y.\n\n    >>> d = sub_rat(make_rat(3, 4), make_rat(1, 4))\n    >>> numer(d)\n    1\n    >>> denom(d)\n    2\n    >>> numer(sub_rat(make_rat(1, 2), make_rat(1, 3)))\n    1\n    \"\"\"\n    return pair(numer(x) * denom(y) - numer(y) * denom(x),\n                denom(x) * denom(y))\n","support":"def _nd(x):\n    return (numer(x), denom(x))\n","tests":{"basic":[["_nd(sub_rat(make_rat(3, 4), make_rat(1, 4)))","(1, 2)"],["_nd(sub_rat(make_rat(1, 2), make_rat(1, 3)))","(1, 6)"],["_nd(sub_rat(make_rat(5, 6), make_rat(1, 6)))","(2, 3)"]],"general":[["_nd(sub_rat(make_rat(7, 10), make_rat(1, 5)))","(1, 2)"],["_nd(sub_rat(make_rat(1, 4), make_rat(3, 4)))","(-1, 2)"],["_nd(sub_rat(make_rat(5, 12), make_rat(1, 4)))","(1, 6)"],["_nd(sub_rat(make_rat(9, 2), make_rat(3, 2)))","(3, 1)"],["_nd(sub_rat(make_rat(2, 3), make_rat(1, 2)))","(1, 6)"],["_nd(sub_rat(make_rat(-1, 6), make_rat(1, 3)))","(-1, 2)"],["_nd(sub_rat(make_rat(3, 8), make_rat(1, 8)))","(1, 4)"]],"edge":[["_nd(sub_rat(make_rat(1, 2), make_rat(1, 2)))","(0, 1)"],["_nd(sub_rat(make_rat(0, 1), make_rat(0, 1)))","(0, 1)"],["_nd(sub_rat(make_rat(5, 1), make_rat(3, 1)))","(2, 1)"],["_nd(sub_rat(make_rat(0, 1), make_rat(2, 4)))","(-1, 2)"],["_nd(sub_rat(make_rat(1, 3), make_rat(-2, 3)))","(1, 1)"],["_nd(sub_rat(make_rat(-7, 9), make_rat(-7, 9)))","(0, 1)"],["result_and_output(lambda: _nd(sub_rat(make_rat(3, 4), make_rat(1, 4))))","((1, 2), '')"]],"advanced":[["_nd(sub_rat(sub_rat(make_rat(1, 2), make_rat(1, 3)), make_rat(1, 6)))","(0, 1)"],["_nd(sub_rat(make_rat(10 ** 20 + 1, 10 ** 20), make_rat(1, 10 ** 20)))","(1, 1)"],["_nd(sub_rat(make_rat(1, 6), sub_rat(make_rat(1, 2), make_rat(1, 3))))","(0, 1)"],["_nd(sub_rat(sub_rat(make_rat(7, 8), make_rat(1, 8)), sub_rat(make_rat(5, 8), make_rat(3, 8))))","(1, 2)"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"d = sub_rat(make_rat(3, 4), make_rat(1, 4))"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

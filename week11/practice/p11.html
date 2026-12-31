@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 11, problem 11: A Cycle in a Linked List</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 11 lecture</a>
+<a href="index.html">Week 11 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 11 · Practice · Problem 11 of 16</p>
+<h1>A Cycle in a Linked List</h1>
+<ul class="facts"><li>Intermediate</li><li>3 points</li><li>about 20 minutes</li></ul>
+</header>
+<div class="statement">
+<p>With an assignment to <code>rest</code>, a linked list can be made to run into
+itself: the <code>rest</code> of its last link is one of its own links, and a walk
+along the list never ends. Such a list has a cycle.</p>
+<pre class="code"><code>s:  1 → 2 → 3 → 4 → 5
+            ↑       │        a cycle of 3 links
+            └───────┘</code></pre>
+<p>Write two functions.</p>
+<ul>
+<li><code>has_cycle(s)</code> returns <code>True</code> if the linked list <code>s</code> has a cycle, and
+<code>False</code> if a walk along <code>s</code> comes to <code>Link.empty</code>.</li>
+<li><code>cycle_length(s)</code> returns the number of links in the cycle of <code>s</code>, and
+0 if <code>s</code> has no cycle.</li>
+</ul>
+<p>Both functions work with a fixed amount of memory: a few names, and no
+list, set, or dictionary of the links that were seen. They do not change
+the list: not the links, and not the items, which can be anything and
+which can be equal to one another. A list can have many thousands of
+links, so the functions use loops and no recursion, and the number of
+steps must grow no faster than the number of links: a few thousand steps
+for a list of 1000 links, and not a million.</p>
+<p>A hint: let two names walk along the list, one of them twice as fast as
+the other.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not use recursion; no function may call itself.</li><li>Do not use a list, a tuple, a dictionary, or a set, nor a function that makes one: build the structure from objects of your own classes. An assignment to several names at once, such as <code>a, b = b, a</code>, is allowed.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p10.html">← Problem 10</a>
+<a href="index.html">All Week 11 problems</a>
+<a href="p12.html">Problem 12 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week11/practice/p11.html","widgets":{"w1":{"id":"11-a-cycle-in-a-linked-list","points":3,"constraints":["no-recursion","no-containers"],"entry":["has_cycle","cycle_length"],"provided":["Link"],"starter":"class Link:\n    \"\"\"A linked list: a first item and the rest of the list.\"\"\"\n    empty = ()\n\n    def __init__(self, first, rest=empty):\n        self.first = first\n        self.rest = rest\n\n\ndef has_cycle(s):\n    \"\"\"Return True if the linked list s has a cycle.\n\n    >>> s = Link(1, Link(2, Link(3, Link(4, Link(5)))))\n    >>> has_cycle(s)\n    False\n    >>> s.rest.rest.rest.rest.rest = s.rest.rest\n    >>> has_cycle(s)\n    True\n    >>> has_cycle(Link.empty)\n    False\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef cycle_length(s):\n    \"\"\"Return the number of links in the cycle of s, or 0 if s has no cycle.\n\n    >>> s = Link(1, Link(2, Link(3, Link(4, Link(5)))))\n    >>> cycle_length(s)\n    0\n    >>> s.rest.rest.rest.rest.rest = s.rest.rest\n    >>> cycle_length(s)\n    3\n    >>> one = Link(\"a\")\n    >>> one.rest = one\n    >>> cycle_length(one)\n    1\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"class _Counting(Link):\n    \"\"\"A link that counts how many times the rest of such a link is read.\"\"\"\n    reads = 0\n\n    @property\n    def rest(self):\n        _Counting.reads += 1\n        return self._rest\n\n    @rest.setter\n    def rest(self, value):\n        self._rest = value\n\ndef _looped(items, back):\n    \"\"\"A linked list of the items. With a number for back, the rest of the last link is\n    the link at that place, so that the list has a cycle. The result is the first link\n    and a Python list of all the links.\"\"\"\n    links = [_Counting(item) for item in items]\n    for k in range(len(links) - 1):\n        links[k].rest = links[k + 1]\n    if back is not None:\n        links[-1].rest = links[back]\n    return (links[0] if links else Link.empty), links\n\ndef _state(links):\n    return [(sorted(vars(link)), id(link.first), id(link._rest)) for link in links]\n\ndef _check(items, back=None):\n    \"\"\"Ask both functions about one list. The result has four parts: the two answers,\n    whether the two calls together read the rest of a link at most 20 times for each\n    link of the list (and 40 times more), and whether the list is as it was.\"\"\"\n    s, links = _looped(items, back)\n    before = _state(links)\n    _Counting.reads = 0\n    answers = (has_cycle(s), cycle_length(s))\n    few = _Counting.reads \u003c= 20 * len(links) + 40\n    return answers[0], answers[1], few, _state(links) == before\n\ndef _many(n, backs):\n    \"\"\"Lists of the numbers 0 to n - 1 with a cycle back to each of the places in backs\n    (None for no cycle). The result is the list of the cycle lengths, and whether every\n    list passed the other three parts of _check.\"\"\"\n    results = [_check(list(range(n)), back) for back in backs]\n    return ([length for found, length, few, same in results],\n            all([found == (back is not None) and few and same\n                 for back, (found, length, few, same) in zip(backs, results)]))\n","tests":{"basic":[["_check([1, 2, 3, 4, 5])","(False, 0, True, True)"],["_check([1, 2, 3, 4, 5], 2)","(True, 3, True, True)"],["_check([1, 2, 3, 4, 5], 0)","(True, 5, True, True)"],["_check([1, 2, 3, 4, 5], 4)","(True, 1, True, True)"],["_check(['a'], 0)","(True, 1, True, True)"],["_check(['a'])","(False, 0, True, True)"]],"general":[["_check([1, 2])","(False, 0, True, True)"],["_check([1, 2], 0)","(True, 2, True, True)"],["_check([1, 2], 1)","(True, 1, True, True)"],["_check([1, 2, 3])","(False, 0, True, True)"],["_check([1, 2, 3], 1)","(True, 2, True, True)"],["_check([1, 2, 3, 4], 1)","(True, 3, True, True)"],["_check([1, 2, 3, 4, 5, 6])","(False, 0, True, True)"],["_check([1, 2, 3, 4, 5, 6], 3)","(True, 3, True, True)"],["_check([1, 2, 3, 4, 5, 6, 7], 1)","(True, 6, True, True)"],["_check([0, 0, 0, 0])","(False, 0, True, True)"],["_check([0, 0, 0, 0, 0], 3)","(True, 2, True, True)"],["_check([7, 8, 7, 8, 7, 8])","(False, 0, True, True)"]],"edge":[["_check([])","(False, 0, True, True)"],["(has_cycle(Link.empty), cycle_length(Link.empty))","(False, 0)"],["(has_cycle(Link(1, Link(1))), cycle_length(Link(1, Link(1))))","(False, 0)"],["_check([None, None, None])","(False, 0, True, True)"],["_check([None, None, None], 2)","(True, 1, True, True)"],["_check([[], [], [], []], 0)","(True, 4, True, True)"],["_check([True, True])","(False, 0, True, True)"],["_check([(), (), ()])","(False, 0, True, True)"],["_check([Link.empty, Link.empty], 0)","(True, 2, True, True)"],["(type(has_cycle(Link(1))) is bool, type(cycle_length(Link(1))) is int, has_cycle(Link(1)), cycle_length(Link(1)))","(True, True, False, 0)"],["result_and_output(cycle_length, _looped([1, 2, 3], 1)[0])","(2, '')"]],"advanced":[["_many(12, [None, 0, 1, 5, 6, 10, 11])","([0, 12, 11, 7, 6, 2, 1], True)"],["_many(13, [None, 0, 1, 6, 12])","([0, 13, 12, 7, 1], True)"],["_many(1000, [None, 0, 1, 499, 500, 998, 999])","([0, 1000, 999, 501, 500, 2, 1], True)"],["_many(1001, [None, 0, 333, 1000])","([0, 1001, 668, 1], True)"],["_many(20000, [None, 0, 19999, 12345])","([0, 20000, 1, 7655], True)"],["[_many(n, [None] + list(range(n)))[1] for n in range(1, 9)]","[True, True, True, True, True, True, True, True]"],["[_many(n, list(range(n)))[0] for n in range(1, 6)]","[[1], [2, 1], [3, 2, 1], [4, 3, 2, 1], [5, 4, 3, 2, 1]]"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"s = Link(1, Link(2, Link(3, Link(4, Link(5)))))"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

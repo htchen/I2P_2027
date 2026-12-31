@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 13, problem 14: Every Word</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 13 lecture</a>
+<a href="index.html">Week 13 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 13 · Practice · Problem 14 of 16</p>
+<h1>Every Word</h1>
+<ul class="facts"><li>Intermediate</li><li>3 points</li><li>about 22 minutes</li></ul>
+</header>
+<div class="statement">
+<p><code>letters</code> is a string of one or more different characters: an alphabet.
+Write <code>words(letters)</code>. It returns the stream of <em>all</em> the strings that
+can be made of these characters. Shorter strings come first, so the stream
+begins with the empty string. Strings of the same length stand in the
+order of a dictionary whose alphabet is <code>letters</code>, read from left to
+right. For <code>"ab"</code> the stream is</p>
+<pre class="code" data-language="text"><code>"", "a", "b", "aa", "ab", "ba", "bb", "aaa", "aab", ...</code></pre>
+<p>Every string has a position in this stream, and the stream has no end. The
+hidden tests read tens of thousands of words, so a word must not cost much
+more work than the word before it.</p>
+<p>One way to describe the stream is by itself: every word, with one more
+character at its end, is a word that comes later.</p>
+<p>The file gives you <code>take</code>, to look at the beginning of a stream.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p13.html">← Problem 13</a>
+<a href="index.html">All Week 13 problems</a>
+<a href="p15.html">Problem 15 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week13/practice/p14.html","widgets":{"w1":{"id":"13-every-word","points":3,"constraints":[],"entry":["words"],"provided":["take"],"starter":"from sicp import stream, stream_first, stream_rest, empty_stream\n\n\ndef take(s, n):\n    \"\"\"Return the list of the first n items of the stream s, or of all its\n    items if it has fewer than n. (Given.)\"\"\"\n    items = []\n    while n > 0 and s is not empty_stream:\n        items.append(stream_first(s))\n        n = n - 1\n        if n > 0:\n            s = stream_rest(s)\n    return items\n\n\ndef words(letters):\n    \"\"\"Return the stream of all the strings of the characters of letters, the\n    shorter ones first.\n\n    >>> take(words(\"ab\"), 9)\n    ['', 'a', 'b', 'aa', 'ab', 'ba', 'bb', 'aaa', 'aab']\n    >>> take(words(\"x\"), 4)\n    ['', 'x', 'xx', 'xxx']\n    >>> take(words(\"01-\"), 6)\n    ['', '0', '1', '-', '00', '01']\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _first(count, s):\n    \"\"\"The first count items of a stream in a list, or all of them if it has fewer.\"\"\"\n    found = []\n    while count > 0 and s is not empty_stream:\n        found.append(stream_first(s))\n        count -= 1\n        if count > 0:\n            s = stream_rest(s)\n    return found\n\ndef _item(s, position):\n    \"\"\"The item at a position of a stream.\"\"\"\n    while position > 0:\n        s = stream_rest(s)\n        position -= 1\n    return stream_first(s)\n\ndef _in_order(letters, count):\n    \"\"\"True if the first count words are all different, never get shorter, and stand in\n    the order of the alphabet where they have the same length.\"\"\"\n    found = _first(count, words(letters))\n    rank = {letter: k for k, letter in enumerate(letters)}\n    keys = [(len(word), [rank[c] for c in word]) for word in found]\n    return len(found) == count and all(a \u003c b for a, b in zip(keys, keys[1:]))\n","tests":{"basic":[["_first(9, words('ab'))","['', 'a', 'b', 'aa', 'ab', 'ba', 'bb', 'aaa', 'aab']"],["_first(4, words('x'))","['', 'x', 'xx', 'xxx']"],["_first(6, words('01-'))","['', '0', '1', '-', '00', '01']"],["_first(14, words('cab'))[4:]","['cc', 'ca', 'cb', 'ac', 'aa', 'ab', 'bc', 'ba', 'bb', 'ccc']"]],"general":[["_first(7, words('ba'))","['', 'b', 'a', 'bb', 'ba', 'ab', 'aa']"],["_first(20, words('bca'))[13:]","['bbb', 'bbc', 'bba', 'bcb', 'bcc', 'bca', 'bab']"],["_first(13, words('abc'))[4:]","['aa', 'ab', 'ac', 'ba', 'bb', 'bc', 'ca', 'cb', 'cc']"],["_in_order('abc', 200)","True"],["_in_order('zyx', 150)","True"],["_item(words('ba'), 1000)","'aaaababba'"],["_item(words('zyx'), 1200)","'zzyzxxx'"]],"edge":[["_first(1, words('q'))","['']"],["_first(2, words('qp'))","['', 'q']"],["repr(words('ab'))","\"stream('', \u003cpromise>)\""],["_first(5, words('. '))","['', '.', ' ', '..', '. ']"],["_item(words('x'), 300)","'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'"],["(_item(words('10'), 2 ** 10 - 2), _item(words('10'), 2 ** 10 - 1))","('000000000', '1111111111')"],["result_and_output(_first, 5, words('tea'))","(['', 't', 'e', 'a', 'tt'], '')"]],"advanced":[["_item(words('zyx'), 20000)","'yyyxxyzxy'"],["_item(words('dcba'), 30000)","'dcaaacba'"],["_in_order('ebdca', 20000)","True"],["_item(words('abcdefghijklmnopqrstuvwxyz'), 18000)","'zph'"],["_item(words('abc'), 29524)","'aaaaaaaaaa'"],["_item(words('ab'), 50000)","'baaaabbababaaab'"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"take(words(\"ab\"), 9)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

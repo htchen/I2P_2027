@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 9, problem 12: Ordered Sets</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 9 lecture</a>
+<a href="index.html">Week 9 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 9 · Practice · Problem 12 of 16</p>
+<h1>Ordered Sets</h1>
+<ul class="facts"><li>Intermediate</li><li>3 points</li><li>about 18 minutes</li></ul>
+</header>
+<div class="statement">
+<p>A set of numbers is stored as an ordered list, as in the lecture: the
+elements are in increasing order, and no number is in the list twice.
+<code>intersection_ordered</code> of the lecture walks along both lists at the same
+time and never goes back. So its number of steps grows like the sum of the
+two lengths, and not like their product.</p>
+<p>Write two more operations in the same way.</p>
+<ul>
+<li><code>union_ordered(s, t)</code> returns the ordered set of the numbers that are
+elements of <code>s</code> or of <code>t</code>.</li>
+<li><code>difference_ordered(s, t)</code> returns the ordered set of the elements of <code>s</code>
+that are not elements of <code>t</code>.</li>
+</ul>
+<p>Both results are ordered lists again, and the lists <code>s</code> and <code>t</code> stay as
+they are.</p>
+<p>Some of the hidden tests count how often two elements are compared with
+each other. For two sets of 2000 elements, one walk along both lists
+compares about 8000 times. The tests allow 16000, and they stop a call
+that needs more. A search by halving for every element of <code>s</code> compares
+about 40000 times, and a search from the front millions of times. Sorting
+is not allowed either: the lists are in order already.</p>
+<p>The sets of the hidden tests have up to 2000 elements. A recursion that
+takes one element at a time would go too deep for them, so walk with a
+loop, as <code>intersection_ordered</code> does.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not use <code>sorted</code>.</li><li>Do not use <code>sort</code>.</li><li>Do not use <code>set</code>.</li><li>Do not use <code>frozenset</code>.</li><li>Do not use <code>dict</code>.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p11.html">← Problem 11</a>
+<a href="index.html">All Week 9 problems</a>
+<a href="p13.html">Problem 13 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week09/practice/p12.html","widgets":{"w1":{"id":"09-ordered-sets","points":3,"constraints":["banned:sorted","banned:sort","banned:set","banned:frozenset","banned:dict"],"entry":["union_ordered","difference_ordered"],"provided":[],"starter":"def union_ordered(s, t):\n    \"\"\"Return the ordered set of the numbers that are in s or in t.\n\n    >>> union_ordered([1, 3, 5, 7], [2, 3, 4, 7, 8])\n    [1, 2, 3, 4, 5, 7, 8]\n    >>> union_ordered([1, 2], [])\n    [1, 2]\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef difference_ordered(s, t):\n    \"\"\"Return the ordered set of the elements of s that are not in t.\n\n    >>> difference_ordered([1, 3, 5, 7], [2, 3, 4, 7, 8])\n    [1, 5]\n    >>> difference_ordered([1, 2], [])\n    [1, 2]\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"_compared = [0, 0]     # the comparisons made, and the most that a test allows\n\nclass _TooMany(Exception):\n    \"\"\"A call has compared more often than its test allows.\"\"\"\n\ndef _count(method):\n    def counting(self, other):\n        _compared[0] += 1\n        if _compared[0] > _compared[1]:\n            raise _TooMany\n        return method(self, other)\n    return counting\n\nclass _Number(int):\n    \"\"\"A whole number that counts how often it is compared with another value.\"\"\"\n\n    __slots__ = ()\n    __lt__, __le__ = _count(int.__lt__), _count(int.__le__)\n    __gt__, __ge__ = _count(int.__gt__), _count(int.__ge__)\n    __eq__, __ne__ = _count(int.__eq__), _count(int.__ne__)\n    __hash__ = int.__hash__\n\ndef _frugal(limit, function, s, t, wanted):\n    \"\"\"Call function on two lists of numbers that count their comparisons. Return whether\n    the result is the list wanted, and whether at most `limit` comparisons were made. A\n    call that needs more is stopped.\"\"\"\n    one, two = [_Number(x) for x in s], [_Number(x) for x in t]\n    _compared[0], _compared[1] = 0, limit\n    try:\n        result = function(one, two)\n    except _TooMany:\n        return \"stopped\", False\n    return [int(x) for x in result] == wanted, True\n\ndef _kept(function, s, t):\n    \"\"\"Call function on copies of s and t. Return the result, and whether the copies\n    still equal s and t.\"\"\"\n    one, two = list(s), list(t)\n    result = function(one, two)\n    return result, one == s and two == t\n","tests":{"basic":[["union_ordered([1, 3, 5, 7], [2, 3, 4, 7, 8])","[1, 2, 3, 4, 5, 7, 8]"],["union_ordered([1, 2], [])","[1, 2]"],["difference_ordered([1, 3, 5, 7], [2, 3, 4, 7, 8])","[1, 5]"],["difference_ordered([1, 2], [])","[1, 2]"],["union_ordered([1, 2, 3], [4, 5])","[1, 2, 3, 4, 5]"],["difference_ordered([1, 2, 3, 4], [2, 4])","[1, 3]"]],"general":[["union_ordered([4, 5], [1, 2, 3])","[1, 2, 3, 4, 5]"],["union_ordered([1, 4, 9], [2, 4, 6, 8])","[1, 2, 4, 6, 8, 9]"],["union_ordered([2, 4, 6, 8], [1, 4, 9])","[1, 2, 4, 6, 8, 9]"],["union_ordered([1, 5, 9], [2, 3, 4, 6, 7, 8, 10, 11])","[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]"],["union_ordered([10, 20, 30], [5, 10, 15, 20, 25, 30, 35])","[5, 10, 15, 20, 25, 30, 35]"],["union_ordered([-5, -1, 3], [-4, -1, 0, 3, 7])","[-5, -4, -1, 0, 3, 7]"],["difference_ordered([1, 4, 9], [2, 4, 6, 8])","[1, 9]"],["difference_ordered([2, 4, 6, 8], [1, 4, 9])","[2, 6, 8]"],["difference_ordered([1, 2, 3, 4, 5, 6], [0, 3, 6, 9])","[1, 2, 4, 5]"],["difference_ordered([5, 10, 15, 20, 25, 30, 35], [10, 20, 30])","[5, 15, 25, 35]"],["difference_ordered([10, 20, 30], [5, 10, 15, 20, 25, 30, 35])","[]"],["difference_ordered([-5, -1, 3], [-4, -1, 0, 3, 7])","[-5]"],["difference_ordered([1, 2, 3], [4, 5, 6])","[1, 2, 3]"],["difference_ordered([4, 5, 6], [1, 2, 3])","[4, 5, 6]"]],"edge":[["union_ordered([], [])","[]"],["union_ordered([], [1, 2])","[1, 2]"],["union_ordered([7], [7])","[7]"],["union_ordered([7], [3])","[3, 7]"],["union_ordered([3], [7])","[3, 7]"],["union_ordered([1, 2, 3], [1, 2, 3])","[1, 2, 3]"],["union_ordered([1, 2, 3], [3])","[1, 2, 3]"],["union_ordered([1], [1, 2, 3])","[1, 2, 3]"],["union_ordered([0.5, 1.5], [1, 1.5, 2])","[0.5, 1, 1.5, 2]"],["difference_ordered([], [])","[]"],["difference_ordered([], [1, 2])","[]"],["difference_ordered([7], [7])","[]"],["difference_ordered([7], [3])","[7]"],["difference_ordered([3], [7])","[3]"],["difference_ordered([1, 2, 3], [1, 2, 3])","[]"],["difference_ordered([1, 2, 3], [3])","[1, 2]"],["difference_ordered([1, 2, 3], [1])","[2, 3]"],["difference_ordered([1, 2, 3], [0, 4])","[1, 2, 3]"],["_kept(union_ordered, [1, 3, 5, 7], [2, 3, 4, 7, 8])","([1, 2, 3, 4, 5, 7, 8], True)"],["_kept(difference_ordered, [1, 3, 5, 7], [2, 3, 4, 7, 8])","([1, 5], True)"],["result_and_output(union_ordered, [1, 3], [2])","([1, 2, 3], '')"],["result_and_output(difference_ordered, [1, 3], [3])","([1], '')"]],"advanced":[["union_ordered(list(range(0, 600, 2)), list(range(0, 600, 3))) == [k for k in range(600) if k % 2 == 0 or k % 3 == 0]","True"],["difference_ordered(list(range(0, 600, 2)), list(range(0, 600, 3))) == [k for k in range(600) if k % 2 == 0 and k % 3 != 0]","True"],["_frugal(16000, union_ordered, list(range(0, 4000, 2)), list(range(1, 4000, 2)), list(range(4000)))","(True, True)"],["_frugal(16000, union_ordered, list(range(0, 4000, 2)), list(range(0, 6000, 3)), [k for k in range(6000) if k % 3 == 0 or (k % 2 == 0 and k \u003c 4000)])","(True, True)"],["_frugal(16000, union_ordered, list(range(2000)), list(range(2000)), list(range(2000)))","(True, True)"],["_frugal(16000, union_ordered, list(range(2000, 4000)), list(range(2000)), list(range(4000)))","(True, True)"],["_frugal(16000, difference_ordered, list(range(0, 4000, 2)), list(range(1, 4000, 2)), list(range(0, 4000, 2)))","(True, True)"],["_frugal(16000, difference_ordered, list(range(0, 6000, 3)), list(range(0, 4000, 2)), [k for k in range(0, 6000, 3) if k % 2 == 1 or k >= 4000])","(True, True)"],["_frugal(16000, difference_ordered, list(range(2000)), list(range(1000, 3000)), list(range(1000)))","(True, True)"],["_frugal(16000, difference_ordered, list(range(2000)), list(range(2000, 4000)), list(range(2000)))","(True, True)"],["_frugal(16000, difference_ordered, list(range(2000, 4000)), list(range(2000)), list(range(2000, 4000)))","(True, True)"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"union_ordered([1, 3, 5, 7], [2, 3, 4, 7, 8])"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 4, problem 9: Ackermann&#x27;s Function</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 4 lecture</a>
+<a href="index.html">Week 4 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 4 · Practice · Problem 9 of 16</p>
+<h1>Ackermann's Function</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 10 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Ackermann's function takes two non-negative integers <code>m</code> and <code>n</code>. It is
+defined by three rules:</p>
+<ul>
+<li>A(0, <code>n</code>) = <code>n</code> + 1</li>
+<li>A(<code>m</code>, 0) = A(<code>m</code> - 1, 1), for <code>m</code> &gt; 0</li>
+<li>A(<code>m</code>, <code>n</code>) = A(<code>m</code> - 1, A(<code>m</code>, <code>n</code> - 1)), for <code>m</code> &gt; 0 and <code>n</code> &gt; 0</li>
+</ul>
+<p>Write a recursive function <code>ackermann(m, n)</code> that returns A(<code>m</code>, <code>n</code>).</p>
+<p>In the third rule, one recursive call is the argument of another. The
+values grow extremely fast as <code>m</code> grows: A(4, 2) has 19729 digits. The tests
+use <code>m</code> from 0 to 3 only, with values of at most 253.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Your solution must be recursive.</li><li>Do not use loops or comprehensions.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p08.html">← Problem 8</a>
+<a href="index.html">All Week 4 problems</a>
+<a href="p10.html">Problem 10 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week04/practice/p09.html","widgets":{"w1":{"id":"04-ackermann","points":2,"constraints":["recursive","no-loops"],"entry":["ackermann"],"provided":[],"starter":"def ackermann(m, n):\n    \"\"\"Return the value of Ackermann's function for m and n.\n\n    >>> ackermann(0, 5)\n    6\n    >>> ackermann(1, 2)\n    4\n    >>> ackermann(2, 3)\n    9\n    >>> ackermann(3, 3)\n    61\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"","tests":{"basic":[["ackermann(0, 5)","6"],["ackermann(1, 2)","4"],["ackermann(2, 3)","9"]],"general":[["ackermann(1, 5)","7"],["ackermann(2, 1)","5"],["ackermann(2, 5)","13"],["ackermann(3, 1)","13"],["ackermann(3, 2)","29"],["ackermann(3, 3)","61"]],"edge":[["ackermann(0, 0)","1"],["ackermann(1, 0)","2"],["ackermann(2, 0)","3"],["ackermann(3, 0)","5"],["ackermann(0, 100)","101"],["ackermann(1, 1)","3"],["result_and_output(ackermann, 2, 3)","(9, '')"]],"advanced":[["ackermann(3, 4)","125"],["ackermann(3, 5)","253"],["ackermann(2, 100)","203"],["ackermann(1, 250)","252"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"ackermann(0, 5)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

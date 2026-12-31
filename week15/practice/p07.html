@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 15, problem 7: cond Becomes if</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 15 lecture</a>
+<a href="index.html">Week 15 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 15 · Practice · Problem 7 of 16</p>
+<h1>cond Becomes if</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 15 minutes</li></ul>
+</header>
+<div class="statement">
+<p>The small Lisp has one form for a choice, <code>if</code>. A case analysis with
+several cases becomes a staircase of <code>if</code> forms. Scheme has a form of its
+own for this, <code>cond</code>, which Week 2 showed beside Python's <code>elif</code>:</p>
+<pre class="code" data-language="text"><code>(cond ((&lt; x 0) (- 0 x))
+      ((= x 0) 0)
+      (else x))</code></pre>
+<p>Every clause is a test and an expression. The tests are evaluated in
+order, and the value of the form is the value of the expression of the
+first clause whose test is not false. The interpreter needs no new rule
+of evaluation for this form, because it says the same as</p>
+<pre class="code" data-language="text"><code>(if (&lt; x 0) (- 0 x) (if (= x 0) 0 x))</code></pre>
+<p>Write <code>cond_to_if(e)</code>, which returns the expression <code>e</code> with every <code>cond</code>
+form replaced by <code>if</code> forms. Expressions are nested tuples. A <code>cond</code> form
+is <code>("cond", clause, ...)</code>, and each clause is a tuple
+<code>(test, expression)</code>.</p>
+<ul>
+<li>A clause whose test is the symbol <code>else</code> is the last clause of its
+form. Its expression stands in the place where the last <code>if</code> has its
+<code>no</code> part.</li>
+<li>If a form has no <code>else</code> clause, the symbol <code>false</code> stands in that
+place. So the form <code>(cond)</code> without clauses becomes <code>false</code>.</li>
+<li>A <code>cond</code> form may stand anywhere: in a test, in the expression of a
+clause, as an operand, in the body of a <code>lambda</code>. All of them are
+replaced.</li>
+<li>One thing is left alone. A <code>quote</code> form, <code>("quote", x)</code>, is returned
+as it is, whatever <code>x</code> holds: that is data and not a program.</li>
+</ul>
+<p>Plan before you write: what is the staircase for no clause, and how is
+the staircase for some clauses made from the staircase for one clause
+less?</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p06.html">← Problem 6</a>
+<a href="index.html">All Week 15 problems</a>
+<a href="p08.html">Problem 8 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week15/practice/p07.html","widgets":{"w1":{"id":"15-cond-becomes-if","points":2,"constraints":[],"entry":["cond_to_if"],"provided":[],"starter":"# Define your helper functions here.\n\n\ndef cond_to_if(e):\n    \"\"\"Return the expression e with every cond form replaced by if forms.\n\n    >>> cond_to_if((\"cond\", ((\"\u003c\", \"x\", 0), (\"-\", 0, \"x\")), (\"else\", \"x\")))\n    ('if', ('\u003c', 'x', 0), ('-', 0, 'x'), 'x')\n    >>> cond_to_if((\"cond\", ((\"=\", \"n\", 1), 10), ((\"=\", \"n\", 2), 20)))\n    ('if', ('=', 'n', 1), 10, ('if', ('=', 'n', 2), 20, 'false'))\n    >>> cond_to_if((\"+\", 1, (\"cond\", (\"else\", 5))))\n    ('+', 1, 5)\n    >>> cond_to_if((\"quote\", (\"cond\", (\"else\", 5))))\n    ('quote', ('cond', ('else', 5)))\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _chain(count, with_else):\n    \"\"\"A cond form with count clauses and the staircase that it becomes.\n\n    The result of cond_to_if is walked with a loop: a staircase of some hundred steps\n    is nested too deep for the comparison of tuples in old versions of Python.\"\"\"\n    clauses = tuple([((\"=\", \"n\", k), (\"f\", k)) for k in range(count)])\n    if with_else:\n        clauses = clauses + ((\"else\", (\"g\",)),)\n    step = cond_to_if((\"cond\",) + clauses)\n    for k in range(count):\n        if not (isinstance(step, tuple) and len(step) == 4 and step[0] == \"if\"\n                and step[1] == (\"=\", \"n\", k) and step[2] == (\"f\", k)):\n            return \"wrong at step %d\" % k\n        step = step[3]\n    return step\n\n_ABS = (\"cond\", ((\"\u003c\", \"x\", 0), (\"-\", 0, \"x\")), (\"else\", \"x\"))\n\n_ABS_IF = (\"if\", (\"\u003c\", \"x\", 0), (\"-\", 0, \"x\"), \"x\")\n\n_SIGN = (\"cond\", ((\"\u003c\", \"x\", 0), -1), ((\"=\", \"x\", 0), 0), (\"else\", 1))\n\n_SIGN_IF = (\"if\", (\"\u003c\", \"x\", 0), -1, (\"if\", (\"=\", \"x\", 0), 0, 1))\n","tests":{"basic":[["cond_to_if(_ABS)","('if', ('\u003c', 'x', 0), ('-', 0, 'x'), 'x')"],["cond_to_if(('cond', (('=', 'n', 1), 10), (('=', 'n', 2), 20)))","('if', ('=', 'n', 1), 10, ('if', ('=', 'n', 2), 20, 'false'))"],["cond_to_if(('+', 1, ('cond', ('else', 5))))","('+', 1, 5)"],["cond_to_if(_SIGN)","('if', ('\u003c', 'x', 0), -1, ('if', ('=', 'x', 0), 0, 1))"],["cond_to_if(('quote', ('cond', ('else', 5))))","('quote', ('cond', ('else', 5)))"]],"general":[["cond_to_if(('define', ('abs', 'x'), _ABS))","('define', ('abs', 'x'), ('if', ('\u003c', 'x', 0), ('-', 0, 'x'), 'x'))"],["cond_to_if(('lambda', ('x',), _SIGN))","('lambda', ('x',), ('if', ('\u003c', 'x', 0), -1, ('if', ('=', 'x', 0), 0, 1)))"],["cond_to_if(('*', _ABS, _SIGN))","('*', ('if', ('\u003c', 'x', 0), ('-', 0, 'x'), 'x'), ('if', ('\u003c', 'x', 0), -1, ('if', ('=', 'x', 0), 0, 1)))"],["cond_to_if(('cond', (_SIGN, 'a'), ('else', 'b')))","('if', ('if', ('\u003c', 'x', 0), -1, ('if', ('=', 'x', 0), 0, 1)), 'a', 'b')"],["cond_to_if(('cond', ('p', _ABS), ('else', _SIGN)))","('if', 'p', ('if', ('\u003c', 'x', 0), ('-', 0, 'x'), 'x'), ('if', ('\u003c', 'x', 0), -1, ('if', ('=', 'x', 0), 0, 1)))"],["cond_to_if(('cond', ('p', _ABS), ('q', _SIGN)))","('if', 'p', ('if', ('\u003c', 'x', 0), ('-', 0, 'x'), 'x'), ('if', 'q', ('if', ('\u003c', 'x', 0), -1, ('if', ('=', 'x', 0), 0, 1)), 'false'))"],["cond_to_if(('f', ('g', ('h', _ABS))))","('f', ('g', ('h', ('if', ('\u003c', 'x', 0), ('-', 0, 'x'), 'x'))))"],["cond_to_if(('if', _ABS, _ABS, _ABS))","('if', ('if', ('\u003c', 'x', 0), ('-', 0, 'x'), 'x'), ('if', ('\u003c', 'x', 0), ('-', 0, 'x'), 'x'), ('if', ('\u003c', 'x', 0), ('-', 0, 'x'), 'x'))"]],"edge":[["cond_to_if(('cond',))","'false'"],["cond_to_if(('cond', ('else', 7)))","7"],["cond_to_if(('cond', ('p', 1)))","('if', 'p', 1, 'false')"],["[cond_to_if(5), cond_to_if('x'), cond_to_if(2.5), cond_to_if(())]","[5, 'x', 2.5, ()]"],["cond_to_if(('f', (), ('cond',)))","('f', (), 'false')"],["cond_to_if(('+', 1, ('*', 2, 3)))","('+', 1, ('*', 2, 3))"],["cond_to_if(('list', ('quote', _ABS), _ABS))","('list', ('quote', ('cond', (('\u003c', 'x', 0), ('-', 0, 'x')), ('else', 'x'))), ('if', ('\u003c', 'x', 0), ('-', 0, 'x'), 'x'))"],["cond_to_if(('cond', (('eq?', 'x', ('quote', ('cond',))), 1), ('else', 2)))","('if', ('eq?', 'x', ('quote', ('cond',))), 1, 2)"],["cond_to_if(((_ABS,), 3))","((('if', ('\u003c', 'x', 0), ('-', 0, 'x'), 'x'),), 3)"],["cond_to_if(('cond', ('else', ('cond', ('else', ('cond', ('p', 1)))))))","('if', 'p', 1, 'false')"],["result_and_output(cond_to_if, _ABS)","(('if', ('\u003c', 'x', 0), ('-', 0, 'x'), 'x'), '')"]],"advanced":[["_chain(40, True)","('g',)"],["_chain(40, False)","'false'"],["_chain(1, True)","('g',)"],["cond_to_if(('cond', (('cond', (('cond', ('a', 'b')), 'c')), 'd')))","('if', ('if', ('if', 'a', 'b', 'false'), 'c', 'false'), 'd', 'false')"],["cond_to_if(('lambda', ('x',), ('lambda', ('y',), ('cond', ('x', 'y'), ('else', ('quote', ('cond', ('x', 'y'))))))))","('lambda', ('x',), ('lambda', ('y',), ('if', 'x', 'y', ('quote', ('cond', ('x', 'y'))))))"],["type(cond_to_if(('f', _ABS))).__name__ + ' ' + type(cond_to_if(_ABS)).__name__","'tuple tuple'"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"cond_to_if((\"cond\", ((\"\u003c\", \"x\", 0), (\"-\", 0, \"x\")), (\"else\", \"x\")))"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

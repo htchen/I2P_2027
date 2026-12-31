@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 10, problem 9: A Deep Copy</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 10 lecture</a>
+<a href="index.html">Week 10 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 10 · Practice · Problem 9 of 16</p>
+<h1>A Deep Copy</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 12 minutes</li></ul>
+</header>
+<div class="statement">
+<p>The slice <code>s[:]</code> copies a list, but only its outer row of boxes: a list
+that is an item of <code>s</code> is shared by <code>s</code> and the copy. A change inside that
+list shows in both.</p>
+<pre class="code" data-language="python"><code>grid = [[1, 2], [3, 4]]
+copy = grid[:]
+copy[0][0] = 99
+print(grid)             <span class="tok-com"># [[99, 2], [3, 4]]</span></code></pre>
+<p>Write <code>deep_copy(s)</code>. It returns a new list that is equal to the list <code>s</code>
+and shares no list with it: every list inside <code>s</code>, at every depth, is
+copied as well. An item that is not a list is kept as it is. <code>s</code> itself
+stays as it is.</p>
+<p>In the hidden tests no list occurs twice inside <code>s</code>, and the lists are
+nested at most 60 deep.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Your solution must be recursive.</li><li>Do not import anything.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p08.html">← Problem 8</a>
+<a href="index.html">All Week 10 problems</a>
+<a href="p10.html">Problem 10 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week10/practice/p09.html","widgets":{"w1":{"id":"10-a-deep-copy","points":2,"constraints":["recursive","no-imports"],"entry":["deep_copy"],"provided":[],"starter":"def deep_copy(s):\n    \"\"\"Return a copy of the list s in which every list inside s, at every\n    depth, is a new list.\n\n    >>> grid = [[1, 2], [3, 4]]\n    >>> copy = deep_copy(grid)\n    >>> copy\n    [[1, 2], [3, 4]]\n    >>> copy[0][0] = 99\n    >>> grid\n    [[1, 2], [3, 4]]\n    >>> deep_copy([1, [2, [3, [4]]], \"five\"])\n    [1, [2, [3, [4]]], 'five']\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _all_lists(s):\n    \"\"\"The list s and all lists inside it, at every depth.\"\"\"\n    found = [s]\n    k = 0\n    while k \u003c len(found):\n        found.extend([x for x in found[k] if type(x) is list])\n        k += 1\n    return found\n\ndef _shared(s):\n    \"\"\"The result of deep_copy(s), and how many of its lists (the result and the lists\n    inside it) are lists of s.\"\"\"\n    result = deep_copy(s)\n    mine = _all_lists(s)\n    return result, len([y for y in _all_lists(result) if any([y is x for x in mine])])\n\ndef _poked(s, path, value):\n    \"\"\"Copy the list s, then replace one item of the copy by value: path is the list of\n    the positions that lead to the item. The result is s and the copy after that.\"\"\"\n    result = deep_copy(s)\n    place = result\n    for position in path[:-1]:\n        place = place[position]\n    place[path[-1]] = value\n    return s, result\n\ndef _kept(s):\n    \"\"\"The list s after deep_copy(s), and the result of that call.\"\"\"\n    result = deep_copy(s)\n    return s, result\n\ndef _tower(n):\n    \"\"\"[n, [n - 1, [... [1, []]]]]: lists nested n + 1 deep.\"\"\"\n    s = []\n    for k in range(1, n + 1):\n        s = [k, s]\n    return s\n\ndef _bush(n):\n    \"\"\"A nested list with 2 ** n - 1 lists inside, from a fixed rule.\"\"\"\n    if n == 0:\n        return 0\n    return [_bush(n - 1), n, _bush(n - 1)]\n","tests":{"basic":[["_shared([[1, 2], [3, 4]])","([[1, 2], [3, 4]], 0)"],["_poked([[1, 2], [3, 4]], [0, 0], 99)","([[1, 2], [3, 4]], [[99, 2], [3, 4]])"],["_shared([1, [2, [3, [4]]], 'five'])","([1, [2, [3, [4]]], 'five'], 0)"],["_shared([1, 2, 3])","([1, 2, 3], 0)"],["deep_copy([[1], [2], [3]])","[[1], [2], [3]]"]],"general":[["_shared([[1, [2]], [[3], 4]])","([[1, [2]], [[3], 4]], 0)"],["_shared([[[1]]])","([[[1]]], 0)"],["_shared(['a', ['b', ['c']], 'd'])","(['a', ['b', ['c']], 'd'], 0)"],["_shared([[0] * 3, [0] * 3])","([[0, 0, 0], [0, 0, 0]], 0)"],["_shared([1.5, [True, None], 'x'])","([1.5, [True, None], 'x'], 0)"],["_poked([[1, 2], [3, 4]], [1, 1], 0)","([[1, 2], [3, 4]], [[1, 2], [3, 0]])"],["_poked([1, [2, [3, [4]]]], [1, 1, 1, 0], 'deep')","([1, [2, [3, [4]]]], [1, [2, [3, ['deep']]]])"],["_poked([[1, [2, 3]], 4], [0, 1, 0], 9)","([[1, [2, 3]], 4], [[1, [9, 3]], 4])"],["_poked([5, 6], [0], 7)","([5, 6], [7, 6])"],["_kept([[1, 2], [3, [4]]])","([[1, 2], [3, [4]]], [[1, 2], [3, [4]]])"],["deep_copy([[], [[]], [[], []]])","[[], [[]], [[], []]]"]],"edge":[["_shared([])","([], 0)"],["_shared([[]])","([[]], 0)"],["_shared([[], []])","([[], []], 0)"],["_shared([[[[[]]]]])","([[[[[]]]]], 0)"],["_kept([[]])","([[]], [[]])"],["_kept([1])","([1], [1])"],["deep_copy([(1, 2), 'ab', [3]])","[(1, 2), 'ab', [3]]"],["deep_copy(['', 'abc', ['de']])","['', 'abc', ['de']]"],["deep_copy([[(1, 2)], (3,)])","[[(1, 2)], (3,)]"],["deep_copy([0, [0.0, [False]]])","[0, [0.0, [False]]]"],["deep_copy([None, [None]])","[None, [None]]"],["_poked([[], [1]], [1, 0], 2)","([[], [1]], [[], [2]])"],["_poked([[[1]], [[1]]], [0, 0, 0], 2)","([[[1]], [[1]]], [[[2]], [[1]]])"],["result_and_output(deep_copy, [[1], 2])","([[1], 2], '')"]],"advanced":[["_shared(_tower(4))","([4, [3, [2, [1, []]]]], 0)"],["_shared(_tower(55))[1]","0"],["deep_copy(_tower(55)) == _tower(55)","True"],["_shared(_bush(7))[1]","0"],["deep_copy(_bush(8)) == _bush(8)","True"],["_shared([[k, [k + 1]] for k in range(200)])[1]","0"],["deep_copy([[k, [k + 1]] for k in range(200)])[199]","[199, [200]]"],["_poked(_tower(30), [1] * 29 + [0], 'x')[0] == _tower(30)","True"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"grid = [[1, 2], [3, 4]]"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

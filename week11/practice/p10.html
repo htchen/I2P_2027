@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 11, problem 10: Find and Fix: a Queue</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 11 lecture</a>
+<a href="index.html">Week 11 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 11 · Practice · Problem 10 of 16</p>
+<h1>Find and Fix: a Queue</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 15 minutes</li><li>Find and fix</li></ul>
+</header>
+<div class="statement">
+<p>The class <code>Queue</code> is supposed to be the queue of the lecture. The
+attribute <code>front</code> is the first link of a linked list with the items of
+the queue, in the order in which they came, and <code>rear</code> is the last link
+of that list. <code>enqueue</code> adds an item at the rear, and <code>dequeue</code> removes
+the item at the front and returns it.</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">class</span> Queue:
+    <span class="tok-kw">def</span> __init__(self):
+        self.front = Link.empty
+        self.rear = Link.empty
+
+    <span class="tok-kw">def</span> is_empty(self):
+        <span class="tok-kw">return</span> self.front <span class="tok-kw">is</span> Link.empty
+
+    <span class="tok-kw">def</span> enqueue(self, item):
+        link = Link(item)
+        <span class="tok-kw">if</span> self.rear <span class="tok-kw">is</span> Link.empty:
+            self.front = link
+        <span class="tok-kw">else</span>:
+            self.rear.rest = link
+        self.rear = link
+
+    <span class="tok-kw">def</span> dequeue(self):
+        item = self.front.first
+        self.front = self.front.rest
+        <span class="tok-kw">return</span> item</code></pre>
+<p>For many series of operations the class does what it should. For others
+it loses an item. Do two things.</p>
+<ol>
+<li>Bind the name <code>counterexample</code> to a list of at most 6 steps for which
+this class goes wrong. A step is an integer, which is enqueued, or the
+string <code>"dequeue"</code>. The steps are carried out on a new queue, and they
+must never dequeue from a queue that has no items at that moment. The
+class goes wrong if a <code>dequeue</code> returns another item than it should or
+stops with an error, or if <code>is_empty()</code> gives the wrong answer after
+the last step.</li>
+<li>Correct the class <code>FixedQueue</code> below, which has the same mistake, so
+that it works for every series of operations. Keep the representation:
+<code>front</code> is the first link and, as long as the queue has items, <code>rear</code>
+is the last link. <code>enqueue</code> and <code>dequeue</code> must each take a fixed
+number of steps, whatever the length of the queue.</li>
+</ol>
+<p>Do not change <code>Link</code>. The hidden tests never dequeue from an empty queue.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p09.html">← Problem 9</a>
+<a href="index.html">All Week 11 problems</a>
+<a href="p11.html">Problem 11 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week11/practice/p10.html","widgets":{"w1":{"id":"11-find-and-fix-a-queue","points":2,"constraints":[],"entry":["counterexample","FixedQueue"],"provided":["Link"],"starter":"class Link:\n    \"\"\"A linked list: a first item and the rest of the list.\"\"\"\n    empty = ()\n\n    def __init__(self, first, rest=empty):\n        self.first = first\n        self.rest = rest\n\n    def __repr__(self):\n        if self.rest is Link.empty:\n            return f\"Link({repr(self.first)})\"\n        return f\"Link({repr(self.first)}, {repr(self.rest)})\"\n\n\ncounterexample = [1, 2, \"dequeue\", 3, \"dequeue\", \"dequeue\"]\n\n\nclass FixedQueue:\n    \"\"\"A queue: items leave in the order in which they came.\n\n    >>> q = FixedQueue()\n    >>> q.enqueue(\"a\")\n    >>> q.dequeue()\n    'a'\n    >>> q.enqueue(\"b\")\n    >>> q.enqueue(\"c\")\n    >>> q.is_empty()\n    False\n    >>> q.front\n    Link('b', Link('c'))\n    >>> q.dequeue(), q.dequeue()\n    ('b', 'c')\n    >>> q.is_empty()\n    True\n    \"\"\"\n\n    def __init__(self):\n        self.front = Link.empty\n        self.rear = Link.empty\n\n    def is_empty(self):\n        \"\"\"Return True if the queue has no items.\"\"\"\n        return self.front is Link.empty\n\n    def enqueue(self, item):\n        \"\"\"Add the item at the rear.\"\"\"\n        link = Link(item)\n        if self.rear is Link.empty:\n            self.front = link\n        else:\n            self.rear.rest = link\n        self.rear = link\n\n    def dequeue(self):\n        \"\"\"Remove the item at the front and return it.\"\"\"\n        item = self.front.first\n        self.front = self.front.rest\n        return item\n","support":"class _Link:\n    \"\"\"A link for the queue of the statement, apart from the class Link of the file.\"\"\"\n    empty = ()\n\n    def __init__(self, first, rest=empty):\n        self.first = first\n        self.rest = rest\n\nclass _Queue:\n    \"\"\"The class of the statement, with its mistake.\"\"\"\n\n    def __init__(self):\n        self.front = _Link.empty\n        self.rear = _Link.empty\n\n    def is_empty(self):\n        return self.front is _Link.empty\n\n    def enqueue(self, item):\n        link = _Link(item)\n        if self.rear is _Link.empty:\n            self.front = link\n        else:\n            self.rear.rest = link\n        self.rear = link\n\n    def dequeue(self):\n        item = self.front.first\n        self.front = self.front.rest\n        return item\n\ndef _exposes_bug(example):\n    \"\"\"True if example follows the rules of the statement and the class of the statement\n    goes wrong for it.\"\"\"\n    if type(example) is not list or len(example) > 6:\n        return False\n    if not all([type(step) is int or (type(step) is str and step == \"dequeue\")\n                for step in example]):\n        return False\n    model, wanted = [], []\n    for step in example:\n        if type(step) is int:\n            model.append(step)\n        elif not model:\n            return False\n        else:\n            wanted.append(model.pop(0))\n    queue, got = _Queue(), []\n    try:\n        for step in example:\n            if type(step) is int:\n                queue.enqueue(step)\n            else:\n                got.append(queue.dequeue())\n    except AttributeError:\n        return True\n    return got != wanted or queue.is_empty() != (model == [])\n\nD = \"dequeue\"\n\ndef _play(steps):\n    \"\"\"Carry out the steps on a new FixedQueue. A step is D or an item to enqueue.\"\"\"\n    queue, seen = FixedQueue(), []\n    for step in steps:\n        if type(step) is str and step == D:\n            seen.append(queue.dequeue())\n        else:\n            queue.enqueue(step)\n    return queue, seen\n\ndef _run(steps):\n    \"\"\"The values of the dequeues, and is_empty() after the last step.\"\"\"\n    queue, seen = _play(steps)\n    return seen, queue.is_empty()\n\ndef _links(steps):\n    \"\"\"The representation after the steps: the items that the links hold from the front\n    on, and whether the rear is the last of these links (True for an empty queue).\"\"\"\n    queue, seen = _play(steps)\n    items, link, last = [], queue.front, None\n    while link is not Link.empty and len(items) \u003c= len(steps):\n        items.append(link.first)\n        last = link\n        link = link.rest\n    return items, queue.is_empty() or queue.rear is last\n\ndef _long(n, rounds):\n    \"\"\"Fill a queue with n items and empty it, rounds times, and then fill it once more.\n    The result is the sum of all the items that left, the number of items that the links\n    hold at the end, and whether the rear is the last link.\"\"\"\n    queue, total = FixedQueue(), 0\n    for _ in range(rounds):\n        for k in range(n):\n            queue.enqueue(k)\n        for k in range(n):\n            total += queue.dequeue()\n    for k in range(n):\n        queue.enqueue(k)\n    count, link, last = 0, queue.front, None\n    while link is not Link.empty and count \u003c= n:\n        count, last, link = count + 1, link, link.rest\n    return total, count, queue.rear is last\n\nclass _Watched(Link):\n    \"\"\"A link that counts how many times the rest of such a link is read.\"\"\"\n    reads = 0\n\n    @property\n    def rest(self):\n        _Watched.reads += 1\n        return self._rest\n\n    @rest.setter\n    def rest(self, value):\n        self._rest = value\n\ndef _reads(steps):\n    \"\"\"Carry out the steps on a queue whose links count how many times a rest is read. The\n    result is the last three values of the dequeues, is_empty() at the end, and whether\n    a rest was read at most 4 times for each step.\"\"\"\n    global Link\n    plain = Link\n    Link = _Watched\n    _Watched.reads = 0\n    try:\n        queue, seen = _play(steps)\n        empty = queue.is_empty()\n    finally:\n        Link = plain\n    return seen[-3:], empty, _Watched.reads \u003c= 4 * len(steps)\n","tests":{"basic":[["_exposes_bug(counterexample)","True"],["_run(['a', D, 'b', 'c'])","(['a'], False)"],["_run(['a', D, 'b', 'c', D, D])","(['a', 'b', 'c'], True)"],["_run([1, 2, D, 3, D, D])","([1, 2, 3], True)"],["_links(['a', D, 'b', 'c'])","(['b', 'c'], True)"],["_run([1, D, 2, D, 3, D])","([1, 2, 3], True)"]],"general":[["_exposes_bug(counterexample)","True"],["_run([1, 2, 3, D, D, D, 4, 5, D, D])","([1, 2, 3, 4, 5], True)"],["_run([1, D, 2, 3, 4, D, D])","([1, 2, 3], False)"],["_run([1, 2, D, D, 3, D, 4])","([1, 2, 3], False)"],["_links([1, 2, D, D, 3])","([3], True)"],["_links([1, D, 2, D, 3, 4, 5])","([3, 4, 5], True)"],["_links([1, 2, 3, D])","([2, 3], True)"],["_run([5, 5, D, D, 5, D])","([5, 5, 5], True)"],["_run([1, 2, 3, 4, D, D])","([1, 2], False)"],["_links([1, 2, 3, 4])","([1, 2, 3, 4], True)"],["_run([[1], D, [2], D])","([[1], [2]], True)"],["_reads([1, D, 2, 3, D, 4, D, D, 5])","([2, 3, 4], False, True)"]],"edge":[["_exposes_bug(counterexample)","True"],["_run([])","([], True)"],["_run([7])","([], False)"],["_run([7, D])","([7], True)"],["_run([7, D, 8])","([7], False)"],["_links([7, D, 8])","([8], True)"],["_links([7, D])","([], True)"],["_run([None, D, None, D])","([None, None], True)"],["_run(['dequeued', D, 0, D, '', D])","(['dequeued', 0, ''], True)"],["_links([0, D, 0, D, 0])","([0], True)"],["(FixedQueue().enqueue(1), _run([1, D, 2, D]))","(None, ([1, 2], True))"],["result_and_output(_run, [3, D, 4, D])","(([3, 4], True), '')"]],"advanced":[["_exposes_bug(counterexample)","True"],["_long(50, 3)","(3675, 50, True)"],["_long(1, 200)","(0, 1, True)"],["_long(20000, 1)","(199990000, 20000, True)"],["_reads(list(range(200)) + [D] * 200 + [7, D])","([198, 199, 7], True, True)"],["_reads([step for k in range(150) for step in [k, k, D]] + [D] * 150)","([148, 149, 149], True, True)"],["_run([step for k in range(60) for step in [k, D]])[0][-3:]","[57, 58, 59]"],["_run([step for k in range(30) for step in [k, k, D, D]])[0][-4:]","[28, 28, 29, 29]"],["_links([step for k in range(40) for step in [k, D]] + [100, 101])","([100, 101], True)"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":""}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

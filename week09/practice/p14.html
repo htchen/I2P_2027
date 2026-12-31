@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 9, problem 14: The Code of Every Symbol</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 9 lecture</a>
+<a href="index.html">Week 9 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 9 · Practice · Problem 14 of 16</p>
+<h1>The Code of Every Symbol</h1>
+<ul class="facts"><li>Intermediate</li><li>3 points</li><li>about 18 minutes</li></ul>
+</header>
+<div class="statement">
+<p><code>encode_symbol</code> of the lecture finds the bits of one symbol. At every node
+it asks which branch holds the symbol, and the answer takes a search
+through the symbols of a branch. For a long message it is better to walk
+through the tree once and to write down the code of every symbol on the
+way.</p>
+<p>The code trees of the lecture are given: <code>make_leaf</code>, <code>make_code_tree</code>,
+<code>symbols</code>, <code>weight</code>, <code>left_branch</code>, <code>right_branch</code>, and <code>is_leaf</code>. Write
+two functions above this barrier.</p>
+<ul>
+<li><code>code_table(t)</code> returns the code of the tree <code>t</code> as an association list:
+the list of the pairs <code>(symbol, bits)</code> for all the leaves of <code>t</code>, from
+left to right. A step to the left branch is the bit <code>"0"</code>, and a step to
+the right branch is the bit <code>"1"</code>.</li>
+<li><code>total_bits(t)</code> returns the number of bits of a message in which every
+symbol occurs as often as its weight says: the sum, over all the leaves,
+of the weight of the leaf times the number of bits of its symbol.</li>
+</ul>
+<p>For the sample tree of the lecture the table is
+<code>[("A", "0"), ("B", "10"), ("D", "110"), ("C", "111")]</code>, and the total is
+4 * 1 + 2 * 2 + 1 * 3 + 1 * 3 = 14 bits.</p>
+<p>Plan a helper function with a second parameter, which says how the walk
+came from the root to the tree that the helper works on. If the whole tree
+is one leaf, the code of its symbol is the empty string.</p>
+<p>Some of the hidden tests replace the seven given functions by functions
+that store a code tree in another way. The trees of the hidden tests have
+at most 200 leaves, and no leaf is more than 60 steps below the root.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Respect the abstraction barrier: only <code>make_leaf</code>, <code>symbols</code>, <code>weight</code>, <code>make_code_tree</code>, <code>left_branch</code>, and <code>right_branch</code> may use <code>tree</code>, <code>label</code>, or <code>branches</code>.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p13.html">← Problem 13</a>
+<a href="index.html">All Week 9 problems</a>
+<a href="p15.html">Problem 15 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week09/practice/p14.html","widgets":{"w1":{"id":"09-the-code-of-every-symbol","points":3,"constraints":["barrier:tree,label,branches:make_leaf,symbols,weight,make_code_tree,left_branch,right_branch"],"entry":["code_table","total_bits"],"provided":["make_leaf","symbols","weight","make_code_tree","left_branch","right_branch"],"starter":"from sicp import tree, label, branches, is_leaf\n\n\ndef make_leaf(symbol, weight):\n    \"\"\"Return the leaf of a code tree for a symbol with the given weight.\"\"\"\n    return tree((symbol, weight))\n\n\ndef symbols(t):\n    \"\"\"Return the symbols of the code tree t, as a string.\"\"\"\n    return label(t)[0]\n\n\ndef weight(t):\n    \"\"\"Return the weight of the code tree t.\"\"\"\n    return label(t)[1]\n\n\ndef make_code_tree(left, right):\n    \"\"\"Return the code tree with the two given code trees as its branches.\"\"\"\n    both = symbols(left) + symbols(right)\n    total = weight(left) + weight(right)\n    return tree((both, total), [left, right])\n\n\ndef left_branch(t):\n    \"\"\"Return the left branch of the code tree t.\"\"\"\n    return branches(t)[0]\n\n\ndef right_branch(t):\n    \"\"\"Return the right branch of the code tree t.\"\"\"\n    return branches(t)[1]\n\n\ndef code_table(t):\n    \"\"\"Return the list of the pairs (symbol, bits) for the leaves of the code\n    tree t, from left to right.\n\n    >>> low = make_code_tree(make_leaf(\"D\", 1), make_leaf(\"C\", 1))\n    >>> sample = make_code_tree(make_leaf(\"A\", 4),\n    ...                         make_code_tree(make_leaf(\"B\", 2), low))\n    >>> code_table(sample)\n    [('A', '0'), ('B', '10'), ('D', '110'), ('C', '111')]\n    >>> code_table(low)\n    [('D', '0'), ('C', '1')]\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef total_bits(t):\n    \"\"\"Return the sum, over the leaves of the code tree t, of the weight\n    times the number of bits of the symbol.\n\n    >>> low = make_code_tree(make_leaf(\"D\", 1), make_leaf(\"C\", 1))\n    >>> sample = make_code_tree(make_leaf(\"A\", 4),\n    ...                         make_code_tree(make_leaf(\"B\", 2), low))\n    >>> total_bits(sample)\n    14\n    >>> total_bits(low)\n    2\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\n# Define your helper functions here.\n","support":"def _other():\n    \"\"\"Replace the given functions by another representation, the one of the book: a\n    leaf is ('leaf', symbol, weight), and a tree is (left, right, symbols, weight).\"\"\"\n    def other_make_code_tree(left, right):\n        return (left, right, symbols(left) + symbols(right), weight(left) + weight(right))\n\n    globals().update(\n        make_leaf=lambda symbol, weight: (\"leaf\", symbol, weight),\n        is_leaf=lambda t: t[0] == \"leaf\",\n        symbols=lambda t: t[1] if t[0] == \"leaf\" else t[2],\n        weight=lambda t: t[2] if t[0] == \"leaf\" else t[3],\n        make_code_tree=other_make_code_tree,\n        left_branch=lambda t: t[0],\n        right_branch=lambda t: t[1],\n    )\n    return True\n\ndef _build(shape):\n    \"\"\"A code tree from a shape: a tuple (symbol, weight) is a leaf, and a list of two\n    shapes is a tree with two branches.\"\"\"\n    if isinstance(shape, tuple):\n        return make_leaf(shape[0], shape[1])\n    return make_code_tree(_build(shape[0]), _build(shape[1]))\n\ndef _sample():\n    \"\"\"The sample tree of the lecture.\"\"\"\n    return _build([(\"A\", 4), [(\"B\", 2), [(\"D\", 1), (\"C\", 1)]]])\n\ndef _lecture():\n    \"\"\"The Huffman tree of the lecture for the message BACADAEAFABBAAAGAH.\"\"\"\n    return _build([(\"A\", 9), [[[(\"C\", 1), (\"D\", 1)], [(\"E\", 1), (\"F\", 1)]],\n                              [[(\"G\", 1), (\"H\", 1)], (\"B\", 3)]]])\n\ndef _symbol(k):\n    \"\"\"The k-th of many different symbols.\"\"\"\n    return chr(256 + k)\n\ndef _right_chain(n):\n    \"\"\"n leaves; every tree has a leaf on the left and the rest on the right. The k-th\n    leaf has the weight k + 1.\"\"\"\n    t = make_leaf(_symbol(n - 1), n)\n    for k in range(n - 2, -1, -1):\n        t = make_code_tree(make_leaf(_symbol(k), k + 1), t)\n    return t\n\ndef _left_chain(n):\n    \"\"\"n leaves; every tree has the rest on the left and a leaf on the right.\"\"\"\n    t = make_leaf(_symbol(0), 1)\n    for k in range(1, n):\n        t = make_code_tree(t, make_leaf(_symbol(k), 1))\n    return t\n\ndef _full(depth, first=0):\n    \"\"\"A tree with 2 ** depth leaves of weight 1, all at the same depth.\"\"\"\n    if depth == 0:\n        return make_leaf(_symbol(first), 1)\n    return make_code_tree(_full(depth - 1, first),\n                          _full(depth - 1, first + 2 ** (depth - 1)))\n\ndef _binary(k, width):\n    \"\"\"The number k as a string of width bits.\"\"\"\n    return \"\".join([str(k // 2 ** p % 2) for p in range(width - 1, -1, -1)])\n","tests":{"basic":[["code_table(_sample())","[('A', '0'), ('B', '10'), ('D', '110'), ('C', '111')]"],["total_bits(_sample())","14"],["code_table(_build([('D', 1), ('C', 1)]))","[('D', '0'), ('C', '1')]"],["total_bits(_build([('D', 1), ('C', 1)]))","2"],["code_table(_lecture())","[('A', '0'), ('C', '1000'), ('D', '1001'), ('E', '1010'), ('F', '1011'), ('G', '1100'), ('H', '1101'), ('B', '111')]"],["total_bits(_lecture())","42"]],"general":[["code_table(_build([[('x', 5), ('y', 2)], ('z', 9)]))","[('x', '00'), ('y', '01'), ('z', '1')]"],["total_bits(_build([[('x', 5), ('y', 2)], ('z', 9)]))","23"],["code_table(_build([[('a', 1), ('b', 1)], [('c', 1), ('d', 1)]]))","[('a', '00'), ('b', '01'), ('c', '10'), ('d', '11')]"],["total_bits(_build([[('a', 1), ('b', 1)], [('c', 1), ('d', 1)]]))","8"],["code_table(_build([[[('p', 1), ('q', 2)], ('r', 4)], ('s', 8)]))","[('p', '000'), ('q', '001'), ('r', '01'), ('s', '1')]"],["total_bits(_build([[[('p', 1), ('q', 2)], ('r', 4)], ('s', 8)]))","25"],["code_table(_build([('s', 8), [('r', 4), [('q', 2), ('p', 1)]]]))","[('s', '0'), ('r', '10'), ('q', '110'), ('p', '111')]"],["code_table(_build([[('A', 5), [('C', 1), ('D', 1)]], [('B', 2), ('R', 2)]]))","[('A', '00'), ('C', '010'), ('D', '011'), ('B', '10'), ('R', '11')]"],["total_bits(_build([[('A', 5), [('C', 1), ('D', 1)]], [('B', 2), ('R', 2)]]))","24"],["total_bits(_build([('A', 5), [[('C', 1), ('D', 1)], [('B', 2), ('R', 2)]]]))","23"],["code_table(_build([(' ', 3), [('e', 2), ('s', 6)]]))","[(' ', '0'), ('e', '10'), ('s', '11')]"]],"edge":[["code_table(make_leaf('A', 5))","[('A', '')]"],["total_bits(make_leaf('A', 5))","0"],["code_table(_build([('A', 1), ('B', 1)]))","[('A', '0'), ('B', '1')]"],["total_bits(_build([('A', 7), ('B', 5)]))","12"],["total_bits(_build([('A', 0), ('B', 0)]))","0"],["code_table(_build([('1', 1), ('0', 1)]))","[('1', '0'), ('0', '1')]"],["code_table(_right_chain(4))","[('Ā', '0'), ('ā', '10'), ('Ă', '110'), ('ă', '111')]"],["code_table(_left_chain(4))","[('Ā', '000'), ('ā', '001'), ('Ă', '01'), ('ă', '1')]"],["total_bits(_right_chain(4))","26"],["total_bits(_left_chain(4))","9"],["_other() and code_table(_sample())","[('A', '0'), ('B', '10'), ('D', '110'), ('C', '111')]"],["_other() and total_bits(_sample())","14"],["_other() and code_table(make_leaf('A', 5))","[('A', '')]"],["_other() and total_bits(_lecture())","42"],["result_and_output(code_table, _build([('D', 1), ('C', 1)]))","([('D', '0'), ('C', '1')], '')"],["result_and_output(total_bits, _sample())","(14, '')"]],"advanced":[["code_table(_full(7)) == [(_symbol(k), _binary(k, 7)) for k in range(128)]","True"],["total_bits(_full(7))","896"],["code_table(_right_chain(60)) == [(_symbol(k), '1' * k + '0') for k in range(59)] + [(_symbol(59), '1' * 59)]","True"],["total_bits(_right_chain(60))","73750"],["code_table(_left_chain(60)) == [(_symbol(0), '0' * 59)] + [(_symbol(k), '0' * (59 - k) + '1') for k in range(1, 60)]","True"],["total_bits(_left_chain(60))","1829"],["total_bits(make_code_tree(_right_chain(30), _full(6, 30)))","10338"],["len(code_table(make_code_tree(_left_chain(50), _full(7, 50))))","178"],["code_table(make_code_tree(_left_chain(50), _full(7, 50)))[49:52]","[('ı', '01'), ('Ĳ', '10000000'), ('ĳ', '10000001')]"],["_other() and code_table(_full(6)) == [(_symbol(k), _binary(k, 6)) for k in range(64)]","True"],["_other() and total_bits(_right_chain(60))","73750"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"low = make_code_tree(make_leaf(\"D\", 1), make_leaf(\"C\", 1))"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

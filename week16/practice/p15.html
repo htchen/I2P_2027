@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 16, problem 15: A Language for the Turtle</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 16 lecture</a>
+<a href="index.html">Week 16 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 16 · Practice · Problem 15 of 16</p>
+<h1>A Language for the Turtle</h1>
+<ul class="facts"><li>Challenging</li><li>3 points</li><li>about 35 minutes</li></ul>
+</header>
+<div class="statement">
+<p>The turtle of the lecture gets a language of its own. A program is a
+text of words. Spaces and new lines separate the words. The brackets <code>[</code>
+and <code>]</code> are words too, also when no space stands next to them.</p>
+<ul>
+<li><code>forward</code> N: walk N squares in the direction of the turtle. N is a whole
+number that is not negative.</li>
+<li><code>right</code> and <code>left</code>: turn by a quarter of a circle.</li>
+<li><code>up</code> and <code>down</code>: lift the pen, or put it down. With the pen up the turtle
+walks without marking. Putting the pen down marks nothing by itself.</li>
+<li><code>repeat</code> N <code>[</code> ... <code>]</code>: run the commands between the brackets N times.</li>
+<li><code>to</code> NAME <code>[</code> ... <code>]</code>: define a command. From now on the word NAME runs
+the commands between the brackets.</li>
+<li>NAME: run the commands of the definition of that name.</li>
+</ul>
+<p>The commands between two brackets are a <em>block</em>. A block may hold every
+command except <code>to</code>, also <code>repeat</code> with a block of its own, to any
+depth. A definition stands outside all blocks. A name is looked up when
+its command is run, not when the block that holds it is read. So a block
+may use a name that is defined later in the text, and a new definition of
+a name replaces the old one for every command that runs afterwards.</p>
+<p>Write <code>draw(program)</code>. It runs the program with a new turtle and returns
+the picture of its marks, <code>marked(turtle.marks)</code>. The file gives you the
+class <code>Turtle</code> and the function <code>marked</code>. A new turtle stands on the
+square (0, 0), looks to the right, has its pen down, and has marked the
+square on which it stands.</p>
+<p>Every program of the tests is correct, and no command of a program runs
+itself. Blocks are nested at most 50 deep.</p>
+<p>This is an interpreter, and it has the two parts of Week 14. A reader
+turns the words into a structure in which every block is one thing, and
+an evaluator walks over that structure. The reader of Week 14 will tell
+you how to find the end of a block that has blocks inside.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not import anything.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p14.html">← Problem 14</a>
+<a href="index.html">All Week 16 problems</a>
+<a href="p16.html">Problem 16 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week16/practice/p15.html","widgets":{"w1":{"id":"16-a-language-for-the-turtle","points":3,"constraints":["no-imports"],"entry":["draw"],"provided":["Turtle","marked","show"],"starter":"class Turtle:\n    \"\"\"A turtle on squared paper. It marks the squares that it walks onto while its\n    pen is down. (Given.)\"\"\"\n\n    def __init__(self):\n        self.x, self.y = 0, 0\n        self.dx, self.dy = 1, 0\n        self.pen = True\n        self.marks = {(0, 0)}\n\n    def forward(self, steps):\n        \"\"\"Walk the number of steps in the direction of the turtle.\"\"\"\n        for _ in range(steps):\n            self.x = self.x + self.dx\n            self.y = self.y + self.dy\n            if self.pen:\n                self.marks.add((self.x, self.y))\n\n    def turn_right(self):\n        \"\"\"Turn the turtle by a quarter of a circle to the right.\"\"\"\n        self.dx, self.dy = -self.dy, self.dx\n\n    def turn_left(self):\n        \"\"\"Turn the turtle by a quarter of a circle to the left.\"\"\"\n        self.dx, self.dy = self.dy, -self.dx\n\n\ndef marked(squares):\n    \"\"\"Return the picture of a set of squares (x, y), as a tuple of rows: a star for\n    every square of the set, in the smallest rectangle that holds them all. (Given.)\"\"\"\n    xs = [x for x, y in squares]\n    ys = [y for x, y in squares]\n    return tuple([\"\".join([\"*\" if (x, y) in squares else \" \"\n                           for x in range(min(xs), max(xs) + 1)])\n                  for y in range(min(ys), max(ys) + 1)])\n\n\ndef show(p):\n    \"\"\"Print the picture p. (Given.)\"\"\"\n    for row in p:\n        print(row.rstrip())\n\n\ndef draw(program):\n    \"\"\"Run the program for the turtle, and return the picture of its marks.\n\n    >>> draw(\"forward 2 right forward 1\")\n    ('***', '  *')\n    >>> draw(\"repeat 4 [ forward 2 right ]\")\n    ('***', '* *', '***')\n    >>> show(draw(\"repeat 3 [forward 2 right forward 2 left]\"))\n    ***\n      *\n      ***\n        *\n        ***\n          *\n          *\n    >>> show(draw(\"to side [ forward 3 right ]  to box [ repeat 4 [ side ] ]  box\"))\n    ****\n    *  *\n    *  *\n    ****\n    >>> draw(\"up forward 2 down forward 2\")\n    ('*  **',)\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _summary(program):\n    \"\"\"The width and the height of the picture, and the number of its stars.\"\"\"\n    p = draw(program)\n    shapes = type(p) is tuple and all(type(row) is str for row in p)\n    return shapes, len(p[0]), len(p), sum([row.count(\"*\") for row in p])\n\ndef _nested(depth):\n    \"\"\"repeat 1 [ repeat 1 [ ... forward 2 right ... ] ] with depth pairs of brackets.\"\"\"\n    return \"repeat 1 [ \" * depth + \"forward 2 right\" + \" ]\" * depth + \" forward 1\"\n\n_SPIRAL = \"repeat 2 [ forward 8 right ] repeat 2 [ forward 6 right ] \" \\\n          \"repeat 2 [ forward 4 right ] repeat 2 [ forward 2 right ]\"\n\n_SPIRAL_ROWS = (\"*********\", \"        *\", \"  ***** *\", \"  *   * *\", \"  * * * *\", \"  * * * *\",\n                \"  * *** *\", \"  *     *\", \"  *******\")\n\n_STAIRS = (\"***    \", \"  *    \", \"  ***  \", \"    *  \", \"    ***\", \"      *\", \"      *\")\n\n_LATE = \"\"\"\nto square [ repeat 4 [ side ] ]\nto side [ forward 2 right ]\nsquare\nup forward 4 down\nto side [ forward 3 right ]\nsquare\n\"\"\"\n\n_MOW = \"repeat 20 [ forward 30 right forward 1 right forward 30 left forward 1 left ]\"\n\n_DOTS = \"repeat 6 [ up forward 1 down forward 1 ]\"\n","tests":{"basic":[["draw('forward 2 right forward 1')","('***', '  *')"],["draw('repeat 4 [ forward 2 right ]')","('***', '* *', '***')"],["draw('repeat 3 [forward 2 right forward 2 left]')","('***    ', '  *    ', '  ***  ', '    *  ', '    ***', '      *', '      *')"],["draw('to side [ forward 3 right ]  to box [ repeat 4 [ side ] ]  box')","('****', '*  *', '*  *', '****')"],["draw('up forward 2 down forward 2')","('*  **',)"]],"general":[["draw('forward 3')","('****',)"],["draw('right forward 2')","('*', '*', '*')"],["draw('left forward 2')","('*', '*', '*')"],["draw('left left forward 2 right forward 1')","('*  ', '***')"],["draw('forward 1 left forward 1 left forward 1')","('**', '**')"],["draw('repeat 2 [ forward 3 right forward 1 right ]')","('****', '****')"],["draw('repeat 2 [ repeat 2 [ forward 1 right ] forward 2 ]')","('****', '****')"],["draw(_SPIRAL)","('*********', '        *', '  ***** *', '  *   * *', '  * * * *', '  * * * *', '  * *** *', '  *     *', '  *******')"],["draw(_DOTS)","('* * * * * * *',)"],["draw('to dash [ forward 1 up forward 1 down ] repeat 3 [ dash ] forward 1')","('** * * *',)"],["draw(_LATE)","('*** ****', '* * *  *', '*** *  *', '    ****')"]],"edge":[["draw('')","('*',)"],["draw('   ')","('*',)"],["draw('forward 0')","('*',)"],["draw('right right right right')","('*',)"],["draw('up forward 5')","('*',)"],["draw('repeat 0 [ forward 5 ] forward 1')","('**',)"],["draw('repeat 3 [ ] forward 1')","('**',)"],["draw('repeat 2[forward 1]right forward 1')","('***', '  *')"],["draw('forward 2\\nright\\n  forward 1\\n')","('***', '  *')"],["draw('to nothing [ ] nothing forward 1 nothing')","('**',)"],["draw('to go [ forward 1 ] to go [ forward 3 ] go')","('****',)"],["draw('to a [ forward 1 ] to b [ a a ] to a [ forward 3 ] b')","('*******',)"],["draw('to b [ a right a ] to a [ forward 1 ] b to a [ forward 2 ] b')","(' **', '  *', '  *', '***')"],["draw('to go [ forward 2 ]')","('*',)"],["draw('up down forward 1')","('**',)"],["draw('up forward 2 down')","('*',)"],["draw('forward 12 right forward 1')","('*************', '            *')"],["result_and_output(draw, 'forward 1')","(('**',), '')"]],"advanced":[["_summary(_MOW)","(True, 31, 41, 1241)"],["_summary(_nested(50))","(True, 3, 2, 4)"],["_summary('repeat 30 [ repeat 30 [ forward 1 right forward 1 left ] left left ]')","(True, 31, 31, 91)"],["_summary('to a [ forward 1 ] to b [ a a ] to c [ b b ] to d [ c c ] repeat 5 [ d ]')","(True, 41, 1, 41)"],["draw('repeat 3 [ repeat 3 [ repeat 3 [ forward 2 right ] left ] forward 7 ]')","('************', '*   *  *   *', '************')"],["draw('repeat 100 [ repeat 100 [ forward 1 ] right right ]')","('*****************************************************************************************************',)"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"draw(\"forward 2 right forward 1\")"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 8, problem 16: Every Tree with n Nodes</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 8 lecture</a>
+<a href="index.html">Week 8 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 8 · Practice · Problem 16 of 16</p>
+<h1>Every Tree with n Nodes</h1>
+<ul class="facts"><li>Challenging</li><li>3 points</li><li>about 30 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Write <code>all_trees(n)</code>, which returns the list of all trees with <code>n</code> nodes.
+<code>n</code> is a positive integer.</p>
+<p>Two trees are the same if they have the same shape, and the order of the
+branches belongs to the shape: a tree whose first branch is a leaf and
+whose second branch is not is another tree than its mirror image. The
+label of every node is the number of nodes of the tree whose root it is,
+so the label of a leaf is 1 and the label of the root of the whole tree is
+<code>n</code>. With every branch below its tree, these are the two trees with 3
+nodes:</p>
+<pre class="code" data-language="text"><code>3          3
+  2          1
+    1        1</code></pre>
+<p>The list has every tree once, in any order. There are 5 trees with 4
+nodes, 14 with 5 nodes, and 42 with 6 nodes.</p>
+<p>Plan before you write. A tree with <code>n</code> nodes is a root and a list of trees
+that have <code>n</code> - 1 nodes together. So write a second function, which
+returns all lists of trees that have a given number of nodes together, and
+let the two functions call each other. For the lists of trees, make one
+case for every size that the first tree can have. Build the trees with
+<code>tree</code> from the module <code>sicp</code>.</p>
+<p>The hidden tests use <code>n</code> up to 8, for which there are 429 trees.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p15.html">← Problem 15</a>
+<a href="index.html">All Week 8 problems</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week08/practice/p16.html","widgets":{"w1":{"id":"08-every-tree-with-n-nodes","points":3,"constraints":[],"entry":["all_trees"],"provided":[],"starter":"from sicp import tree, label, branches, is_leaf\n\n\ndef all_trees(n):\n    \"\"\"Return the list of all trees with n nodes.\n\n    >>> all_trees(1)\n    [tree(1)]\n    >>> all_trees(2)\n    [tree(2, [tree(1)])]\n    >>> sorted([str(t) for t in all_trees(3)])\n    ['tree(3, [tree(1), tree(1)])', 'tree(3, [tree(2, [tree(1)])])']\n    >>> len(all_trees(4))\n    5\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\n# Define your helper functions here.\n","support":"from sicp import is_tree\n\ndef _size(t):\n    \"\"\"The number of nodes of the tree t if every label in it is the size of its\n    tree, and -1 otherwise.\"\"\"\n    sizes = [_size(b) for b in branches(t)]\n    if -1 in sizes or label(t) != 1 + sum(sizes):\n        return -1\n    return label(t)\n\ndef _report(n):\n    \"\"\"Look at the result of all_trees(n). Return the number of trees, whether\n    every one has n nodes and the right labels, and the number of different trees.\n    The trees with n nodes are counted by a known formula, so a list of that many\n    different trees has them all.\"\"\"\n    result = all_trees(n)\n    if type(result) is not list or not all([is_tree(t) for t in result]):\n        return \"not a list of trees\"\n    return (len(result), all([_size(t) == n for t in result]),\n            len(set([repr(t) for t in result])))\n\n_FIVE = [\n    \"tree(5, [tree(1), tree(1), tree(1), tree(1)])\",\n    \"tree(5, [tree(1), tree(1), tree(2, [tree(1)])])\",\n    \"tree(5, [tree(1), tree(2, [tree(1)]), tree(1)])\",\n    \"tree(5, [tree(1), tree(3, [tree(1), tree(1)])])\",\n    \"tree(5, [tree(1), tree(3, [tree(2, [tree(1)])])])\",\n    \"tree(5, [tree(2, [tree(1)]), tree(1), tree(1)])\",\n    \"tree(5, [tree(2, [tree(1)]), tree(2, [tree(1)])])\",\n    \"tree(5, [tree(3, [tree(1), tree(1)]), tree(1)])\",\n    \"tree(5, [tree(3, [tree(2, [tree(1)])]), tree(1)])\",\n    \"tree(5, [tree(4, [tree(1), tree(1), tree(1)])])\",\n    \"tree(5, [tree(4, [tree(1), tree(2, [tree(1)])])])\",\n    \"tree(5, [tree(4, [tree(2, [tree(1)]), tree(1)])])\",\n    \"tree(5, [tree(4, [tree(3, [tree(1), tree(1)])])])\",\n    \"tree(5, [tree(4, [tree(3, [tree(2, [tree(1)])])])])\",\n]\n\ndef _displays(n):\n    \"\"\"The displays of the trees that all_trees(n) returns, in increasing order, or\n    a description of what is wrong with the result.\"\"\"\n    result = all_trees(n)\n    if type(result) is not list:\n        return \"not a list\"\n    if not all([is_tree(t) for t in result]):\n        return \"not a list of trees\"\n    return sorted([repr(t) for t in result])\n","tests":{"basic":[["repr(all_trees(1))","'[tree(1)]'"],["repr(all_trees(2))","'[tree(2, [tree(1)])]'"],["_displays(3)","['tree(3, [tree(1), tree(1)])', 'tree(3, [tree(2, [tree(1)])])']"],["len(all_trees(4))","5"]],"general":[["_displays(4)","['tree(4, [tree(1), tree(1), tree(1)])', 'tree(4, [tree(1), tree(2, [tree(1)])])', 'tree(4, [tree(2, [tree(1)]), tree(1)])', 'tree(4, [tree(3, [tree(1), tree(1)])])', 'tree(4, [tree(3, [tree(2, [tree(1)])])])']"],["len(all_trees(5))","14"],["_displays(5) == _FIVE","True"],["_report(5)","(14, True, 14)"],["'tree(5, [tree(1), tree(3, [tree(1), tree(1)])])' in _displays(5)","True"],["'tree(5, [tree(2, [tree(1)]), tree(2, [tree(1)])])' in _displays(5)","True"],["'tree(5, [tree(1), tree(1), tree(1), tree(1)])' in _displays(5)","True"],["'tree(5, [tree(4, [tree(3, [tree(2, [tree(1)])])])])' in _displays(5)","True"],["[label(t) for t in all_trees(5)] == [5] * 14","True"]],"edge":[["_displays(1)","['tree(1)']"],["_displays(2)","['tree(2, [tree(1)])']"],["len(all_trees(1))","1"],["len(all_trees(3))","2"],["is_leaf(all_trees(1)[0])","True"],["type(all_trees(3)) is list and all([is_tree(t) for t in all_trees(3)])","True"],["len(set(_displays(5)))","14"],["sorted([len(branches(t)) for t in all_trees(4)])","[1, 1, 2, 2, 3]"],["repr(result_and_output(all_trees, 2))","\"([tree(2, [tree(1)])], '')\""]],"advanced":[["_report(6)","(42, True, 42)"],["_report(7)","(132, True, 132)"],["_report(8)","(429, True, 429)"],["len(all_trees(6))","42"],["len(all_trees(7))","132"],["len(all_trees(8))","429"],["sorted([len(branches(t)) for t in all_trees(7)]).count(1)","42"],["max([len(branches(t)) for t in all_trees(8)])","7"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"all_trees(1)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

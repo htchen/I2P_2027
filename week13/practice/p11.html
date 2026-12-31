@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 13, problem 11: A Stream from an Iterator</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 13 lecture</a>
+<a href="index.html">Week 13 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 13 · Practice · Problem 11 of 16</p>
+<h1>A Stream from an Iterator</h1>
+<ul class="facts"><li>Intermediate</li><li>3 points</li><li>about 15 minutes</li></ul>
+</header>
+<div class="statement">
+<p>A generator can be read once. A stream keeps what it has computed, so it
+can be read again. Write <code>as_stream(iterable)</code>, which gives a series of
+the first kind the memory of the second. It returns the stream of the
+items of the iterable, in order. The iterable may be a list, a string, a
+range, or an iterator such as a generator, also one without end. If it has
+no items, the result is <code>empty_stream</code>. An item may be any value, also
+<code>None</code>.</p>
+<p>The stream takes an item from the iterable only when the item is needed,
+and it takes every item once. When <code>m</code> items of the stream have been
+computed, <code>m</code> items have been taken from the iterable, however often the
+stream has been read.</p>
+<p>The file gives you <code>take</code>, to look at the beginning of a stream.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p10.html">← Problem 10</a>
+<a href="index.html">All Week 13 problems</a>
+<a href="p12.html">Problem 12 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week13/practice/p11.html","widgets":{"w1":{"id":"13-a-stream-from-an-iterator","points":3,"constraints":[],"entry":["as_stream"],"provided":["take"],"starter":"from sicp import stream, stream_first, stream_rest, empty_stream\n\n\ndef take(s, n):\n    \"\"\"Return the list of the first n items of the stream s, or of all its\n    items if it has fewer than n. (Given.)\"\"\"\n    items = []\n    while n > 0 and s is not empty_stream:\n        items.append(stream_first(s))\n        n = n - 1\n        if n > 0:\n            s = stream_rest(s)\n    return items\n\n\ndef as_stream(iterable):\n    \"\"\"Return the stream of the items of the iterable.\n\n    >>> def loud(items):\n    ...     for x in items:\n    ...         print(\"taking\", x)\n    ...         yield x\n    >>> s = as_stream(loud(\"abc\"))\n    taking a\n    >>> take(s, 2)\n    taking b\n    ['a', 'b']\n    >>> take(s, 2)\n    ['a', 'b']\n    >>> take(s, 5)\n    taking c\n    ['a', 'b', 'c']\n    >>> take(as_stream(range(10, 20)), 3)\n    [10, 11, 12]\n    >>> as_stream([])\n    empty_stream\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"_END = [\"the end\"]\n\ndef _first(count, s):\n    \"\"\"The first count items of a stream in a list, or all of them if it has fewer.\"\"\"\n    found = []\n    while count > 0 and s is not empty_stream:\n        found.append(stream_first(s))\n        count -= 1\n        if count > 0:\n            s = stream_rest(s)\n    return found\n\ndef _item(s, position):\n    \"\"\"The item at a position of a stream.\"\"\"\n    while position > 0:\n        s = stream_rest(s)\n        position -= 1\n    return stream_first(s)\n\ndef _count_up(log, limit):\n    \"\"\"0, 1, 2, ... without end. Each number is written into log when it is handed over.\n    A reader that asks for more than limit numbers is stopped.\"\"\"\n    number = 0\n    while True:\n        assert number \u003c limit, \"the stream took more than %d items\" % limit\n        log.append(number)\n        yield number\n        number += 1\n\ndef _handing(log, items):\n    \"\"\"A generator of the items of a list. Each item is written into log when it is\n    handed over.\"\"\"\n    for value in items:\n        log.append(value)\n        yield value\n\ndef _taken(m, limit):\n    \"\"\"The first m items of the stream of 0, 1, 2, ..., and how many numbers had been taken\n    from the generator when the stream was made and when the items had been read.\"\"\"\n    log = []\n    s = as_stream(_count_up(log, limit))\n    at_start = len(log)\n    return _first(m, s), at_start, len(log)\n\ndef _read_again():\n    \"\"\"A stream that is read three times takes every item once.\"\"\"\n    log = []\n    s = as_stream(_count_up(log, 6))\n    return _first(3, s), _first(5, s), _first(2, s), len(log)\n\ndef _to_the_end(items):\n    \"\"\"A stream that is read to its end twice, and what was taken from the generator.\"\"\"\n    log = []\n    s = as_stream(_handing(log, items))\n    return _first(len(items) + 3, s), _first(len(items) + 3, s), log\n\ndef _story():\n    \"\"\"The example of the docstring, as the list of what happened, in order.\"\"\"\n    events = []\n\n    def loud(items):\n        for x in items:\n            events.append(\"taking \" + x)\n            yield x\n\n    s = as_stream(loud(\"abc\"))\n    events.append(\"the stream is made\")\n    events.append(_first(2, s))\n    events.append(_first(2, s))\n    events.append(_first(5, s))\n    return events\n\nclass _Shelf:\n    \"\"\"An iterable that is not an iterator: every call of iter begins with the first item\n    again. It counts the items that it hands over.\"\"\"\n\n    def __init__(self, items):\n        self.items = items\n        self.handed = 0\n\n    def __iter__(self):\n        for value in self.items:\n            self.handed += 1\n            yield value\n\ndef _from_shelf(items, m):\n    \"\"\"The first m items of the stream of a shelf of the items, how many items the shelf\n    had handed over when the stream was made, and how many when the items had been read.\"\"\"\n    shelf = _Shelf(items)\n    s = as_stream(shelf)\n    at_start = shelf.handed\n    return _first(m, s), at_start, shelf.handed\n","tests":{"basic":[["_story()","['taking a', 'the stream is made', 'taking b', ['a', 'b'], ['a', 'b'], 'taking c', ['a', 'b', 'c']]"],["_first(3, as_stream(range(10, 20)))","[10, 11, 12]"],["as_stream([]) is empty_stream","True"],["_taken(5, 6)","([0, 1, 2, 3, 4], 1, 5)"],["_first(4, as_stream(k * k for k in _count_up([], 5)))","[0, 1, 4, 9]"]],"general":[["_first(9, as_stream([3, 1, 2]))","[3, 1, 2]"],["_first(9, as_stream('lazy'))","['l', 'a', 'z', 'y']"],["_read_again()","([0, 1, 2], [0, 1, 2, 3, 4], [0, 1], 5)"],["_to_the_end(['x', 'y', 'z'])","(['x', 'y', 'z'], ['x', 'y', 'z'], ['x', 'y', 'z'])"],["_from_shelf(['x', 'y', 'z', 'w'], 2)","(['x', 'y'], 1, 2)"],["_first(3, as_stream(map(abs, _count_up([], 4))))","[0, 1, 2]"],["_first(3, as_stream(zip('abcd', _count_up([], 3))))","[('a', 0), ('b', 1), ('c', 2)]"],["_first(5, as_stream([1, None, 3]))","[1, None, 3]"]],"edge":[["[as_stream(x) is empty_stream for x in (iter([]), '', range(0), ())]","[True, True, True, True]"],["_first(5, as_stream([None, 0, None]))","[None, 0, None]"],["_first(6, as_stream(iter([0, '', False, [], 5])))","[0, '', False, [], 5]"],["_taken(1, 2)","([0], 1, 1)"],["_taken(2, 3)","([0, 1], 1, 2)"],["_to_the_end([7])","([7], [7], [7])"],["_to_the_end([None, None])","([None, None], [None, None], [None, None])"],["_from_shelf([5, 6], 1)","([5], 1, 1)"],["_from_shelf([None, None, None], 2)","([None, None], 1, 2)"],["repr(as_stream(_count_up([], 1)))","'stream(0, \u003cpromise>)'"],["result_and_output(_first, 3, as_stream((1, 2)))","([1, 2], '')"],["_first(5, as_stream({'one': 1, 'two': 2}))","['one', 'two']"]],"advanced":[["len(_first(10 ** 5, as_stream(range(30000))))","30000"],["[_first(5, part) for part in _first(3, as_stream(as_stream(x) for x in ['ab', 'c']))]","[['a', 'b'], ['c']]"],["_taken(300, 301)[1:]","(1, 300)"],["_from_shelf(list(range(4000)), 2500)[1:]","(1, 2500)"],["_item(as_stream(_count_up([], 20002)), 20000)","20000"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"def loud(items):"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

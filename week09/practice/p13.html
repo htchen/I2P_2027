@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 9, problem 13: Sets as Binary Trees</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 9 lecture</a>
+<a href="index.html">Week 9 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 9 · Practice · Problem 13 of 16</p>
+<h1>Sets as Binary Trees</h1>
+<ul class="facts"><li>Intermediate</li><li>3 points</li><li>about 20 minutes</li></ul>
+</header>
+<div class="statement">
+<p>A search in an ordered list can jump to the middle, because Python reaches
+every position of a list in one step. Another representation of sets has
+the middle built in: the binary search tree. Such a tree is either empty,
+or it has an entry, which is one element of the set, a left branch, and a
+right branch. The branches are trees again. All elements in the left branch
+are smaller than the entry, and all elements in the right branch are
+larger. Here is a tree for the set of 1, 3, 5, 7, 9, and 11. The left
+branch of a tree stands below it first and the right branch second, each
+two spaces further to the right; <code>-</code> is an empty branch, and the empty
+branches of 1, 5, and 11 are left out.</p>
+<pre class="code" data-language="text"><code>7
+  3
+    1
+    5
+  9
+    -
+    11</code></pre>
+<p>Is 5 in this set? It is smaller than the entry 7, so only the left branch
+can hold it: one comparison has ruled out half of the tree.</p>
+<p>The data type is given below: the empty tree <code>EMPTY</code>, the predicate
+<code>is_empty(t)</code>, the constructor <code>make_tree(x, left, right)</code>, and the
+selectors <code>entry(t)</code>, <code>left_branch(t)</code>, and <code>right_branch(t)</code>. Write three
+functions above this barrier. The elements are numbers.</p>
+<ul>
+<li><code>tree_has(x, t)</code> returns <code>True</code> if <code>x</code> is an element of the tree <code>t</code>, and
+<code>False</code> otherwise. It goes down one path of the tree only.</li>
+<li><code>tree_adjoin(x, t)</code> returns a tree that holds <code>x</code> and the elements of
+<code>t</code>. If <code>x</code> is in <code>t</code> already, the result is a tree like <code>t</code>. Otherwise
+<code>x</code> becomes the entry of a new tree at the bottom, at the place where the
+search for it ended, and everything else keeps its place.</li>
+<li><code>tree_elements(t)</code> returns the list of the elements of <code>t</code> in increasing
+order.</li>
+</ul>
+<p>Some of the hidden tests replace the six given names by those of another
+representation. Others count how often <code>tree_has</code> and <code>tree_adjoin</code> compare
+<code>x</code> with an element: in a tree of 1023 elements in which no path is longer
+than 10 entries, they allow 40 comparisons. No tree of the tests is more
+than 100 entries deep.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Your solution must be recursive.</li><li>Do not use indexing or slicing.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p12.html">← Problem 12</a>
+<a href="index.html">All Week 9 problems</a>
+<a href="p14.html">Problem 14 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week09/practice/p13.html","widgets":{"w1":{"id":"09-sets-as-binary-trees","points":3,"constraints":["recursive","no-subscripts"],"entry":["tree_has","tree_adjoin","tree_elements"],"provided":["is_empty","make_tree","entry","left_branch","right_branch"],"starter":"EMPTY = ()\n\n\ndef is_empty(t):\n    \"\"\"Return True if the tree t is empty.\"\"\"\n    return t == ()\n\n\ndef make_tree(x, left, right):\n    \"\"\"Return the tree with the entry x and the two given trees as branches.\"\"\"\n    return (x, left, right)\n\n\ndef entry(t):\n    \"\"\"Return the entry of the tree t, which is not empty.\"\"\"\n    return t[0]\n\n\ndef left_branch(t):\n    \"\"\"Return the left branch of the tree t, which is not empty.\"\"\"\n    return t[1]\n\n\ndef right_branch(t):\n    \"\"\"Return the right branch of the tree t, which is not empty.\"\"\"\n    return t[2]\n\n\ndef tree_has(x, t):\n    \"\"\"Return True if x is an element of the binary search tree t.\n\n    >>> small = make_tree(7, make_tree(3, EMPTY, EMPTY), make_tree(9, EMPTY, EMPTY))\n    >>> tree_has(9, small)\n    True\n    >>> tree_has(5, small)\n    False\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef tree_adjoin(x, t):\n    \"\"\"Return a binary search tree that holds x and the elements of t.\n\n    >>> tree_adjoin(7, EMPTY)\n    (7, (), ())\n    >>> tree_adjoin(3, tree_adjoin(7, EMPTY))\n    (7, (3, (), ()), ())\n    >>> tree_adjoin(7, tree_adjoin(7, EMPTY))\n    (7, (), ())\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef tree_elements(t):\n    \"\"\"Return the list of the elements of the binary search tree t, in\n    increasing order.\n\n    >>> small = make_tree(7, make_tree(3, EMPTY, EMPTY), make_tree(9, EMPTY, EMPTY))\n    >>> tree_elements(small)\n    [3, 7, 9]\n    >>> tree_elements(EMPTY)\n    []\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _other():\n    \"\"\"Replace the given names by another representation: the entry stands between\n    the branches, and the empty tree is a symbol.\"\"\"\n    globals().update(\n        EMPTY=\"empty\",\n        is_empty=lambda t: isinstance(t, str),\n        make_tree=lambda x, left, right: (left, x, right),\n        entry=lambda t: t[1],\n        left_branch=lambda t: t[0],\n        right_branch=lambda t: t[2],\n    )\n    return True\n\ndef _shape(t):\n    \"\"\"The tree as nested lists [entry, left, right]; [] is the empty tree.\"\"\"\n    parts = [] if is_empty(t) else [entry(t), left_branch(t), right_branch(t)]\n    return parts[:1] + [_shape(branch) for branch in parts[1:]]\n\ndef _from(items):\n    \"\"\"The tree that grows when the items are adjoined one after the other.\"\"\"\n    grown = EMPTY\n    for item in items:\n        grown = tree_adjoin(item, grown)\n    return grown\n\ndef _sample():\n    \"\"\"The tree of the statement.\"\"\"\n    def leaf(number):\n        return make_tree(number, EMPTY, EMPTY)\n    return make_tree(7, make_tree(3, leaf(1), leaf(5)), make_tree(9, EMPTY, leaf(11)))\n\ndef _balanced(numbers):\n    \"\"\"A tree of the least height for an ordered list of numbers.\"\"\"\n    if not numbers:\n        return EMPTY\n    middle = len(numbers) // 2\n    return make_tree(numbers[middle], _balanced(numbers[:middle]),\n                     _balanced(numbers[middle + 1:]))\n\n_compared = [0]\n\ndef _count(method):\n    def counting(self, other):\n        _compared[0] += 1\n        return method(self, other)\n    return counting\n\nclass _Number(int):\n    \"\"\"A whole number that counts how often it is compared with another value.\"\"\"\n\n    __slots__ = ()\n    __lt__, __le__ = _count(int.__lt__), _count(int.__le__)\n    __gt__, __ge__ = _count(int.__gt__), _count(int.__ge__)\n    __eq__, __ne__ = _count(int.__eq__), _count(int.__ne__)\n    __hash__ = int.__hash__\n\ndef _big():\n    \"\"\"The odd numbers from 1 to 2045 in a tree with 10 levels.\"\"\"\n    return _balanced([_Number(k) for k in range(1, 2046, 2)])\n\ndef _searches(numbers):\n    \"\"\"Search the big tree for each of the numbers. Return the answers, and whether no\n    search compared more than 40 times.\"\"\"\n    big = _big()\n    answers, most = [], 0\n    for x in numbers:\n        _compared[0] = 0\n        answers = answers + [tree_has(_Number(x), big)]\n        most = max(most, _compared[0])\n    return answers, most \u003c= 40\n\ndef _size(t):\n    \"\"\"The number of entries of the tree t.\"\"\"\n    return 0 if is_empty(t) else 1 + _size(left_branch(t)) + _size(right_branch(t))\n\ndef _in_order(t, low, high):\n    \"\"\"True if every entry of t is between low and high and the tree is a search tree.\"\"\"\n    return is_empty(t) or (\n        low \u003c int(entry(t)) \u003c high\n        and _in_order(left_branch(t), low, int(entry(t)))\n        and _in_order(right_branch(t), int(entry(t)), high))\n\ndef _adjoins(numbers):\n    \"\"\"Adjoin each of the numbers to the big tree, one at a time. Return the sizes of the\n    results, whether each result is a search tree that has the number, and whether no\n    call compared more than 40 times.\"\"\"\n    big = _big()\n    sizes, sound, most = [], True, 0\n    for x in numbers:\n        _compared[0] = 0\n        result = tree_adjoin(_Number(x), big)\n        most = max(most, _compared[0])\n        sizes = sizes + [_size(result)]\n        sound = sound and _in_order(result, -1, 5000) and tree_has(x, result) is True\n    return sizes, sound, most \u003c= 40\n","tests":{"basic":[["tree_has(9, _sample())","True"],["tree_has(6, _sample())","False"],["tree_adjoin(7, EMPTY)","(7, (), ())"],["tree_adjoin(3, tree_adjoin(7, EMPTY))","(7, (3, (), ()), ())"],["tree_elements(_sample())","[1, 3, 5, 7, 9, 11]"],["_shape(_from([7, 3, 9, 1, 5, 11])) == _shape(_sample())","True"]],"general":[["[tree_has(x, _sample()) for x in range(13)]","[False, True, False, True, False, True, False, True, False, True, False, True, False]"],["_shape(_from([5, 2, 8]))","[5, [2, [], []], [8, [], []]]"],["_shape(_from([5, 8, 2]))","[5, [2, [], []], [8, [], []]]"],["_shape(_from([2, 5, 8]))","[2, [], [5, [], [8, [], []]]]"],["_shape(_from([8, 5, 2]))","[8, [5, [2, [], []], []], []]"],["_shape(_from([4, 2, 6, 1, 3, 5, 7]))","[4, [2, [1, [], []], [3, [], []]], [6, [5, [], []], [7, [], []]]]"],["_shape(tree_adjoin(6, _sample()))","[7, [3, [1, [], []], [5, [], [6, [], []]]], [9, [], [11, [], []]]]"],["_shape(tree_adjoin(8, _sample()))","[7, [3, [1, [], []], [5, [], []]], [9, [8, [], []], [11, [], []]]]"],["_shape(tree_adjoin(0, _sample()))","[7, [3, [1, [0, [], []], []], [5, [], []]], [9, [], [11, [], []]]]"],["tree_elements(_from([5, 2, 8, 1, 9, 3]))","[1, 2, 3, 5, 8, 9]"],["tree_elements(_from([31, 4, 15, 9, 26, 5, 35]))","[4, 5, 9, 15, 26, 31, 35]"],["tree_elements(tree_adjoin(6, _sample()))","[1, 3, 5, 6, 7, 9, 11]"],["[tree_has(x, _from([31, 4, 15, 9, 26, 5, 35])) for x in [4, 5, 6, 26, 30, 35, 36]]","[True, True, False, True, False, True, False]"]],"edge":[["tree_has(1, EMPTY)","False"],["tree_elements(EMPTY)","[]"],["tree_has(7, tree_adjoin(7, EMPTY))","True"],["tree_elements(tree_adjoin(7, EMPTY))","[7]"],["_shape(tree_adjoin(7, tree_adjoin(7, EMPTY)))","[7, [], []]"],["_shape(tree_adjoin(5, _sample())) == _shape(_sample())","True"],["_shape(tree_adjoin(7, _sample())) == _shape(_sample())","True"],["_shape(_from([3, 1, 3, 1, 2, 2]))","[3, [1, [], [2, [], []]], []]"],["tree_elements(_from([3, 1, 3, 1, 2, 2]))","[1, 2, 3]"],["tree_elements(_from([-2, 0.5, -7, 3]))","[-7, -2, 0.5, 3]"],["tree_has(0.5, _from([-2, 0.5, -7, 3]))","True"],["tree_elements(_from(list(range(100)))) == list(range(100))","True"],["tree_elements(_from(list(range(100, 0, -1)))) == list(range(1, 101))","True"],["tree_has(99, _from(list(range(100))))","True"],["tree_has(100, _from(list(range(100))))","False"],["_other() and tree_has(9, _sample())","True"],["_other() and tree_has(6, _sample()) is False","True"],["_other() and tree_elements(_sample())","[1, 3, 5, 7, 9, 11]"],["_other() and _shape(_from([7, 3, 9, 1, 5, 11])) == _shape(_sample())","True"],["_other() and tree_adjoin(3, tree_adjoin(7, EMPTY))","(('empty', 3, 'empty'), 7, 'empty')"],["result_and_output(tree_has, 9, _sample())","(True, '')"],["result_and_output(tree_elements, _sample())","([1, 3, 5, 7, 9, 11], '')"],["result_and_output(tree_adjoin, 7, EMPTY)","((7, (), ()), '')"]],"advanced":[["tree_elements(_balanced(list(range(1, 2046, 2)))) == list(range(1, 2046, 2))","True"],["_searches([1, 2, 1023, 1024, 2045, 2046, 0, 511, 512, 1535, 4000])","([True, False, True, False, True, False, False, True, False, True, False], True)"],["_searches(list(range(600, 640)))","([False, True, False, True, False, True, False, True, False, True, False, True, False, True, False, True, False, True, False, True, False, True, False, True, False, True, False, True, False, True, False, True, False, True, False, True, False, True, False, True], True)"],["_searches([2 * k + 1 for k in range(0, 1023, 31)])","([True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True, True], True)"],["_searches(list(range(0, 2048, 64)))","([False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False], True)"],["_adjoins([0, 2, 1024, 2046, 4000, 700, 1300])","([1024, 1024, 1024, 1024, 1024, 1024, 1024], True, True)"],["_adjoins([1, 1023, 2045, 5, 999])","([1023, 1023, 1023, 1023, 1023], True, True)"],["_other() and _searches([1, 2, 1023, 1024, 2045, 2046])","([True, False, True, False, True, False], True)"],["_other() and _adjoins([0, 1024, 4000, 77])","([1024, 1024, 1024, 1023], True, True)"],["_other() and tree_elements(_balanced(list(range(0, 900, 3)))) == list(range(0, 900, 3))","True"],["_size(_from([(37 * k) % 101 for k in range(101)]))","101"],["tree_elements(_from([(37 * k) % 101 for k in range(101)])) == list(range(101))","True"],["[tree_has(x, _from([(7 * k) % 60 for k in range(0, 60, 2)])) for x in range(8)]","[True, False, True, False, True, False, True, False]"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"small = make_tree(7, make_tree(3, EMPTY, EMPTY), make_tree(9, EMPTY, EMPTY))"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

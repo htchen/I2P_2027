@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 14, problem 12: From Lisp to Postfix</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 14 lecture</a>
+<a href="index.html">Week 14 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 14 · Practice · Problem 12 of 16</p>
+<h1>From Lisp to Postfix</h1>
+<ul class="facts"><li>Intermediate</li><li>3 points</li><li>about 20 minutes</li></ul>
+</header>
+<div class="statement">
+<p>A program that turns the programs of one language into programs of
+another language is a <em>compiler</em>. Write a small one. Its source language
+is the language of the calculator of the lecture, with expressions as
+nested tuples. Its target is the postfix notation of problem 7, in which
+every operator has exactly two operands and stands after them.</p>
+<p><code>to_postfix(e)</code> returns a string in postfix notation that has the value
+of the expression <code>e</code>. The numbers of <code>e</code> are integers, the operators are
+<code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, and an operator of the calculator takes any number of
+operands. The table says what the function returns. In it, <code>A</code>, <code>B</code>, <code>C</code>
+are the strings that <code>to_postfix</code> returns for the operands <code>a</code>, <code>b</code>, <code>c</code>.
+The tokens of the result are separated by one space each.</p>
+<div class="table-scroll"><table class="grid">
+<thead><tr><th>Expression</th><th>Result</th><th>Reason</th></tr></thead>
+<tbody>
+<tr><td>a number <code>n</code></td><td><code>str(n)</code></td><td></td></tr>
+<tr><td><code>(+)</code> and <code>(*)</code></td><td><code>0</code> and <code>1</code></td><td>the sum and the product of no numbers</td></tr>
+<tr><td><code>(+ a)</code> and <code>(* a)</code></td><td><code>A</code></td><td></td></tr>
+<tr><td><code>(+ a b c)</code></td><td><code>A B + C +</code></td><td>from left to right, also for more operands</td></tr>
+<tr><td><code>(* a b c)</code></td><td><code>A B * C *</code></td><td>the same</td></tr>
+<tr><td><code>(- a)</code></td><td><code>0 A -</code></td><td>the negative of a</td></tr>
+<tr><td><code>(/ a)</code></td><td><code>1 A /</code></td><td>1 divided by a</td></tr>
+<tr><td><code>(- a b c)</code></td><td><code>A S -</code></td><td>S is the result for <code>(+ b c)</code>: a minus the sum of the others</td></tr>
+<tr><td><code>(/ a b c)</code></td><td><code>A P /</code></td><td>P is the result for <code>(* b c)</code>: a divided by their product</td></tr>
+</tbody>
+</table></div>
+<p>The last two rows hold for any number of operands from two on. With two
+operands, <code>(- a b)</code> gives <code>A B -</code>. In the tests, <code>-</code> and <code>/</code> have at
+least one operand.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p11.html">← Problem 11</a>
+<a href="index.html">All Week 14 problems</a>
+<a href="p13.html">Problem 13 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week14/practice/p12.html","widgets":{"w1":{"id":"14-from-lisp-to-postfix","points":3,"constraints":[],"entry":["to_postfix"],"provided":[],"starter":"def to_postfix(e):\n    \"\"\"Return a string in postfix notation that has the value of the expression e.\n\n    >>> to_postfix((\"+\", 1, (\"*\", 2, 3)))\n    '1 2 3 * +'\n    >>> to_postfix((\"*\", (\"+\", 1, 2), (\"-\", 10, 4), 2))\n    '1 2 + 10 4 - * 2 *'\n    >>> to_postfix((\"-\", 10, 1, 2, 3))\n    '10 1 2 + 3 + -'\n    >>> to_postfix((\"-\", 5))\n    '0 5 -'\n    >>> to_postfix((\"+\",))\n    '0'\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _nest(op, levels):\n    \"\"\"(op (op (op ... 1))) with one operand at every level.\"\"\"\n    e = 1\n    for _ in range(levels):\n        e = (op, e)\n    return e\n\ndef _to_the_right(op, count):\n    \"\"\"(op 1 (op 2 (op 3 ... count)))\"\"\"\n    e = count\n    for k in range(count - 1, 0, -1):\n        e = (op, k, e)\n    return e\n\ndef _shape(e):\n    \"\"\"The result is one string, with one space between its tokens.\"\"\"\n    text = to_postfix(e)\n    return type(text) is str and text == \" \".join(text.split())\n","tests":{"basic":[["to_postfix(('+', 1, ('*', 2, 3)))","'1 2 3 * +'"],["to_postfix(('*', ('+', 1, 2), ('-', 10, 4), 2))","'1 2 + 10 4 - * 2 *'"],["to_postfix(('-', 10, 1, 2, 3))","'10 1 2 + 3 + -'"],["to_postfix(('-', 5))","'0 5 -'"],["to_postfix(('+',))","'0'"]],"general":[["to_postfix(7)","'7'"],["to_postfix(('/', 12, 2, 3))","'12 2 3 * /'"],["to_postfix(('/', 2))","'1 2 /'"],["to_postfix(('-', 7, 2))","'7 2 -'"],["to_postfix(('/', 8, 4))","'8 4 /'"],["to_postfix(('+', 1, 2, 3, 4))","'1 2 + 3 + 4 +'"],["to_postfix(('*', ('-', 3), ('/', 6, 2)))","'0 3 - 6 2 / *'"],["to_postfix(('-', ('+', 1, 2), ('*', 3, 4), ('/', 8, 2)))","'1 2 + 3 4 * 8 2 / + -'"]],"edge":[["to_postfix(('*',))","'1'"],["to_postfix(('+', 5))","'5'"],["to_postfix(('*', ('+', 5)))","'5'"],["to_postfix(-3)","'-3'"],["to_postfix(('-', -3))","'0 -3 -'"],["to_postfix(('+', ('+',), ('*',)))","'0 1 +'"],["to_postfix(('-', ('-', ('-', 1))))","'0 0 0 1 - - -'"],["to_postfix(('/', ('/', 2), ('*',), 4))","'1 2 / 1 4 * /'"],["to_postfix(('-', 1, ('-', 2, 3, 4)))","'1 2 3 4 + - -'"],["_shape(('+', ('*',), ('+', ('+',)), ('-', 1)))","True"],["result_and_output(to_postfix, ('+', 1, 2))","('1 2 +', '')"]],"advanced":[["to_postfix(('*', ('+', 1, 2, 3), ('-', ('/', 8, 2, 2), ('*', 2, ('-', 7)), ('+',)), ('/', ('+', 4, 5))))","'1 2 + 3 + 8 2 2 * / 2 0 7 - * 0 + - * 1 4 5 + / *'"],["to_postfix(('+',) + tuple(range(1, 401))) == '1 ' + ' + '.join(str(k) for k in range(2, 401)) + ' +'","True"],["to_postfix(_nest('-', 150)) == '0 ' * 150 + '1' + ' -' * 150","True"],["to_postfix(_to_the_right('/', 100)) == ' '.join(str(k) for k in range(1, 101)) + ' /' * 99","True"],["to_postfix(('-', 100) + tuple(range(1, 51))) == '100 1 ' + ' '.join(str(k) + ' +' for k in range(2, 51)) + ' -'","True"],["to_postfix(('/', ('-', 9, 8, 7), ('*', ('/', 6), 5), ('+', 4, ('-', 3))))","'9 8 7 + - 1 6 / 5 * 4 0 3 - + * /'"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"to_postfix((\"+\", 1, (\"*\", 2, 3)))"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 11, problem 3: Money That Displays Itself</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 11 lecture</a>
+<a href="index.html">Week 11 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 11 · Practice · Problem 3 of 16</p>
+<h1>Money That Displays Itself</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 8 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Write the class <code>Money</code> for amounts of money in dollars and cents.</p>
+<ul>
+<li><code>Money(dollars, cents)</code> makes an amount. Both numbers are whole numbers
+that are not negative. An object keeps its amount in two attributes:
+<code>dollars</code>, and <code>cents</code>, which is always between 0 and 99. So
+<code>Money(1, 250)</code> has <code>dollars</code> 3 and <code>cents</code> 50.</li>
+<li>The display of an amount is the expression that makes it, with the
+cents between 0 and 99: <code>Money(1, 250)</code> is displayed as <code>Money(3, 50)</code>.</li>
+<li><code>print</code> shows an amount as a price: a dollar sign, the dollars, a point,
+and the cents with two digits, as in <code>$3.50</code> and <code>$12.05</code>.</li>
+<li>Two amounts are equal if they are the same amount of money.</li>
+<li><code>a.plus(b)</code> returns a new amount, the sum of the amounts <code>a</code> and <code>b</code>.
+The amounts <code>a</code> and <code>b</code> stay as they are.</li>
+</ul>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p02.html">← Problem 2</a>
+<a href="index.html">All Week 11 problems</a>
+<a href="p04.html">Problem 4 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week11/practice/p03.html","widgets":{"w1":{"id":"11-money-that-displays-itself","points":2,"constraints":[],"entry":["Money"],"provided":[],"starter":"class Money:\n    \"\"\"An amount of money in dollars and cents.\n\n    >>> price = Money(1, 250)\n    >>> price\n    Money(3, 50)\n    >>> price.dollars, price.cents\n    (3, 50)\n    >>> print(price)\n    $3.50\n    >>> print(Money(12, 5))\n    $12.05\n    >>> Money(0, 100) == Money(1, 0)\n    True\n    >>> Money(1, 0) == Money(1, 1)\n    False\n    >>> Money(2, 80).plus(Money(0, 45))\n    Money(3, 25)\n    >>> [price, Money(0, 7)]\n    [Money(3, 50), Money(0, 7)]\n    \"\"\"\n\n    def __init__(self, dollars, cents):\n        \"*** YOUR CODE HERE ***\"\n\n    def __repr__(self):\n        \"*** YOUR CODE HERE ***\"\n\n    def __str__(self):\n        \"*** YOUR CODE HERE ***\"\n\n    def __eq__(self, other):\n        \"*** YOUR CODE HERE ***\"\n\n    def plus(self, other):\n        \"\"\"Return the sum of this amount and the other amount.\"\"\"\n        \"*** YOUR CODE HERE ***\"\n","support":"def _parts(amount):\n    \"\"\"What an amount holds and how it shows itself.\"\"\"\n    return (amount.dollars, amount.cents, repr(amount), str(amount))\n\ndef _sum(first, second):\n    \"\"\"Add two amounts, given as pairs (dollars, cents). The result is the parts of the\n    sum, and then the parts of the two amounts after the call.\"\"\"\n    a, b = Money(first[0], first[1]), Money(second[0], second[1])\n    total = a.plus(b)\n    return [_parts(total), _parts(a), _parts(b), type(total) is Money]\n","tests":{"basic":[["_parts(Money(3, 50))","(3, 50, 'Money(3, 50)', '$3.50')"],["_parts(Money(1, 250))","(3, 50, 'Money(3, 50)', '$3.50')"],["_parts(Money(12, 5))","(12, 5, 'Money(12, 5)', '$12.05')"],["(Money(0, 100) == Money(1, 0), Money(1, 0) == Money(1, 1))","(True, False)"],["_sum((2, 80), (0, 45))","[(3, 25, 'Money(3, 25)', '$3.25'), (2, 80, 'Money(2, 80)', '$2.80'), (0, 45, 'Money(0, 45)', '$0.45'), True]"],["repr([Money(3, 50), Money(0, 7)])","'[Money(3, 50), Money(0, 7)]'"]],"general":[["_parts(Money(0, 99))","(0, 99, 'Money(0, 99)', '$0.99')"],["_parts(Money(0, 100))","(1, 0, 'Money(1, 0)', '$1.00')"],["_parts(Money(7, 9))","(7, 9, 'Money(7, 9)', '$7.09')"],["_parts(Money(7, 10))","(7, 10, 'Money(7, 10)', '$7.10')"],["_parts(Money(0, 1234))","(12, 34, 'Money(12, 34)', '$12.34')"],["_parts(Money(5, 199))","(6, 99, 'Money(6, 99)', '$6.99')"],["f'{Money(2, 5)} and {Money(0, 60)}'","'$2.05 and $0.60'"],["(Money(2, 150) == Money(3, 50), Money(3, 50) == Money(2, 150), Money(3, 50) == Money(3, 5))","(True, True, False)"],["(Money(4, 0) == Money(0, 4), Money(4, 4) == Money(4, 4))","(False, True)"],["(Money(1, 5) != Money(1, 5), Money(1, 5) != Money(1, 50))","(False, True)"],["_sum((0, 99), (0, 1))","[(1, 0, 'Money(1, 0)', '$1.00'), (0, 99, 'Money(0, 99)', '$0.99'), (0, 1, 'Money(0, 1)', '$0.01'), True]"],["_sum((10, 50), (20, 75))","[(31, 25, 'Money(31, 25)', '$31.25'), (10, 50, 'Money(10, 50)', '$10.50'), (20, 75, 'Money(20, 75)', '$20.75'), True]"]],"edge":[["_parts(Money(0, 0))","(0, 0, 'Money(0, 0)', '$0.00')"],["_parts(Money(0, 5))","(0, 5, 'Money(0, 5)', '$0.05')"],["_parts(Money(100, 0))","(100, 0, 'Money(100, 0)', '$100.00')"],["_parts(Money(0, 99999))","(999, 99, 'Money(999, 99)', '$999.99')"],["_parts(Money(3, 100))","(4, 0, 'Money(4, 0)', '$4.00')"],["_sum((0, 0), (0, 0))","[(0, 0, 'Money(0, 0)', '$0.00'), (0, 0, 'Money(0, 0)', '$0.00'), (0, 0, 'Money(0, 0)', '$0.00'), True]"],["(Money(0, 0) == Money(0, 0), Money(0, 0) == Money(0, 1), Money(1, 0) == Money(0, 1))","(True, False, False)"],["(Money(1, 2).plus(Money(3, 4)) == Money(4, 6), Money(1, 2).plus(Money(3, 4)) == Money(4, 7))","(True, False)"],["(type(str(Money(1, 2))) is str, type(repr(Money(1, 2))) is str, str(Money(1, 2)) == repr(Money(1, 2)))","(True, True, False)"],["result_and_output(str, Money(8, 8))","('$8.08', '')"],["output_of(print, Money(8, 80), Money(0, 8))","'$8.80 $0.08\\n'"]],"advanced":[["[str(Money(0, c)) for c in [9, 10, 11, 99, 100, 101, 109, 110]]","['$0.09', '$0.10', '$0.11', '$0.99', '$1.00', '$1.01', '$1.09', '$1.10']"],["[repr(Money(d, 95).plus(Money(0, 10))) for d in range(3)]","['Money(1, 5)', 'Money(2, 5)', 'Money(3, 5)']"],["_parts(Money(1, 99).plus(Money(1, 99)).plus(Money(0, 2)))","(4, 0, 'Money(4, 0)', '$4.00')"],["[Money(0, 150 * k) == Money(k, 50 * k) for k in range(5)]","[True, True, True, True, True]"],["[Money(k, 0) == Money(0, 100 * k + 1) for k in range(3)]","[False, False, False]"],["str([Money(0, 250)]) + str(Money(0, 250))","'[Money(2, 50)]$2.50'"],["_parts(Money(10 ** 9, 10 ** 9))","(1010000000, 0, 'Money(1010000000, 0)', '$1010000000.00')"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":""}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

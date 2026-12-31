@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 12, problem 7: Taking Turns</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 12 lecture</a>
+<a href="index.html">Week 12 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 12 · Practice · Problem 7 of 16</p>
+<h1>Taking Turns</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 15 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Write the generator function <code>alternate(a, b)</code>. <code>a</code> and <code>b</code> are iterables.
+The generator yields the first item of <code>a</code>, then the first item of <code>b</code>,
+then the second item of <code>a</code>, then the second item of <code>b</code>, and so on. When
+one of the two has no more items, the generator yields the items that are
+left in the other one, in order, and then it ends.</p>
+<p>Each of the two may be an iterator without end, and an item may be any
+value, also <code>None</code>. The generator works one item at a time: when it has
+yielded <code>m</code> items it has asked the two iterables together for no more than
+<code>m + 1</code> items.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not import anything.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p06.html">← Problem 6</a>
+<a href="index.html">All Week 12 problems</a>
+<a href="p08.html">Problem 8 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week12/practice/p07.html","widgets":{"w1":{"id":"12-taking-turns","points":2,"constraints":["no-imports"],"entry":["alternate"],"provided":[],"starter":"def alternate(a, b):\n    \"\"\"Yield the items of a and b in turns, and then what is left of the longer one.\n\n    >>> list(alternate([1, 2, 3], \"abc\"))\n    [1, 'a', 2, 'b', 3, 'c']\n    >>> list(alternate(\"ab\", [1, 2, 3, 4, 5]))\n    ['a', 1, 'b', 2, 3, 4, 5]\n    >>> list(alternate([1, 2, 3], []))\n    [1, 2, 3]\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"_END = [\"the end\"]\n\ndef _first(count, iterable):\n    \"\"\"The first count items of an iterable, or all of them if it has fewer, in a list.\"\"\"\n    reader = iter(iterable)\n    found = []\n    while len(found) \u003c count:\n        got = next(reader, _END)\n        if got is _END:\n            break\n        found.append(got)\n    return found\n\ndef _count_up(log, limit):\n    \"\"\"0, 1, 2, ... without end. Each number is written into log when it is handed over.\n    A reader that asks for more than limit numbers is stopped.\"\"\"\n    number = 0\n    while True:\n        assert number \u003c limit, \"the generator asked for more than %d items\" % limit\n        log.append(number)\n        yield number\n        number += 1\n\ndef _asked(m):\n    \"\"\"The first m items of two series 0, 1, 2, ... in turns, and whether the generator\n    asked for no more than m + 1 items.\"\"\"\n    one, two = [], []\n    found = _first(m, alternate(_count_up(one, m + 2), _count_up(two, m + 2)))\n    return found, len(one) + len(two) \u003c= m + 1\n\ndef _same(items):\n    \"\"\"One iterator of the items, given twice: its items come out one after the other.\"\"\"\n    reader = iter(items)\n    return list(alternate(reader, reader))\n","tests":{"basic":[["list(alternate([1, 2, 3], 'abc'))","[1, 'a', 2, 'b', 3, 'c']"],["list(alternate([1, 2], [10, 20]))","[1, 10, 2, 20]"],["list(alternate('ab', 'XY'))","['a', 'X', 'b', 'Y']"],["_first(6, alternate(_count_up([], 9), 'xyz'))","[0, 'x', 1, 'y', 2, 'z']"],["list(alternate('ab', [1, 2, 3, 4, 5]))","['a', 1, 'b', 2, 3, 4, 5]"]],"general":[["list(alternate([1, 2, 3, 4, 5], 'ab'))","[1, 'a', 2, 'b', 3, 4, 5]"],["list(alternate((1, 2, 3), iter([7])))","[1, 7, 2, 3]"],["_first(8, alternate('ab', _count_up([], 12)))","['a', 0, 'b', 1, 2, 3, 4, 5]"],["_first(8, alternate(_count_up([], 12), 'ab'))","[0, 'a', 1, 'b', 2, 3, 4, 5]"],["_first(6, alternate(_count_up([], 5), _count_up([], 5)))","[0, 0, 1, 1, 2, 2]"],["_asked(7)","([0, 0, 1, 1, 2, 2, 3], True)"],["list(alternate(range(3), range(10, 13)))","[0, 10, 1, 11, 2, 12]"],["list(alternate(map(abs, [-1, -2]), filter(None, [0, 5, 0, 6, 7])))","[1, 5, 2, 6, 7]"]],"edge":[["list(alternate([], [1, 2]))","[1, 2]"],["list(alternate([1, 2, 3], []))","[1, 2, 3]"],["(list(alternate([], [])), list(alternate([1], [2])))","([], [1, 2])"],["list(alternate([None, None], [0]))","[None, 0, None]"],["list(alternate([0], [None, None, None]))","[0, None, None, None]"],["list(alternate('a', 'bcd'))","['a', 'b', 'c', 'd']"],["list(alternate('abc', 'd'))","['a', 'd', 'b', 'c']"],["_same([1, 2, 3, 4, 5])","[1, 2, 3, 4, 5]"],["_asked(1)","([0], True)"],["result_and_output(list, alternate('x', 'y'))","(['x', 'y'], '')"]],"advanced":[["_first(5, alternate(alternate('ab', 'cd'), _count_up([], 9)))","['a', 0, 'c', 1, 'b']"],["_asked(2000)[1]","True"],["list(alternate(range(20000), 'xy'))[:6] + list(alternate(range(20000), 'xy'))[-2:]","[0, 'x', 1, 'y', 2, 3, 19998, 19999]"],["sum(alternate(range(50000), range(50000)))","2499950000"],["len(list(alternate(range(30000), range(70000))))","100000"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"list(alternate([1, 2, 3], \"abc\"))"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

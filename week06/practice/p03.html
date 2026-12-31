@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 6, problem 3: Above the Barrier</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 6 lecture</a>
+<a href="index.html">Week 6 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 6 · Practice · Problem 3 of 16</p>
+<h1>Above the Barrier</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 8 minutes</li></ul>
+</header>
+<div class="statement">
+<p>The rational numbers of the lecture are given below: <code>make_rat(n, d)</code> builds
+the rational number <code>n</code>/<code>d</code>, and <code>numer</code> and <code>denom</code> return its numerator
+and its denominator, in lowest terms and with a positive denominator. The
+operations <code>add_rat</code> and <code>mul_rat</code> are given as well.</p>
+<p>Write three more operations. They must work above the abstraction barrier:
+with the given functions, and without <code>pair</code>, <code>first</code>, or <code>rest</code>.</p>
+<ul>
+<li><code>rat_from_int(n)</code> returns the rational number that equals the integer <code>n</code>.</li>
+<li><code>abs_rat(x)</code> returns the absolute value of the rational number <code>x</code>.</li>
+<li><code>average_rat(x, y)</code> returns the rational number that lies halfway between
+the rational numbers <code>x</code> and <code>y</code>.</li>
+</ul>
+<p>Some of the hidden tests replace <code>make_rat</code>, <code>numer</code>, and <code>denom</code> by
+functions that store a rational number in another way, and then call your
+three functions.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Respect the abstraction barrier: only <code>make_rat</code>, <code>numer</code>, and <code>denom</code> may use <code>pair</code>, <code>first</code>, or <code>rest</code>.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p02.html">← Problem 2</a>
+<a href="index.html">All Week 6 problems</a>
+<a href="p04.html">Problem 4 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week06/practice/p03.html","widgets":{"w1":{"id":"06-above-the-barrier","points":2,"constraints":["barrier:pair,first,rest:make_rat,numer,denom"],"entry":["rat_from_int","abs_rat","average_rat"],"provided":["gcd","make_rat","numer","denom","add_rat","mul_rat"],"starter":"from sicp import pair, first, rest\n\n\ndef gcd(a, b):\n    \"\"\"Return the greatest common divisor of the non-negative integers a and b.\"\"\"\n    while b != 0:\n        a, b = b, a % b\n    return a\n\n\ndef make_rat(n, d):\n    \"\"\"Return the rational number n/d, for integers n and d with d not 0.\"\"\"\n    assert d != 0, \"the denominator of a rational number cannot be 0\"\n    g = gcd(abs(n), abs(d))\n    if d \u003c 0:\n        g = -g\n    return pair(n // g, d // g)\n\n\ndef numer(x):\n    \"\"\"Return the numerator of the rational number x.\"\"\"\n    return first(x)\n\n\ndef denom(x):\n    \"\"\"Return the denominator of the rational number x; it is positive.\"\"\"\n    return rest(x)\n\n\ndef add_rat(x, y):\n    \"\"\"Return the sum of the rational numbers x and y.\"\"\"\n    return make_rat(numer(x) * denom(y) + numer(y) * denom(x),\n                    denom(x) * denom(y))\n\n\ndef mul_rat(x, y):\n    \"\"\"Return the product of the rational numbers x and y.\"\"\"\n    return make_rat(numer(x) * numer(y), denom(x) * denom(y))\n\n\ndef rat_from_int(n):\n    \"\"\"Return the rational number that equals the integer n.\n\n    >>> seven = rat_from_int(7)\n    >>> numer(seven)\n    7\n    >>> denom(seven)\n    1\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef abs_rat(x):\n    \"\"\"Return the absolute value of the rational number x.\n\n    >>> a = abs_rat(make_rat(-3, 4))\n    >>> numer(a)\n    3\n    >>> denom(a)\n    4\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef average_rat(x, y):\n    \"\"\"Return the rational number halfway between the rational numbers x and y.\n\n    >>> m = average_rat(make_rat(1, 2), make_rat(1, 3))\n    >>> numer(m)\n    5\n    >>> denom(m)\n    12\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"from math import gcd as _gcd\n\ndef _nd(x):\n    \"\"\"The numerator and the denominator, read with the selectors that are in use.\"\"\"\n    return (numer(x), denom(x))\n\ndef _part(n, d, which):\n    g = _gcd(abs(n), abs(d))\n    if d \u003c 0:\n        g = -g\n    return n // g if which == \"numer\" else d // g\n\ndef _other_make_rat(n, d):\n    \"\"\"Another representation: a function that keeps n and d as they were given\n    and reduces when a part is asked for.\"\"\"\n    assert d != 0\n    return lambda which: _part(n, d, which)\n\ndef _other():\n    \"\"\"Replace the functions below the barrier by the other representation.\"\"\"\n    globals().update(make_rat=_other_make_rat, numer=lambda x: x(\"numer\"),\n                     denom=lambda x: x(\"denom\"))\n    return True\n","tests":{"basic":[["_nd(rat_from_int(7))","(7, 1)"],["_nd(abs_rat(make_rat(-3, 4)))","(3, 4)"],["_nd(average_rat(make_rat(1, 2), make_rat(1, 3)))","(5, 12)"],["_nd(abs_rat(make_rat(3, 4)))","(3, 4)"]],"general":[["_nd(rat_from_int(12))","(12, 1)"],["_nd(rat_from_int(-5))","(-5, 1)"],["_nd(abs_rat(make_rat(-10, 4)))","(5, 2)"],["_nd(abs_rat(make_rat(7, -9)))","(7, 9)"],["_nd(average_rat(make_rat(1, 4), make_rat(2, 3)))","(11, 24)"],["_nd(average_rat(make_rat(2, 3), make_rat(5, 7)))","(29, 42)"],["_nd(average_rat(make_rat(-1, 2), make_rat(1, 3)))","(-1, 12)"],["_nd(average_rat(rat_from_int(3), make_rat(1, 2)))","(7, 4)"],["_nd(add_rat(rat_from_int(2), make_rat(1, 3)))","(7, 3)"]],"edge":[["_nd(rat_from_int(0))","(0, 1)"],["_nd(rat_from_int(1))","(1, 1)"],["_nd(abs_rat(make_rat(0, 5)))","(0, 1)"],["_nd(abs_rat(rat_from_int(-1)))","(1, 1)"],["_nd(average_rat(make_rat(3, 5), make_rat(3, 5)))","(3, 5)"],["_nd(average_rat(make_rat(-2, 3), make_rat(2, 3)))","(0, 1)"],["_nd(average_rat(make_rat(-1, 3), make_rat(-1, 6)))","(-1, 4)"],["_nd(average_rat(rat_from_int(0), make_rat(1, 3)))","(1, 6)"],["_nd(average_rat(make_rat(1, 4), make_rat(3, 4)))","(1, 2)"],["result_and_output(lambda: _nd(abs_rat(make_rat(-3, 4))))","((3, 4), '')"]],"advanced":[["_other() and _nd(rat_from_int(7))","(7, 1)"],["_other() and _nd(abs_rat(make_rat(-10, 4)))","(5, 2)"],["_other() and _nd(abs_rat(make_rat(7, -9)))","(7, 9)"],["_other() and _nd(average_rat(make_rat(1, 2), make_rat(1, 3)))","(5, 12)"],["_nd(average_rat(make_rat(10 ** 30, 3), make_rat(1, 2)))","(2000000000000000000000000000003, 12)"],["_nd(abs_rat(average_rat(make_rat(-7, 8), rat_from_int(-2))))","(23, 16)"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"seven = rat_from_int(7)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

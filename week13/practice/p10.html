@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 13, problem 10: Find and Fix: Every Multiple</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 13 lecture</a>
+<a href="index.html">Week 13 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 13 · Practice · Problem 10 of 16</p>
+<h1>Find and Fix: Every Multiple</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 15 minutes</li><li>Find and fix</li></ul>
+</header>
+<div class="statement">
+<p><code>multiples_from(a, d)</code> is supposed to return the stream, in increasing
+order, of the multiples of <code>d</code> that are not smaller than <code>a</code>. <code>a</code> and <code>d</code>
+are integers with <code>0 &lt;= a &lt;= 100000</code> and <code>1 &lt;= d &lt;= 100000</code>. The function
+looks at the integers from <code>a</code> on, one at a time:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> multiples_from(a, d):
+    <span class="tok-kw">if</span> a % d == 0:
+        <span class="tok-kw">return</span> stream(a, <span class="tok-kw">lambda</span>: multiples_from(a + 1, d))
+    <span class="tok-kw">return</span> multiples_from(a + 1, d)</code></pre>
+<p>The function describes the right stream, and for many arguments it also
+returns it. For others, Python stops it with an error. Do two things.</p>
+<ol>
+<li>Bind the name <code>counterexample</code> to a list <code>[a, d]</code> of two integers in
+the ranges above for which the first three items of
+<code>multiples_from(a, d)</code> cannot be computed. The hidden test runs the
+function with your two numbers. Choose them so that it fails clearly:
+an error that hangs on the last few steps may not appear on another
+computer.</li>
+<li>Write <code>fixed_multiples_from(a, d)</code>, which returns the right stream for
+all <code>a</code> and <code>d</code> in the ranges above. As a function on streams should,
+it computes the first item when it is called and every further item
+when that item is asked for.</li>
+</ol>
+<p>The file gives you <code>take</code>, to look at the beginning of a stream.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p09.html">← Problem 9</a>
+<a href="index.html">All Week 13 problems</a>
+<a href="p11.html">Problem 11 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week13/practice/p10.html","widgets":{"w1":{"id":"13-find-and-fix-every-multiple","points":2,"constraints":[],"entry":["counterexample","fixed_multiples_from"],"provided":["take"],"starter":"from sicp import stream, stream_first, stream_rest, empty_stream\n\n\ndef take(s, n):\n    \"\"\"Return the list of the first n items of the stream s, or of all its\n    items if it has fewer than n. (Given.)\"\"\"\n    items = []\n    while n > 0 and s is not empty_stream:\n        items.append(stream_first(s))\n        n = n - 1\n        if n > 0:\n            s = stream_rest(s)\n    return items\n\n\ncounterexample = [10, 4]\n\n\ndef fixed_multiples_from(a, d):\n    \"\"\"Return the stream of the multiples of d that are not smaller than a.\n\n    >>> take(fixed_multiples_from(10, 4), 5)\n    [12, 16, 20, 24, 28]\n    >>> take(fixed_multiples_from(0, 3), 4)\n    [0, 3, 6, 9]\n    >>> take(fixed_multiples_from(1, 50000), 3)\n    [50000, 100000, 150000]\n    >>> fixed_multiples_from(7, 5)\n    stream(10, \u003cpromise>)\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _first(count, s):\n    \"\"\"The first count items of a stream in a list, or all of them if it has fewer.\"\"\"\n    found = []\n    while count > 0 and s is not empty_stream:\n        found.append(stream_first(s))\n        count -= 1\n        if count > 0:\n            s = stream_rest(s)\n    return found\n\ndef _item(s, position):\n    \"\"\"The item at a position of a stream.\"\"\"\n    while position > 0:\n        s = stream_rest(s)\n        position -= 1\n    return stream_first(s)\n\ndef _given(a, d):\n    \"\"\"The function of the statement.\"\"\"\n    if a % d == 0:\n        return stream(a, lambda: _given(a + 1, d))\n    return _given(a + 1, d)\n\ndef _exposes_bug(example):\n    \"\"\"True if example is a list [a, d] of two integers in the allowed ranges for which\n    Python stops the given function before it has computed three items.\"\"\"\n    if not (type(example) is list and len(example) == 2\n            and all(type(number) is int for number in example)):\n        return False\n    a, d = example\n    if not (0 \u003c= a \u003c= 100000 and 1 \u003c= d \u003c= 100000):\n        return False\n    try:\n        _first(3, _given(a, d))\n    except RecursionError:\n        return True\n    return False\n","tests":{"basic":[["_exposes_bug(counterexample)","True"],["_first(5, fixed_multiples_from(10, 4))","[12, 16, 20, 24, 28]"],["_first(3, fixed_multiples_from(1, 50000))","[50000, 100000, 150000]"],["_first(4, fixed_multiples_from(0, 3000))","[0, 3000, 6000, 9000]"],["repr(fixed_multiples_from(7, 5000))","'stream(5000, \u003cpromise>)'"]],"general":[["_exposes_bug(counterexample)","True"],["_first(3, fixed_multiples_from(1, 5000))","[5000, 10000, 15000]"],["_first(4, fixed_multiples_from(7000, 7000))","[7000, 14000, 21000, 28000]"],["_first(4, fixed_multiples_from(7001, 7000))","[14000, 21000, 28000, 35000]"],["_first(3, fixed_multiples_from(1999, 2000))","[2000, 4000, 6000]"],["_first(4, fixed_multiples_from(100, 12))","[108, 120, 132, 144]"],["_first(3, fixed_multiples_from(2500, 3000))","[3000, 6000, 9000]"]],"edge":[["_exposes_bug(counterexample)","True"],["_first(3, fixed_multiples_from(0, 1))","[0, 1, 2]"],["_first(3, fixed_multiples_from(0, 100000))","[0, 100000, 200000]"],["_first(2, fixed_multiples_from(100000, 100000))","[100000, 200000]"],["_first(3, fixed_multiples_from(50001, 50000))","[100000, 150000, 200000]"],["_first(1, fixed_multiples_from(1, 2000))","[2000]"],["result_and_output(_first, 3, fixed_multiples_from(4999, 5000))","([5000, 10000, 15000], '')"]],"advanced":[["_exposes_bug(counterexample)","True"],["_first(3, fixed_multiples_from(1, 100000))","[100000, 200000, 300000]"],["_first(4, fixed_multiples_from(99999, 99991))","[199982, 299973, 399964, 499955]"],["_item(fixed_multiples_from(1, 2000), 300)","602000"],["_item(fixed_multiples_from(5, 1), 20000)","20005"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"take(fixed_multiples_from(10, 4), 5)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

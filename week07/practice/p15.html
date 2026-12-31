@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 7, problem 15: Merge Sort on Linked Lists</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 7 lecture</a>
+<a href="index.html">Week 7 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 7 · Practice · Problem 15 of 16</p>
+<h1>Merge Sort on Linked Lists</h1>
+<ul class="facts"><li>Challenging</li><li>3 points</li><li>about 35 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Sort a linked list of numbers with the merge sort algorithm.</p>
+<ul>
+<li><code>merge(s, t)</code> takes two linked lists whose numbers are in increasing
+order, and returns one linked list with all the items of both, in
+increasing order. A number may occur more than once, and then it occurs
+as often in the result.</li>
+<li><code>merge_sort(s)</code> returns a linked list with the items of the linked list
+<code>s</code> in increasing order. A list with fewer than two items is sorted
+already. A longer list is split into two halves, each half is sorted, and
+the two sorted halves are merged.</li>
+</ul>
+<p>The lists that the functions receive may be long, up to 2000 items, and two
+things follow from that.</p>
+<ul>
+<li>A function that calls itself once for every item of a list runs out of
+frames. Walk down the lists with loops. A loop builds a linked list from
+its last item to its first, so you may have to reverse a list at the end.
+<code>merge_sort</code> may call itself, because each call works on a list of half
+the length.</li>
+<li>A method that compares every item with every other item does far too much
+work. Some hidden tests count how often two items are compared. For a
+list of 2000 items merge sort needs about 20000 comparisons, and the tests
+allow 100000. A method that puts one item after the other into its place
+needs about a million.</li>
+</ul>
+<p>Work with <code>pair</code>, <code>first</code>, <code>rest</code>, <code>nil</code>, and <code>is_nil</code>. The examples build
+their lists with <code>llist</code>, which your own code may not use.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Work on linked lists with <code>pair</code>, <code>first</code>, <code>rest</code>, <code>nil</code>, and <code>is_nil</code>: no Python lists, no indexing or slicing, no <code>for</code> and no comprehensions, and no <code>llist</code> or <code>to_list</code>.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p14.html">← Problem 14</a>
+<a href="index.html">All Week 7 problems</a>
+<a href="p16.html">Problem 16 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week07/practice/p15.html","widgets":{"w1":{"id":"07-merge-sort-on-linked-lists","points":3,"constraints":["linked-lists-only"],"entry":["merge","merge_sort"],"provided":[],"starter":"from sicp import pair, first, rest, nil, is_nil\n\n\n# Define your helper functions here.\n\n\ndef merge(s, t):\n    \"\"\"Return the sorted linked list of all the items of the sorted lists s and t.\n\n    >>> from sicp import llist\n    >>> merge(llist(1, 4, 6), llist(2, 3, 9))\n    pair(1, pair(2, pair(3, pair(4, pair(6, pair(9, nil))))))\n    >>> merge(llist(1, 2), nil)\n    pair(1, pair(2, nil))\n    >>> merge(llist(5, 5), llist(5))\n    pair(5, pair(5, pair(5, nil)))\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef merge_sort(s):\n    \"\"\"Return the linked list of the items of s in increasing order.\n\n    >>> from sicp import llist\n    >>> merge_sort(llist(3, 1, 4, 1, 5, 9, 2, 6))\n    pair(1, pair(1, pair(2, pair(3, pair(4, pair(5, pair(6, pair(9, nil))))))))\n    >>> merge_sort(llist(2, 1))\n    pair(1, pair(2, nil))\n    >>> merge_sort(nil)\n    nil\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"from sicp import llist, to_list\n\ndef _scrambled(n, step, modulus):\n    \"\"\"n numbers in a fixed scrambled order, with repeats if modulus is small.\"\"\"\n    return [(k * step + 11) % modulus for k in range(n)]\n\ndef _sorted_merge(a, b):\n    return to_list(merge(llist(*a), llist(*b))) == sorted(a + b)\n\ndef _sorts(items):\n    return to_list(merge_sort(llist(*items))) == sorted(items)\n\n_compared = [0]\n\ndef _count(method):\n    def counting(self, other):\n        _compared[0] += 1\n        return method(self, other)\n    return counting\n\nclass _Number(int):\n    \"\"\"A whole number that counts how often it is compared with another value.\"\"\"\n\n    __slots__ = ()\n    __lt__, __le__ = _count(int.__lt__), _count(int.__le__)\n    __gt__, __ge__ = _count(int.__gt__), _count(int.__ge__)\n    __eq__, __ne__ = _count(int.__eq__), _count(int.__ne__)\n    __hash__ = int.__hash__\n\ndef _frugal(limit, function, *lists):\n    \"\"\"Call function on linked lists of numbers that count their comparisons. Return\n    whether the result is right, and whether at most `limit` comparisons were made.\"\"\"\n    arguments = [llist(*[_Number(x) for x in items]) for items in lists]\n    _compared[0] = 0\n    result = function(*arguments)\n    made = _compared[0]\n    wanted = sorted(x for items in lists for x in items)\n    return [int(x) for x in to_list(result)] == wanted, made \u003c= limit\n","tests":{"basic":[["to_list(merge(llist(1, 4, 6), llist(2, 3, 9)))","[1, 2, 3, 4, 6, 9]"],["to_list(merge(llist(1, 2), nil))","[1, 2]"],["to_list(merge(llist(5, 5), llist(5)))","[5, 5, 5]"],["to_list(merge_sort(llist(3, 1, 4, 1, 5, 9, 2, 6)))","[1, 1, 2, 3, 4, 5, 6, 9]"],["to_list(merge_sort(llist(2, 1)))","[1, 2]"],["repr(merge_sort(nil))","'nil'"]],"general":[["to_list(merge(llist(1, 3, 5), llist(2, 4, 6)))","[1, 2, 3, 4, 5, 6]"],["to_list(merge(llist(2, 4, 6), llist(1, 3, 5)))","[1, 2, 3, 4, 5, 6]"],["to_list(merge(llist(1, 2, 3), llist(4, 5, 6)))","[1, 2, 3, 4, 5, 6]"],["to_list(merge(llist(4, 5, 6), llist(1, 2, 3)))","[1, 2, 3, 4, 5, 6]"],["to_list(merge(llist(1, 10), llist(2, 3, 4, 5)))","[1, 2, 3, 4, 5, 10]"],["to_list(merge(llist(7), llist(1, 2, 3, 8, 9)))","[1, 2, 3, 7, 8, 9]"],["to_list(merge(llist(-3, 0, 3), llist(-2, -1, 5)))","[-3, -2, -1, 0, 3, 5]"],["to_list(merge(llist(1, 2, 2, 3), llist(2, 2, 4)))","[1, 2, 2, 2, 2, 3, 4]"],["to_list(merge_sort(llist(5, 4, 3, 2, 1)))","[1, 2, 3, 4, 5]"],["to_list(merge_sort(llist(1, 2, 3, 4, 5)))","[1, 2, 3, 4, 5]"],["to_list(merge_sort(llist(2, 3, 1)))","[1, 2, 3]"],["to_list(merge_sort(llist(4, -1, 0, -7, 9, 2)))","[-7, -1, 0, 2, 4, 9]"],["to_list(merge_sort(llist(2.5, 1.5, 2.0)))","[1.5, 2.0, 2.5]"],["to_list(merge_sort(llist(3, 3, 1, 1, 2, 2)))","[1, 1, 2, 2, 3, 3]"]],"edge":[["repr(merge(nil, nil))","'nil'"],["to_list(merge(nil, llist(1, 2)))","[1, 2]"],["to_list(merge(llist(1), nil))","[1]"],["to_list(merge(llist(1), llist(1)))","[1, 1]"],["to_list(merge(llist(2), llist(1)))","[1, 2]"],["to_list(merge(llist(0, 0, 0), llist(0, 0)))","[0, 0, 0, 0, 0]"],["to_list(merge_sort(llist(7)))","[7]"],["to_list(merge_sort(llist(1, 2)))","[1, 2]"],["to_list(merge_sort(llist(4, 4, 4)))","[4, 4, 4]"],["to_list(merge_sort(llist(2, 1, 2, 1, 2)))","[1, 1, 2, 2, 2]"],["to_list(merge_sort(llist(0, -0.5, 0.5)))","[-0.5, 0, 0.5]"],["result_and_output(lambda: to_list(merge_sort(llist(2, 1, 3))))","([1, 2, 3], '')"]],"advanced":[["_sorts(_scrambled(100, 37, 101))","True"],["_sorts(_scrambled(128, 37, 10))","True"],["_sorts(_scrambled(127, 59, 1009))","True"],["_sorted_merge(list(range(0, 300, 2)), list(range(1, 300, 2)))","True"],["_sorts(_scrambled(400, 7919, 10007))","True"],["_sorted_merge([1] * 1500, [0, 1, 2])","True"],["_frugal(10000, merge, list(range(1000)), list(range(500, 1500)))","(True, True)"],["_frugal(10000, merge, list(range(0, 2000, 2)), list(range(1, 2000, 2)))","(True, True)"],["_frugal(100000, merge_sort, list(range(2000)))","(True, True)"],["_frugal(100000, merge_sort, list(range(2000, 0, -1)))","(True, True)"],["_frugal(100000, merge_sort, _scrambled(2000, 7919, 10007))","(True, True)"],["_frugal(100000, merge_sort, _scrambled(2000, 37, 50))","(True, True)"],["_frugal(100000, merge_sort, _scrambled(2000, 7919, 2003))","(True, True)"],["_frugal(100000, merge_sort, _scrambled(1999, 101, 257))","(True, True)"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"from sicp import llist"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

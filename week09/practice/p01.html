@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 9, problem 1: Numbers and Symbols</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 9 lecture</a>
+<a href="index.html">Week 9 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 9 · Practice · Problem 1 of 16</p>
+<h1>Numbers and Symbols</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 7 minutes</li></ul>
+</header>
+<div class="statement">
+<p>The items of a list are numbers and symbols in any order: integers, floats,
+and strings that are used as names. The function <code>atoms</code> of the lecture
+returns such a list for an expression.</p>
+<p>Write three functions.</p>
+<ul>
+<li><code>numbers_of(items)</code> returns the list of the numbers of <code>items</code>, in the
+order in which they stand there.</li>
+<li><code>symbols_of(items)</code> returns the list of the symbols of <code>items</code>, in the
+order in which they stand there.</li>
+<li><code>scaled(items, factor)</code> returns a list like <code>items</code> in which every number
+is multiplied by the number <code>factor</code>. The symbols stay as they are.</li>
+</ul>
+<p>An item that occurs twice in <code>items</code> occurs twice in the result. A string
+is a symbol whatever its characters are: <code>"3"</code> is a symbol, and <code>3</code> is a
+number.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="index.html">All Week 9 problems</a>
+<a href="p02.html">Problem 2 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week09/practice/p01.html","widgets":{"w1":{"id":"09-numbers-and-symbols","points":2,"constraints":[],"entry":["numbers_of","symbols_of","scaled"],"provided":[],"starter":"def numbers_of(items):\n    \"\"\"Return the list of the numbers of the list items.\n\n    >>> numbers_of([\"x\", 3, \"y\", 4.5, \"x\"])\n    [3, 4.5]\n    >>> numbers_of([\"3\", 3])\n    [3]\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef symbols_of(items):\n    \"\"\"Return the list of the symbols of the list items.\n\n    >>> symbols_of([\"x\", 3, \"y\", 4.5, \"x\"])\n    ['x', 'y', 'x']\n    >>> symbols_of([1, 2])\n    []\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef scaled(items, factor):\n    \"\"\"Return the list items with every number multiplied by factor.\n\n    >>> scaled([\"x\", 3, \"y\", 4.5, \"x\"], 2)\n    ['x', 6, 'y', 9.0, 'x']\n    >>> scaled([\"a\", \"b\"], 10)\n    ['a', 'b']\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _mixed(n):\n    \"\"\"n items: the numbers 0 to n - 1, with a symbol in every third place.\"\"\"\n    return [\"s\" + str(k) if k % 3 == 1 else k for k in range(n)]\n\ndef _kept(function, items, *more):\n    \"\"\"Call function on a copy of items. Return the result, and whether the copy still\n    equals items.\"\"\"\n    given = list(items)\n    result = function(given, *more)\n    return result, given == items\n","tests":{"basic":[["numbers_of(['x', 3, 'y', 4.5, 'x'])","[3, 4.5]"],["numbers_of(['3', 3])","[3]"],["symbols_of(['x', 3, 'y', 4.5, 'x'])","['x', 'y', 'x']"],["symbols_of([1, 2])","[]"],["scaled(['x', 3, 'y', 4.5, 'x'], 2)","['x', 6, 'y', 9.0, 'x']"],["scaled(['a', 'b'], 10)","['a', 'b']"]],"general":[["numbers_of([1, 'a', 2, 'b', 3])","[1, 2, 3]"],["numbers_of(['p', 'q', 7, 'r'])","[7]"],["numbers_of([2.5, 'half', 0.5, 'x', 10])","[2.5, 0.5, 10]"],["numbers_of([-4, 'minus', -0.25])","[-4, -0.25]"],["numbers_of([5, 5, 'five', 5])","[5, 5, 5]"],["symbols_of([1, 'a', 2, 'b', 3])","['a', 'b']"],["symbols_of(['p', 'q', 7, 'r'])","['p', 'q', 'r']"],["symbols_of(['width', 2, 'height', 3.5, 'width'])","['width', 'height', 'width']"],["symbols_of(['+', 1, '*', 2])","['+', '*']"],["scaled([1, 'a', 2, 'b', 3], 3)","[3, 'a', 6, 'b', 9]"],["scaled(['p', 4, 'q'], -1)","['p', -4, 'q']"],["scaled([10, 20, 'total'], 0.5)","[5.0, 10.0, 'total']"],["scaled([1.5, 'x', 2], 4)","[6.0, 'x', 8]"]],"edge":[["numbers_of([])","[]"],["symbols_of([])","[]"],["scaled([], 3)","[]"],["numbers_of(['a', 'b'])","[]"],["symbols_of(['a', 'b'])","['a', 'b']"],["numbers_of([0, 0.0, 'zero'])","[0, 0.0]"],["numbers_of(['3', '2.5', '-1', 4])","[4]"],["symbols_of(['3', '2.5', '-1', 4])","['3', '2.5', '-1']"],["symbols_of(['', 1, ' '])","['', ' ']"],["scaled(['3', 3], 2)","['3', 6]"],["scaled(['ab', 2], 3)","['ab', 6]"],["scaled([7, 'x'], 0)","[0, 'x']"],["scaled([7, 'x'], 1)","[7, 'x']"],["_kept(numbers_of, ['x', 3, 'y', 4.5])","([3, 4.5], True)"],["_kept(symbols_of, ['x', 3, 'y', 4.5])","(['x', 'y'], True)"],["_kept(scaled, ['x', 3, 'y', 4.5], 2)","(['x', 6, 'y', 9.0], True)"],["result_and_output(numbers_of, ['x', 3])","([3], '')"],["result_and_output(symbols_of, ['x', 3])","(['x'], '')"],["result_and_output(scaled, ['x', 3], 5)","(['x', 15], '')"]],"advanced":[["numbers_of(_mixed(900)) == [k for k in range(900) if k % 3 != 1]","True"],["symbols_of(_mixed(900)) == ['s' + str(k) for k in range(1, 900, 3)]","True"],["len(symbols_of(_mixed(1000)))","333"],["sum(numbers_of(_mixed(1000)))","333333"],["scaled(_mixed(12), 10)","[0, 's1', 20, 30, 's4', 50, 60, 's7', 80, 90, 's10', 110]"],["numbers_of(scaled(_mixed(600), 2)) == [2 * k for k in range(600) if k % 3 != 1]","True"],["symbols_of(scaled(_mixed(600), 2)) == ['s' + str(k) for k in range(1, 600, 3)]","True"],["numbers_of([2 ** 70, 'big', 1e300])","[1180591620717411303424, 1e+300]"],["scaled([2 ** 70, 'big'], 2)","[2361183241434822606848, 'big']"],["symbols_of(['x'] * 500 + [1] * 500) == ['x'] * 500","True"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"numbers_of([\"x\", 3, \"y\", 4.5, \"x\"])"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 13, problem 2: A Promise as an Object</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 13 lecture</a>
+<a href="index.html">Week 13 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 13 · Practice · Problem 2 of 16</p>
+<h1>A Promise as an Object</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 8 minutes</li></ul>
+</header>
+<div class="statement">
+<p>The lecture built a promise from a function with local state. Write the
+same thing as a class.</p>
+<ul>
+<li><code>Promise(compute)</code> takes a function without parameters. It makes the
+promise and calls nothing.</li>
+<li><code>p.force()</code> returns the value of <code>compute()</code>. The function is called at
+the first call of <code>force</code>. Every later call of <code>force</code> returns the same
+value and calls nothing.</li>
+<li><code>p.is_ready()</code> returns <code>True</code> if the value has been computed, and
+<code>False</code> otherwise. It never computes the value itself.</li>
+</ul>
+<p>The value may be anything, also <code>None</code> or a false value such as <code>0</code>. Every
+promise has a value of its own: forcing one promise says nothing about
+another.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p01.html">← Problem 1</a>
+<a href="index.html">All Week 13 problems</a>
+<a href="p03.html">Problem 3 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week13/practice/p02.html","widgets":{"w1":{"id":"13-a-promise-as-an-object","points":2,"constraints":[],"entry":["Promise"],"provided":[],"starter":"class Promise:\n    \"\"\"A value that is computed when it is first asked for, and then kept.\n\n    >>> def work():\n    ...     print(\"working\")\n    ...     return 6 * 7\n    >>> p = Promise(work)\n    >>> p.is_ready()\n    False\n    >>> p.force()\n    working\n    42\n    >>> p.force()\n    42\n    >>> p.is_ready()\n    True\n    \"\"\"\n\n    def __init__(self, compute):\n        \"*** YOUR CODE HERE ***\"\n\n    def force(self):\n        \"\"\"Return the value, and compute it first if that has not been done.\"\"\"\n        \"*** YOUR CODE HERE ***\"\n\n    def is_ready(self):\n        \"\"\"Return True if the value has been computed.\"\"\"\n        \"*** YOUR CODE HERE ***\"\n","support":"def _work(log, result):\n    \"\"\"A function without parameters that returns the result and notes each call in log.\"\"\"\n    def compute():\n        log.append(\"call\")\n        return result\n    return compute\n\ndef _life(result, forces):\n    \"\"\"A promise for the result: what it says before it is forced, the values of `forces`\n    calls of force, what it says afterwards, and how often the function was called.\"\"\"\n    log = []\n    p = Promise(_work(log, result))\n    before = (p.is_ready(), len(log))\n    values = [p.force() for _ in range(forces)]\n    return before, values, p.is_ready(), len(log)\n\ndef _two_promises():\n    \"\"\"Two promises. Forcing the first does not make the second ready.\"\"\"\n    log = []\n    p, q = Promise(_work(log, \"p\")), Promise(_work(log, \"q\"))\n    first = p.force()\n    between = (p.is_ready(), q.is_ready(), len(log))\n    second = q.force()\n    return first, between, second, p.force(), len(log)\n\ndef _after(log, earlier):\n    def compute():\n        log.append(\"call\")\n        return earlier.force() + 1\n    return compute\n\ndef _chain(length):\n    \"\"\"A promise that forces a promise that forces a promise, and so on: its value at two\n    calls of force, and how many of the functions ran.\"\"\"\n    log = []\n    p = Promise(_work(log, 0))\n    for _ in range(length):\n        p = Promise(_after(log, p))\n    return p.force(), p.force(), len(log)\n\ndef _same_object():\n    \"\"\"The value is kept and not computed again: force returns the very same list.\"\"\"\n    p = Promise(lambda: [1, 2])\n    return p.force() is p.force(), p.force()\n\ndef _story():\n    \"\"\"The example of the docstring.\"\"\"\n    def work():\n        print(\"working\")\n        return 6 * 7\n    p = Promise(work)\n    return p.is_ready(), p.force(), p.force(), p.is_ready()\n\ndef _quiet_story():\n    \"\"\"A promise for the value of a function that prints and returns None.\"\"\"\n    def work():\n        print(\"working\")\n    p = Promise(work)\n    return p.force(), p.force(), p.is_ready()\n\ndef _one_after_the_other():\n    \"\"\"A promise that is made after another one has been forced starts fresh.\"\"\"\n    log = []\n    p = Promise(_work(log, \"first\"))\n    first = p.force()\n    q = Promise(_work(log, \"second\"))\n    return first, q.is_ready(), len(log), q.force(), p.force(), len(log)\n\ndef _many(count):\n    \"\"\"count promises, of which every second one is forced: the values, which of the first\n    four are ready, and how many functions ran.\"\"\"\n    log = []\n    promises = [Promise(_work(log, k)) for k in range(count)]\n    values = [p.force() for p in promises[::2]]\n    return (values == list(range(0, count, 2)), [p.is_ready() for p in promises[:4]],\n            len(log))\n","tests":{"basic":[["result_and_output(_story)","((False, 42, 42, True), 'working\\n')"],["_life(42, 3)","((False, 0), [42, 42, 42], True, 1)"],["_life('text', 1)","((False, 0), ['text'], True, 1)"],["result_and_output(_quiet_story)","((None, None, True), 'working\\n')"]],"general":[["_life([1, 2, 3], 4)","((False, 0), [[1, 2, 3], [1, 2, 3], [1, 2, 3], [1, 2, 3]], True, 1)"],["_two_promises()","('p', (True, False, 1), 'q', 'p', 2)"],["_same_object()","(True, [1, 2])"],["_chain(5)","(5, 5, 6)"],["_life(3.5, 2)","((False, 0), [3.5, 3.5], True, 1)"],["_life(None, 2)","((False, 0), [None, None], True, 1)"],["_one_after_the_other()","('first', False, 1, 'second', 'first', 2)"]],"edge":[["_life(None, 3)","((False, 0), [None, None, None], True, 1)"],["_life(0, 3)","((False, 0), [0, 0, 0], True, 1)"],["_life('', 2)","((False, 0), ['', ''], True, 1)"],["_life(False, 2)","((False, 0), [False, False], True, 1)"],["_life([], 2)","((False, 0), [[], []], True, 1)"],["_life(7, 0)","((False, 0), [], False, 0)"]],"advanced":[["_many(200)","(True, [True, False, True, False], 100)"],["_chain(80)","(80, 80, 81)"],["_life(1, 20000)[2:]","(True, 1)"],["_life(None, 5000)[2:]","(True, 1)"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":""}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

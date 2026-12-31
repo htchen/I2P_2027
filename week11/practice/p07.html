@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 11, problem 7: Gaussian Integers</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 11 lecture</a>
+<a href="index.html">Week 11 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 11 · Practice · Problem 7 of 16</p>
+<h1>Gaussian Integers</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 15 minutes</li></ul>
+</header>
+<div class="statement">
+<p>A Gaussian integer is a complex number <code>a + bi</code> whose two parts <code>a</code> and
+<code>b</code> are integers. The number <code>i</code> has the square -1, so the product of two
+Gaussian integers is</p>
+<pre class="code"><code>(a + bi)(c + di) = (ac - bd) + (ad + bc)i</code></pre>
+<p>Write the class <code>Gaussian</code>.</p>
+<ul>
+<li><code>Gaussian(re, im)</code> makes the number <code>re + im·i</code>. The attributes <code>re</code> and
+<code>im</code> hold its two parts.</li>
+<li>The display of a number is the expression that makes it, as in
+<code>Gaussian(3, -2)</code>.</li>
+<li>Two numbers are equal if both their parts are equal.</li>
+<li><code>x + y</code>, <code>x - y</code>, and <code>x * y</code> are the sum, the difference, and the
+product. Each returns a new number, and <code>x</code> and <code>y</code> stay as they are.</li>
+<li><code>x.conjugate()</code> returns a new number with the same <code>re</code> and the
+opposite <code>im</code>.</li>
+<li><code>x.norm()</code> returns the integer <code>re² + im²</code>.</li>
+</ul>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not import anything.</li><li>Do not use <code>complex</code>.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p06.html">← Problem 6</a>
+<a href="index.html">All Week 11 problems</a>
+<a href="p08.html">Problem 8 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week11/practice/p07.html","widgets":{"w1":{"id":"11-gaussian-integers","points":2,"constraints":["no-imports","banned:complex"],"entry":["Gaussian"],"provided":[],"starter":"class Gaussian:\n    \"\"\"A complex number whose two parts are integers.\n\n    >>> x = Gaussian(3, -2)\n    >>> y = Gaussian(1, 4)\n    >>> x\n    Gaussian(3, -2)\n    >>> x + y, x - y\n    (Gaussian(4, 2), Gaussian(2, -6))\n    >>> x * y\n    Gaussian(11, 10)\n    >>> Gaussian(0, 1) * Gaussian(0, 1) == Gaussian(-1, 0)\n    True\n    >>> x.conjugate(), x.norm()\n    (Gaussian(3, 2), 13)\n    >>> x * x.conjugate()\n    Gaussian(13, 0)\n    \"\"\"\n\n    def __init__(self, re, im):\n        \"*** YOUR CODE HERE ***\"\n\n    def __repr__(self):\n        \"*** YOUR CODE HERE ***\"\n\n    def __eq__(self, other):\n        \"*** YOUR CODE HERE ***\"\n\n    def __add__(self, other):\n        \"*** YOUR CODE HERE ***\"\n\n    def __sub__(self, other):\n        \"*** YOUR CODE HERE ***\"\n\n    def __mul__(self, other):\n        \"*** YOUR CODE HERE ***\"\n\n    def conjugate(self):\n        \"\"\"Return the number with the same re and the opposite im.\"\"\"\n        \"*** YOUR CODE HERE ***\"\n\n    def norm(self):\n        \"\"\"Return re squared plus im squared.\"\"\"\n        \"*** YOUR CODE HERE ***\"\n","support":"def _g(pair):\n    return Gaussian(pair[0], pair[1])\n\ndef _show(value):\n    \"\"\"The display of a result, with the kind of the result in front.\"\"\"\n    return type(value).__name__ + \" \" + repr(value)\n\ndef _ops(first, second):\n    \"\"\"The sum, the difference and the product of two numbers, given as pairs, and then\n    the two numbers themselves after the three operations.\"\"\"\n    x, y = _g(first), _g(second)\n    results = [x + y, x - y, x * y]\n    return [_show(value) for value in results] + [(x.re, x.im), (y.re, y.im)]\n\ndef _unary(pair):\n    \"\"\"The conjugate and the norm of a number, and the number itself afterwards.\"\"\"\n    x = _g(pair)\n    return [_show(x.conjugate()), x.norm(), (x.re, x.im)]\n\ndef _power(pair, n):\n    \"\"\"The n-th power of a number, as a pair.\"\"\"\n    x, result = _g(pair), Gaussian(1, 0)\n    for _ in range(n):\n        result = result * x\n    return (result.re, result.im)\n","tests":{"basic":[["_ops((3, -2), (1, 4))","['Gaussian Gaussian(4, 2)', 'Gaussian Gaussian(2, -6)', 'Gaussian Gaussian(11, 10)', (3, -2), (1, 4)]"],["_unary((3, -2))","['Gaussian Gaussian(3, 2)', 13, (3, -2)]"],["(Gaussian(0, 1) * Gaussian(0, 1) == Gaussian(-1, 0), Gaussian(0, 1) * Gaussian(0, 1) == Gaussian(1, 0))","(True, False)"],["repr([Gaussian(3, -2), Gaussian(0, 0)])","'[Gaussian(3, -2), Gaussian(0, 0)]'"],["(Gaussian(5, 7).re, Gaussian(5, 7).im)","(5, 7)"]],"general":[["_ops((1, 1), (1, -1))","['Gaussian Gaussian(2, 0)', 'Gaussian Gaussian(0, 2)', 'Gaussian Gaussian(2, 0)', (1, 1), (1, -1)]"],["_ops((2, 3), (4, 5))","['Gaussian Gaussian(6, 8)', 'Gaussian Gaussian(-2, -2)', 'Gaussian Gaussian(-7, 22)', (2, 3), (4, 5)]"],["_ops((4, 5), (2, 3))","['Gaussian Gaussian(6, 8)', 'Gaussian Gaussian(2, 2)', 'Gaussian Gaussian(-7, 22)', (4, 5), (2, 3)]"],["_ops((-1, 2), (3, -4))","['Gaussian Gaussian(2, -2)', 'Gaussian Gaussian(-4, 6)', 'Gaussian Gaussian(5, 10)', (-1, 2), (3, -4)]"],["_ops((7, 0), (0, 2))","['Gaussian Gaussian(7, 2)', 'Gaussian Gaussian(7, -2)', 'Gaussian Gaussian(0, 14)', (7, 0), (0, 2)]"],["_unary((1, 4))","['Gaussian Gaussian(1, -4)', 17, (1, 4)]"],["_unary((-5, -12))","['Gaussian Gaussian(-5, 12)', 169, (-5, -12)]"],["(Gaussian(1, 2) == Gaussian(1, 2), Gaussian(1, 2) == Gaussian(2, 1), Gaussian(1, 2) == Gaussian(1, -2), Gaussian(1, 2) != Gaussian(1, 2))","(True, False, False, False)"],["_show(Gaussian(1, 2) + Gaussian(3, 4) * Gaussian(0, 1))","'Gaussian Gaussian(-3, 5)'"],["_show((Gaussian(1, 2) + Gaussian(3, 4)) * Gaussian(0, 1))","'Gaussian Gaussian(-6, 4)'"],["_show(Gaussian(9, 9) - Gaussian(1, 2) - Gaussian(3, 4))","'Gaussian Gaussian(5, 3)'"]],"edge":[["_ops((0, 0), (0, 0))","['Gaussian Gaussian(0, 0)', 'Gaussian Gaussian(0, 0)', 'Gaussian Gaussian(0, 0)', (0, 0), (0, 0)]"],["_ops((5, -3), (0, 0))","['Gaussian Gaussian(5, -3)', 'Gaussian Gaussian(5, -3)', 'Gaussian Gaussian(0, 0)', (5, -3), (0, 0)]"],["_ops((5, -3), (1, 0))","['Gaussian Gaussian(6, -3)', 'Gaussian Gaussian(4, -3)', 'Gaussian Gaussian(5, -3)', (5, -3), (1, 0)]"],["_ops((5, -3), (5, -3))","['Gaussian Gaussian(10, -6)', 'Gaussian Gaussian(0, 0)', 'Gaussian Gaussian(16, -30)', (5, -3), (5, -3)]"],["_unary((0, 0))","['Gaussian Gaussian(0, 0)', 0, (0, 0)]"],["_unary((0, -1))","['Gaussian Gaussian(0, 1)', 1, (0, -1)]"],["_unary((6, 0))","['Gaussian Gaussian(6, 0)', 36, (6, 0)]"],["(type(Gaussian(3, 4).norm()) is int, Gaussian(3, 4).norm())","(True, 25)"],["(Gaussian(2, 3).conjugate().conjugate() == Gaussian(2, 3), Gaussian(2, 3).conjugate() == Gaussian(2, 3), Gaussian(2, 0).conjugate() == Gaussian(2, 0))","(True, False, True)"],["result_and_output(repr, Gaussian(-1, -1))","('Gaussian(-1, -1)', '')"],["_ops((10 ** 9, 1), (10 ** 9, -1))[2]","'Gaussian Gaussian(1000000000000000001, 0)'"]],"advanced":[["[_power((0, 1), n) for n in range(6)]","[(1, 0), (0, 1), (-1, 0), (0, -1), (1, 0), (0, 1)]"],["[_power((1, 1), n) for n in [2, 4, 8, 9]]","[(0, 2), (-4, 0), (16, 0), (16, 16)]"],["_power((2, -1), 5)","(-38, -41)"],["[(_g(p) * _g(q)).norm() == _g(p).norm() * _g(q).norm() for p, q in [((3, 4), (5, -6)), ((-2, 7), (1, 1)), ((0, 9), (9, 0))]]","[True, True, True]"],["[_show(_g(p) * _g(p).conjugate()) for p in [(3, 4), (-2, 7), (0, 0)]]","['Gaussian Gaussian(25, 0)', 'Gaussian Gaussian(53, 0)', 'Gaussian Gaussian(0, 0)']"],["[(_show(_g(p) * _g(q)), _show(_g(q) * _g(p))) for p, q in [((3, 4), (5, -6)), ((-2, 7), (1, 1))]]","[('Gaussian Gaussian(39, 2)', 'Gaussian Gaussian(39, 2)'), ('Gaussian Gaussian(-9, 5)', 'Gaussian Gaussian(-9, 5)')]"],["_show(Gaussian(1, 2) * (Gaussian(3, 4) + Gaussian(5, 6)) - Gaussian(1, 2) * Gaussian(3, 4) - Gaussian(1, 2) * Gaussian(5, 6))","'Gaussian Gaussian(0, 0)'"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":""}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

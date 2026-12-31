@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 5, problem 13: Iterative Improvement</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 5 lecture</a>
+<a href="index.html">Week 5 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 5 · Practice · Problem 13 of 16</p>
+<h1>Iterative Improvement</h1>
+<ul class="facts"><li>Intermediate</li><li>3 points</li><li>about 20 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Many numerical methods have the same form: start with a guess, and as long
+as the guess is not good enough, improve it. Write this form once, as a
+function that makes functions.</p>
+<p><code>iterative_improve(good_enough, improve)</code> takes two functions. Each of them
+takes a guess. <code>good_enough</code> returns <code>True</code> or <code>False</code>, and <code>improve</code>
+returns a better guess. <code>iterative_improve</code> returns a function that takes a
+first guess and returns the first value in the sequence guess,
+improve(guess), improve(improve(guess)), ... that is good enough. It may
+take 100000 improvements to get there, so use a loop.</p>
+<p>Then write two functions in terms of it.</p>
+<ul>
+<li><code>sqrt(a)</code> returns an approximation of the square root of the positive
+number <code>a</code>. Start from the guess 1.0. A guess <code>y</code> is good enough when
+<code>y * y</code> differs from <code>a</code> by less than 0.000001. A guess <code>y</code> is improved by
+taking the average of <code>y</code> and <code>a / y</code>.</li>
+<li><code>fixed_point(f, guess)</code> returns an approximate fixed point of <code>f</code>. A guess
+<code>x</code> is good enough when <code>f(x)</code> differs from <code>x</code> by less than 0.00001. A
+guess is improved by applying <code>f</code> to it.</li>
+</ul>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Your solution must use <code>iterative_improve</code>.</li><li>Do not import anything.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p12.html">← Problem 12</a>
+<a href="index.html">All Week 5 problems</a>
+<a href="p14.html">Problem 14 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week05/practice/p13.html","widgets":{"w1":{"id":"05-iterative-improvement","points":3,"constraints":["uses:iterative_improve","no-imports"],"entry":["iterative_improve","sqrt","fixed_point"],"provided":[],"starter":"def iterative_improve(good_enough, improve):\n    \"\"\"Return a function that improves a guess until it is good enough.\n\n    >>> iterative_improve(lambda x: x >= 100, lambda x: 2 * x)(3)\n    192\n    >>> iterative_improve(lambda x: x >= 100, lambda x: 2 * x)(500)\n    500\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef sqrt(a):\n    \"\"\"Return an approximation of the square root of the positive number a.\n\n    >>> round(sqrt(9), 3)\n    3.0\n    >>> round(sqrt(2), 3)\n    1.414\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef fixed_point(f, guess):\n    \"\"\"Return a number x for which f(x) differs from x by less than 0.00001.\n\n    >>> round(fixed_point(lambda x: x / 2 + 1, 10.0), 3)\n    2.0\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"from math import cos as _cos\n\ndef _close(got, want, tolerance):\n    return type(got) in (int, float) and abs(got - want) \u003c= tolerance\n","tests":{"basic":[["iterative_improve(lambda x: x >= 100, lambda x: 2 * x)(3)","192"],["_close(sqrt(9), 3.0, 0.0001)","True"],["_close(sqrt(2), 2 ** 0.5, 0.0001)","True"],["_close(fixed_point(lambda x: x / 2 + 1, 10.0), 2.0, 0.0001)","True"]],"general":[["iterative_improve(lambda n: n \u003c 10, lambda n: n // 10)(2027)","2"],["iterative_improve(lambda n: n % 7 == 0, lambda n: n + 1)(30)","35"],["iterative_improve(lambda n: n == 1, lambda n: n // 2 if n % 2 == 0 else 3 * n + 1)(27)","1"],["(lambda go: go(1) + go(5) + go(64))(iterative_improve(lambda x: x > 50, lambda x: x * 3))","280"],["_close(sqrt(137), 137 ** 0.5, 0.0001)","True"],["_close(sqrt(0.25), 0.5, 0.0001)","True"],["_close(fixed_point(_cos, 1.0), 0.7390851332151607, 0.0001)","True"],["_close(fixed_point(lambda x: 1 + 1 / x, 1.0), (1 + 5 ** 0.5) / 2, 0.0001)","True"]],"edge":[["iterative_improve(lambda x: x >= 100, lambda x: 2 * x)(500)","500"],["iterative_improve(lambda x: True, lambda x: x + 1)(7)","7"],["iterative_improve(lambda x: x >= 100, lambda x: 2 * x)(100)","100"],["iterative_improve(lambda x: x >= 100, lambda x: 2 * x)(50)","100"],["callable(iterative_improve(lambda x: True, lambda x: x))","True"],["_close(sqrt(1), 1.0, 0.0001)","True"],["_close(fixed_point(lambda x: 5.0, 0.0), 5.0, 0.0001)","True"],["_close(fixed_point(lambda x: x, 3.5), 3.5, 0.0001)","True"]],"advanced":[["iterative_improve(lambda x: x >= 100000, lambda x: x + 1)(0)","100000"],["iterative_improve(lambda n: n \u003c 10, lambda n: n // 10)(7 * 10 ** 40 + 5)","7"],["_close(sqrt(10 ** 10), 100000.0, 0.0001)","True"],["_close(fixed_point(lambda x: (x + 2 / x) / 2, 1000.0), 2 ** 0.5, 0.0001)","True"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"iterative_improve(lambda x: x >= 100, lambda x: 2 * x)(3)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

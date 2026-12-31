@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 11, problem 6: A Joint Account</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 11 lecture</a>
+<a href="index.html">Week 11 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 11 · Practice · Problem 6 of 16</p>
+<h1>A Joint Account</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 15 minutes</li></ul>
+</header>
+<div class="statement">
+<p>The function <code>make_account</code> below makes an account that is protected by a
+password. The account is a function of two arguments, a message and a
+password: <code>acc("withdraw", "sesame")</code> returns the function that withdraws,
+and <code>acc("withdraw", "sesame")(30)</code> withdraws 30. With a wrong password,
+every message is answered by a function that returns the string
+<code>"Incorrect password"</code> and does nothing else.</p>
+<p>Two people want to use one account, each with a password of their own.
+Write <code>make_joint(account, password, new_password)</code>.</p>
+<ul>
+<li>If <code>password</code> is the password of <code>account</code>, the result is a second way
+into the same account: a function that takes a message and a password,
+as <code>account</code> does, and that accepts <code>new_password</code> and no other
+password. There is still one balance: a deposit through one of the two
+is seen through the other. The first way keeps working with its own
+password.</li>
+<li>If <code>password</code> is not the password of <code>account</code>, <code>make_joint</code> returns the
+string <code>"Incorrect password"</code>.</li>
+</ul>
+<p><code>make_joint</code> must not change the balance of the account, and it must work
+on the result of <code>make_joint</code> as well: an account can be shared again.
+Do not change <code>make_account</code>.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p05.html">← Problem 5</a>
+<a href="index.html">All Week 11 problems</a>
+<a href="p07.html">Problem 7 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week11/practice/p06.html","widgets":{"w1":{"id":"11-a-joint-account","points":2,"constraints":[],"entry":["make_joint"],"provided":["make_account"],"starter":"def make_account(balance, password):\n    \"\"\"Return an account that is protected by a password.\n\n    >>> acc = make_account(100, \"sesame\")\n    >>> acc(\"withdraw\", \"sesame\")(30)\n    70\n    >>> acc(\"deposit\", \"open up\")(50)\n    'Incorrect password'\n    >>> acc(\"balance\", \"sesame\")()\n    70\n    \"\"\"\n    def deposit(amount):\n        nonlocal balance\n        balance = balance + amount\n        return balance\n\n    def withdraw(amount):\n        nonlocal balance\n        if amount > balance:\n            return \"Insufficient funds\"\n        balance = balance - amount\n        return balance\n\n    def get_balance():\n        return balance\n\n    def refuse(amount=0):\n        return \"Incorrect password\"\n\n    def dispatch(message, word):\n        if word != password:\n            return refuse\n        if message == \"deposit\":\n            return deposit\n        if message == \"withdraw\":\n            return withdraw\n        if message == \"balance\":\n            return get_balance\n        assert False, \"Unknown request: \" + message\n\n    return dispatch\n\n\ndef make_joint(account, password, new_password):\n    \"\"\"Return a second way into the account, which accepts new_password.\n\n    >>> peter = make_account(100, \"sesame\")\n    >>> paul = make_joint(peter, \"sesame\", \"rosebud\")\n    >>> paul(\"withdraw\", \"rosebud\")(30)\n    70\n    >>> peter(\"deposit\", \"sesame\")(5)\n    75\n    >>> paul(\"balance\", \"rosebud\")()\n    75\n    >>> paul(\"withdraw\", \"sesame\")(10)\n    'Incorrect password'\n    >>> make_joint(peter, \"rosebud\", \"tulip\")\n    'Incorrect password'\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"REFUSED = \"Incorrect password\"\n\ndef _play(balance, script):\n    \"\"\"Open an account with the password 'a' and play the script. A step is one of\n        (\"joint\", way, old password, new password)   make a new way from the way with that number\n        (way, message, password, amount)             send a message; the amount is None for\n                                                     the message \"balance\"\n    The first account is way 0, and every joint that is made gets the next number; a\n    make_joint that is refused gets a number too. The result is the list of the values:\n    for a \"joint\" step True if a function came back, and the value itself otherwise.\"\"\"\n    ways = [make_account(balance, \"a\")]\n    seen = []\n    for step in script:\n        if step[0] == \"joint\":\n            made = make_joint(ways[step[1]], step[2], step[3])\n            ways.append(made)\n            seen.append(True if callable(made) else made)\n        else:\n            which, message, word, amount = step\n            answer = ways[which](message, word)\n            seen.append(answer() if amount is None else answer(amount))\n    return seen\n","tests":{"basic":[["_play(100, [('joint', 0, 'a', 'b'), (1, 'withdraw', 'b', 30)])","[True, 70]"],["_play(100, [('joint', 0, 'a', 'b'), (1, 'withdraw', 'b', 30), (0, 'deposit', 'a', 5), (1, 'balance', 'b', None)])","[True, 70, 75, 75]"],["_play(100, [('joint', 0, 'a', 'b'), (1, 'withdraw', 'a', 30), (0, 'balance', 'a', None)])","[True, 'Incorrect password', 100]"],["_play(100, [('joint', 0, 'x', 'b')])","['Incorrect password']"],["_play(100, [('joint', 0, 'a', 'b'), (0, 'withdraw', 'b', 30), (0, 'withdraw', 'a', 30)])","[True, 'Incorrect password', 70]"]],"general":[["_play(50, [('joint', 0, 'a', 'b'), (1, 'deposit', 'b', 25), (0, 'withdraw', 'a', 70), (1, 'withdraw', 'b', 10), (0, 'balance', 'a', None)])","[True, 75, 5, 'Insufficient funds', 5]"],["_play(50, [('joint', 0, 'a', 'b'), ('joint', 0, 'a', 'c'), (1, 'deposit', 'b', 1), (2, 'deposit', 'c', 1), (0, 'deposit', 'a', 1), (2, 'balance', 'c', None)])","[True, True, 51, 52, 53, 53]"],["_play(50, [('joint', 0, 'a', 'b'), ('joint', 0, 'a', 'c'), (1, 'deposit', 'c', 1), (2, 'deposit', 'b', 1), (1, 'balance', 'b', None)])","[True, True, 'Incorrect password', 'Incorrect password', 50]"],["_play(50, [('joint', 0, 'a', 'b'), ('joint', 1, 'b', 'c'), (2, 'withdraw', 'c', 20), (0, 'balance', 'a', None), (1, 'balance', 'b', None)])","[True, True, 30, 30, 30]"],["_play(50, [('joint', 0, 'a', 'b'), ('joint', 1, 'a', 'c')])","[True, 'Incorrect password']"],["_play(50, [('joint', 0, 'a', 'b'), ('joint', 1, 'b', 'c'), (2, 'withdraw', 'a', 20), (2, 'withdraw', 'b', 20), (2, 'balance', 'c', None)])","[True, True, 'Incorrect password', 'Incorrect password', 50]"],["_play(50, [('joint', 0, 'a', 'b'), (1, 'balance', 'x', None), (1, 'deposit', 'x', 9), (1, 'withdraw', 'x', 9), (1, 'balance', 'b', None)])","[True, 'Incorrect password', 'Incorrect password', 'Incorrect password', 50]"],["_play(50, [('joint', 0, 'b', 'b'), (0, 'balance', 'a', None)])","['Incorrect password', 50]"],["_play(50, [('joint', 0, 'a', 'b'), (1, 'withdraw', 'b', 500), (1, 'withdraw', 'b', 50)])","[True, 'Insufficient funds', 0]"]],"edge":[["_play(50, [('joint', 0, 'a', 'a'), (1, 'withdraw', 'a', 1), (0, 'withdraw', 'a', 1)])","[True, 49, 48]"],["_play(50, [('joint', 0, 'a', ''), (1, 'deposit', '', 1), (1, 'deposit', 'a', 1), (1, 'deposit', ' ', 1)])","[True, 51, 'Incorrect password', 'Incorrect password']"],["_play(0, [('joint', 0, 'a', 'b'), (1, 'balance', 'b', None), (1, 'withdraw', 'b', 1)])","[True, 0, 'Insufficient funds']"],["_play(7, [('joint', 0, 'a', 'b'), (0, 'balance', 'a', None)])","[True, 7]"],["_play(7, [('joint', 0, 'A', 'b'), ('joint', 0, 'a ', 'b'), ('joint', 0, '', 'b'), (0, 'balance', 'a', None)])","['Incorrect password', 'Incorrect password', 'Incorrect password', 7]"],["_play(7, [('joint', 0, 'a', 'Incorrect password'), (1, 'deposit', 'Incorrect password', 3)])","[True, 10]"],["_play(7, [('joint', 0, 'a', 'b'), ('joint', 0, 'a', 'b'), (1, 'deposit', 'b', 1), (2, 'deposit', 'b', 1)])","[True, True, 8, 9]"],["_play(7, [('joint', 0, 'a', 'b'), ('joint', 1, 'b', 'a'), (2, 'deposit', 'a', 1), (2, 'deposit', 'b', 1), (0, 'balance', 'a', None)])","[True, True, 8, 'Incorrect password', 8]"],["callable(make_joint(make_account(5, 'a'), 'a', 'b')('deposit', 'zzz'))","True"],["result_and_output(make_joint, make_account(5, 'a'), 'x', 'b')","('Incorrect password', '')"]],"advanced":[["_play(0, [('joint', 0, 'a', 'p1')] + [('joint', k, 'p' + str(k), 'p' + str(k + 1)) for k in range(1, 8)] + [(8, 'deposit', 'p8', 5), (0, 'balance', 'a', None), (4, 'balance', 'p4', None), (4, 'balance', 'p5', None)])[-4:]","[5, 5, 5, 'Incorrect password']"],["_play(100, [('joint', 0, 'a', 'b')] + [(k % 2, 'withdraw', 'ab'[k % 2], 1) for k in range(40)])[-2:]","[61, 60]"],["_play(100, [('joint', 0, 'a', 'b')] + [(1, 'withdraw', 'a', 1)] * 5 + [(1, 'balance', 'b', None)])[-2:]","['Incorrect password', 100]"],["_play(10, [('joint', 0, 'a', 'b'), ('joint', 0, 'x', 'c'), ('joint', 1, 'b', 'd'), (3, 'deposit', 'd', 1), (0, 'balance', 'a', None)])","[True, 'Incorrect password', True, 11, 11]"],["_play(10, [('joint', 0, 'a', 'b'), ('joint', 1, 'b', 'c'), ('joint', 2, 'c', 'd'), (3, 'withdraw', 'd', 4), (2, 'withdraw', 'c', 4), (1, 'withdraw', 'b', 4), (0, 'balance', 'a', None)])","[True, True, True, 6, 2, 'Insufficient funds', 2]"],["[make_joint(make_account(k, 'a'), 'a', 'b')('balance', 'b')() for k in range(4)]","[0, 1, 2, 3]"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"acc = make_account(100, \"sesame\")"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

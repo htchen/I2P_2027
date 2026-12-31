@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <title>Week 3, problem 6: Sum of Digits</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="../../assets/site.css?v=de119d71b4">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
 </head>
 <body data-python="eager">
 <header class="topbar"><nav class="topbar__inner" aria-label="Site">
@@ -46,7 +46,7 @@ digit sum of 11 is 2. So <code>digital_root(9875)</code> is 2.</p>
 </footer>
 </div>
 <script type="application/json" id="page-data">{"page":"week03/practice/p06.html","widgets":{"w1":{"id":"03-sum-of-digits","points":2,"constraints":["banned:str","uses:sum_digits","no-recursion"],"entry":["sum_digits","digital_root"],"provided":[],"starter":"def sum_digits(n):\n    \"\"\"Return the sum of the decimal digits of the non-negative integer n.\n\n    >>> sum_digits(2027)\n    11\n    >>> sum_digits(0)\n    0\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef digital_root(n):\n    \"\"\"Return the single digit reached by taking digit sums repeatedly.\n\n    >>> digital_root(9875)\n    2\n    >>> digital_root(7)\n    7\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _digit_sum(n):\n    return sum(int(character) for character in str(n))\n\ndef _root(n):\n    return 0 if n == 0 else 1 + (n - 1) % 9\n","tests":{"basic":[["sum_digits(2027)","11"],["sum_digits(5)","5"],["digital_root(9875)","2"],["digital_root(38)","2"]],"general":[["sum_digits(123456789)","45"],["sum_digits(1000)","1"],["sum_digits(909)","18"],["digital_root(123456789)","9"],["digital_root(493193)","2"],["digital_root(65536)","7"]],"edge":[["sum_digits(0)","0"],["sum_digits(10)","1"],["digital_root(0)","0"],["digital_root(9)","9"],["digital_root(10)","1"],["digital_root(19)","1"],["digital_root(99)","9"],["result_and_output(digital_root, 9875)","(2, '')"]],"advanced":[["sum_digits(10 ** 40 - 1)","360"],["sum_digits(2 ** 100)","115"],["sum_digits(12345678901234567890123456789)","135"],["digital_root(10 ** 40 - 1)","9"],["digital_root(2 ** 100)","7"],["digital_root(7 ** 77)","4"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"sum_digits(2027)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
-<script src="../../assets/python.js?v=de119d71b4"></script>
-<script src="../../assets/site.js?v=de119d71b4"></script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
 </body>
 </html>

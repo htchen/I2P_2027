@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 5, problem 12: The Half-Interval Method</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 5 lecture</a>
+<a href="index.html">Week 5 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 5 · Practice · Problem 12 of 16</p>
+<h1>The Half-Interval Method</h1>
+<ul class="facts"><li>Intermediate</li><li>3 points</li><li>about 20 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Let <code>f</code> be a function whose graph has no jumps, and let <code>low</code> and <code>high</code> be
+numbers, <code>low</code> smaller than <code>high</code>, for which <code>f(low)</code> and <code>f(high)</code> have
+opposite signs: one of them is negative and the other one is positive. Then
+<code>f</code> has a zero somewhere between <code>low</code> and <code>high</code>. The half-interval method
+finds it.</p>
+<ul>
+<li>Let <code>middle</code> be the average of <code>low</code> and <code>high</code>.</li>
+<li>If <code>f(middle)</code> is 0, <code>middle</code> is a zero.</li>
+<li>Otherwise <code>f(middle)</code> has the same sign as the value at one end of the
+interval. Replace that end by <code>middle</code>. The zero is still between <code>low</code>
+and <code>high</code>, and the interval is half as long as before.</li>
+<li>Repeat this until the interval is shorter than <code>tolerance</code>. Every number
+in it is then closer than <code>tolerance</code> to a zero.</li>
+</ul>
+<p>Write <code>find_zero(f, low, high, tolerance=0.001)</code>, which returns a number
+that differs from a zero of <code>f</code> by less than <code>tolerance</code>. The parameter
+<code>tolerance</code> is a positive number with the default value 0.001.</p>
+<p>The interval may be a million times longer than the tolerance. Halving
+handles that in a few dozen steps. Walking through the interval in small
+steps does not.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not import anything.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p11.html">← Problem 11</a>
+<a href="index.html">All Week 5 problems</a>
+<a href="p13.html">Problem 13 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week05/practice/p12.html","widgets":{"w1":{"id":"05-half-interval-method","points":3,"constraints":["no-imports"],"entry":["find_zero"],"provided":[],"starter":"def find_zero(f, low, high, tolerance=0.001):\n    \"\"\"Return a number within tolerance of a zero of f between low and high.\n\n    >>> abs(find_zero(lambda x: x * x - 2, 1.0, 2.0) - 1.41421356) \u003c 0.001\n    True\n    >>> abs(find_zero(lambda x: 10 - 2 * x, 0.0, 8.0, tolerance=0.00001) - 5) \u003c 0.00001\n    True\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"from math import sin as _sin, cos as _cos, pi as _pi\n\ndef _close(got, want, tolerance):\n    return type(got) in (int, float) and abs(got - want) \u003c= tolerance\n\ndef _close_and_quiet(pair, want, tolerance):\n    return _close(pair[0], want, tolerance) and pair[1] == \"\"\n\ndef _calls(f, low, high, tolerance, want):\n    \"\"\"The number of times find_zero calls f, or a huge number if the result is wrong.\"\"\"\n    count = [0]\n\n    def counted(x):\n        count[0] += 1\n        return f(x)\n\n    got = find_zero(counted, low, high, tolerance)\n    return count[0] if _close(got, want, tolerance) else 10 ** 9\n","tests":{"basic":[["_close(find_zero(lambda x: x * x - 2, 1.0, 2.0), 2 ** 0.5, 0.001)","True"],["_close(find_zero(lambda x: 10 - 2 * x, 0.0, 8.0), 5.0, 0.001)","True"],["_close(find_zero(lambda x: x * x * x - 2 * x - 5, 2.0, 3.0), 2.0945514815423265, 0.001)","True"]],"general":[["_close(find_zero(_cos, 1.0, 2.0, 0.000001), _pi / 2, 0.000001)","True"],["_close(find_zero(lambda x: x * x - 2, 1.0, 2.0, tolerance=0.0000001), 2 ** 0.5, 0.0000001)","True"],["_close(find_zero(lambda x: x * x - 2, -2.0, -1.0), -(2 ** 0.5), 0.001)","True"],["_close(find_zero(lambda x: x ** 3 + 8, -10.0, 10.0), -2.0, 0.001)","True"],["_close(find_zero(_sin, 2.0, 4.0, 0.00001), _pi, 0.00001)","True"],["_close(find_zero(lambda x: 10 - 2 * x, 0.0, 8.0, tolerance=0.00001), 5.0, 0.00001)","True"],["_close(find_zero(lambda x: 2 ** x - 10, 0.0, 10.0, 0.0001), 3.321928094887362, 0.0001)","True"]],"edge":[["_close(find_zero(lambda x: x - 2, 0.0, 4.0), 2.0, 0.001)","True"],["_close(find_zero(lambda x: x, -1.0, 3.0), 0.0, 0.001)","True"],["_close(find_zero(lambda x: x - 0.5, 0.4999, 0.5001), 0.5, 0.001)","True"],["_close(find_zero(lambda x: x - 3, 0.0, 10.0, 100.0), 3.0, 100.0)","True"],["_close(find_zero(lambda x: 7 - x, 0, 100), 7.0, 0.001)","True"],["_close(find_zero(lambda x: x * x * x, -1.0, 2.0, 0.01), 0.0, 0.01)","True"],["_close_and_quiet(result_and_output(find_zero, lambda x: x - 2, 0.0, 4.0), 2.0, 0.001)","True"]],"advanced":[["_close(find_zero(lambda x: x * x - 2, 0.0, 1000000.0, 0.000001), 2 ** 0.5, 0.000001)","True"],["_close(find_zero(lambda x: 1 - x * x * x / 1000, 0.0, 5000000.0, 0.00001), 10.0, 0.00001)","True"],["_calls(lambda x: x * x - 2, 0.0, 1000000.0, 0.000001, 2 ** 0.5) \u003c= 200","True"],["_close(find_zero(lambda x: x - 123456.789, 0.0, 10000000.0, 0.0001), 123456.789, 0.0001)","True"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"abs(find_zero(lambda x: x * x - 2, 1.0, 2.0) - 1.41421356) \u003c 0.001"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

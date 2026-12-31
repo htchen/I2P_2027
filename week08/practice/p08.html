@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 8, problem 8: Trees of Arithmetic</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 8 lecture</a>
+<a href="index.html">Week 8 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 8 · Practice · Problem 8 of 16</p>
+<h1>Trees of Arithmetic</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 12 minutes</li></ul>
+</header>
+<div class="statement">
+<p>An arithmetic expression can be stored as a tree. A number is a leaf with
+the number as its label. A sum or a product is a tree with the label <code>"+"</code>
+or <code>"*"</code>, and its branches are the expressions that are added or
+multiplied. A tree with the label <code>"+"</code> or <code>"*"</code> has at least one branch.
+The tree</p>
+<pre class="code" data-language="python"><code>tree(<span class="tok-str">"+"</span>, [tree(1), tree(<span class="tok-str">"*"</span>, [tree(2), tree(3)]), tree(4)])</code></pre>
+<p>stands for 1 + 2 * 3 + 4. In Lisp the same expression is written
+<code>(+ 1 (* 2 3) 4)</code>: the operator comes first, and it may have any number of
+operands.</p>
+<p>Write two functions.</p>
+<ul>
+<li><code>evaluate(t)</code> returns the value of the expression that the tree <code>t</code>
+stands for, which is 11 for the tree above.</li>
+<li><code>as_lisp(t)</code> returns the expression in Lisp notation, as a string. A
+number is written as <code>str</code> writes it. A sum or a product is written as
+an opening parenthesis, the operator, the operands, and a closing
+parenthesis, with one space before every operand.</li>
+</ul>
+<p>The trees of the hidden tests have at most 300 nodes, and no leaf is more
+than 100 steps below the root.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Your solution must be recursive.</li><li>Do not use <code>eval</code>.</li><li>Do not use <code>exec</code>.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p07.html">← Problem 7</a>
+<a href="index.html">All Week 8 problems</a>
+<a href="p09.html">Problem 9 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week08/practice/p08.html","widgets":{"w1":{"id":"08-trees-of-arithmetic","points":2,"constraints":["recursive","banned:eval","banned:exec"],"entry":["evaluate","as_lisp"],"provided":[],"starter":"from sicp import tree, label, branches, is_leaf\n\n\ndef evaluate(t):\n    \"\"\"Return the value of the expression that the tree t stands for.\n\n    >>> evaluate(tree(\"+\", [tree(1), tree(\"*\", [tree(2), tree(3)]), tree(4)]))\n    11\n    >>> evaluate(tree(\"*\", [tree(2), tree(\"+\", [tree(3), tree(4)])]))\n    14\n    >>> evaluate(tree(7))\n    7\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef as_lisp(t):\n    \"\"\"Return the expression that the tree t stands for, in Lisp notation.\n\n    >>> as_lisp(tree(\"+\", [tree(1), tree(\"*\", [tree(2), tree(3)]), tree(4)]))\n    '(+ 1 (* 2 3) 4)'\n    >>> as_lisp(tree(7))\n    '7'\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _tower(n):\n    \"\"\"The expression (+ 1 (+ 1 (+ 1 ... (+ 1 1)))) with n additions.\"\"\"\n    t = tree(1)\n    for _ in range(n):\n        t = tree(\"+\", [tree(1), t])\n    return t\n\ndef _wide(operator, numbers):\n    \"\"\"One operator with a leaf for every number.\"\"\"\n    return tree(operator, [tree(x) for x in numbers])\n\ndef _polynomial():\n    \"\"\"(+ (* 3 5 5) (* 2 5) 7), which is 3 * 25 + 2 * 5 + 7.\"\"\"\n    return tree(\"+\", [_wide(\"*\", [3, 5, 5]), _wide(\"*\", [2, 5]), tree(7)])\n","tests":{"basic":[["evaluate(tree('+', [tree(1), tree('*', [tree(2), tree(3)]), tree(4)]))","11"],["evaluate(tree('*', [tree(2), tree('+', [tree(3), tree(4)])]))","14"],["evaluate(tree(7))","7"],["as_lisp(tree('+', [tree(1), tree('*', [tree(2), tree(3)]), tree(4)]))","'(+ 1 (* 2 3) 4)'"],["as_lisp(tree(7))","'7'"]],"general":[["evaluate(tree('+', [tree(2), tree(3)]))","5"],["evaluate(tree('*', [tree(2), tree(3)]))","6"],["evaluate(tree('*', [tree(2), tree(3), tree(4)]))","24"],["evaluate(tree('+', [tree(2), tree(3), tree(4), tree(5)]))","14"],["evaluate(tree('+', [tree('*', [tree(2), tree(3)]), tree('*', [tree(4), tree(5)])]))","26"],["evaluate(tree('*', [tree('+', [tree(2), tree(3)]), tree('+', [tree(4), tree(5)])]))","45"],["evaluate(_polynomial())","92"],["evaluate(tree('*', [tree(-2), tree(3)]))","-6"],["evaluate(tree('+', [tree(1.5), tree(2.25)]))","3.75"],["as_lisp(tree('*', [tree(2), tree('+', [tree(3), tree(4)])]))","'(* 2 (+ 3 4))'"],["as_lisp(tree('+', [tree('*', [tree(2), tree(3)]), tree('*', [tree(4), tree(5)])]))","'(+ (* 2 3) (* 4 5))'"],["as_lisp(_polynomial())","'(+ (* 3 5 5) (* 2 5) 7)'"],["as_lisp(tree('+', [tree(-2), tree(1.5)]))","'(+ -2 1.5)'"]],"edge":[["evaluate(tree(0))","0"],["evaluate(tree(-3))","-3"],["evaluate(tree(2.5))","2.5"],["evaluate(tree('+', [tree(5)]))","5"],["evaluate(tree('*', [tree(5)]))","5"],["evaluate(tree('*', [tree(5), tree(0)]))","0"],["evaluate(tree('+', [tree(0), tree(0)]))","0"],["evaluate(tree('*', [tree(1), tree(1)]))","1"],["evaluate(tree('+', [tree('+', [tree('+', [tree(4)])])]))","4"],["evaluate(tree('*', [tree('*', [tree(3)]), tree('+', [tree(2)])]))","6"],["as_lisp(tree(0))","'0'"],["as_lisp(tree('+', [tree(5)]))","'(+ 5)'"],["as_lisp(tree('*', [tree('+', [tree(5)])]))","'(* (+ 5))'"],["as_lisp(tree(2.5))","'2.5'"],["result_and_output(evaluate, tree('+', [tree(2), tree(3)]))","(5, '')"],["result_and_output(as_lisp, tree('+', [tree(2), tree(3)]))","('(+ 2 3)', '')"]],"advanced":[["evaluate(_tower(100))","101"],["evaluate(_wide('+', list(range(1, 251))))","31375"],["evaluate(_wide('*', [2] * 100))","1267650600228229401496703205376"],["evaluate(_wide('*', list(range(1, 21))))","2432902008176640000"],["evaluate(tree('*', [_tower(4), _tower(5), _polynomial()]))","2760"],["as_lisp(_tower(3))","'(+ 1 (+ 1 (+ 1 1)))'"],["as_lisp(_tower(100)) == '(+ 1 ' * 100 + '1' + ')' * 100","True"],["as_lisp(_wide('*', list(range(1, 201)))) == '(* ' + ' '.join([str(k) for k in range(1, 201)]) + ')'","True"],["as_lisp(tree('*', [_tower(2), _polynomial()]))","'(* (+ 1 (+ 1 1)) (+ (* 3 5 5) (* 2 5) 7))'"],["len(as_lisp(tree('*', [_tower(4), _tower(5), _polynomial()])))","85"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"evaluate(tree(\"+\", [tree(1), tree(\"*\", [tree(2), tree(3)]), tree(4)]))"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

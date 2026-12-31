@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 5, problem 2: Count the Matches</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 5 lecture</a>
+<a href="index.html">Week 5 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 5 · Practice · Problem 2 of 16</p>
+<h1>Count the Matches</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 6 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Write a function <code>count_matches(test, a, b)</code> that returns how many of the
+integers <code>a</code>, <code>a</code> + 1, ..., <code>b</code> pass a test.</p>
+<p><code>test</code> is a function that takes one integer and returns <code>True</code> or <code>False</code>.
+<code>a</code> and <code>b</code> are integers. If <code>a</code> is greater than <code>b</code>, there is nothing to
+count, and the result is 0.</p>
+<p>The range may contain 100000 integers, so use a loop.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p01.html">← Problem 1</a>
+<a href="index.html">All Week 5 problems</a>
+<a href="p03.html">Problem 3 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week05/practice/p02.html","widgets":{"w1":{"id":"05-count-the-matches","points":2,"constraints":[],"entry":["count_matches"],"provided":[],"starter":"def count_matches(test, a, b):\n    \"\"\"Return how many of the integers a, a + 1, ..., b pass the test.\n\n    >>> count_matches(lambda k: k % 2 == 0, 1, 10)\n    5\n    >>> count_matches(lambda k: k * k \u003c 50, 1, 100)\n    7\n    >>> count_matches(lambda k: k > 0, 5, 4)\n    0\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _is_prime(n):\n    return n > 1 and all(n % d for d in range(2, int(n ** 0.5) + 1))\n","tests":{"basic":[["count_matches(lambda k: k % 2 == 0, 1, 10)","5"],["count_matches(lambda k: k * k \u003c 50, 1, 100)","7"],["count_matches(lambda k: k % 3 == 0, 1, 30)","10"]],"general":[["count_matches(_is_prime, 1, 100)","25"],["count_matches(lambda k: k % 7 == 3, 10, 80)","11"],["count_matches(lambda k: k \u003c 0, -5, 5)","5"],["count_matches(lambda k: k % 10 == 7 or k // 10 == 7, 1, 99)","19"],["count_matches(lambda k: True, 3, 12)","10"],["count_matches(lambda k: k * k == 144, -20, 20)","2"]],"edge":[["count_matches(lambda k: k > 0, 5, 4)","0"],["count_matches(lambda k: k == 7, 7, 7)","1"],["count_matches(lambda k: k == 8, 7, 7)","0"],["count_matches(lambda k: k == 10, 1, 10)","1"],["count_matches(lambda k: k == 1, 1, 10)","1"],["count_matches(lambda k: False, 1, 50)","0"],["count_matches(lambda k: True, 0, 0)","1"],["result_and_output(count_matches, _is_prime, 1, 10)","(4, '')"]],"advanced":[["count_matches(lambda k: k % 7 == 0, 1, 100000)","14285"],["count_matches(_is_prime, 1, 20000)","2262"],["count_matches(lambda k: k % 2 == 1, -50000, 50000)","50000"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"count_matches(lambda k: k % 2 == 0, 1, 10)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

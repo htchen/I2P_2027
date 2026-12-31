@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 15, problem 2: Change a Binding</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 15 lecture</a>
+<a href="index.html">Week 15 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 15 · Practice · Problem 2 of 16</p>
+<h1>Change a Binding</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 10 minutes</li></ul>
+</header>
+<div class="statement">
+<p><code>define</code> binds a name in the first frame of an environment. Sometimes a
+program wants something else: to change a binding that exists already,
+in whichever frame of the chain it is. Python does this with a <code>nonlocal</code>
+statement (Week 10), and Scheme has the form <code>set!</code> for it.</p>
+<p>The file gives you the classes <code>LispError</code> and <code>Frame</code> of the lecture.
+Write two functions.</p>
+<ul>
+<li><code>frame_of(name, env)</code> returns the first frame of the environment <code>env</code>
+that binds the string <code>name</code>: <code>env</code> itself, or else its parent, and so
+on. If no frame of the chain binds the name, it returns <code>None</code>.</li>
+<li><code>assign(name, value, env)</code> binds <code>name</code> to <code>value</code> in the frame that
+<code>frame_of</code> finds, and returns <code>None</code>. No other frame changes. If no
+frame binds the name, the function changes nothing and raises a
+<code>LispError</code> whose message is <code>unknown name: </code> followed by the name.</li>
+</ul>
+<p>A name may be bound to any value, also to <code>None</code>.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p01.html">← Problem 1</a>
+<a href="index.html">All Week 15 problems</a>
+<a href="p03.html">Problem 3 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week15/practice/p02.html","widgets":{"w1":{"id":"15-change-a-binding","points":2,"constraints":[],"entry":["frame_of","assign"],"provided":["LispError","Frame"],"starter":"class LispError(Exception):\n    \"\"\"A mistake in a program of the small Lisp. (Given.)\"\"\"\n\n\nclass Frame:\n    \"\"\"A frame of an environment: bindings of names, and a parent frame. (Given.)\"\"\"\n\n    def __init__(self, parent):\n        self.bindings = {}\n        self.parent = parent\n\n    def define(self, name, value):\n        \"\"\"Bind the name to the value in this frame.\"\"\"\n        self.bindings[name] = value\n\n    def lookup(self, name):\n        \"\"\"Return the value of the name in the environment that begins here.\"\"\"\n        if name in self.bindings:\n            return self.bindings[name]\n        if self.parent is None:\n            raise LispError(\"unknown name: \" + name)\n        return self.parent.lookup(name)\n\n\ndef frame_of(name, env):\n    \"\"\"Return the first frame of the environment env that binds name, or None.\n\n    >>> g = Frame(None)\n    >>> g.define(\"total\", 0)\n    >>> f1 = Frame(g)\n    >>> f1.define(\"k\", 5)\n    >>> frame_of(\"total\", f1) is g, frame_of(\"k\", f1) is f1\n    (True, True)\n    >>> print(frame_of(\"k\", g))\n    None\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef assign(name, value, env):\n    \"\"\"Change the binding of name to value in the frame of env that binds it.\n\n    >>> g = Frame(None)\n    >>> g.define(\"total\", 0)\n    >>> f1 = Frame(g)\n    >>> f1.define(\"k\", 5)\n    >>> assign(\"total\", 15, f1)\n    >>> g.bindings, f1.bindings\n    ({'total': 15}, {'k': 5})\n    >>> assign(\"k\", 6, f1)\n    >>> f1.lookup(\"k\") + f1.lookup(\"total\")\n    21\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _chain(tables):\n    \"\"\"Frames for the dictionaries of the list, the global frame first.\n\n    Every frame is the parent of the next one. The result is the list of the frames.\"\"\"\n    frames = []\n    parent = None\n    for table in tables:\n        frame = Frame(parent)\n        for name in table:\n            frame.define(name, table[name])\n        frames.append(frame)\n        parent = frame\n    return frames\n\ndef _where(name, tables, start=-1):\n    \"\"\"The position of the frame that frame_of gives, asked from the frame at start.\"\"\"\n    frames = _chain(tables)\n    found = frame_of(name, frames[start])\n    if found is None:\n        return None\n    for position in range(len(frames)):\n        if frames[position] is found:\n            return position\n    return \"not a frame of the chain\"\n\ndef _all(names, tables, start=-1):\n    return [_where(name, tables, start) for name in names]\n\ndef _assigned(name, value, tables, start=-1):\n    \"\"\"What assign returned or raised, and the bindings of every frame afterwards.\"\"\"\n    frames = _chain(tables)\n    try:\n        result = (\"returned\", assign(name, value, frames[start]))\n    except LispError as problem:\n        result = (\"LispError\", str(problem))\n    except Exception as problem:\n        result = (\"another class: \" + type(problem).__name__, str(problem))\n    return result, [dict(frame.bindings) for frame in frames]\n\ndef _twice(tables):\n    \"\"\"Two assignments to one name from two frames, and the lookups afterwards.\"\"\"\n    frames = _chain(tables)\n    assign(\"n\", 100, frames[-1])\n    seen = [frame.lookup(\"n\") for frame in frames if frame_of(\"n\", frame) is not None]\n    assign(\"n\", 200, frames[0])\n    return seen, [frame.lookup(\"n\") for frame in frames if frame_of(\"n\", frame) is not None]\n\n_T = [{\"total\": 0, \"x\": 1}, {\"k\": 5, \"x\": 2}, {\"y\": 7}]\n\n_LONG = [{\"n%d\" % i: i} for i in range(200)]\n\n_OK = (\"returned\", None)\n","tests":{"basic":[["_all(['total', 'k', 'y'], _T)","[0, 1, 2]"],["_where('x', _T)","1"],["_all(['z', 'y', 'w'], _T)","[None, 2, None]"],["_assigned('total', 15, [{'total': 0}, {'k': 5}])","(('returned', None), [{'total': 15}, {'k': 5}])"],["_assigned('k', 6, [{'total': 0}, {'k': 5}])","(('returned', None), [{'total': 0}, {'k': 6}])"]],"general":[["_assigned('x', 9, _T)","(('returned', None), [{'total': 0, 'x': 1}, {'k': 5, 'x': 9}, {'y': 7}])"],["_assigned('x', 9, _T, 0)","(('returned', None), [{'total': 0, 'x': 9}, {'k': 5, 'x': 2}, {'y': 7}])"],["_assigned('total', 'new', _T)","(('returned', None), [{'total': 'new', 'x': 1}, {'k': 5, 'x': 2}, {'y': 7}])"],["_assigned('y', [1, 2], _T)","(('returned', None), [{'total': 0, 'x': 1}, {'k': 5, 'x': 2}, {'y': [1, 2]}])"],["_assigned('z', 1, _T)","(('LispError', 'unknown name: z'), [{'total': 0, 'x': 1}, {'k': 5, 'x': 2}, {'y': 7}])"],["_all(['x', 'k', 'y', 'total'], _T, 1)","[1, 1, None, 0]"],["_all(['x', 'k', 'total'], _T, 0)","[0, None, 0]"],["_twice([{'n': 1}, {'m': 2}, {'n': 3}, {'m': 4}])","([1, 1, 100, 100], [200, 200, 100, 100])"]],"edge":[["_all(['x', 'y'], [{}, {'y': 1}, {}])","[None, 1]"],["_all(['a', 'b'], [{'a': None}, {'b': None}])","[0, 1]"],["_assigned('a', 5, [{'a': None}, {'b': None}])","(('returned', None), [{'a': 5}, {'b': None}])"],["_assigned('b', None, [{'b': 1}, {'b': 2}])","(('returned', None), [{'b': 1}, {'b': None}])"],["_assigned('y', 1, _T, 1)","(('LispError', 'unknown name: y'), [{'total': 0, 'x': 1}, {'k': 5, 'x': 2}, {'y': 7}])"],["_assigned('x', 1, [{}])","(('LispError', 'unknown name: x'), [{}])"],["_assigned('x', 0, [{'x': 1}, {}, {}])","(('returned', None), [{'x': 0}, {}, {}])"],["_assigned('X', 0, [{'x': 1}])","(('LispError', 'unknown name: X'), [{'x': 1}])"],["_all(['false', 'nil'], [{'false': False, 'nil': ()}, {}])","[0, 0]"],["_assigned('false', 0, [{'false': False}, {'t': True}])","(('returned', None), [{'false': 0}, {'t': True}])"]],"advanced":[["_all(['n0', 'n100', 'n199', 'n200'], _LONG)","[0, 100, 199, None]"],["_all(['n0', 'n100', 'n150'], _LONG, 100)","[0, 100, None]"],["_assigned('n0', -1, _LONG)[1][:2]","[{'n0': -1}, {'n1': 1}]"],["_assigned('n200', -1, _LONG)[0]","('LispError', 'unknown name: n200')"],["_twice([{'n': 1}, {'n': 2}, {'n': 3}])","([1, 2, 100], [200, 2, 100])"],["result_and_output(_assigned, 'k', 9, [{'k': 1}])","((('returned', None), [{'k': 9}]), '')"],["result_and_output(_where, 'x', _T)","(1, '')"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"g = Frame(None)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

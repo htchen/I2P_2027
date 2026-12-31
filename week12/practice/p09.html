@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 12, problem 9: Each Value Once</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 12 lecture</a>
+<a href="index.html">Week 12 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 12 · Practice · Problem 9 of 16</p>
+<h1>Each Value Once</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 12 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Write the generator function <code>distinct(iterable)</code>. The generator yields
+the items of the iterable in the order in which they come, but it yields a
+value only the first time that the value appears. Two items are the same
+value if they are equal with <code>==</code>.</p>
+<p>The items are numbers, strings, or tuples of them, so they can be put into
+a set. A series may hold many thousands of different values: keep the
+values that were seen in a set, where a search is fast, and not in a list.</p>
+<p>The iterable may be an iterator without end. The generator works one item
+at a time: it yields a new value as soon as it has seen it, and it asks
+for the next item only when that is wanted.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not import anything.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p08.html">← Problem 8</a>
+<a href="index.html">All Week 12 problems</a>
+<a href="p10.html">Problem 10 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week12/practice/p09.html","widgets":{"w1":{"id":"12-each-value-once","points":2,"constraints":["no-imports"],"entry":["distinct"],"provided":[],"starter":"def distinct(iterable):\n    \"\"\"Yield each value of the iterable the first time that it appears.\n\n    >>> list(distinct([3, 1, 3, 2, 1, 3]))\n    [3, 1, 2]\n    >>> \"\".join(distinct(\"mississippi\"))\n    'misp'\n    >>> remainders = distinct(k * k % 7 for k in range(10 ** 9))\n    >>> next(remainders), next(remainders), next(remainders), next(remainders)\n    (0, 1, 4, 2)\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"_END = [\"the end\"]\n\ndef _first(count, iterable):\n    \"\"\"The first count items of an iterable, or all of them if it has fewer, in a list.\"\"\"\n    reader = iter(iterable)\n    found = []\n    while len(found) \u003c count:\n        got = next(reader, _END)\n        if got is _END:\n            break\n        found.append(got)\n    return found\n\ndef _thirds(log, limit):\n    \"\"\"0, 0, 0, 1, 1, 1, 2, 2, 2, ... without end. Each number is written into log when it\n    is handed over. A reader that asks for more than limit numbers is stopped.\"\"\"\n    number = 0\n    while True:\n        assert number \u003c limit, \"the generator asked for more than %d items\" % limit\n        log.append(number // 3)\n        yield number // 3\n        number += 1\n\ndef _asked(m):\n    \"\"\"The first m values of 0, 0, 0, 1, 1, 1, ..., and how many items were asked for.\"\"\"\n    log = []\n    found = _first(m, distinct(_thirds(log, 3 * m + 3)))\n    return found, len(log)\n\ndef _two(a, b):\n    \"\"\"Two generators at once, read in turns: neither leaves out what the other has seen.\"\"\"\n    left, right = distinct(a), distinct(b)\n    seen = []\n    for _ in range(3):\n        seen.append(next(left, None))\n        seen.append(next(right, None))\n    return seen\n","tests":{"basic":[["list(distinct([3, 1, 3, 2, 1, 3]))","[3, 1, 2]"],["list(distinct('mississippi'))","['m', 'i', 's', 'p']"],["list(distinct([5, 5, 5]))","[5]"],["_first(4, distinct(_thirds([], 20)))","[0, 1, 2, 3]"],["_first(4, distinct(k * k % 7 for k in range(10 ** 9)))","[0, 1, 4, 2]"]],"general":[["list(distinct([4, 2, 4, 3, 2, 1]))","[4, 2, 3, 1]"],["list(distinct([(1, 2), (2, 1), (1, 2), (2, 1), (3, 3)]))","[(1, 2), (2, 1), (3, 3)]"],["list(distinct(['to', 'be', 'or', 'not', 'to', 'be']))","['to', 'be', 'or', 'not']"],["_asked(3)","([0, 1, 2], 7)"],["_two([3, 3, 1, 2], [2, 1, 1, 3])","[3, 2, 1, 1, 2, 3]"],["list(distinct(iter([4, 4, 7, 4, 7, 9])))","[4, 7, 9]"],["list(distinct(map(abs, [-3, 3, -2, 2, 3])))","[3, 2]"],["sum(distinct([10, 20, 10, 30, 20]))","60"]],"edge":[["(list(distinct([])), list(distinct([0])))","([], [0])"],["list(distinct([2, 3, 1]))","[2, 3, 1]"],["list(distinct([None, 0, '', None, 0, ()]))","[None, 0, '', ()]"],["list(distinct([2, 2.0, 1.0, 1, 2]))","[2, 1.0]"],["list(distinct([2.5, 2.5, 'a', 'a', 2.5]))","[2.5, 'a']"],["(list(distinct('')), list(distinct('aa')))","([], ['a'])"],["_asked(1)","([0], 1)"],["list(distinct([3, 2, 1, 2, 3]))","[3, 2, 1]"],["result_and_output(list, distinct([2, 2, 1]))","([2, 1], '')"]],"advanced":[["list(distinct(distinct([3, 1, 3, 2])))","[3, 1, 2]"],["_asked(500)[1]","1498"],["_first(1000, distinct(_thirds([], 3001)))[-1]","999"],["len(list(distinct(k * k % 1000 for k in range(20000))))","159"],["list(distinct(k * k % 1000 for k in range(20000)))[-3:]","[536, 516, 504]"],["list(distinct((3 * k + 2) % 5 for k in range(100000)))","[2, 0, 3, 1, 4]"],["sum(distinct(k // 2 for k in range(200000)))","4999950000"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"list(distinct([3, 1, 3, 2, 1, 3]))"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

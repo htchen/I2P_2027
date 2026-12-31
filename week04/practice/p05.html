@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 4, problem 5: Fix the Base Case</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 4 lecture</a>
+<a href="index.html">Week 4 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 4 · Practice · Problem 5 of 16</p>
+<h1>Fix the Base Case</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 8 minutes</li><li>Debugging</li></ul>
+</header>
+<div class="statement">
+<p>The function <code>count_sevens(n)</code> is meant to return how many of the decimal
+digits of <code>n</code> are 7. <code>n</code> is a non-negative integer.</p>
+<p>The first example in its docstring passes, but the second one fails. Find
+the bug and repair it. Make the three checks of the leap of faith before you
+change anything. Is the base case right? Is the result right if the
+recursive call is right? Does every call come closer to the base case?</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Your solution must be recursive.</li><li>Do not use loops or comprehensions.</li><li>Do not use <code>str</code>.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p04.html">← Problem 4</a>
+<a href="index.html">All Week 4 problems</a>
+<a href="p06.html">Problem 6 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week04/practice/p05.html","widgets":{"w1":{"id":"04-fix-the-base-case","points":2,"constraints":["recursive","no-loops","banned:str"],"entry":["count_sevens"],"provided":[],"starter":"def count_sevens(n):\n    \"\"\"Return how many decimal digits of n are 7.\n\n    >>> count_sevens(2027)\n    1\n    >>> count_sevens(717)\n    2\n    \"\"\"\n    if n \u003c 10:\n        return 0\n    if n % 10 == 7:\n        return 1 + count_sevens(n // 10)\n    return count_sevens(n // 10)\n","support":"","tests":{"basic":[["count_sevens(2027)","1"],["count_sevens(717)","2"],["count_sevens(77)","2"]],"general":[["count_sevens(7007)","2"],["count_sevens(7777)","4"],["count_sevens(1727)","2"],["count_sevens(71)","1"],["count_sevens(7172737)","4"],["count_sevens(7654321)","1"]],"edge":[["count_sevens(7)","1"],["count_sevens(0)","0"],["count_sevens(70)","1"],["count_sevens(700)","1"],["count_sevens(75)","1"],["result_and_output(count_sevens, 717)","(2, '')"]],"advanced":[["count_sevens(7 * (10 ** 40 - 1) // 9)","40"],["count_sevens(7 * 10 ** 50)","1"],["count_sevens(7 * 10 ** 30 + 7)","2"],["count_sevens(10 ** 50 + 7)","1"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"count_sevens(2027)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

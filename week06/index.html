@@ -1,0 +1,1450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 6: Data Abstraction</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="lazy">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../index.html">Introduction to Programming (in Python)</a>
+<a href="index.html" aria-current="page">Week 6 lecture</a>
+<a href="practice/index.html">Week 6 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 6 · Lecture notes</p>
+<h1>Data Abstraction</h1>
+<p class="lede">Part III · Abstraction with Data · Reading: <em>SICP</em> 2.1; <em>Composing
+Programs</em>, second edition, 2.2</p>
+</header>
+<details class="toc">
+<summary>Contents</summary>
+<ul><li><a href="#student-route">Student route</a></li>
+<li><a href="#learning-objectives">Learning objectives</a></li>
+<li><a href="#three-hour-plan">Three-hour plan</a></li>
+<li><a href="#hour-1--compound-data">Hour 1 — Compound data</a><ul><li><a href="#1-one-value-with-two-parts">1. One value with two parts</a></li><li><a href="#2-wishful-thinking">2. Wishful thinking</a></li><li><a href="#3-pairs">3. Pairs</a></li><li><a href="#4-rational-numbers-from-pairs">4. Rational numbers from pairs</a></li><li><a href="#5-a-change-in-one-place">5. A change in one place</a></li></ul></li>
+<li><a href="#hour-2--abstraction-barriers">Hour 2 — Abstraction barriers</a><ul><li><a href="#6-layers">6. Layers</a></li><li><a href="#7-what-a-violation-costs">7. What a violation costs</a></li><li><a href="#8-data-made-of-data">8. Data made of data</a></li><li><a href="#9-one-type-two-representations">9. One type, two representations</a></li></ul></li>
+<li><a href="#hour-3--what-is-data">Hour 3 — What is data?</a><ul><li><a href="#10-a-type-is-what-its-functions-promise">10. A type is what its functions promise</a></li><li><a href="#11-pairs-made-of-functions">11. Pairs made of functions</a></li><li><a href="#12-a-larger-example-interval-arithmetic">12. A larger example: interval arithmetic</a></li><li><a href="#13-functions-and-data">13. Functions and data</a></li></ul></li>
+<li><a href="#summary">Summary</a></li>
+<li><a href="#self-check-what-would-python-display">Self-check: what would Python display?</a></li>
+<li><a href="#looking-ahead">Looking ahead</a></li></ul>
+</details>
+<article class="doc">
+<h2 id="student-route">Student route</h2>
+<ul>
+<li><strong>Core:</strong> glue two values together with <code>pair</code>, <code>first</code>, and <code>rest</code>; write
+the constructor and the selectors of a data type; write the operations of
+the type with the constructor and the selectors only; find the code that
+breaks an abstraction barrier.</li>
+<li><strong>Practice:</strong> work through the <a href="practice/index.html">Week 6 practice problems</a>.
+Problems 1–10 are the minimum. The <a href="https://github.com/htchen/I2P_2027/tree/main/week06/examples">examples</a> are complete
+programs that you can run and change.</li>
+<li><strong>Supporting ideas:</strong> the two formulas for parallel resistors and the
+history of the names <code>car</code> and <code>cdr</code> matter less this week than
+constructors, selectors, and barriers.</li>
+<li><strong>Lisp connection:</strong> boxes marked <em>Lisp connection</em> show the Scheme
+procedures of SICP section 2.1, from which this lecture is taken. They are
+not examined.</li>
+</ul>
+<p><strong>Examinations.</strong> Exam 4 takes place this week. It covers Week 5:
+higher-order functions. Data abstraction is not part of it. The material of
+this lecture and of next week is examined in Exam 5, in Week 8.</p>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>By the end of this lecture, you should be able to:</p>
+<ol>
+<li>Explain why a program needs compound data, and build and take apart pairs
+with <code>pair</code>, <code>first</code>, and <code>rest</code>.</li>
+<li>Design a data type as a constructor, selectors, and the promises that
+they keep.</li>
+<li>Write the operations of a data type before its representation exists, and
+in terms of the constructor and the selectors only.</li>
+<li>Name the abstraction barriers of a program, find code that breaks one,
+and say what the violation costs.</li>
+<li>Change the representation of a data type without changing the programs
+that use it.</li>
+<li>Read and draw nested pairs as boxes and pointers.</li>
+<li>Explain how a pair can be made of functions alone, and what that says
+about what data is.</li>
+</ol>
+<h2 id="three-hour-plan">Three-hour plan</h2>
+<div class="table-scroll"><table class="grid">
+<thead><tr><th>Hour</th><th>Main question</th><th>In-class production</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>How can two numbers be one value?</td><td>Build exact rational arithmetic on top of pairs</td></tr>
+<tr><td>2</td><td>What separates the use of data from its representation?</td><td>Find barrier violations; change a representation and watch what breaks</td></tr>
+<tr><td>3</td><td>What is data?</td><td>Make pairs from functions alone; compute with intervals</td></tr>
+</tbody>
+</table></div>
+<p>As before, each hour has short <strong>Try it now</strong> exercises. Predict on paper
+first, then run the code. Open <strong>Reveal solution</strong> only after an attempt.</p>
+<h2 id="hour-1--compound-data">Hour 1 — Compound data</h2>
+<h3 id="1-one-value-with-two-parts">1. One value with two parts</h3>
+<p>Parts I and II of this course were about functions. The data stayed simple:
+every value was a number, a boolean, a string, or a function. That is not
+enough for a problem as old as arithmetic itself, the fraction.</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>1 / 2 + 1 / 3
+<span class="tok-out">0.8333333333333333</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>5 / 6
+<span class="tok-out">0.8333333333333334</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>1 / 2 + 1 / 3 == 5 / 6
+<span class="tok-out">False</span></code></pre>
+<p>On paper, 1/2 + 1/3 is 5/6, exactly. A float cannot hold 1/3 exactly.
+Python computes with approximations, and the two results differ in the last
+digit. To compute with fractions as we do on paper, a program must keep two
+integers for every fraction: its <strong>numerator</strong> and its <strong>denominator</strong>. A
+number that can be written this way, as <code>n</code>/<code>d</code> with integers <code>n</code> and <code>d</code>,
+is a <strong>rational number</strong>.</p>
+<p>Let us try it with the tools that we have. A function returns one value, so
+the sum of two fractions needs two functions:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> add_numer(n1, d1, n2, d2):
+    <span class="tok-str">"""Return the numerator of n1/d1 + n2/d2."""</span>
+    <span class="tok-kw">return</span> n1 * d2 + n2 * d1
+
+<span class="tok-kw">def</span> add_denom(n1, d1, n2, d2):
+    <span class="tok-str">"""Return the denominator of n1/d1 + n2/d2."""</span>
+    <span class="tok-kw">return</span> d1 * d2</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>add_numer(1, 2, 1, 3)
+<span class="tok-out">5</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>add_denom(1, 2, 1, 3)
+<span class="tok-out">6</span></code></pre>
+<p>It works, and it is miserable. Here is 1/2 + 1/3 + 1/6:</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>add_numer(add_numer(1, 2, 1, 3), add_denom(1, 2, 1, 3), 1, 6)
+<span class="tok-out">36</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>add_denom(add_numer(1, 2, 1, 3), add_denom(1, 2, 1, 3), 1, 6)
+<span class="tok-out">36</span></code></pre>
+<p>Three things are wrong with this program.</p>
+<ul>
+<li>Every fraction takes two names or two arguments, and the reader must
+remember which numerator belongs to which denominator.</li>
+<li>Every operation is two functions, and each sum is computed twice.</li>
+<li>The idea of the program, <em>a rational number</em>, appears nowhere in it. There
+are only loose integers.</li>
+</ul>
+<p>Week 5 began in the same way: an idea that was used again and again had no
+name. There the idea was a computation, and the answer was to make it a
+value, a function. Here the idea is a <em>thing with parts</em>. The answer is the
+same: make it one value.</p>
+<p>A value that is made of other values is <strong>compound data</strong>. With it we can
+write what we mean:</p>
+<pre class="code" data-language="text"><code>add_rat(x, y)        x, y, and the result are rational numbers: one value each</code></pre>
+<p>This week has two subjects. The first is the glue: how two values become
+one. The second is larger, and it will stay with us for the rest of the
+course. It is <strong>data abstraction</strong>: writing programs so that the <em>use</em> of a
+kind of data does not depend on how the data is <em>represented</em>.</p>
+<h3 id="2-wishful-thinking">2. Wishful thinking</h3>
+<p>We do not know yet how to glue two integers together. We do not need to
+know. Suppose that somebody has already written three functions for us:</p>
+<div class="table-scroll"><table class="grid">
+<thead><tr><th>Function</th><th>What it returns</th></tr></thead>
+<tbody>
+<tr><td><code>make_rat(n, d)</code></td><td>the rational number <code>n</code>/<code>d</code></td></tr>
+<tr><td><code>numer(x)</code></td><td>the numerator of the rational number <code>x</code></td></tr>
+<tr><td><code>denom(x)</code></td><td>the denominator of the rational number <code>x</code></td></tr>
+</tbody>
+</table></div>
+<p><code>make_rat</code> builds a value from its parts. Such a function is a
+<strong>constructor</strong>. <code>numer</code> and <code>denom</code> give a part back. Such functions are
+<strong>selectors</strong>.</p>
+<p>With these three functions the arithmetic of fractions can be written down
+from the rules of school:</p>
+<pre class="code" data-language="text"><code>n1     n2     n1 * d2 + n2 * d1          n1     n2     n1 * n2
+---- + ---- = -----------------          ---- * ---- = -------
+d1     d2          d1 * d2               d1     d2     d1 * d2
+
+n1     n2     n1 * d2 - n2 * d1          n1     n2     n1 * d2
+---- - ---- = -----------------          ---- / ---- = -------
+d1     d2          d1 * d2               d1     d2     d1 * n2
+
+n1     n2
+---- = ----   if and only if   n1 * d2 = n2 * d1
+d1     d2</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> add_rat(x, y):
+    <span class="tok-str">"""Return the sum of the rational numbers x and y."""</span>
+    <span class="tok-kw">return</span> make_rat(numer(x) * denom(y) + numer(y) * denom(x),
+                    denom(x) * denom(y))
+
+<span class="tok-kw">def</span> sub_rat(x, y):
+    <span class="tok-str">"""Return the difference x - y of the rational numbers x and y."""</span>
+    <span class="tok-kw">return</span> make_rat(numer(x) * denom(y) - numer(y) * denom(x),
+                    denom(x) * denom(y))
+
+<span class="tok-kw">def</span> mul_rat(x, y):
+    <span class="tok-str">"""Return the product of the rational numbers x and y."""</span>
+    <span class="tok-kw">return</span> make_rat(numer(x) * numer(y), denom(x) * denom(y))
+
+<span class="tok-kw">def</span> div_rat(x, y):
+    <span class="tok-str">"""Return the quotient x / y of the rational numbers x and y."""</span>
+    <span class="tok-kw">return</span> make_rat(numer(x) * denom(y), denom(x) * numer(y))
+
+<span class="tok-kw">def</span> equal_rat(x, y):
+    <span class="tok-str">"""Return True if the rational numbers x and y are equal."""</span>
+    <span class="tok-kw">return</span> numer(x) * denom(y) == numer(y) * denom(x)
+
+<span class="tok-kw">def</span> print_rat(x):
+    <span class="tok-str">"""Print the rational number x in the form numerator/denominator."""</span>
+    print(numer(x), <span class="tok-str">"/"</span>, denom(x), sep=<span class="tok-str">""</span>)</code></pre>
+<p>In <code>print_rat</code>, the keyword argument <code>sep=""</code> tells <code>print</code> to put nothing
+between the values. Without it, <code>print</code> would separate them by spaces.</p>
+<p>Python accepts these six definitions although <code>make_rat</code>, <code>numer</code>, and
+<code>denom</code> do not exist. A name in a function body is looked up when the
+function is <em>called</em>, not when it is defined. So the definitions are a
+program that is waiting for three functions.</p>
+<p>This way of working has a name: <strong>wishful thinking</strong>. Write the program that
+you wish you could write, in terms of functions that you wish you had. Then
+write those functions. The six functions above are finished. Whatever
+<code>make_rat</code>, <code>numer</code>, and <code>denom</code> turn out to be, we will not touch the six
+again.</p>
+<h3 id="3-pairs">3. Pairs</h3>
+<p>Now we need the glue. This course has a small library, the module <code>sicp</code>,
+and its first three functions are all that we need.</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">from</span> sicp <span class="tok-kw">import</span> pair, first, rest</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>p = pair(1, 2)
+<span class="tok-prompt">&gt;&gt;&gt; </span>p
+<span class="tok-out">pair(1, 2)</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>first(p)
+<span class="tok-out">1</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>rest(p)
+<span class="tok-out">2</span></code></pre>
+<p><code>pair(a, b)</code> makes one value out of two: a <strong>pair</strong>. <code>first</code> and <code>rest</code> give
+the two parts back. That is the whole story of pairs:</p>
+<blockquote>
+<p><strong>What a pair promises</strong></p>
+<p>For all values <code>a</code> and <code>b</code>: <code>first(pair(a, b))</code> is <code>a</code>, and
+<code>rest(pair(a, b))</code> is <code>b</code>.</p>
+</blockquote>
+<p>A pair is a value like any other. A name can be bound to it, it can be an
+argument, a function can return it, and it can be a <em>part of another pair</em>:</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>q = pair(p, 3)
+<span class="tok-prompt">&gt;&gt;&gt; </span>q
+<span class="tok-out">pair(pair(1, 2), 3)</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>first(q)
+<span class="tok-out">pair(1, 2)</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>first(first(q))
+<span class="tok-out">1</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>rest(q)
+<span class="tok-out">3</span></code></pre>
+<p>Pairs are usually drawn as boxes with two halves. A half holds a simple
+value, or it holds a pointer, an arrow to another pair.</p>
+<pre class="code" data-language="text"><code>  p                      q
+  │                      │
+  ▼                      ▼
+┌───┬───┐              ┌───┬───┐
+│ 1 │ 2 │              │ ● │ 3 │
+└───┴───┘              └─┼─┴───┘
+                         │
+                         ▼   this is the pair p; it is not a copy
+                       ┌───┬───┐
+                       │ 1 │ 2 │
+                       └───┴───┘</code></pre>
+<p>This drawing is a <strong>box-and-pointer diagram</strong>. In the figure below, step
+through the program and watch the boxes appear. A name stands next to the
+pair that it is bound to.</p>
+<div class="slot" data-widget="trace" data-ref="w1"><pre class="code"><span class="tok-kw">from</span> sicp <span class="tok-kw">import</span> pair, first, rest
+
+p = pair(1, 2)
+q = pair(p, 3)
+r = pair(q, pair(4, 5))
+n = first(first(q))
+</pre></div>
+<p><code>first</code> and <code>rest</code> take a pair and nothing else. For any other argument they
+stop with a message:</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>first(5)
+<span class="tok-out">Traceback (most recent call last):</span>
+<span class="tok-out">  ...</span>
+<span class="tok-out">TypeError: first needs a pair, but its argument is 5</span></code></pre>
+<p>The module has a fourth function for pairs. <code>is_pair</code> tells whether a value
+is a pair:</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span><span class="tok-kw">from</span> sicp <span class="tok-kw">import</span> is_pair
+<span class="tok-prompt">&gt;&gt;&gt; </span>is_pair(q)
+<span class="tok-out">True</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>is_pair(rest(q))
+<span class="tok-out">False</span></code></pre>
+<p>The file <code>sicp.py</code> is in the folders of this week's examples and practice
+problems. Keep it in the folder of your own programs as well: Python looks
+for a module in the folder of the program that imports it. On the pages of
+the course website the module is built in.</p>
+<p>Why is the second selector called <code>rest</code> and not <code>second</code>? Next week we
+build long sequences out of pairs. There the first part of a pair is the
+first element of a sequence, and the other part is the rest of the sequence.</p>
+<blockquote class="note--supporting">
+<p><strong>Supporting.</strong> Python has compound data of its own: tuples, lists, and
+dictionaries, which this course reaches in Weeks 7 and 10, and classes,
+in Week 11. We start with pairs because a pair is the smallest possible
+glue, and everything larger can be built from it. This week and the next
+show how.</p>
+</blockquote>
+<blockquote class="note--lisp">
+<p><strong>Lisp connection.</strong> The pair is the one data structure from which Lisp
+builds all others. Its three procedures have famous names:</p>
+<pre class="code" data-language="scheme"><code>(define p (cons 1 2))
+
+(car p)     ; 1
+(cdr p)     ; 2</code></pre>
+<p><code>cons</code> stands for <em>construct</em>. <code>car</code> and <code>cdr</code> (say "could-er") are relics
+of the IBM 704, the computer on which Lisp was first implemented at the
+end of the 1950s: "contents of the address part of the register" and
+"contents of the decrement part of the register", the two fields of a
+machine word in which the parts of a pair were stored. The machine is long
+gone, and the names have stayed for more than sixty years. Scheme prints
+the pair above as <code>(1 . 2)</code>. Our <code>pair</code>, <code>first</code>, and <code>rest</code> are <code>cons</code>,
+<code>car</code>, and <code>cdr</code> with plain names.</p>
+</blockquote>
+<section class="try">
+<h4 id="try-it-now-core-live--take-pairs-apart-4-minutes"><span class="try__tag">Try it now</span>take pairs apart <span class="try__meta">· Core live · 4 minutes</span></h4>
+<p>Two pairs are given. Write down the value of each expression, then check in
+the interpreter.</p>
+<pre class="code" data-language="python"><code>a = pair(3, 4)
+b = pair(a, pair(5, 6))</code></pre>
+<pre class="code" data-language="python"><code>first(a) + rest(a)
+first(rest(b))
+rest(first(b))
+first(pair(pair(7, 8), 9))
+rest(pair(1, pair(2, 3)))</code></pre>
+<div class="slot" data-widget="predict" data-ref="w2"></div>
+<details class="solution">
+<summary>Reveal solution</summary>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>first(a) + rest(a)
+<span class="tok-out">7</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>first(rest(b))
+<span class="tok-out">5</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>rest(first(b))
+<span class="tok-out">4</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>first(pair(pair(7, 8), 9))
+<span class="tok-out">pair(7, 8)</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>rest(pair(1, pair(2, 3)))
+<span class="tok-out">pair(2, 3)</span></code></pre>
+<p>Read a nested selection from the inside out. In <code>first(rest(b))</code>, the rest
+of <code>b</code> is the pair <code>pair(5, 6)</code>, and its first part is 5. The last two
+values are pairs themselves: a part of a pair may be any value.</p>
+</details>
+</section>
+<h3 id="4-rational-numbers-from-pairs">4. Rational numbers from pairs</h3>
+<p>With pairs, the three functions that we wished for take one line each.</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> make_rat(n, d):
+    <span class="tok-str">"""Return the rational number n/d."""</span>
+    <span class="tok-kw">return</span> pair(n, d)
+
+<span class="tok-kw">def</span> numer(x):
+    <span class="tok-str">"""Return the numerator of the rational number x."""</span>
+    <span class="tok-kw">return</span> first(x)
+
+<span class="tok-kw">def</span> denom(x):
+    <span class="tok-str">"""Return the denominator of the rational number x."""</span>
+    <span class="tok-kw">return</span> rest(x)</code></pre>
+<p>The six functions of section 2 were waiting for these. Now they run:</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>half = make_rat(1, 2)
+<span class="tok-prompt">&gt;&gt;&gt; </span>third = make_rat(1, 3)
+<span class="tok-prompt">&gt;&gt;&gt; </span>print_rat(add_rat(half, third))
+<span class="tok-out">5/6</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>print_rat(sub_rat(half, third))
+<span class="tok-out">1/6</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>print_rat(mul_rat(half, third))
+<span class="tok-out">1/6</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>print_rat(div_rat(half, third))
+<span class="tok-out">3/2</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>equal_rat(make_rat(2, 4), half)
+<span class="tok-out">True</span></code></pre>
+<p>Compare this with section 1. A fraction is one value with one name. An
+operation is one function. And because <code>add_rat</code> returns the kind of value
+that it takes, its result can be an argument again. Here is
+1/2 + 1/3 + 1/6:</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>print_rat(add_rat(add_rat(half, third), make_rat(1, 6)))
+<span class="tok-out">36/36</span></code></pre>
+<p>The figure shows how an expression with rational numbers is evaluated. Watch
+the three kinds of function take turns: <code>mul_rat</code> is replaced by a call to
+<code>make_rat</code>, <code>numer</code>, and <code>denom</code>, and these are replaced by calls to <code>pair</code>,
+<code>first</code>, and <code>rest</code>.</p>
+<div class="slot" data-widget="eval" data-ref="w3"><pre class="code">numer(mul_rat(make_rat(1, 2), make_rat(3, 4)))
+numer(mul_rat(pair(1, 2), make_rat(3, 4)))
+numer(mul_rat(pair(1, 2), pair(3, 4)))
+numer(make_rat(numer(pair(1, 2)) * numer(pair(3, 4)), denom(pair(1, 2)) * denom(pair(3, 4))))
+numer(make_rat(first(pair(1, 2)) * numer(pair(3, 4)), denom(pair(1, 2)) * denom(pair(3, 4))))
+numer(make_rat(1 * numer(pair(3, 4)), denom(pair(1, 2)) * denom(pair(3, 4))))
+numer(make_rat(1 * first(pair(3, 4)), denom(pair(1, 2)) * denom(pair(3, 4))))
+numer(make_rat(1 * 3, denom(pair(1, 2)) * denom(pair(3, 4))))
+numer(make_rat(3, denom(pair(1, 2)) * denom(pair(3, 4))))
+numer(make_rat(3, rest(pair(1, 2)) * denom(pair(3, 4))))
+numer(make_rat(3, 2 * denom(pair(3, 4))))
+numer(make_rat(3, 2 * rest(pair(3, 4))))
+numer(make_rat(3, 2 * 4))
+numer(make_rat(3, 8))
+numer(pair(3, 8))
+first(pair(3, 8))
+3
+3</pre></div>
+<blockquote class="note--lisp">
+<p><strong>Lisp connection.</strong> This is how SICP writes the same program in
+section 2.1.1:</p>
+<pre class="code" data-language="scheme"><code>(define (make-rat n d) (cons n d))
+(define (numer x) (car x))
+(define (denom x) (cdr x))
+
+(define (add-rat x y)
+  (make-rat (+ (* (numer x) (denom y))
+               (* (numer y) (denom x)))
+            (* (denom x) (denom y))))</code></pre>
+<p>The names and the structure are the same, which is no accident: our
+program is a translation. SICP introduces <code>add-rat</code> before <code>make-rat</code>, as
+we did, and calls the strategy <em>wishful thinking</em>.</p>
+</blockquote>
+<h3 id="5-a-change-in-one-place">5. A change in one place</h3>
+<p>The answers of section 4 are correct, and some of them are ugly.</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>print_rat(add_rat(third, third))
+<span class="tok-out">6/9</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>print_rat(make_rat(1, -2))
+<span class="tok-out">1/-2</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>print_rat(make_rat(1, 0))
+<span class="tok-out">1/0</span></code></pre>
+<p>1/3 + 1/3 should be 2/3: a fraction is normally written in <strong>lowest terms</strong>,
+with a numerator and a denominator that have no common factor. A negative
+fraction is normally written with the sign on top, as -1/2. And 1/0 is not
+a number at all, so the program should not accept it.</p>
+<p>Where must the program change? We could reduce the result in <code>add_rat</code>, and
+again in <code>sub_rat</code>, in <code>mul_rat</code>, and in <code>div_rat</code>. But there is one place
+through which <em>every</em> rational number passes when it is made: the
+constructor. So we repair <code>make_rat</code>, and nothing else.</p>
+<p>To reduce a fraction, divide both parts by their greatest common divisor.
+Week 3 computed it with Euclid's algorithm.</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> gcd(a, b):
+    <span class="tok-str">"""Return the greatest common divisor of the non-negative integers a and b."""</span>
+    <span class="tok-kw">while</span> b != 0:
+        a, b = b, a % b
+    <span class="tok-kw">return</span> a
+
+<span class="tok-kw">def</span> make_rat(n, d):
+    <span class="tok-str">"""Return the rational number n/d, for integers n and d with d not 0.
+
+    The numerator and the denominator of the result have no common factor,
+    and the denominator is positive.
+    """</span>
+    <span class="tok-kw">assert</span> d != 0, <span class="tok-str">"the denominator of a rational number cannot be 0"</span>
+    g = gcd(abs(n), abs(d))
+    <span class="tok-kw">if</span> d &lt; 0:
+        g = -g
+    <span class="tok-kw">return</span> pair(n // g, d // g)</code></pre>
+<p><code>gcd</code> expects non-negative integers, so it gets the absolute values. If <code>d</code>
+is negative, both parts are divided by <code>-g</code>: this reduces the fraction and
+moves the sign to the numerator in one step.</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>print_rat(add_rat(third, third))
+<span class="tok-out">2/3</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>print_rat(make_rat(1, -2))
+<span class="tok-out">-1/2</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>print_rat(make_rat(-6, -9))
+<span class="tok-out">2/3</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>print_rat(add_rat(add_rat(half, third), make_rat(1, 6)))
+<span class="tok-out">1/1</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>print_rat(sub_rat(third, half))
+<span class="tok-out">-1/6</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>print_rat(div_rat(half, make_rat(-1, 3)))
+<span class="tok-out">-3/2</span></code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>make_rat(1, 0)
+<span class="tok-out">Traceback (most recent call last):</span>
+<span class="tok-out">  ...</span>
+<span class="tok-out">AssertionError: the denominator of a rational number cannot be 0</span></code></pre>
+<p>One function changed. <code>add_rat</code>, <code>sub_rat</code>, <code>mul_rat</code>, <code>div_rat</code>,
+<code>equal_rat</code>, and <code>print_rat</code> are the text of section 2, untouched, and all
+of them give better answers. This is the first benefit of a constructor: a
+rule that must hold for every value of a type is written once.</p>
+<p>The docstring of the new <code>make_rat</code> makes three promises about every
+rational number: lowest terms, a positive denominator, and no denominator 0.
+A statement that is true of every value of a type is an <strong>invariant</strong> of the
+type. (Week 3 used the word for a statement that stays true in every pass of
+a loop.) Code that works with rational numbers may rely on the invariant.
+The next exercise does.</p>
+<blockquote class="note--supporting">
+<p><strong>Supporting.</strong> Python's standard library has exact rational numbers too:</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span><span class="tok-kw">from</span> fractions <span class="tok-kw">import</span> Fraction
+<span class="tok-prompt">&gt;&gt;&gt; </span>Fraction(1, 2) + Fraction(1, 3)
+<span class="tok-out">Fraction(5, 6)</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>Fraction(6, 9)
+<span class="tok-out">Fraction(2, 3)</span></code></pre>
+<p>In real work you would use <code>Fraction</code>. We build our own type to see how
+such a type is made. <code>Fraction</code> is built on the same plan: a constructor
+that reduces to lowest terms, and operations on top of it.</p>
+</blockquote>
+<section class="try">
+<h4 id="try-it-now-core-live--three-more-operations-8-minutes"><span class="try__tag">Try it now</span>three more operations <span class="try__meta">· Core live · 8 minutes</span></h4>
+<p>Write three functions. Use <code>make_rat</code>, <code>numer</code>, and <code>denom</code>; do not use
+<code>pair</code>, <code>first</code>, or <code>rest</code>.</p>
+<ul>
+<li><code>neg_rat(x)</code> returns the rational number −<code>x</code>.</li>
+<li><code>less_rat(x, y)</code> returns <code>True</code> if <code>x</code> is smaller than <code>y</code>. You may rely
+on the invariant: denominators are positive.</li>
+<li><code>rat_to_float(x)</code> returns the float that is nearest to <code>x</code>.</li>
+</ul>
+<div class="slot" data-widget="exercise" data-ref="w4"></div>
+<details class="solution">
+<summary>Reveal solution</summary>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> neg_rat(x):
+    <span class="tok-str">"""Return the rational number -x.
+
+    &gt;&gt;&gt; print_rat(neg_rat(make_rat(1, 2)))
+    -1/2
+    &gt;&gt;&gt; print_rat(neg_rat(make_rat(-2, 3)))
+    2/3
+    """</span>
+    <span class="tok-kw">return</span> make_rat(-numer(x), denom(x))
+
+<span class="tok-kw">def</span> less_rat(x, y):
+    <span class="tok-str">"""Return True if the rational number x is smaller than y.
+
+    &gt;&gt;&gt; less_rat(make_rat(1, 3), make_rat(1, 2))
+    True
+    &gt;&gt;&gt; less_rat(make_rat(1, 2), make_rat(1, 3))
+    False
+    &gt;&gt;&gt; less_rat(make_rat(1, -2), make_rat(1, 3))
+    True
+    &gt;&gt;&gt; less_rat(make_rat(2, 4), make_rat(1, 2))
+    False
+    """</span>
+    <span class="tok-kw">return</span> numer(x) * denom(y) &lt; numer(y) * denom(x)
+
+<span class="tok-kw">def</span> rat_to_float(x):
+    <span class="tok-str">"""Return the float nearest to the rational number x.
+
+    &gt;&gt;&gt; rat_to_float(make_rat(3, 4))
+    0.75
+    &gt;&gt;&gt; rat_to_float(make_rat(-1, 8))
+    -0.125
+    """</span>
+    <span class="tok-kw">return</span> numer(x) / denom(x)</code></pre>
+<p><code>less_rat</code> multiplies both sides of <code>n1/d1 &lt; n2/d2</code> by <code>d1 * d2</code>. That
+keeps the direction of <code>&lt;</code> only if the product is positive, which the
+invariant guarantees. With the <code>make_rat</code> of section 4, which could store
+1/-2, the third example would give the wrong answer. A promise that the
+constructor keeps makes every other function simpler.</p>
+</details>
+</section>
+<h2 id="hour-2--abstraction-barriers">Hour 2 — Abstraction barriers</h2>
+<h3 id="6-layers">6. Layers</h3>
+<p>Look at the program of Hour 1 as a whole. Its functions form layers, and
+every layer talks about rational numbers in different words.</p>
+<pre class="code" data-language="text"><code>  Layer                                        To this layer, a rational number is
+
+  programs that use rational numbers           a number
+ ─────────────────────────────────────────
+  add_rat   sub_rat   mul_rat   div_rat        a number that has a numerator
+  equal_rat   print_rat                        and a denominator
+ ─────────────────────────────────────────
+  make_rat   numer   denom                     a pair of two integers
+ ─────────────────────────────────────────
+  pair   first   rest                          (nothing: it knows only pairs)
+ ─────────────────────────────────────────
+  the module sicp</code></pre>
+<p>Each horizontal line is an <strong>abstraction barrier</strong>. The functions above a
+line use the functions directly below it, and nothing further down.
+<code>add_rat</code> calls <code>make_rat</code>, <code>numer</code>, and <code>denom</code>. It never calls <code>pair</code>,
+<code>first</code>, or <code>rest</code>: it does not know that a rational number is a pair. A
+program that adds fractions calls <code>add_rat</code>. It does not know the formula
+for adding fractions.</p>
+<p>The figure shows the calls that one line of such a program causes. Read the
+tree from the top: every function calls only its own layer and the layer
+below. The tree ends at <code>make_rat</code>, <code>numer</code>, and <code>denom</code>, because the
+functions of the module <code>sicp</code> are not traced: the figure respects that
+barrier too.</p>
+<div class="slot" data-widget="trace" data-ref="w5"><pre class="code"><span class="tok-kw">from</span> sicp <span class="tok-kw">import</span> pair, first, rest
+
+<span class="tok-kw">def</span> gcd(a, b):
+    <span class="tok-kw">while</span> b != 0:
+        a, b = b, a % b
+    <span class="tok-kw">return</span> a
+
+<span class="tok-kw">def</span> make_rat(n, d):
+    <span class="tok-kw">assert</span> d != 0, <span class="tok-str">"the denominator of a rational number cannot be 0"</span>
+    g = gcd(abs(n), abs(d))
+    <span class="tok-kw">if</span> d &lt; 0:
+        g = -g
+    <span class="tok-kw">return</span> pair(n // g, d // g)
+
+<span class="tok-kw">def</span> numer(x):
+    <span class="tok-kw">return</span> first(x)
+
+<span class="tok-kw">def</span> denom(x):
+    <span class="tok-kw">return</span> rest(x)
+
+<span class="tok-kw">def</span> add_rat(x, y):
+    <span class="tok-kw">return</span> make_rat(numer(x) * denom(y) + numer(y) * denom(x),
+                    denom(x) * denom(y))
+
+<span class="tok-kw">def</span> print_rat(x):
+    print(numer(x), <span class="tok-str">"/"</span>, denom(x), sep=<span class="tok-str">""</span>)
+
+half = make_rat(1, 2)
+third = make_rat(1, 3)
+print_rat(add_rat(half, third))
+</pre></div>
+<p>Why build programs this way? There are three reasons, and the first one we
+have seen.</p>
+<ul>
+<li><strong>A change stays in one layer.</strong> Section 5 changed how rational numbers
+are made. One function changed.</li>
+<li><strong>One layer can be understood at a time.</strong> To check <code>add_rat</code>, you need
+the formula for adding fractions and the promises of three functions. You
+do not need to know how pairs work.</li>
+<li><strong>The work can be divided.</strong> Two people can write two layers at the same
+time, if they agree on the functions between them. One of the two may be
+an AI system. Week 1 named <em>taking a large problem apart</em> as a job that
+remains yours: choosing the parts, giving each one a clear task, and
+checking each one. An abstraction barrier is the place where a problem
+comes apart, and the promises at the barrier are what you check.</li>
+</ul>
+<h3 id="7-what-a-violation-costs">7. What a violation costs</h3>
+<p>Nothing in Python enforces a barrier. Here are two functions that tell
+whether a rational number is an integer, such as 4/2 or 6/1.</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> is_whole(x):
+    <span class="tok-str">"""Return True if the rational number x is an integer."""</span>
+    <span class="tok-kw">return</span> denom(x) == 1
+
+<span class="tok-kw">def</span> is_whole_bad(x):
+    <span class="tok-str">"""Return True if the rational number x is an integer."""</span>
+    <span class="tok-kw">return</span> rest(x) == 1</code></pre>
+<p>The second one reaches through the barrier. Its author knows that a rational
+number is a pair with the denominator in the rest, and uses that knowledge
+directly. Both functions work:</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>two = make_rat(4, 2)
+<span class="tok-prompt">&gt;&gt;&gt; </span>is_whole(two)
+<span class="tok-out">True</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>is_whole_bad(two)
+<span class="tok-out">True</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>is_whole_bad(half)
+<span class="tok-out">False</span></code></pre>
+<p>So where is the harm? It appears on the day the representation changes.
+Suppose that a program makes millions of rational numbers and looks at only
+a few of them. Computing a greatest common divisor for every one is then
+wasted work. It is better to store the two integers as they come and to
+reduce only when somebody asks for a part. SICP proposes exactly this change
+in section 2.1.2.</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> make_rat(n, d):
+    <span class="tok-str">"""Return the rational number n/d, for integers n and d with d not 0."""</span>
+    <span class="tok-kw">assert</span> d != 0, <span class="tok-str">"the denominator of a rational number cannot be 0"</span>
+    <span class="tok-kw">return</span> pair(n, d)
+
+<span class="tok-kw">def</span> divisor_of(x):
+    <span class="tok-str">"""Return the number by which both parts of the stored pair x are divided."""</span>
+    g = gcd(abs(first(x)), abs(rest(x)))
+    <span class="tok-kw">return</span> -g <span class="tok-kw">if</span> rest(x) &lt; 0 <span class="tok-kw">else</span> g
+
+<span class="tok-kw">def</span> numer(x):
+    <span class="tok-str">"""Return the numerator of the rational number x, in lowest terms."""</span>
+    <span class="tok-kw">return</span> first(x) // divisor_of(x)
+
+<span class="tok-kw">def</span> denom(x):
+    <span class="tok-str">"""Return the denominator of the rational number x; it is positive."""</span>
+    <span class="tok-kw">return</span> rest(x) // divisor_of(x)</code></pre>
+<p>The promises of the three functions are the same as before. Only the moment
+of the work has moved, from the constructor to the selectors. Now run the
+programs again.</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>two = make_rat(4, 2)
+<span class="tok-prompt">&gt;&gt;&gt; </span>two
+<span class="tok-out">pair(4, 2)</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>print_rat(two)
+<span class="tok-out">2/1</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>print_rat(add_rat(make_rat(1, 3), make_rat(1, 3)))
+<span class="tok-out">2/3</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>print_rat(div_rat(make_rat(1, 2), make_rat(-1, 3)))
+<span class="tok-out">-3/2</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>is_whole(two)
+<span class="tok-out">True</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>is_whole_bad(two)
+<span class="tok-out">False</span></code></pre>
+<p>Every function that stayed above the barrier gives the same answers as
+before. <code>is_whole_bad</code> is now wrong, because the rest of the stored pair is
+2. Notice <em>how</em> it is wrong: there is no error message. The function
+returns <code>False</code>, as if nothing had happened, and somewhere far away a
+program draws a wrong conclusion.</p>
+<p>That is the cost of a violation. It costs nothing on the day it is written.
+It costs on the day the representation changes, and by then nobody remembers
+which functions looked inside.</p>
+<p>Both representations are correct, and which one is better depends on the
+program. We go back to the first one, which reduces in the constructor:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> make_rat(n, d):
+    <span class="tok-str">"""Return the rational number n/d, for integers n and d with d not 0.
+
+    The numerator and the denominator of the result have no common factor,
+    and the denominator is positive.
+    """</span>
+    <span class="tok-kw">assert</span> d != 0, <span class="tok-str">"the denominator of a rational number cannot be 0"</span>
+    g = gcd(abs(n), abs(d))
+    <span class="tok-kw">if</span> d &lt; 0:
+        g = -g
+    <span class="tok-kw">return</span> pair(n // g, d // g)
+
+<span class="tok-kw">def</span> numer(x):
+    <span class="tok-str">"""Return the numerator of the rational number x."""</span>
+    <span class="tok-kw">return</span> first(x)
+
+<span class="tok-kw">def</span> denom(x):
+    <span class="tok-str">"""Return the denominator of the rational number x."""</span>
+    <span class="tok-kw">return</span> rest(x)</code></pre>
+<section class="try">
+<h4 id="try-it-now-core-live--find-the-violations-6-minutes"><span class="try__tag">Try it now</span>find the violations <span class="try__meta">· Core live · 6 minutes</span></h4>
+<p>Four functions for rational numbers are given. All four give correct answers
+for <code>make_rat(2, 3)</code>.</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> half_of(x):
+    <span class="tok-kw">return</span> make_rat(numer(x), denom(x) * 2)
+
+<span class="tok-kw">def</span> is_positive(x):
+    <span class="tok-kw">return</span> first(x) &gt; 0
+
+<span class="tok-kw">def</span> reciprocal(x):
+    <span class="tok-kw">return</span> pair(rest(x), first(x))
+
+<span class="tok-kw">def</span> cube_rat(x):
+    <span class="tok-kw">return</span> mul_rat(x, mul_rat(x, x))</code></pre>
+<p>First decide which of them break the abstraction barrier. Then predict what
+these two lines display. The representation is the one that reduces in the
+constructor.</p>
+<pre class="code" data-language="python"><code>print_rat(reciprocal(make_rat(-1, 2)))
+print_rat(reciprocal(make_rat(0, 5)))</code></pre>
+<div class="slot" data-widget="predict" data-ref="w6"></div>
+<details class="solution">
+<summary>Reveal solution</summary>
+<p><code>is_positive</code> and <code>reciprocal</code> break the barrier: they use <code>first</code>, <code>rest</code>,
+and <code>pair</code>. <code>half_of</code> and <code>cube_rat</code> stay above it.</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>print_rat(reciprocal(make_rat(-1, 2)))
+<span class="tok-out">2/-1</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>print_rat(reciprocal(make_rat(0, 5)))
+<span class="tok-out">1/0</span></code></pre>
+<p><code>reciprocal</code> builds its result with <code>pair</code>, so the result never passes
+through <code>make_rat</code>. It gets no sign on top, and nothing stops a denominator
+0. The function has broken the invariant of the type, and every function
+that relies on the invariant, such as <code>less_rat</code>, can now be wrong.</p>
+<p>The repairs use the layer below and nothing deeper: <code>is_positive</code> should
+return <code>numer(x) &gt; 0</code>, and <code>reciprocal</code> should return
+<code>make_rat(denom(x), numer(x))</code>. Then -1/2 becomes -2/1, and the reciprocal of
+0 stops with the message of <code>make_rat</code>.</p>
+<p>The violation in <code>is_positive</code> is harmless under this representation and
+wrong under the one that reduces in the selectors, where <code>make_rat(1, -3)</code>
+is stored as <code>pair(1, -3)</code>. A violation may sleep for years.</p>
+</details>
+</section>
+<h3 id="8-data-made-of-data">8. Data made of data</h3>
+<p>The parts of a pair may be pairs. So a data type can be built from another
+data type, in the way a function is built from other functions. Take
+geometry. A point in the plane has two coordinates:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> make_point(x, y):
+    <span class="tok-str">"""Return the point with the coordinates x and y."""</span>
+    <span class="tok-kw">return</span> pair(x, y)
+
+<span class="tok-kw">def</span> x_point(p):
+    <span class="tok-str">"""Return the x coordinate of the point p."""</span>
+    <span class="tok-kw">return</span> first(p)
+
+<span class="tok-kw">def</span> y_point(p):
+    <span class="tok-str">"""Return the y coordinate of the point p."""</span>
+    <span class="tok-kw">return</span> rest(p)
+
+<span class="tok-kw">def</span> print_point(p):
+    <span class="tok-str">"""Print the point p in the form (x, y)."""</span>
+    print(<span class="tok-str">"("</span>, x_point(p), <span class="tok-str">", "</span>, y_point(p), <span class="tok-str">")"</span>, sep=<span class="tok-str">""</span>)</code></pre>
+<p>A line segment has two end points:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> make_segment(start, end):
+    <span class="tok-str">"""Return the line segment from the point start to the point end."""</span>
+    <span class="tok-kw">return</span> pair(start, end)
+
+<span class="tok-kw">def</span> start_segment(s):
+    <span class="tok-str">"""Return the point at which the segment s starts."""</span>
+    <span class="tok-kw">return</span> first(s)
+
+<span class="tok-kw">def</span> end_segment(s):
+    <span class="tok-str">"""Return the point at which the segment s ends."""</span>
+    <span class="tok-kw">return</span> rest(s)
+
+<span class="tok-kw">def</span> midpoint(s):
+    <span class="tok-str">"""Return the point in the middle of the segment s."""</span>
+    a, b = start_segment(s), end_segment(s)
+    <span class="tok-kw">return</span> make_point((x_point(a) + x_point(b)) / 2,
+                      (y_point(a) + y_point(b)) / 2)</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>a = make_point(1, 2)
+<span class="tok-prompt">&gt;&gt;&gt; </span>b = make_point(5, 8)
+<span class="tok-prompt">&gt;&gt;&gt; </span>s = make_segment(a, b)
+<span class="tok-prompt">&gt;&gt;&gt; </span>print_point(midpoint(s))
+<span class="tok-out">(3.0, 5.0)</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>s
+<span class="tok-out">pair(pair(1, 2), pair(5, 8))</span></code></pre>
+<p>A segment is stored as a pair of pairs:</p>
+<pre class="code" data-language="text"><code>  s
+  │
+  ▼
+┌───┬───┐      ┌───┬───┐
+│ ● │ ●─┼─────►│ 5 │ 8 │  b
+└─┼─┴───┘      └───┴───┘
+  │
+  ▼
+┌───┬───┐
+│ 1 │ 2 │  a
+└───┴───┘</code></pre>
+<p>But <code>midpoint</code> does not say so. It is written in the words of its own
+layer, <em>start</em>, <em>end</em>, and <em>x coordinate</em>. There are two barriers in this
+program: one between segments and points, and one between points and pairs.</p>
+<div class="slot" data-widget="trace" data-ref="w7"><pre class="code"><span class="tok-kw">from</span> sicp <span class="tok-kw">import</span> pair, first, rest
+
+<span class="tok-kw">def</span> make_point(x, y):
+    <span class="tok-kw">return</span> pair(x, y)
+
+<span class="tok-kw">def</span> x_point(p):
+    <span class="tok-kw">return</span> first(p)
+
+<span class="tok-kw">def</span> y_point(p):
+    <span class="tok-kw">return</span> rest(p)
+
+<span class="tok-kw">def</span> make_segment(start, end):
+    <span class="tok-kw">return</span> pair(start, end)
+
+<span class="tok-kw">def</span> start_segment(s):
+    <span class="tok-kw">return</span> first(s)
+
+<span class="tok-kw">def</span> end_segment(s):
+    <span class="tok-kw">return</span> rest(s)
+
+<span class="tok-kw">def</span> midpoint(s):
+    a, b = start_segment(s), end_segment(s)
+    <span class="tok-kw">return</span> make_point((x_point(a) + x_point(b)) / 2,
+                      (y_point(a) + y_point(b)) / 2)
+
+a = make_point(1, 2)
+b = make_point(5, 8)
+s = make_segment(a, b)
+m = midpoint(s)
+</pre></div>
+<p>One warning before we go on.</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>print_rat(a)
+<span class="tok-out">1/2</span></code></pre>
+<p><code>a</code> is a point, and <code>print_rat</code> printed it as a fraction without complaint.
+To Python, a point and a rational number are the same kind of value, a pair
+of two numbers. The types <em>point</em> and <em>rational number</em> exist in our heads
+and in the names of our functions. Keeping them apart is the programmer's
+job for now. Week 11 shows how a program can tell Python about its types.</p>
+<section class="try">
+<h4 id="try-it-now-core-live--distances-8-minutes"><span class="try__tag">Try it now</span>distances <span class="try__meta">· Core live · 8 minutes</span></h4>
+<p>Write three functions. Import <code>sqrt</code> from <code>math</code>. Stay above the barriers:
+use the functions for points and segments, not <code>pair</code>, <code>first</code>, or <code>rest</code>.</p>
+<ul>
+<li><code>distance(p, q)</code> returns the distance between the points <code>p</code> and <code>q</code>.</li>
+<li><code>segment_length(s)</code> returns the length of the segment <code>s</code>.</li>
+<li><code>translate(p, dx, dy)</code> returns the point that lies <code>dx</code> to the right of
+<code>p</code> and <code>dy</code> above it.</li>
+</ul>
+<div class="slot" data-widget="exercise" data-ref="w8"></div>
+<details class="solution">
+<summary>Reveal solution</summary>
+<pre class="code" data-language="python"><code><span class="tok-kw">from</span> math <span class="tok-kw">import</span> sqrt
+
+<span class="tok-kw">def</span> distance(p, q):
+    <span class="tok-str">"""Return the distance between the points p and q.
+
+    &gt;&gt;&gt; distance(make_point(0, 0), make_point(3, 4))
+    5.0
+    &gt;&gt;&gt; distance(make_point(1, 2), make_point(1, 2))
+    0.0
+    """</span>
+    dx = x_point(p) - x_point(q)
+    dy = y_point(p) - y_point(q)
+    <span class="tok-kw">return</span> sqrt(dx * dx + dy * dy)
+
+<span class="tok-kw">def</span> segment_length(s):
+    <span class="tok-str">"""Return the length of the segment s.
+
+    &gt;&gt;&gt; segment_length(make_segment(make_point(1, 2), make_point(4, 6)))
+    5.0
+    """</span>
+    <span class="tok-kw">return</span> distance(start_segment(s), end_segment(s))
+
+<span class="tok-kw">def</span> translate(p, dx, dy):
+    <span class="tok-str">"""Return the point that lies dx to the right of p and dy above it.
+
+    &gt;&gt;&gt; print_point(translate(make_point(1, 2), 10, 20))
+    (11, 22)
+    """</span>
+    <span class="tok-kw">return</span> make_point(x_point(p) + dx, y_point(p) + dy)</code></pre>
+<p><code>segment_length</code> is one line, because <code>distance</code> already exists. A function
+should use the highest layer that does the job. Had we written it with four
+calls to <code>first</code> and <code>rest</code>, it would be longer, it would be harder to read,
+and it would break twice if the representation of points or of segments
+changed.</p>
+</details>
+</section>
+<h3 id="9-one-type-two-representations">9. One type, two representations</h3>
+<p>How much freedom does a barrier give? More than the last sections showed.
+Here is a type for the time of day, such as 09:50.</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> make_time(h, m):
+    <span class="tok-str">"""Return the time of day h:m, for 0 &lt;= h &lt; 24 and 0 &lt;= m &lt; 60."""</span>
+    <span class="tok-kw">return</span> pair(h, m)
+
+<span class="tok-kw">def</span> hours(t):
+    <span class="tok-str">"""Return the hours of the time of day t."""</span>
+    <span class="tok-kw">return</span> first(t)
+
+<span class="tok-kw">def</span> minutes(t):
+    <span class="tok-str">"""Return the minutes of the time of day t."""</span>
+    <span class="tok-kw">return</span> rest(t)</code></pre>
+<p>Three operations stand above the barrier:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> print_time(t):
+    <span class="tok-str">"""Print the time of day t with two digits for each part, as in 09:05."""</span>
+    h, m = hours(t), minutes(t)
+    print(h // 10, h % 10, <span class="tok-str">":"</span>, m // 10, m % 10, sep=<span class="tok-str">""</span>)
+
+<span class="tok-kw">def</span> add_minutes(t, k):
+    <span class="tok-str">"""Return the time of day that comes k minutes after t, for k &gt;= 0."""</span>
+    total = hours(t) * 60 + minutes(t) + k
+    <span class="tok-kw">return</span> make_time(total // 60 % 24, total % 60)
+
+<span class="tok-kw">def</span> is_earlier(t, u):
+    <span class="tok-str">"""Return True if the time of day t is earlier than u."""</span>
+    <span class="tok-kw">return</span> hours(t) * 60 + minutes(t) &lt; hours(u) * 60 + minutes(u)</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>start = make_time(9, 50)
+<span class="tok-prompt">&gt;&gt;&gt; </span>end = add_minutes(start, 135)
+<span class="tok-prompt">&gt;&gt;&gt; </span>print_time(end)
+<span class="tok-out">12:05</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>print_time(add_minutes(make_time(23, 30), 45))
+<span class="tok-out">00:15</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>is_earlier(start, end)
+<span class="tok-out">True</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>start
+<span class="tok-out">pair(9, 50)</span></code></pre>
+<p>Now a second representation. A time of day is stored as one integer: the
+number of minutes since midnight.</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> make_time(h, m):
+    <span class="tok-str">"""Return the time of day h:m, for 0 &lt;= h &lt; 24 and 0 &lt;= m &lt; 60."""</span>
+    <span class="tok-kw">return</span> h * 60 + m
+
+<span class="tok-kw">def</span> hours(t):
+    <span class="tok-str">"""Return the hours of the time of day t."""</span>
+    <span class="tok-kw">return</span> t // 60
+
+<span class="tok-kw">def</span> minutes(t):
+    <span class="tok-str">"""Return the minutes of the time of day t."""</span>
+    <span class="tok-kw">return</span> t % 60</code></pre>
+<p>The three operations are not touched. The same session gives the same
+answers, except in its last line:</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>start = make_time(9, 50)
+<span class="tok-prompt">&gt;&gt;&gt; </span>end = add_minutes(start, 135)
+<span class="tok-prompt">&gt;&gt;&gt; </span>print_time(end)
+<span class="tok-out">12:05</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>print_time(add_minutes(make_time(23, 30), 45))
+<span class="tok-out">00:15</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>is_earlier(start, end)
+<span class="tok-out">True</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>start
+<span class="tok-out">590</span></code></pre>
+<p>There is no pair any more. A time of day is the integer 590, and
+<code>print_time</code>, <code>add_minutes</code>, and <code>is_earlier</code> did not notice. So the right
+answer to the question "what is a time of day in this program?" is not "a
+pair", and it is not "an integer". It is: <em>whatever <code>make_time</code> returns</em>,
+as long as <code>hours</code> and <code>minutes</code> give back what was put in.</p>
+<p>With the new representation, <code>is_earlier(t, u)</code> could be written as <code>t &lt; u</code>.
+Resist. That line would know what only the three functions below the barrier
+may know, and it would break on the day somebody stores seconds.</p>
+<p>The pattern of this hour can be used for any new kind of data:</p>
+<ol>
+<li>Say what a value of the type means, in words: <em>a time of day has hours
+from 0 to 23 and minutes from 0 to 59</em>.</li>
+<li>Choose the constructor and the selectors, and write down their promises,
+including the invariant.</li>
+<li>Write the operations of the type with the constructor and the selectors
+only. They can be written before step 4: wishful thinking.</li>
+<li>Choose a representation, and write the constructor and the selectors.</li>
+<li>Test through the constructor and the selectors, so that the tests
+survive a change of representation.</li>
+</ol>
+<h2 id="hour-3--what-is-data">Hour 3 — What is data?</h2>
+<h3 id="10-a-type-is-what-its-functions-promise">10. A type is what its functions promise</h3>
+<p>Hour 2 ended with an odd fact: a time of day was a pair, then it was an
+integer, and no program noticed. A rational number was stored reduced, then
+unreduced, and no program that stayed above the barrier noticed.</p>
+<p>So the functions of a type and the promises that they keep are <em>all</em> that
+the rest of a program knows about the type. We can turn this around and take
+it as the definition:</p>
+<blockquote>
+<p><strong>What data is</strong></p>
+<p>A kind of data is given by a constructor, selectors, and the promises that
+connect them. Anything that keeps the promises is a correct
+representation.</p>
+</blockquote>
+<p>For rational numbers the central promise is: if <code>x</code> is <code>make_rat(n, d)</code>,
+then <code>numer(x)</code> divided by <code>denom(x)</code> equals <code>n</code> divided by <code>d</code>. Both
+representations of section 7 keep it.</p>
+<p>What about pairs? For two hours we have used <code>pair</code>, <code>first</code>, and <code>rest</code>
+without asking how the module <code>sicp</code> makes a pair. We know only the promise
+of section 3: <code>first(pair(a, b))</code> is <code>a</code>, and <code>rest(pair(a, b))</code> is <code>b</code>. By
+the definition above, anything that keeps this promise is a pair. The next
+section takes that literally.</p>
+<h3 id="11-pairs-made-of-functions">11. Pairs made of functions</h3>
+<p>Here are three functions that use nothing but Week 5: a nested definition
+and a function as a return value.</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> pair(a, b):
+    <span class="tok-str">"""Return a pair with the first part a and the rest b."""</span>
+    <span class="tok-kw">def</span> get(part):
+        <span class="tok-kw">if</span> part == 0:
+            <span class="tok-kw">return</span> a
+        <span class="tok-kw">return</span> b
+    <span class="tok-kw">return</span> get
+
+<span class="tok-kw">def</span> first(p):
+    <span class="tok-str">"""Return the first part of the pair p."""</span>
+    <span class="tok-kw">return</span> p(0)
+
+<span class="tok-kw">def</span> rest(p):
+    <span class="tok-str">"""Return the rest of the pair p."""</span>
+    <span class="tok-kw">return</span> p(1)</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>p = pair(1, 2)
+<span class="tok-prompt">&gt;&gt;&gt; </span>first(p)
+<span class="tok-out">1</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>rest(p)
+<span class="tok-out">2</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>q = pair(p, 3)
+<span class="tok-prompt">&gt;&gt;&gt; </span>first(first(q))
+<span class="tok-out">1</span></code></pre>
+<p>The promise holds. <code>pair(1, 2)</code> returns the function <code>get</code>. Its parent is
+the frame of that call to <code>pair</code>, in which <code>a</code> is 1 and <code>b</code> is 2. <code>first(p)</code>
+calls <code>get(0)</code>, and <code>get</code> finds <code>a</code> in its parent frame. In Week 5 such a
+function was called a closure. Here the closure <em>is</em> the pair:</p>
+<pre class="code" data-language="text"><code>Global frame
+    pair   ──► function pair(a, b)   [parent=Global]
+    first  ──► function first(p)     [parent=Global]
+    rest   ──► function rest(p)      [parent=Global]
+    p      ──► function get(part)    [parent=f1]
+
+f1: pair(1, 2)   [parent=Global]     this frame holds the two parts
+    a      1
+    b      2
+    get    ──► function get(part)    [parent=f1]</code></pre>
+<div class="slot" data-widget="trace" data-ref="w9"><pre class="code"><span class="tok-kw">def</span> pair(a, b):
+    <span class="tok-kw">def</span> get(part):
+        <span class="tok-kw">if</span> part == 0:
+            <span class="tok-kw">return</span> a
+        <span class="tok-kw">return</span> b
+    <span class="tok-kw">return</span> get
+
+<span class="tok-kw">def</span> first(p):
+    <span class="tok-kw">return</span> p(0)
+
+<span class="tok-kw">def</span> rest(p):
+    <span class="tok-kw">return</span> p(1)
+
+p = pair(1, 2)
+n = first(p) + rest(p)
+</pre></div>
+<p>We have just replaced the bottom layer of every program in this lecture.
+The layers above do not notice:</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>third = make_rat(1, 3)
+<span class="tok-prompt">&gt;&gt;&gt; </span>print_rat(add_rat(third, third))
+<span class="tok-out">2/3</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>print_point(midpoint(make_segment(make_point(1, 2), make_point(5, 8))))
+<span class="tok-out">(3.0, 5.0)</span></code></pre>
+<p>These rational numbers, points, and segments are made of functions and of
+nothing else. There is no glue in this program that is not a function.</p>
+<p>This is not how pairs are made in practice. Look at one:</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>p
+<span class="tok-out">&lt;function pair.&lt;locals&gt;.get at 0x...&gt;</span></code></pre>
+<p>A pair that prints as <code>pair(1, 2)</code> is easier to work with, and so is a
+<code>first</code> that explains what is wrong with its argument. That is why the
+module <code>sicp</code> represents pairs differently, with a feature of Week 11. But
+by the definition of section 10, both are pairs. The point of this section
+is the idea: <strong>data can be represented by functions</strong>. The line between
+<em>data</em> and <em>function</em>, which looked so clear in Week 1, is thin.</p>
+<p>The function <code>get</code> takes a request, 0 or 1, and answers it. A value that is
+a function waiting for requests is the seed of an idea called <strong>message
+passing</strong>. It grows into objects in Week 11.</p>
+<p>For the rest of the course we use the pairs of the module again:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">from</span> sicp <span class="tok-kw">import</span> pair, first, rest</code></pre>
+<blockquote class="note--lisp">
+<p><strong>Lisp connection.</strong> SICP section 2.1.3 makes the same point with the
+same program:</p>
+<pre class="code" data-language="scheme"><code>(define (cons x y)
+  (define (dispatch m)
+    (cond ((= m 0) x)
+          ((= m 1) y)
+          (else (error "Argument not 0 or 1 -- CONS" m))))
+  dispatch)
+
+(define (car z) (z 0))
+(define (cdr z) (z 1))</code></pre>
+<p>SICP adds that this representation, "although obscure, is a perfectly
+adequate way to represent pairs", because it fulfils the only conditions
+that pairs need to fulfil. Exercise 2.4 of the book gives a second
+representation by procedures. It is the next exercise.</p>
+</blockquote>
+<section class="try">
+<h4 id="try-it-now-core-live--a-second-pair-of-functions-7-minutes"><span class="try__tag">Try it now</span>a second pair of functions <span class="try__meta">· Core live · 7 minutes</span></h4>
+<p>Here is another representation of pairs, with <code>lambda</code> expressions. The pair
+is a function that takes a function <code>m</code> and applies it to both parts.</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> pair2(a, b):
+    <span class="tok-str">"""Return a pair with the first part a and the rest b."""</span>
+    <span class="tok-kw">return</span> <span class="tok-kw">lambda</span> m: m(a, b)
+
+<span class="tok-kw">def</span> first2(p):
+    <span class="tok-str">"""Return the first part of the pair p."""</span>
+    <span class="tok-kw">return</span> p(<span class="tok-kw">lambda</span> a, b: a)</code></pre>
+<p>Write <code>rest2(p)</code>. Then convince yourself that <code>first2(pair2(1, 2))</code> is 1:
+evaluate the expression by hand with the substitution model of Week 5.</p>
+<div class="slot" data-widget="exercise" data-ref="w11"></div>
+<details class="solution">
+<summary>Reveal solution</summary>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> rest2(p):
+    <span class="tok-str">"""Return the rest of the pair p.
+
+    &gt;&gt;&gt; rest2(pair2(1, 2))
+    2
+    &gt;&gt;&gt; first2(rest2(pair2(1, pair2(2, 3))))
+    2
+    &gt;&gt;&gt; rest2(rest2(pair2(1, pair2(2, 3))))
+    3
+    """</span>
+    <span class="tok-kw">return</span> p(<span class="tok-kw">lambda</span> a, b: b)</code></pre>
+<p>A pair hands both parts to the function that it receives, and that function
+chooses one. <code>first2</code> sends a function that returns its first argument, so
+<code>rest2</code> sends one that returns its second argument. The figure does the
+substitution step by step.</p>
+<div class="slot" data-widget="eval" data-ref="w10"><pre class="code">first2(pair2(1, 2))
+first2(lambda m: m(1, 2))
+(lambda m: m(1, 2))(lambda a, b: a)
+(lambda a, b: a)(1, 2)
+1
+1</pre></div>
+</details>
+</section>
+<h3 id="12-a-larger-example-interval-arithmetic">12. A larger example: interval arithmetic</h3>
+<p>The last example of the week is a small system of its own, from SICP
+section 2.1.4. An engineer measures with limited precision. A resistor that
+is labelled "100 ohms, 5%" has a resistance somewhere between 95 and 105
+ohms. To compute with such quantities, we compute with <strong>intervals</strong>: an
+interval has a lower bound and an upper bound, and the true value lies
+between them.</p>
+<p>Constructor and selectors first, then the arithmetic above them.</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> make_interval(low, high):
+    <span class="tok-str">"""Return the interval from low to high, for low &lt;= high."""</span>
+    <span class="tok-kw">return</span> pair(low, high)
+
+<span class="tok-kw">def</span> lower_bound(i):
+    <span class="tok-str">"""Return the lower bound of the interval i."""</span>
+    <span class="tok-kw">return</span> first(i)
+
+<span class="tok-kw">def</span> upper_bound(i):
+    <span class="tok-str">"""Return the upper bound of the interval i."""</span>
+    <span class="tok-kw">return</span> rest(i)
+
+<span class="tok-kw">def</span> print_interval(i):
+    <span class="tok-str">"""Print the interval i in the form [low, high]."""</span>
+    print(<span class="tok-str">"["</span>, lower_bound(i), <span class="tok-str">", "</span>, upper_bound(i), <span class="tok-str">"]"</span>, sep=<span class="tok-str">""</span>)</code></pre>
+<p>The sum of two intervals must contain every possible sum of a value from the
+first and a value from the second. The smallest possible sum is the sum of
+the lower bounds, and the largest is the sum of the upper bounds.</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> add_interval(x, y):
+    <span class="tok-str">"""Return the interval of all sums a + b, for a in x and b in y."""</span>
+    <span class="tok-kw">return</span> make_interval(lower_bound(x) + lower_bound(y),
+                         upper_bound(x) + upper_bound(y))</code></pre>
+<p>A product is less simple, because bounds may be negative: the smallest
+product may come from any of the four combinations of bounds. So we compute
+all four and take the smallest and the largest.</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> mul_interval(x, y):
+    <span class="tok-str">"""Return the interval of all products a * b, for a in x and b in y."""</span>
+    p1 = lower_bound(x) * lower_bound(y)
+    p2 = lower_bound(x) * upper_bound(y)
+    p3 = upper_bound(x) * lower_bound(y)
+    p4 = upper_bound(x) * upper_bound(y)
+    <span class="tok-kw">return</span> make_interval(min(p1, p2, p3, p4), max(p1, p2, p3, p4))</code></pre>
+<p>To divide, multiply by the reciprocal. The reciprocal of the interval from
+<code>low</code> to <code>high</code> runs from <code>1 / high</code> to <code>1 / low</code>, as long as 0 does not lie
+in the interval.</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> div_interval(x, y):
+    <span class="tok-str">"""Return the interval of all quotients a / b, for a in x and b in y."""</span>
+    <span class="tok-kw">assert</span> lower_bound(y) &gt; 0 <span class="tok-kw">or</span> upper_bound(y) &lt; 0, <span class="tok-str">"the divisor contains 0"</span>
+    <span class="tok-kw">return</span> mul_interval(x, make_interval(1 / upper_bound(y), 1 / lower_bound(y)))</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>x = make_interval(1, 2)
+<span class="tok-prompt">&gt;&gt;&gt; </span>y = make_interval(3, 5)
+<span class="tok-prompt">&gt;&gt;&gt; </span>print_interval(add_interval(x, y))
+<span class="tok-out">[4, 7]</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>print_interval(mul_interval(x, y))
+<span class="tok-out">[3, 10]</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>print_interval(mul_interval(make_interval(-2, 3), make_interval(4, 5)))
+<span class="tok-out">[-10, 15]</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>print_interval(div_interval(x, make_interval(4, 5)))
+<span class="tok-out">[0.2, 0.5]</span></code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>div_interval(x, make_interval(-1, 1))
+<span class="tok-out">Traceback (most recent call last):</span>
+<span class="tok-out">  ...</span>
+<span class="tok-out">AssertionError: the divisor contains 0</span></code></pre>
+<p>This program has the shape of the rational numbers: three functions below a
+barrier, and arithmetic above it that never mentions <code>pair</code>. Once the shape
+is familiar, a new type takes a few minutes.</p>
+<section class="try">
+<h4 id="try-it-now-core-live--subtraction-and-width-7-minutes"><span class="try__tag">Try it now</span>subtraction and width <span class="try__meta">· Core live · 7 minutes</span></h4>
+<p>Write two functions above the barrier.</p>
+<ul>
+<li><code>sub_interval(x, y)</code> returns the interval of all differences <code>a - b</code>, for
+<code>a</code> in <code>x</code> and <code>b</code> in <code>y</code>. Think first: which difference is the smallest
+one?</li>
+<li><code>width(i)</code> returns half of the distance between the two bounds of <code>i</code>.
+The interval from 95 to 105 has the width 5.</li>
+</ul>
+<div class="slot" data-widget="exercise" data-ref="w12"></div>
+<details class="solution">
+<summary>Reveal solution</summary>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> sub_interval(x, y):
+    <span class="tok-str">"""Return the interval of all differences a - b, for a in x and b in y.
+
+    &gt;&gt;&gt; print_interval(sub_interval(make_interval(5, 8), make_interval(1, 2)))
+    [3, 7]
+    &gt;&gt;&gt; print_interval(sub_interval(make_interval(1, 2), make_interval(1, 2)))
+    [-1, 1]
+    """</span>
+    <span class="tok-kw">return</span> make_interval(lower_bound(x) - upper_bound(y),
+                         upper_bound(x) - lower_bound(y))
+
+<span class="tok-kw">def</span> width(i):
+    <span class="tok-str">"""Return half of the distance between the bounds of the interval i.
+
+    &gt;&gt;&gt; width(make_interval(95, 105))
+    5.0
+    &gt;&gt;&gt; width(sub_interval(make_interval(5, 8), make_interval(1, 2)))
+    2.0
+    """</span>
+    <span class="tok-kw">return</span> (upper_bound(i) - lower_bound(i)) / 2</code></pre>
+<p>The smallest difference is the smallest <code>a</code> minus the <em>largest</em> <code>b</code>. A
+common mistake subtracts lower bound from lower bound, which gives the
+"interval" from 4 to 6 for the first example and leaves out 3 = 5 − 2.</p>
+<p>Look at the second example. An interval minus itself is not the interval
+from 0 to 0. The arithmetic does not know that the two arguments are the
+same quantity. It assumes two measurements that may differ. The box below
+shows where that leads.</p>
+</details>
+</section>
+<blockquote class="note--supporting">
+<p><strong>Supporting.</strong> Two resistors in parallel have the resistance
+<code>r1 * r2 / (r1 + r2)</code>. For numbers, the formula <code>1 / (1 / r1 + 1 / r2)</code>
+gives the same value. For intervals it does not:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> par1(r1, r2):
+    <span class="tok-str">"""Return r1 * r2 / (r1 + r2), for the intervals r1 and r2."""</span>
+    <span class="tok-kw">return</span> div_interval(mul_interval(r1, r2), add_interval(r1, r2))
+
+<span class="tok-kw">def</span> par2(r1, r2):
+    <span class="tok-str">"""Return 1 / (1 / r1 + 1 / r2), for the intervals r1 and r2."""</span>
+    one = make_interval(1, 1)
+    <span class="tok-kw">return</span> div_interval(one, add_interval(div_interval(one, r1),
+                                          div_interval(one, r2)))</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>r = make_interval(2, 4)
+<span class="tok-prompt">&gt;&gt;&gt; </span>print_interval(par1(r, r))
+<span class="tok-out">[0.5, 4.0]</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>print_interval(par2(r, r))
+<span class="tok-out">[1.0, 2.0]</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>print_interval(div_interval(r, r))
+<span class="tok-out">[0.5, 2.0]</span></code></pre>
+<p>Two resistors between 2 and 4 ohms in parallel give between 1 and 2 ohms,
+so <code>par2</code> is right and <code>par1</code> is far too wide. In <code>par1</code> every resistor
+appears twice, and each appearance is treated as a new, independent
+measurement. The last line shows the cause in its smallest form: <code>r / r</code>
+is not the interval from 1 to 1. The laws of algebra that hold for
+numbers do not all hold for intervals. A new type of data has laws of its
+own, and they must be checked, not assumed. SICP leaves the question
+whether the problem can be avoided in general as Exercise 2.16, with the
+warning that it is very difficult.</p>
+</blockquote>
+<h3 id="13-functions-and-data">13. Functions and data</h3>
+<p>Put the last two weeks side by side.</p>
+<ul>
+<li>In Week 5, functions became <strong>values</strong>. A function could be an argument
+and a result, like a number.</li>
+<li>This week, values turned out to be <strong>made by functions</strong>. A constructor
+and its selectors define a kind of data, and in section 11 a pair was a
+function and nothing more.</li>
+</ul>
+<p>Both weeks say that an abstraction is defined by what can be <em>done</em> with it,
+not by what it is made of. <code>summation</code> did not care which function computed
+its terms. <code>add_rat</code> does not care how a rational number is stored. In both
+cases there is a small agreement in the middle, a function with a promise,
+and freedom on both sides of it.</p>
+<p>That agreement is where you, the programmer, do the work that cannot be
+handed over: you decide what the constructor and the selectors are, what
+they promise, and how the promise is tested. Writing the code on either side
+is the easier part.</p>
+<h2 id="summary">Summary</h2>
+<ul>
+<li><strong>Compound data</strong> is a value that is made of other values. It lets a
+program treat a thing with parts, such as a fraction, as one value.</li>
+<li><code>pair(a, b)</code> glues two values together; <code>first</code> and <code>rest</code> give them
+back, and <code>is_pair</code> tells whether a value is a pair. The parts of a pair
+may be pairs. A <strong>box-and-pointer diagram</strong> shows a pair as a box with two
+halves.</li>
+<li>A <strong>constructor</strong> builds a value of a type, and <strong>selectors</strong> give its
+parts back: <code>make_rat</code>, <code>numer</code>, <code>denom</code>.</li>
+<li><strong>Wishful thinking:</strong> write the operations of a type in terms of a
+constructor and selectors that do not exist yet, and write those
+afterwards.</li>
+<li>An <strong>invariant</strong> is a statement that is true of every value of a type.
+The constructor is the one place that establishes it: lowest terms, a
+positive denominator.</li>
+<li>An <strong>abstraction barrier</strong> separates the code that uses a type from the
+code that knows its representation. Functions above the barrier use the
+constructor and the selectors, and nothing below them.</li>
+<li>A violation of a barrier works until the representation changes. Then it
+fails, often without an error message.</li>
+<li>A type is defined by its constructor, its selectors, and the <strong>promises</strong>
+that connect them. Any representation that keeps the promises is correct:
+a time of day may be a pair or one integer.</li>
+<li><strong>Data can be represented by functions.</strong> A pair can be a closure that
+holds the two parts in its parent frame.</li>
+<li>To design a type: say what a value means, choose the constructor and the
+selectors with their promises, write the operations above them, choose a
+representation, and test through the constructor and the selectors.</li>
+</ul>
+<h2 id="self-check-what-would-python-display">Self-check: what would Python display?</h2>
+<p>Predict the display of each numbered item, then open the answers. Each item
+starts in a fresh interpreter.</p>
+<div class="slot" data-widget="predict" data-ref="w13"><p><strong>1.</strong></p>
+<pre class="code" data-language="python"><code><span class="tok-kw">from</span> sicp <span class="tok-kw">import</span> pair, first, rest
+
+four = pair(pair(1, 2), pair(3, 4))
+print(first(rest(four)), rest(first(four)), first(first(four)) + rest(rest(four)))</code></pre>
+<p><strong>2.</strong></p>
+<pre class="code" data-language="python"><code><span class="tok-kw">from</span> sicp <span class="tok-kw">import</span> pair, first, rest
+
+inner = pair(1, 2)
+outer = pair(inner, pair(inner, 3))
+print(outer)
+print(first(outer) == first(rest(outer)), rest(rest(outer)) == rest(inner) + 1)</code></pre>
+<p><strong>3.</strong></p>
+<pre class="code" data-language="python"><code><span class="tok-kw">from</span> sicp <span class="tok-kw">import</span> pair, first, rest
+
+<span class="tok-kw">def</span> make_rat(n, d):
+    <span class="tok-kw">return</span> pair(n, d)
+
+<span class="tok-kw">def</span> numer(x):
+    <span class="tok-kw">return</span> first(x)
+
+<span class="tok-kw">def</span> denom(x):
+    <span class="tok-kw">return</span> rest(x)
+
+<span class="tok-kw">def</span> add_rat(x, y):
+    <span class="tok-kw">return</span> make_rat(numer(x) * denom(y) + numer(y) * denom(x), denom(x) * denom(y))
+
+quarter = make_rat(1, 4)
+total = add_rat(quarter, quarter)
+print(numer(total), denom(total))</code></pre>
+<p><strong>4.</strong></p>
+<pre class="code" data-language="python"><code><span class="tok-kw">from</span> math <span class="tok-kw">import</span> gcd
+<span class="tok-kw">from</span> sicp <span class="tok-kw">import</span> pair, first, rest
+
+<span class="tok-kw">def</span> make_frac(n, d):
+    <span class="tok-kw">return</span> pair(n, d)
+
+<span class="tok-kw">def</span> top(x):
+    <span class="tok-kw">return</span> first(x) // gcd(first(x), rest(x))
+
+<span class="tok-kw">def</span> bottom(x):
+    <span class="tok-kw">return</span> rest(x) // gcd(first(x), rest(x))
+
+frac = make_frac(6, 8)
+print(top(frac), bottom(frac), first(frac), rest(frac))</code></pre>
+<p><strong>5.</strong></p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> make_time(h, m):
+    <span class="tok-kw">return</span> h * 60 + m
+
+<span class="tok-kw">def</span> hours(t):
+    <span class="tok-kw">return</span> t // 60
+
+<span class="tok-kw">def</span> minutes(t):
+    <span class="tok-kw">return</span> t % 60
+
+before = make_time(11, 50)
+later = make_time(hours(before), minutes(before) + 25)
+print(before, hours(later), minutes(later))</code></pre>
+<p><strong>6.</strong></p>
+<pre class="code" data-language="python"><code><span class="tok-kw">from</span> sicp <span class="tok-kw">import</span> pair, first, rest
+
+<span class="tok-kw">def</span> make_interval(low, high):
+    <span class="tok-kw">return</span> pair(low, high)
+
+<span class="tok-kw">def</span> lower(i):
+    <span class="tok-kw">return</span> first(i)
+
+<span class="tok-kw">def</span> upper(i):
+    <span class="tok-kw">return</span> rest(i)
+
+<span class="tok-kw">def</span> mul_interval(x, y):
+    p1, p2 = lower(x) * lower(y), lower(x) * upper(y)
+    p3, p4 = upper(x) * lower(y), upper(x) * upper(y)
+    <span class="tok-kw">return</span> make_interval(min(p1, p2, p3, p4), max(p1, p2, p3, p4))
+
+product = mul_interval(make_interval(-1, 2), make_interval(3, 4))
+print(lower(product), upper(product))</code></pre>
+<p><strong>7.</strong></p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> pair(a, b):
+    <span class="tok-kw">def</span> get(part):
+        <span class="tok-kw">if</span> part == 0:
+            <span class="tok-kw">return</span> a
+        <span class="tok-kw">return</span> b
+    <span class="tok-kw">return</span> get
+
+p = pair(10, 20)
+q = pair(p, 30)
+print(p(1), q(1), q(0)(0))</code></pre></div>
+<details class="answers">
+<summary>Reveal answers</summary>
+<p>The last line of each item displays the following. Item 2 has two lines.</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>print(first(rest(four)), rest(first(four)), first(first(four)) + rest(rest(four)))
+<span class="tok-out">3 2 5</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>print(outer)
+<span class="tok-out">pair(pair(1, 2), pair(pair(1, 2), 3))</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>print(first(outer) == first(rest(outer)), rest(rest(outer)) == rest(inner) + 1)
+<span class="tok-out">True True</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>print(numer(total), denom(total))
+<span class="tok-out">8 16</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>print(top(frac), bottom(frac), first(frac), rest(frac))
+<span class="tok-out">3 4 6 8</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>print(before, hours(later), minutes(later))
+<span class="tok-out">710 12 15</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>print(lower(product), upper(product))
+<span class="tok-out">-4 8</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>print(p(1), q(1), q(0)(0))
+<span class="tok-out">20 30 10</span></code></pre>
+<ul>
+<li>Item 1: read each selection from the inside out. The rest of <code>four</code> is
+<code>pair(3, 4)</code>, and its first part is 3. The last value is 1 + 4.</li>
+<li>Item 2: <code>print</code> shows a pair as the expression that would build it. The
+pair <code>inner</code> is a part of <code>outer</code> twice, so the two parts that are
+compared are the same pair. The second comparison is 3 == 2 + 1.</li>
+<li>Item 3: 1/4 + 1/4 is 8/16 with this constructor: (1 × 4 + 1 × 4) / (4 × 4).
+Nothing reduces the fraction, because this <code>make_rat</code> has no <code>gcd</code>.</li>
+<li>Item 4: the pair stores 6 and 8, and the selectors <code>top</code> and <code>bottom</code>
+reduce when they are called. A function that reaches below them with
+<code>first</code> and <code>rest</code> sees the stored 6 and 8.</li>
+<li>Item 5: a time of day is stored as minutes since midnight, so <code>before</code> is
+the integer 710. <code>make_time(11, 75)</code> is 735 minutes, and the selectors
+give back 12 and 15: this representation carries extra minutes into the
+hours by itself.</li>
+<li>Item 6: the four products are -3, -4, 6, and 8. The lower bound of the
+product is the smallest of them, and it is not the product of the two
+lower bounds.</li>
+<li>Item 7: a pair is the function <code>get</code>, so <code>p(1)</code> asks <code>p</code> for its rest.
+<code>q(0)</code> is the pair <code>p</code>, and <code>q(0)(0)</code> asks that pair for its first part.</li>
+</ul>
+</details>
+<h2 id="looking-ahead">Looking ahead</h2>
+<p>Exam 4, this week, covers the higher-order functions of Week 5. There is no
+examination next week. Exam 5, in Week 8, covers this week and the next.</p>
+<p>A pair holds two values. Next week we chain pairs, so that the rest of one
+pair is the next pair, and get a sequence of any length: a <strong>linked list</strong>.
+Then we meet the sequences that Python provides, the list, the tuple, the
+string, and the range, with the <code>for</code> statement to walk through them, and
+we process whole sequences at once with <code>map</code>, <code>filter</code>, and <code>reduce</code>.</p>
+</article>
+<nav class="pager" aria-label="More"><a href="../week05/index.html">← Week 5 lecture</a>
+<a href="practice/index.html">Week 6 practice problems</a>
+<a href="../week07/index.html">Week 7 lecture →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week06/index.html","widgets":{"w1":{"view":"frames","key":"fig1","presets":[{"label":"this program","trace":{"source":"from sicp import pair, first, rest\n\np = pair(1, 2)\nq = pair(p, 3)\nr = pair(q, pair(4, 5))\nn = first(first(q))\n","steps":[{"e":"line","line":1,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[]}]},{"e":"line","line":3,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"]]}]},{"e":"line","line":4,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["p","pair(1, 2)","value",0]]}],"heap":0},{"e":"line","line":5,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["p","pair(1, 2)","value",0],["q","pair(pair(1, 2), 3)","value",1]]}],"heap":1},{"e":"line","line":6,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["p","pair(1, 2)","value",0],["q","pair(pair(1, 2), 3)","value",1],["r","pair(pair(pair(1, 2), 3), pair(4, 5))","value",2]]}],"heap":2},{"e":"end","line":null,"fid":null,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["p","pair(1, 2)","value",0],["q","pair(pair(1, 2), 3)","value",1],["r","pair(pair(pair(1, 2), 3), pair(4, 5))","value",2],["n","1","value"]]}],"heap":2}],"stdout":"","error":null,"truncated":false,"loops":[],"calls":[],"max_steps":1500,"parents":false,"heaps":[{"nodes":[[0,["a","1"],["a","2"]]],"names":[[0,"p"]],"more":false},{"nodes":[[0,["a","1"],["a","2"]],[1,["p",0],["a","3"]]],"names":[[0,"p"],[1,"q"]],"more":false},{"nodes":[[0,["a","1"],["a","2"]],[1,["p",0],["a","3"]],[2,["p",1],["p",3]],[3,["a","4"],["a","5"]]],"names":[[0,"p"],[1,"q"],[2,"r"]],"more":false}],"forests":[]}}],"start":0},"w2":{"key":"try1-1","hint":"Write down what Python displays, then check.","items":[{"label":"","code":">>> first(a) + rest(a)","display":"7","error":null,"note":""},{"label":"","code":">>> first(rest(b))","display":"5","error":null,"note":""},{"label":"","code":">>> rest(first(b))","display":"4","error":null,"note":""},{"label":"","code":">>> first(pair(pair(7, 8), 9))","display":"pair(7, 8)","error":null,"note":""},{"label":"","code":">>> rest(pair(1, pair(2, 3)))","display":"pair(2, 3)","error":null,"note":""}]},"w3":{"key":"fig2","setup":"from sicp import pair, first, rest\n\ndef make_rat(n, d):\n    return pair(n, d)\n\ndef numer(x):\n    return first(x)\n\ndef denom(x):\n    return rest(x)\n\ndef mul_rat(x, y):\n    return make_rat(numer(x) * numer(y), denom(x) * denom(y))\n","expand":true,"presets":[{"label":"numer(mul_rat(make_rat(1, 2), make_rat(3, 4)))","run":{"setup":"from sicp import pair, first, rest\n\ndef make_rat(n, d):\n    return pair(n, d)\n\ndef numer(x):\n    return first(x)\n\ndef denom(x):\n    return rest(x)\n\ndef mul_rat(x, y):\n    return make_rat(numer(x) * numer(y), denom(x) * denom(y))\n","expression":"numer(mul_rat(make_rat(1, 2), make_rat(3, 4)))","expand":true,"steps":[{"text":"numer(mul_rat(make_rat(1, 2), make_rat(3, 4)))","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"This is the expression to evaluate."},{"text":"numer(mul_rat(pair(1, 2), make_rat(3, 4)))","was":[14,28],"now":[14,24],"note":"Apply `make_rat` to `1` and `2`: replace the call by the body of `make_rat`, with `1` in place of `n`, `2` in place of `d`.","out":0,"marks":[],"skip":[]},{"text":"numer(mul_rat(pair(1, 2), pair(3, 4)))","was":[26,40],"now":[26,36],"note":"Apply `make_rat` to `3` and `4`: replace the call by the body of `make_rat`, with `3` in place of `n`, `4` in place of `d`.","out":0,"marks":[],"skip":[]},{"text":"numer(make_rat(numer(pair(1, 2)) * numer(pair(3, 4)), denom(pair(1, 2)) * denom(pair(3, 4))))","was":[6,37],"now":[6,92],"note":"Apply `mul_rat` to `pair(1, 2)` and `pair(3, 4)`: replace the call by the body of `mul_rat`, with `pair(1, 2)` in place of `x`, `pair(3, 4)` in place of `y`.","out":0,"marks":[],"skip":[]},{"text":"numer(make_rat(first(pair(1, 2)) * numer(pair(3, 4)), denom(pair(1, 2)) * denom(pair(3, 4))))","was":[15,32],"now":[15,32],"note":"Apply `numer` to `pair(1, 2)`: replace the call by the body of `numer`, with `pair(1, 2)` in place of `x`.","out":0,"marks":[],"skip":[]},{"text":"numer(make_rat(1 * numer(pair(3, 4)), denom(pair(1, 2)) * denom(pair(3, 4))))","was":[15,32],"now":[15,16],"note":"Apply `first` to `pair(1, 2)`. The value is `1`.","out":0,"marks":[],"skip":[]},{"text":"numer(make_rat(1 * first(pair(3, 4)), denom(pair(1, 2)) * denom(pair(3, 4))))","was":[19,36],"now":[19,36],"note":"Apply `numer` to `pair(3, 4)`: replace the call by the body of `numer`, with `pair(3, 4)` in place of `x`.","out":0,"marks":[],"skip":[]},{"text":"numer(make_rat(1 * 3, denom(pair(1, 2)) * denom(pair(3, 4))))","was":[19,36],"now":[19,20],"note":"Apply `first` to `pair(3, 4)`. The value is `3`.","out":0,"marks":[],"skip":[]},{"text":"numer(make_rat(3, denom(pair(1, 2)) * denom(pair(3, 4))))","was":[15,20],"now":[15,16],"note":"`1 * 3` is `3`.","out":0,"marks":[],"skip":[]},{"text":"numer(make_rat(3, rest(pair(1, 2)) * denom(pair(3, 4))))","was":[18,35],"now":[18,34],"note":"Apply `denom` to `pair(1, 2)`: replace the call by the body of `denom`, with `pair(1, 2)` in place of `x`.","out":0,"marks":[],"skip":[]},{"text":"numer(make_rat(3, 2 * denom(pair(3, 4))))","was":[18,34],"now":[18,19],"note":"Apply `rest` to `pair(1, 2)`. The value is `2`.","out":0,"marks":[],"skip":[]},{"text":"numer(make_rat(3, 2 * rest(pair(3, 4))))","was":[22,39],"now":[22,38],"note":"Apply `denom` to `pair(3, 4)`: replace the call by the body of `denom`, with `pair(3, 4)` in place of `x`.","out":0,"marks":[],"skip":[]},{"text":"numer(make_rat(3, 2 * 4))","was":[22,38],"now":[22,23],"note":"Apply `rest` to `pair(3, 4)`. The value is `4`.","out":0,"marks":[],"skip":[]},{"text":"numer(make_rat(3, 8))","was":[18,23],"now":[18,19],"note":"`2 * 4` is `8`.","out":0,"marks":[],"skip":[]},{"text":"numer(pair(3, 8))","was":[6,20],"now":[6,16],"note":"Apply `make_rat` to `3` and `8`: replace the call by the body of `make_rat`, with `3` in place of `n`, `8` in place of `d`.","out":0,"marks":[],"skip":[]},{"text":"first(pair(3, 8))","was":[0,17],"now":[0,17],"note":"Apply `numer` to `pair(3, 8)`: replace the call by the body of `numer`, with `pair(3, 8)` in place of `x`.","out":0,"marks":[],"skip":[]},{"text":"3","was":[0,17],"now":[0,1],"note":"Apply `first` to `pair(3, 8)`. The value is `3`.","out":0,"marks":[],"skip":[]},{"text":"3","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"The value of the expression is `3`.","end":true}],"nodes":[],"stdout":"","error":null,"truncated":false,"max_steps":150}},{"label":"denom(mul_rat(make_rat(1, 2), make_rat(3, 4)))","run":{"setup":"from sicp import pair, first, rest\n\ndef make_rat(n, d):\n    return pair(n, d)\n\ndef numer(x):\n    return first(x)\n\ndef denom(x):\n    return rest(x)\n\ndef mul_rat(x, y):\n    return make_rat(numer(x) * numer(y), denom(x) * denom(y))\n","expression":"denom(mul_rat(make_rat(1, 2), make_rat(3, 4)))","expand":true,"steps":[{"text":"denom(mul_rat(make_rat(1, 2), make_rat(3, 4)))","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"This is the expression to evaluate."},{"text":"denom(mul_rat(pair(1, 2), make_rat(3, 4)))","was":[14,28],"now":[14,24],"note":"Apply `make_rat` to `1` and `2`: replace the call by the body of `make_rat`, with `1` in place of `n`, `2` in place of `d`.","out":0,"marks":[],"skip":[]},{"text":"denom(mul_rat(pair(1, 2), pair(3, 4)))","was":[26,40],"now":[26,36],"note":"Apply `make_rat` to `3` and `4`: replace the call by the body of `make_rat`, with `3` in place of `n`, `4` in place of `d`.","out":0,"marks":[],"skip":[]},{"text":"denom(make_rat(numer(pair(1, 2)) * numer(pair(3, 4)), denom(pair(1, 2)) * denom(pair(3, 4))))","was":[6,37],"now":[6,92],"note":"Apply `mul_rat` to `pair(1, 2)` and `pair(3, 4)`: replace the call by the body of `mul_rat`, with `pair(1, 2)` in place of `x`, `pair(3, 4)` in place of `y`.","out":0,"marks":[],"skip":[]},{"text":"denom(make_rat(first(pair(1, 2)) * numer(pair(3, 4)), denom(pair(1, 2)) * denom(pair(3, 4))))","was":[15,32],"now":[15,32],"note":"Apply `numer` to `pair(1, 2)`: replace the call by the body of `numer`, with `pair(1, 2)` in place of `x`.","out":0,"marks":[],"skip":[]},{"text":"denom(make_rat(1 * numer(pair(3, 4)), denom(pair(1, 2)) * denom(pair(3, 4))))","was":[15,32],"now":[15,16],"note":"Apply `first` to `pair(1, 2)`. The value is `1`.","out":0,"marks":[],"skip":[]},{"text":"denom(make_rat(1 * first(pair(3, 4)), denom(pair(1, 2)) * denom(pair(3, 4))))","was":[19,36],"now":[19,36],"note":"Apply `numer` to `pair(3, 4)`: replace the call by the body of `numer`, with `pair(3, 4)` in place of `x`.","out":0,"marks":[],"skip":[]},{"text":"denom(make_rat(1 * 3, denom(pair(1, 2)) * denom(pair(3, 4))))","was":[19,36],"now":[19,20],"note":"Apply `first` to `pair(3, 4)`. The value is `3`.","out":0,"marks":[],"skip":[]},{"text":"denom(make_rat(3, denom(pair(1, 2)) * denom(pair(3, 4))))","was":[15,20],"now":[15,16],"note":"`1 * 3` is `3`.","out":0,"marks":[],"skip":[]},{"text":"denom(make_rat(3, rest(pair(1, 2)) * denom(pair(3, 4))))","was":[18,35],"now":[18,34],"note":"Apply `denom` to `pair(1, 2)`: replace the call by the body of `denom`, with `pair(1, 2)` in place of `x`.","out":0,"marks":[],"skip":[]},{"text":"denom(make_rat(3, 2 * denom(pair(3, 4))))","was":[18,34],"now":[18,19],"note":"Apply `rest` to `pair(1, 2)`. The value is `2`.","out":0,"marks":[],"skip":[]},{"text":"denom(make_rat(3, 2 * rest(pair(3, 4))))","was":[22,39],"now":[22,38],"note":"Apply `denom` to `pair(3, 4)`: replace the call by the body of `denom`, with `pair(3, 4)` in place of `x`.","out":0,"marks":[],"skip":[]},{"text":"denom(make_rat(3, 2 * 4))","was":[22,38],"now":[22,23],"note":"Apply `rest` to `pair(3, 4)`. The value is `4`.","out":0,"marks":[],"skip":[]},{"text":"denom(make_rat(3, 8))","was":[18,23],"now":[18,19],"note":"`2 * 4` is `8`.","out":0,"marks":[],"skip":[]},{"text":"denom(pair(3, 8))","was":[6,20],"now":[6,16],"note":"Apply `make_rat` to `3` and `8`: replace the call by the body of `make_rat`, with `3` in place of `n`, `8` in place of `d`.","out":0,"marks":[],"skip":[]},{"text":"rest(pair(3, 8))","was":[0,17],"now":[0,16],"note":"Apply `denom` to `pair(3, 8)`: replace the call by the body of `denom`, with `pair(3, 8)` in place of `x`.","out":0,"marks":[],"skip":[]},{"text":"8","was":[0,16],"now":[0,1],"note":"Apply `rest` to `pair(3, 8)`. The value is `8`.","out":0,"marks":[],"skip":[]},{"text":"8","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"The value of the expression is `8`.","end":true}],"nodes":[],"stdout":"","error":null,"truncated":false,"max_steps":150}}],"start":0},"w4":{"key":"try2-1","hint":"The checks are the examples of the solution.","starter":"# Define neg_rat, less_rat and rat_to_float here.\n","context":53,"session":"Return the rational number -x.\n\n>>> print_rat(neg_rat(make_rat(1, 2)))\n-1/2\n>>> print_rat(neg_rat(make_rat(-2, 3)))\n2/3\n\nReturn True if the rational number x is smaller than y.\n\n>>> less_rat(make_rat(1, 3), make_rat(1, 2))\nTrue\n>>> less_rat(make_rat(1, 2), make_rat(1, 3))\nFalse\n>>> less_rat(make_rat(1, -2), make_rat(1, 3))\nTrue\n>>> less_rat(make_rat(2, 4), make_rat(1, 2))\nFalse\n\nReturn the float nearest to the rational number x.\n\n>>> rat_to_float(make_rat(3, 4))\n0.75\n>>> rat_to_float(make_rat(-1, 8))\n-0.125\n","examples":[{"source":"print_rat(neg_rat(make_rat(1, 2)))","want":"-1/2"},{"source":"print_rat(neg_rat(make_rat(-2, 3)))","want":"2/3"},{"source":"less_rat(make_rat(1, 3), make_rat(1, 2))","want":"True"},{"source":"less_rat(make_rat(1, 2), make_rat(1, 3))","want":"False"},{"source":"less_rat(make_rat(1, -2), make_rat(1, 3))","want":"True"},{"source":"less_rat(make_rat(2, 4), make_rat(1, 2))","want":"False"},{"source":"rat_to_float(make_rat(3, 4))","want":"0.75"},{"source":"rat_to_float(make_rat(-1, 8))","want":"-0.125"}],"example":"print_rat(neg_rat(make_rat(1, 2)))"},"w5":{"view":"tree","key":"fig3","presets":[{"label":"this program","trace":{"source":"from sicp import pair, first, rest\n\ndef gcd(a, b):\n    while b != 0:\n        a, b = b, a % b\n    return a\n\ndef make_rat(n, d):\n    assert d != 0, \"the denominator of a rational number cannot be 0\"\n    g = gcd(abs(n), abs(d))\n    if d \u003c 0:\n        g = -g\n    return pair(n // g, d // g)\n\ndef numer(x):\n    return first(x)\n\ndef denom(x):\n    return rest(x)\n\ndef add_rat(x, y):\n    return make_rat(numer(x) * denom(y) + numer(y) * denom(x),\n                    denom(x) * denom(y))\n\ndef print_rat(x):\n    print(numer(x), \"/\", denom(x), sep=\"\")\n\nhalf = make_rat(1, 2)\nthird = make_rat(1, 3)\nprint_rat(add_rat(half, third))\n","steps":[{"e":"line","line":1,"fid":0,"out":0},{"e":"line","line":3,"fid":0,"out":0},{"e":"line","line":8,"fid":0,"out":0},{"e":"line","line":15,"fid":0,"out":0},{"e":"line","line":18,"fid":0,"out":0},{"e":"line","line":21,"fid":0,"out":0},{"e":"line","line":25,"fid":0,"out":0},{"e":"line","line":28,"fid":0,"out":0},{"e":"call","line":8,"fid":1,"out":0,"label":"make_rat(1, 2)","of":0},{"e":"line","line":9,"fid":1,"out":0},{"e":"line","line":10,"fid":1,"out":0},{"e":"call","line":3,"fid":2,"out":0,"label":"gcd(1, 2)","of":1},{"e":"line","line":4,"fid":2,"out":0},{"e":"line","line":5,"fid":2,"out":0},{"e":"line","line":4,"fid":2,"out":0},{"e":"line","line":5,"fid":2,"out":0},{"e":"line","line":4,"fid":2,"out":0},{"e":"line","line":6,"fid":2,"out":0},{"e":"return","line":6,"fid":2,"out":0,"ret":"1"},{"e":"line","line":11,"fid":1,"out":0},{"e":"line","line":13,"fid":1,"out":0},{"e":"return","line":13,"fid":1,"out":0,"ret":"pair(1, 2)"},{"e":"line","line":29,"fid":0,"out":0},{"e":"call","line":8,"fid":3,"out":0,"label":"make_rat(1, 3)","of":0},{"e":"line","line":9,"fid":3,"out":0},{"e":"line","line":10,"fid":3,"out":0},{"e":"call","line":3,"fid":4,"out":0,"label":"gcd(1, 3)","of":1},{"e":"line","line":4,"fid":4,"out":0},{"e":"line","line":5,"fid":4,"out":0},{"e":"line","line":4,"fid":4,"out":0},{"e":"line","line":5,"fid":4,"out":0},{"e":"line","line":4,"fid":4,"out":0},{"e":"line","line":6,"fid":4,"out":0},{"e":"return","line":6,"fid":4,"out":0,"ret":"1"},{"e":"line","line":11,"fid":3,"out":0},{"e":"line","line":13,"fid":3,"out":0},{"e":"return","line":13,"fid":3,"out":0,"ret":"pair(1, 3)"},{"e":"line","line":30,"fid":0,"out":0},{"e":"call","line":21,"fid":5,"out":0,"label":"add_rat(pair(1, 2), pair(1, 3))","of":2},{"e":"line","line":22,"fid":5,"out":0},{"e":"call","line":15,"fid":6,"out":0,"label":"numer(pair(1, 2))","of":3},{"e":"line","line":16,"fid":6,"out":0},{"e":"return","line":16,"fid":6,"out":0,"ret":"1"},{"e":"call","line":18,"fid":7,"out":0,"label":"denom(pair(1, 3))","of":4},{"e":"line","line":19,"fid":7,"out":0},{"e":"return","line":19,"fid":7,"out":0,"ret":"3"},{"e":"call","line":15,"fid":8,"out":0,"label":"numer(pair(1, 3))","of":3},{"e":"line","line":16,"fid":8,"out":0},{"e":"return","line":16,"fid":8,"out":0,"ret":"1"},{"e":"call","line":18,"fid":9,"out":0,"label":"denom(pair(1, 2))","of":4},{"e":"line","line":19,"fid":9,"out":0},{"e":"return","line":19,"fid":9,"out":0,"ret":"2"},{"e":"line","line":23,"fid":5,"out":0},{"e":"call","line":18,"fid":10,"out":0,"label":"denom(pair(1, 2))","of":4},{"e":"line","line":19,"fid":10,"out":0},{"e":"return","line":19,"fid":10,"out":0,"ret":"2"},{"e":"call","line":18,"fid":11,"out":0,"label":"denom(pair(1, 3))","of":4},{"e":"line","line":19,"fid":11,"out":0},{"e":"return","line":19,"fid":11,"out":0,"ret":"3"},{"e":"line","line":22,"fid":5,"out":0},{"e":"call","line":8,"fid":12,"out":0,"label":"make_rat(5, 6)","of":0},{"e":"line","line":9,"fid":12,"out":0},{"e":"line","line":10,"fid":12,"out":0},{"e":"call","line":3,"fid":13,"out":0,"label":"gcd(5, 6)","of":1},{"e":"line","line":4,"fid":13,"out":0},{"e":"line","line":5,"fid":13,"out":0},{"e":"line","line":4,"fid":13,"out":0},{"e":"line","line":5,"fid":13,"out":0},{"e":"line","line":4,"fid":13,"out":0},{"e":"line","line":5,"fid":13,"out":0},{"e":"line","line":4,"fid":13,"out":0},{"e":"line","line":6,"fid":13,"out":0},{"e":"return","line":6,"fid":13,"out":0,"ret":"1"},{"e":"line","line":11,"fid":12,"out":0},{"e":"line","line":13,"fid":12,"out":0},{"e":"return","line":13,"fid":12,"out":0,"ret":"pair(5, 6)"},{"e":"return","line":22,"fid":5,"out":0,"ret":"pair(5, 6)"},{"e":"call","line":25,"fid":14,"out":0,"label":"print_rat(pair(5, 6))","of":5},{"e":"line","line":26,"fid":14,"out":0},{"e":"call","line":15,"fid":15,"out":0,"label":"numer(pair(5, 6))","of":3},{"e":"line","line":16,"fid":15,"out":0},{"e":"return","line":16,"fid":15,"out":0,"ret":"5"},{"e":"call","line":18,"fid":16,"out":0,"label":"denom(pair(5, 6))","of":4},{"e":"line","line":19,"fid":16,"out":0},{"e":"return","line":19,"fid":16,"out":0,"ret":"6"},{"e":"return","line":26,"fid":14,"out":4,"ret":"None"},{"e":"end","line":null,"fid":null,"out":4}],"stdout":"5/6\n","error":null,"truncated":false,"loops":[{"line":4,"test":"b != 0","frame":"gcd(1, 2)","kind":"while","target":null,"columns":["a","b"],"rows":[{"step":12,"values":{"a":"1","b":"2"},"cond":"True","cond_step":13,"label":"before the loop"},{"step":14,"values":{"a":"2","b":"1"},"cond":"True","cond_step":15,"label":"after pass 1"},{"step":16,"values":{"a":"1","b":"0"},"cond":"False","cond_step":17,"label":"after pass 2"}]},{"line":4,"test":"b != 0","frame":"gcd(1, 3)","kind":"while","target":null,"columns":["a","b"],"rows":[{"step":27,"values":{"a":"1","b":"3"},"cond":"True","cond_step":28,"label":"before the loop"},{"step":29,"values":{"a":"3","b":"1"},"cond":"True","cond_step":30,"label":"after pass 1"},{"step":31,"values":{"a":"1","b":"0"},"cond":"False","cond_step":32,"label":"after pass 2"}]},{"line":4,"test":"b != 0","frame":"gcd(5, 6)","kind":"while","target":null,"columns":["a","b"],"rows":[{"step":64,"values":{"a":"5","b":"6"},"cond":"True","cond_step":65,"label":"before the loop"},{"step":66,"values":{"a":"6","b":"5"},"cond":"True","cond_step":67,"label":"after pass 1"},{"step":68,"values":{"a":"5","b":"1"},"cond":"True","cond_step":69,"label":"after pass 2"},{"step":70,"values":{"a":"1","b":"0"},"cond":"False","cond_step":71,"label":"after pass 3"}]}],"calls":[{"id":0,"parent":null,"label":"make_rat(1, 2)","key":"0 make_rat(1, 2)","start":8,"end":21,"ret":"pair(1, 2)","raised":false},{"id":1,"parent":0,"label":"gcd(1, 2)","key":"1 gcd(1, 2)","start":11,"end":18,"ret":"1","raised":false},{"id":2,"parent":null,"label":"make_rat(1, 3)","key":"0 make_rat(1, 3)","start":23,"end":36,"ret":"pair(1, 3)","raised":false},{"id":3,"parent":2,"label":"gcd(1, 3)","key":"1 gcd(1, 3)","start":26,"end":33,"ret":"1","raised":false},{"id":4,"parent":null,"label":"add_rat(pair(1, 2), pair(1, 3))","key":"2 add_rat(pair(1, 2), pair(1, 3))","start":38,"end":76,"ret":"pair(5, 6)","raised":false},{"id":5,"parent":4,"label":"numer(pair(1, 2))","key":"3 numer(pair(1, 2))","start":40,"end":42,"ret":"1","raised":false},{"id":6,"parent":4,"label":"denom(pair(1, 3))","key":"4 denom(pair(1, 3))","start":43,"end":45,"ret":"3","raised":false},{"id":7,"parent":4,"label":"numer(pair(1, 3))","key":"3 numer(pair(1, 3))","start":46,"end":48,"ret":"1","raised":false},{"id":8,"parent":4,"label":"denom(pair(1, 2))","key":"4 denom(pair(1, 2))","start":49,"end":51,"ret":"2","raised":false},{"id":9,"parent":4,"label":"denom(pair(1, 2))","key":"4 denom(pair(1, 2))","start":53,"end":55,"ret":"2","raised":false},{"id":10,"parent":4,"label":"denom(pair(1, 3))","key":"4 denom(pair(1, 3))","start":56,"end":58,"ret":"3","raised":false},{"id":11,"parent":4,"label":"make_rat(5, 6)","key":"0 make_rat(5, 6)","start":60,"end":75,"ret":"pair(5, 6)","raised":false},{"id":12,"parent":11,"label":"gcd(5, 6)","key":"1 gcd(5, 6)","start":63,"end":72,"ret":"1","raised":false},{"id":13,"parent":null,"label":"print_rat(pair(5, 6))","key":"5 print_rat(pair(5, 6))","start":77,"end":85,"ret":"None","raised":false},{"id":14,"parent":13,"label":"numer(pair(5, 6))","key":"3 numer(pair(5, 6))","start":79,"end":81,"ret":"5","raised":false},{"id":15,"parent":13,"label":"denom(pair(5, 6))","key":"4 denom(pair(5, 6))","start":82,"end":84,"ret":"6","raised":false}],"max_steps":1500,"parents":false,"heaps":[],"forests":[]}}],"start":0},"w6":{"key":"try3-1","hint":"Write down what Python displays, then check.","items":[{"label":"","code":">>> print_rat(reciprocal(make_rat(-1, 2)))","display":"2/-1","error":null,"note":""},{"label":"","code":">>> print_rat(reciprocal(make_rat(0, 5)))","display":"1/0","error":null,"note":""}]},"w7":{"view":"frames","key":"fig4","presets":[{"label":"this program","trace":{"source":"from sicp import pair, first, rest\n\ndef make_point(x, y):\n    return pair(x, y)\n\ndef x_point(p):\n    return first(p)\n\ndef y_point(p):\n    return rest(p)\n\ndef make_segment(start, end):\n    return pair(start, end)\n\ndef start_segment(s):\n    return first(s)\n\ndef end_segment(s):\n    return rest(s)\n\ndef midpoint(s):\n    a, b = start_segment(s), end_segment(s)\n    return make_point((x_point(a) + x_point(b)) / 2,\n                      (y_point(a) + y_point(b)) / 2)\n\na = make_point(1, 2)\nb = make_point(5, 8)\ns = make_segment(a, b)\nm = midpoint(s)\n","steps":[{"e":"line","line":1,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[]}]},{"e":"line","line":3,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"]]}]},{"e":"line","line":6,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["make_point","function make_point(x, y)","function"]]}]},{"e":"line","line":9,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["make_point","function make_point(x, y)","function"],["x_point","function x_point(p)","function"]]}]},{"e":"line","line":12,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["make_point","function make_point(x, y)","function"],["x_point","function x_point(p)","function"],["y_point","function y_point(p)","function"]]}]},{"e":"line","line":15,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["make_point","function make_point(x, y)","function"],["x_point","function x_point(p)","function"],["y_point","function y_point(p)","function"],["make_segment","function make_segment(start, end)","function"]]}]},{"e":"line","line":18,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["make_point","function make_point(x, y)","function"],["x_point","function x_point(p)","function"],["y_point","function y_point(p)","function"],["make_segment","function make_segment(start, end)","function"],["start_segment","function start_segment(s)","function"]]}]},{"e":"line","line":21,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["make_point","function make_point(x, y)","function"],["x_point","function x_point(p)","function"],["y_point","function y_point(p)","function"],["make_segment","function make_segment(start, end)","function"],["start_segment","function start_segment(s)","function"],["end_segment","function end_segment(s)","function"]]}]},{"e":"line","line":26,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["make_point","function make_point(x, y)","function"],["x_point","function x_point(p)","function"],["y_point","function y_point(p)","function"],["make_segment","function make_segment(start, end)","function"],["start_segment","function start_segment(s)","function"],["end_segment","function end_segment(s)","function"],["midpoint","function midpoint(s)","function"]]}]},{"e":"call","line":3,"fid":1,"out":0,"label":"make_point(1, 2)","of":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["make_point","function make_point(x, y)","function"],["x_point","function x_point(p)","function"],["y_point","function y_point(p)","function"],["make_segment","function make_segment(start, end)","function"],["start_segment","function start_segment(s)","function"],["end_segment","function end_segment(s)","function"],["midpoint","function midpoint(s)","function"]]},{"id":1,"title":"make_point(1, 2)","vars":[["x","1","value"],["y","2","value"]]}]},{"e":"line","line":4,"fid":1,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["make_point","function make_point(x, y)","function"],["x_point","function x_point(p)","function"],["y_point","function y_point(p)","function"],["make_segment","function make_segment(start, end)","function"],["start_segment","function start_segment(s)","function"],["end_segment","function end_segment(s)","function"],["midpoint","function midpoint(s)","function"]]},{"id":1,"title":"make_point(1, 2)","vars":[["x","1","value"],["y","2","value"]]}]},{"e":"return","line":4,"fid":1,"out":0,"ret":"pair(1, 2)","frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["make_point","function make_point(x, y)","function"],["x_point","function x_point(p)","function"],["y_point","function y_point(p)","function"],["make_segment","function make_segment(start, end)","function"],["start_segment","function start_segment(s)","function"],["end_segment","function end_segment(s)","function"],["midpoint","function midpoint(s)","function"]]},{"id":1,"title":"make_point(1, 2)","vars":[["x","1","value"],["y","2","value"]]}]},{"e":"line","line":27,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["make_point","function make_point(x, y)","function"],["x_point","function x_point(p)","function"],["y_point","function y_point(p)","function"],["make_segment","function make_segment(start, end)","function"],["start_segment","function start_segment(s)","function"],["end_segment","function end_segment(s)","function"],["midpoint","function midpoint(s)","function"],["a","pair(1, 2)","value",0]]}],"heap":0},{"e":"call","line":3,"fid":2,"out":0,"label":"make_point(5, 8)","of":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["make_point","function make_point(x, y)","function"],["x_point","function x_point(p)","function"],["y_point","function y_point(p)","function"],["make_segment","function make_segment(start, end)","function"],["start_segment","function start_segment(s)","function"],["end_segment","function end_segment(s)","function"],["midpoint","function midpoint(s)","function"],["a","pair(1, 2)","value",0]]},{"id":2,"title":"make_point(5, 8)","vars":[["x","5","value"],["y","8","value"]]}],"heap":0},{"e":"line","line":4,"fid":2,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["make_point","function make_point(x, y)","function"],["x_point","function x_point(p)","function"],["y_point","function y_point(p)","function"],["make_segment","function make_segment(start, end)","function"],["start_segment","function start_segment(s)","function"],["end_segment","function end_segment(s)","function"],["midpoint","function midpoint(s)","function"],["a","pair(1, 2)","value",0]]},{"id":2,"title":"make_point(5, 8)","vars":[["x","5","value"],["y","8","value"]]}],"heap":0},{"e":"return","line":4,"fid":2,"out":0,"ret":"pair(5, 8)","frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["make_point","function make_point(x, y)","function"],["x_point","function x_point(p)","function"],["y_point","function y_point(p)","function"],["make_segment","function make_segment(start, end)","function"],["start_segment","function start_segment(s)","function"],["end_segment","function end_segment(s)","function"],["midpoint","function midpoint(s)","function"],["a","pair(1, 2)","value",0]]},{"id":2,"title":"make_point(5, 8)","vars":[["x","5","value"],["y","8","value"]]}],"heap":0},{"e":"line","line":28,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["make_point","function make_point(x, y)","function"],["x_point","function x_point(p)","function"],["y_point","function y_point(p)","function"],["make_segment","function make_segment(start, end)","function"],["start_segment","function start_segment(s)","function"],["end_segment","function end_segment(s)","function"],["midpoint","function midpoint(s)","function"],["a","pair(1, 2)","value",0],["b","pair(5, 8)","value",1]]}],"heap":1},{"e":"call","line":12,"fid":3,"out":0,"label":"make_segment(pair(1, 2), pair(5, 8))","of":1,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["make_point","function make_point(x, y)","function"],["x_point","function x_point(p)","function"],["y_point","function y_point(p)","function"],["make_segment","function make_segment(start, end)","function"],["start_segment","function start_segment(s)","function"],["end_segment","function end_segment(s)","function"],["midpoint","function midpoint(s)","function"],["a","pair(1, 2)","value",0],["b","pair(5, 8)","value",1]]},{"id":3,"title":"make_segment(pair(1, 2), pair(5, 8))","vars":[["start","pair(1, 2)","value",0],["end","pair(5, 8)","value",1]]}],"heap":2},{"e":"line","line":13,"fid":3,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["make_point","function make_point(x, y)","function"],["x_point","function x_point(p)","function"],["y_point","function y_point(p)","function"],["make_segment","function make_segment(start, end)","function"],["start_segment","function start_segment(s)","function"],["end_segment","function end_segment(s)","function"],["midpoint","function midpoint(s)","function"],["a","pair(1, 2)","value",0],["b","pair(5, 8)","value",1]]},{"id":3,"title":"make_segment(pair(1, 2), pair(5, 8))","vars":[["start","pair(1, 2)","value",0],["end","pair(5, 8)","value",1]]}],"heap":2},{"e":"return","line":13,"fid":3,"out":0,"ret":"pair(pair(1, 2), pair(5, 8))","frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["make_point","function make_point(x, y)","function"],["x_point","function x_point(p)","function"],["y_point","function y_point(p)","function"],["make_segment","function make_segment(start, end)","function"],["start_segment","function start_segment(s)","function"],["end_segment","function end_segment(s)","function"],["midpoint","function midpoint(s)","function"],["a","pair(1, 2)","value",0],["b","pair(5, 8)","value",1]]},{"id":3,"title":"make_segment(pair(1, 2), pair(5, 8))","vars":[["start","pair(1, 2)","value",0],["end","pair(5, 8)","value",1]]}],"heap":2},{"e":"line","line":29,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["make_point","function make_point(x, y)","function"],["x_point","function x_point(p)","function"],["y_point","function y_point(p)","function"],["make_segment","function make_segment(start, end)","function"],["start_segment","function start_segment(s)","function"],["end_segment","function end_segment(s)","function"],["midpoint","function midpoint(s)","function"],["a","pair(1, 2)","value",0],["b","pair(5, 8)","value",1],["s","pair(pair(1, 2), pair(5, 8))","value",2]]}],"heap":3},{"e":"call","line":21,"fid":4,"out":0,"label":"midpoint(pair(pair(1, 2), pair...)","of":2,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["make_point","function make_point(x, y)","function"],["x_point","function x_point(p)","function"],["y_point","function y_point(p)","function"],["make_segment","function make_segment(start, end)","function"],["start_segment","function start_segment(s)","function"],["end_segment","function end_segment(s)","function"],["midpoint","function midpoint(s)","function"],["a","pair(1, 2)","value",0],["b","pair(5, 8)","value",1],["s","pair(pair(1, 2), pair(5, 8))","value",2]]},{"id":4,"title":"midpoint(pair(pair(1, 2), pair...)","vars":[["s","pair(pair(1, 2), pair(5, 8))","value",2]]}],"heap":4},{"e":"line","line":22,"fid":4,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["make_point","function make_point(x, y)","function"],["x_point","function x_point(p)","function"],["y_point","function y_point(p)","function"],["make_segment","function make_segment(start, end)","function"],["start_segment","function start_segment(s)","function"],["end_segment","function end_segment(s)","function"],["midpoint","function midpoint(s)","function"],["a","pair(1, 2)","value",0],["b","pair(5, 8)","value",1],["s","pair(pair(1, 2), pair(5, 8))","value",2]]},{"id":4,"title":"midpoint(pair(pair(1, 2), pair...)","vars":[["s","pair(pair(1, 2), pair(5, 8))","value",2]]}],"heap":4},{"e":"call","line":15,"fid":5,"out":0,"label":"start_segment(pair(pair(1, 2), pair...)","of":3,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["make_point","function make_point(x, y)","function"],["x_point","function x_point(p)","function"],["y_point","function y_point(p)","function"],["make_segment","function make_segment(start, end)","function"],["start_segment","function start_segment(s)","function"],["end_segment","function end_segment(s)","function"],["midpoint","function midpoint(s)","function"],["a","pair(1, 2)","value",0],["b","pair(5, 8)","value",1],["s","pair(pair(1, 2), pair(5, 8))","value",2]]},{"id":4,"title":"midpoint(pair(pair(1, 2), pair...)","vars":[["s","pair(pair(1, 2), pair(5, 8))","value",2]]},{"id":5,"title":"start_segment(pair(pair(1, 2), pair...)","vars":[["s","pair(pair(1, 2), pair(5, 8))","value",2]]}],"heap":5},{"e":"line","line":16,"fid":5,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["make_point","function make_point(x, y)","function"],["x_point","function x_point(p)","function"],["y_point","function y_point(p)","function"],["make_segment","function make_segment(start, end)","function"],["start_segment","function start_segment(s)","function"],["end_segment","function end_segment(s)","function"],["midpoint","function midpoint(s)","function"],["a","pair(1, 2)","value",0],["b","pair(5, 8)","value",1],["s","pair(pair(1, 2), pair(5, 8))","value",2]]},{"id":4,"title":"midpoint(pair(pair(1, 2), pair...)","vars":[["s","pair(pair(1, 2), pair(5, 8))","value",2]]},{"id":5,"title":"start_segment(pair(pair(1, 2), pair...)","vars":[["s","pair(pair(1, 2), pair(5, 8))","value",2]]}],"heap":5},{"e":"return","line":16,"fid":5,"out":0,"ret":"pair(1, 2)","frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["make_point","function make_point(x, y)","function"],["x_point","function x_point(p)","function"],["y_point","function y_point(p)","function"],["make_segment","function make_segment(start, end)","function"],["start_segment","function start_segment(s)","function"],["end_segment","function end_segment(s)","function"],["midpoint","function midpoint(s)","function"],["a","pair(1, 2)","value",0],["b","pair(5, 8)","value",1],["s","pair(pair(1, 2), pair(5, 8))","value",2]]},{"id":4,"title":"midpoint(pair(pair(1, 2), pair...)","vars":[["s","pair(pair(1, 2), pair(5, 8))","value",2]]},{"id":5,"title":"start_segment(pair(pair(1, 2), pair...)","vars":[["s","pair(pair(1, 2), pair(5, 8))","value",2]]}],"heap":5},{"e":"call","line":18,"fid":6,"out":0,"label":"end_segment(pair(pair(1, 2), pair...)","of":4,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["make_point","function make_point(x, y)","function"],["x_point","function x_point(p)","function"],["y_point","function y_point(p)","function"],["make_segment","function make_segment(start, end)","function"],["start_segment","function start_segment(s)","function"],["end_segment","function end_segment(s)","function"],["midpoint","function midpoint(s)","function"],["a","pair(1, 2)","value",0],["b","pair(5, 8)","value",1],["s","pair(pair(1, 2), pair(5, 8))","value",2]]},{"id":4,"title":"midpoint(pair(pair(1, 2), pair...)","vars":[["s","pair(pair(1, 2), pair(5, 8))","value",2]]},{"id":6,"title":"end_segment(pair(pair(1, 2), pair...)","vars":[["s","pair(pair(1, 2), pair(5, 8))","value",2]]}],"heap":6},{"e":"line","line":19,"fid":6,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["make_point","function make_point(x, y)","function"],["x_point","function x_point(p)","function"],["y_point","function y_point(p)","function"],["make_segment","function make_segment(start, end)","function"],["start_segment","function start_segment(s)","function"],["end_segment","function end_segment(s)","function"],["midpoint","function midpoint(s)","function"],["a","pair(1, 2)","value",0],["b","pair(5, 8)","value",1],["s","pair(pair(1, 2), pair(5, 8))","value",2]]},{"id":4,"title":"midpoint(pair(pair(1, 2), pair...)","vars":[["s","pair(pair(1, 2), pair(5, 8))","value",2]]},{"id":6,"title":"end_segment(pair(pair(1, 2), pair...)","vars":[["s","pair(pair(1, 2), pair(5, 8))","value",2]]}],"heap":6},{"e":"return","line":19,"fid":6,"out":0,"ret":"pair(5, 8)","frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["make_point","function make_point(x, y)","function"],["x_point","function x_point(p)","function"],["y_point","function y_point(p)","function"],["make_segment","function make_segment(start, end)","function"],["start_segment","function start_segment(s)","function"],["end_segment","function end_segment(s)","function"],["midpoint","function midpoint(s)","function"],["a","pair(1, 2)","value",0],["b","pair(5, 8)","value",1],["s","pair(pair(1, 2), pair(5, 8))","value",2]]},{"id":4,"title":"midpoint(pair(pair(1, 2), pair...)","vars":[["s","pair(pair(1, 2), pair(5, 8))","value",2]]},{"id":6,"title":"end_segment(pair(pair(1, 2), pair...)","vars":[["s","pair(pair(1, 2), pair(5, 8))","value",2]]}],"heap":6},{"e":"line","line":23,"fid":4,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["make_point","function make_point(x, y)","function"],["x_point","function x_point(p)","function"],["y_point","function y_point(p)","function"],["make_segment","function make_segment(start, end)","function"],["start_segment","function start_segment(s)","function"],["end_segment","function end_segment(s)","function"],["midpoint","function midpoint(s)","function"],["a","pair(1, 2)","value",0],["b","pair(5, 8)","value",1],["s","pair(pair(1, 2), pair(5, 8))","value",2]]},{"id":4,"title":"midpoint(pair(pair(1, 2), pair...)","vars":[["s","pair(pair(1, 2), pair(5, 8))","value",2],["a","pair(1, 2)","value",0],["b","pair(5, 8)","value",1]]}],"heap":7},{"e":"call","line":6,"fid":7,"out":0,"label":"x_point(pair(1, 2))","of":5,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["make_point","function make_point(x, y)","function"],["x_point","function x_point(p)","function"],["y_point","function y_point(p)","function"],["make_segment","function make_segment(start, end)","function"],["start_segment","function start_segment(s)","function"],["end_segment","function end_segment(s)","function"],["midpoint","function midpoint(s)","function"],["a","pair(1, 2)","value",0],["b","pair(5, 8)","value",1],["s","pair(pair(1, 2), pair(5, 8))","value",2]]},{"id":4,"title":"midpoint(pair(pair(1, 2), pair...)","vars":[["s","pair(pair(1, 2), pair(5, 8))","value",2],["a","pair(1, 2)","value",0],["b","pair(5, 8)","value",1]]},{"id":7,"title":"x_point(pair(1, 2))","vars":[["p","pair(1, 2)","value",0]]}],"heap":8},{"e":"line","line":7,"fid":7,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["make_point","function make_point(x, y)","function"],["x_point","function x_point(p)","function"],["y_point","function y_point(p)","function"],["make_segment","function make_segment(start, end)","function"],["start_segment","function start_segment(s)","function"],["end_segment","function end_segment(s)","function"],["midpoint","function midpoint(s)","function"],["a","pair(1, 2)","value",0],["b","pair(5, 8)","value",1],["s","pair(pair(1, 2), pair(5, 8))","value",2]]},{"id":4,"title":"midpoint(pair(pair(1, 2), pair...)","vars":[["s","pair(pair(1, 2), pair(5, 8))","value",2],["a","pair(1, 2)","value",0],["b","pair(5, 8)","value",1]]},{"id":7,"title":"x_point(pair(1, 2))","vars":[["p","pair(1, 2)","value",0]]}],"heap":8},{"e":"return","line":7,"fid":7,"out":0,"ret":"1","frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["make_point","function make_point(x, y)","function"],["x_point","function x_point(p)","function"],["y_point","function y_point(p)","function"],["make_segment","function make_segment(start, end)","function"],["start_segment","function start_segment(s)","function"],["end_segment","function end_segment(s)","function"],["midpoint","function midpoint(s)","function"],["a","pair(1, 2)","value",0],["b","pair(5, 8)","value",1],["s","pair(pair(1, 2), pair(5, 8))","value",2]]},{"id":4,"title":"midpoint(pair(pair(1, 2), pair...)","vars":[["s","pair(pair(1, 2), pair(5, 8))","value",2],["a","pair(1, 2)","value",0],["b","pair(5, 8)","value",1]]},{"id":7,"title":"x_point(pair(1, 2))","vars":[["p","pair(1, 2)","value",0]]}],"heap":8},{"e":"call","line":6,"fid":8,"out":0,"label":"x_point(pair(5, 8))","of":5,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["make_point","function make_point(x, y)","function"],["x_point","function x_point(p)","function"],["y_point","function y_point(p)","function"],["make_segment","function make_segment(start, end)","function"],["start_segment","function start_segment(s)","function"],["end_segment","function end_segment(s)","function"],["midpoint","function midpoint(s)","function"],["a","pair(1, 2)","value",0],["b","pair(5, 8)","value",1],["s","pair(pair(1, 2), pair(5, 8))","value",2]]},{"id":4,"title":"midpoint(pair(pair(1, 2), pair...)","vars":[["s","pair(pair(1, 2), pair(5, 8))","value",2],["a","pair(1, 2)","value",0],["b","pair(5, 8)","value",1]]},{"id":8,"title":"x_point(pair(5, 8))","vars":[["p","pair(5, 8)","value",1]]}],"heap":9},{"e":"line","line":7,"fid":8,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["make_point","function make_point(x, y)","function"],["x_point","function x_point(p)","function"],["y_point","function y_point(p)","function"],["make_segment","function make_segment(start, end)","function"],["start_segment","function start_segment(s)","function"],["end_segment","function end_segment(s)","function"],["midpoint","function midpoint(s)","function"],["a","pair(1, 2)","value",0],["b","pair(5, 8)","value",1],["s","pair(pair(1, 2), pair(5, 8))","value",2]]},{"id":4,"title":"midpoint(pair(pair(1, 2), pair...)","vars":[["s","pair(pair(1, 2), pair(5, 8))","value",2],["a","pair(1, 2)","value",0],["b","pair(5, 8)","value",1]]},{"id":8,"title":"x_point(pair(5, 8))","vars":[["p","pair(5, 8)","value",1]]}],"heap":9},{"e":"return","line":7,"fid":8,"out":0,"ret":"5","frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["make_point","function make_point(x, y)","function"],["x_point","function x_point(p)","function"],["y_point","function y_point(p)","function"],["make_segment","function make_segment(start, end)","function"],["start_segment","function start_segment(s)","function"],["end_segment","function end_segment(s)","function"],["midpoint","function midpoint(s)","function"],["a","pair(1, 2)","value",0],["b","pair(5, 8)","value",1],["s","pair(pair(1, 2), pair(5, 8))","value",2]]},{"id":4,"title":"midpoint(pair(pair(1, 2), pair...)","vars":[["s","pair(pair(1, 2), pair(5, 8))","value",2],["a","pair(1, 2)","value",0],["b","pair(5, 8)","value",1]]},{"id":8,"title":"x_point(pair(5, 8))","vars":[["p","pair(5, 8)","value",1]]}],"heap":9},{"e":"line","line":24,"fid":4,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["make_point","function make_point(x, y)","function"],["x_point","function x_point(p)","function"],["y_point","function y_point(p)","function"],["make_segment","function make_segment(start, end)","function"],["start_segment","function start_segment(s)","function"],["end_segment","function end_segment(s)","function"],["midpoint","function midpoint(s)","function"],["a","pair(1, 2)","value",0],["b","pair(5, 8)","value",1],["s","pair(pair(1, 2), pair(5, 8))","value",2]]},{"id":4,"title":"midpoint(pair(pair(1, 2), pair...)","vars":[["s","pair(pair(1, 2), pair(5, 8))","value",2],["a","pair(1, 2)","value",0],["b","pair(5, 8)","value",1]]}],"heap":10},{"e":"call","line":9,"fid":9,"out":0,"label":"y_point(pair(1, 2))","of":6,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["make_point","function make_point(x, y)","function"],["x_point","function x_point(p)","function"],["y_point","function y_point(p)","function"],["make_segment","function make_segment(start, end)","function"],["start_segment","function start_segment(s)","function"],["end_segment","function end_segment(s)","function"],["midpoint","function midpoint(s)","function"],["a","pair(1, 2)","value",0],["b","pair(5, 8)","value",1],["s","pair(pair(1, 2), pair(5, 8))","value",2]]},{"id":4,"title":"midpoint(pair(pair(1, 2), pair...)","vars":[["s","pair(pair(1, 2), pair(5, 8))","value",2],["a","pair(1, 2)","value",0],["b","pair(5, 8)","value",1]]},{"id":9,"title":"y_point(pair(1, 2))","vars":[["p","pair(1, 2)","value",0]]}],"heap":11},{"e":"line","line":10,"fid":9,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["make_point","function make_point(x, y)","function"],["x_point","function x_point(p)","function"],["y_point","function y_point(p)","function"],["make_segment","function make_segment(start, end)","function"],["start_segment","function start_segment(s)","function"],["end_segment","function end_segment(s)","function"],["midpoint","function midpoint(s)","function"],["a","pair(1, 2)","value",0],["b","pair(5, 8)","value",1],["s","pair(pair(1, 2), pair(5, 8))","value",2]]},{"id":4,"title":"midpoint(pair(pair(1, 2), pair...)","vars":[["s","pair(pair(1, 2), pair(5, 8))","value",2],["a","pair(1, 2)","value",0],["b","pair(5, 8)","value",1]]},{"id":9,"title":"y_point(pair(1, 2))","vars":[["p","pair(1, 2)","value",0]]}],"heap":11},{"e":"return","line":10,"fid":9,"out":0,"ret":"2","frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["make_point","function make_point(x, y)","function"],["x_point","function x_point(p)","function"],["y_point","function y_point(p)","function"],["make_segment","function make_segment(start, end)","function"],["start_segment","function start_segment(s)","function"],["end_segment","function end_segment(s)","function"],["midpoint","function midpoint(s)","function"],["a","pair(1, 2)","value",0],["b","pair(5, 8)","value",1],["s","pair(pair(1, 2), pair(5, 8))","value",2]]},{"id":4,"title":"midpoint(pair(pair(1, 2), pair...)","vars":[["s","pair(pair(1, 2), pair(5, 8))","value",2],["a","pair(1, 2)","value",0],["b","pair(5, 8)","value",1]]},{"id":9,"title":"y_point(pair(1, 2))","vars":[["p","pair(1, 2)","value",0]]}],"heap":11},{"e":"call","line":9,"fid":10,"out":0,"label":"y_point(pair(5, 8))","of":6,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["make_point","function make_point(x, y)","function"],["x_point","function x_point(p)","function"],["y_point","function y_point(p)","function"],["make_segment","function make_segment(start, end)","function"],["start_segment","function start_segment(s)","function"],["end_segment","function end_segment(s)","function"],["midpoint","function midpoint(s)","function"],["a","pair(1, 2)","value",0],["b","pair(5, 8)","value",1],["s","pair(pair(1, 2), pair(5, 8))","value",2]]},{"id":4,"title":"midpoint(pair(pair(1, 2), pair...)","vars":[["s","pair(pair(1, 2), pair(5, 8))","value",2],["a","pair(1, 2)","value",0],["b","pair(5, 8)","value",1]]},{"id":10,"title":"y_point(pair(5, 8))","vars":[["p","pair(5, 8)","value",1]]}],"heap":12},{"e":"line","line":10,"fid":10,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["make_point","function make_point(x, y)","function"],["x_point","function x_point(p)","function"],["y_point","function y_point(p)","function"],["make_segment","function make_segment(start, end)","function"],["start_segment","function start_segment(s)","function"],["end_segment","function end_segment(s)","function"],["midpoint","function midpoint(s)","function"],["a","pair(1, 2)","value",0],["b","pair(5, 8)","value",1],["s","pair(pair(1, 2), pair(5, 8))","value",2]]},{"id":4,"title":"midpoint(pair(pair(1, 2), pair...)","vars":[["s","pair(pair(1, 2), pair(5, 8))","value",2],["a","pair(1, 2)","value",0],["b","pair(5, 8)","value",1]]},{"id":10,"title":"y_point(pair(5, 8))","vars":[["p","pair(5, 8)","value",1]]}],"heap":12},{"e":"return","line":10,"fid":10,"out":0,"ret":"8","frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["make_point","function make_point(x, y)","function"],["x_point","function x_point(p)","function"],["y_point","function y_point(p)","function"],["make_segment","function make_segment(start, end)","function"],["start_segment","function start_segment(s)","function"],["end_segment","function end_segment(s)","function"],["midpoint","function midpoint(s)","function"],["a","pair(1, 2)","value",0],["b","pair(5, 8)","value",1],["s","pair(pair(1, 2), pair(5, 8))","value",2]]},{"id":4,"title":"midpoint(pair(pair(1, 2), pair...)","vars":[["s","pair(pair(1, 2), pair(5, 8))","value",2],["a","pair(1, 2)","value",0],["b","pair(5, 8)","value",1]]},{"id":10,"title":"y_point(pair(5, 8))","vars":[["p","pair(5, 8)","value",1]]}],"heap":12},{"e":"line","line":23,"fid":4,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["make_point","function make_point(x, y)","function"],["x_point","function x_point(p)","function"],["y_point","function y_point(p)","function"],["make_segment","function make_segment(start, end)","function"],["start_segment","function start_segment(s)","function"],["end_segment","function end_segment(s)","function"],["midpoint","function midpoint(s)","function"],["a","pair(1, 2)","value",0],["b","pair(5, 8)","value",1],["s","pair(pair(1, 2), pair(5, 8))","value",2]]},{"id":4,"title":"midpoint(pair(pair(1, 2), pair...)","vars":[["s","pair(pair(1, 2), pair(5, 8))","value",2],["a","pair(1, 2)","value",0],["b","pair(5, 8)","value",1]]}],"heap":13},{"e":"call","line":3,"fid":11,"out":0,"label":"make_point(3.0, 5.0)","of":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["make_point","function make_point(x, y)","function"],["x_point","function x_point(p)","function"],["y_point","function y_point(p)","function"],["make_segment","function make_segment(start, end)","function"],["start_segment","function start_segment(s)","function"],["end_segment","function end_segment(s)","function"],["midpoint","function midpoint(s)","function"],["a","pair(1, 2)","value",0],["b","pair(5, 8)","value",1],["s","pair(pair(1, 2), pair(5, 8))","value",2]]},{"id":4,"title":"midpoint(pair(pair(1, 2), pair...)","vars":[["s","pair(pair(1, 2), pair(5, 8))","value",2],["a","pair(1, 2)","value",0],["b","pair(5, 8)","value",1]]},{"id":11,"title":"make_point(3.0, 5.0)","vars":[["x","3.0","value"],["y","5.0","value"]]}],"heap":13},{"e":"line","line":4,"fid":11,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["make_point","function make_point(x, y)","function"],["x_point","function x_point(p)","function"],["y_point","function y_point(p)","function"],["make_segment","function make_segment(start, end)","function"],["start_segment","function start_segment(s)","function"],["end_segment","function end_segment(s)","function"],["midpoint","function midpoint(s)","function"],["a","pair(1, 2)","value",0],["b","pair(5, 8)","value",1],["s","pair(pair(1, 2), pair(5, 8))","value",2]]},{"id":4,"title":"midpoint(pair(pair(1, 2), pair...)","vars":[["s","pair(pair(1, 2), pair(5, 8))","value",2],["a","pair(1, 2)","value",0],["b","pair(5, 8)","value",1]]},{"id":11,"title":"make_point(3.0, 5.0)","vars":[["x","3.0","value"],["y","5.0","value"]]}],"heap":13},{"e":"return","line":4,"fid":11,"out":0,"ret":"pair(3.0, 5.0)","frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["make_point","function make_point(x, y)","function"],["x_point","function x_point(p)","function"],["y_point","function y_point(p)","function"],["make_segment","function make_segment(start, end)","function"],["start_segment","function start_segment(s)","function"],["end_segment","function end_segment(s)","function"],["midpoint","function midpoint(s)","function"],["a","pair(1, 2)","value",0],["b","pair(5, 8)","value",1],["s","pair(pair(1, 2), pair(5, 8))","value",2]]},{"id":4,"title":"midpoint(pair(pair(1, 2), pair...)","vars":[["s","pair(pair(1, 2), pair(5, 8))","value",2],["a","pair(1, 2)","value",0],["b","pair(5, 8)","value",1]]},{"id":11,"title":"make_point(3.0, 5.0)","vars":[["x","3.0","value"],["y","5.0","value"]]}],"heap":13},{"e":"return","line":23,"fid":4,"out":0,"ret":"pair(3.0, 5.0)","frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["make_point","function make_point(x, y)","function"],["x_point","function x_point(p)","function"],["y_point","function y_point(p)","function"],["make_segment","function make_segment(start, end)","function"],["start_segment","function start_segment(s)","function"],["end_segment","function end_segment(s)","function"],["midpoint","function midpoint(s)","function"],["a","pair(1, 2)","value",0],["b","pair(5, 8)","value",1],["s","pair(pair(1, 2), pair(5, 8))","value",2]]},{"id":4,"title":"midpoint(pair(pair(1, 2), pair...)","vars":[["s","pair(pair(1, 2), pair(5, 8))","value",2],["a","pair(1, 2)","value",0],["b","pair(5, 8)","value",1]]}],"heap":13},{"e":"end","line":null,"fid":null,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["make_point","function make_point(x, y)","function"],["x_point","function x_point(p)","function"],["y_point","function y_point(p)","function"],["make_segment","function make_segment(start, end)","function"],["start_segment","function start_segment(s)","function"],["end_segment","function end_segment(s)","function"],["midpoint","function midpoint(s)","function"],["a","pair(1, 2)","value",0],["b","pair(5, 8)","value",1],["s","pair(pair(1, 2), pair(5, 8))","value",2],["m","pair(3.0, 5.0)","value",3]]}],"heap":14}],"stdout":"","error":null,"truncated":false,"loops":[],"calls":[{"id":0,"parent":null,"label":"make_point(1, 2)","key":"0 make_point(1, 2)","start":9,"end":11,"ret":"pair(1, 2)","raised":false},{"id":1,"parent":null,"label":"make_point(5, 8)","key":"0 make_point(5, 8)","start":13,"end":15,"ret":"pair(5, 8)","raised":false},{"id":2,"parent":null,"label":"make_segment(pair(1, 2), pair(5, 8))","key":"1 make_segment(pair(1, 2), pair(5, 8))","start":17,"end":19,"ret":"pair(pair(1, 2), pair(5, 8))","raised":false},{"id":3,"parent":null,"label":"midpoint(pair(pair(1, 2), pair...)","key":"2 midpoint(pair(pair(1, 2), pair...)","start":21,"end":47,"ret":"pair(3.0, 5.0)","raised":false},{"id":4,"parent":3,"label":"start_segment(pair(pair(1, 2), pair...)","key":"3 start_segment(pair(pair(1, 2), pair...)","start":23,"end":25,"ret":"pair(1, 2)","raised":false},{"id":5,"parent":3,"label":"end_segment(pair(pair(1, 2), pair...)","key":"4 end_segment(pair(pair(1, 2), pair...)","start":26,"end":28,"ret":"pair(5, 8)","raised":false},{"id":6,"parent":3,"label":"x_point(pair(1, 2))","key":"5 x_point(pair(1, 2))","start":30,"end":32,"ret":"1","raised":false},{"id":7,"parent":3,"label":"x_point(pair(5, 8))","key":"5 x_point(pair(5, 8))","start":33,"end":35,"ret":"5","raised":false},{"id":8,"parent":3,"label":"y_point(pair(1, 2))","key":"6 y_point(pair(1, 2))","start":37,"end":39,"ret":"2","raised":false},{"id":9,"parent":3,"label":"y_point(pair(5, 8))","key":"6 y_point(pair(5, 8))","start":40,"end":42,"ret":"8","raised":false},{"id":10,"parent":3,"label":"make_point(3.0, 5.0)","key":"0 make_point(3.0, 5.0)","start":44,"end":46,"ret":"pair(3.0, 5.0)","raised":false}],"max_steps":1500,"parents":false,"heaps":[{"nodes":[[0,["a","1"],["a","2"]]],"names":[[0,"a"]],"more":false},{"nodes":[[0,["a","1"],["a","2"]],[1,["a","5"],["a","8"]]],"names":[[0,"a"],[1,"b"]],"more":false},{"nodes":[[0,["a","1"],["a","2"]],[1,["a","5"],["a","8"]]],"names":[[0,"a"],[1,"b"],[0,"make_segment: start"],[1,"make_segment: end"]],"more":false},{"nodes":[[0,["a","1"],["a","2"]],[1,["a","5"],["a","8"]],[2,["p",0],["p",1]]],"names":[[0,"a"],[1,"b"],[2,"s"]],"more":false},{"nodes":[[0,["a","1"],["a","2"]],[1,["a","5"],["a","8"]],[2,["p",0],["p",1]]],"names":[[0,"a"],[1,"b"],[2,"s"],[2,"midpoint: s"]],"more":false},{"nodes":[[0,["a","1"],["a","2"]],[1,["a","5"],["a","8"]],[2,["p",0],["p",1]]],"names":[[0,"a"],[1,"b"],[2,"s"],[2,"midpoint: s"],[2,"start_segment: s"]],"more":false},{"nodes":[[0,["a","1"],["a","2"]],[1,["a","5"],["a","8"]],[2,["p",0],["p",1]]],"names":[[0,"a"],[1,"b"],[2,"s"],[2,"midpoint: s"],[2,"end_segment: s"]],"more":false},{"nodes":[[0,["a","1"],["a","2"]],[1,["a","5"],["a","8"]],[2,["p",0],["p",1]]],"names":[[0,"a"],[1,"b"],[2,"s"],[2,"midpoint: s"],[0,"midpoint: a"],[1,"midpoint: b"]],"more":false},{"nodes":[[0,["a","1"],["a","2"]],[1,["a","5"],["a","8"]],[2,["p",0],["p",1]]],"names":[[0,"a"],[1,"b"],[2,"s"],[2,"midpoint: s"],[0,"midpoint: a"],[1,"midpoint: b"],[0,"x_point: p"]],"more":false},{"nodes":[[0,["a","1"],["a","2"]],[1,["a","5"],["a","8"]],[2,["p",0],["p",1]]],"names":[[0,"a"],[1,"b"],[2,"s"],[2,"midpoint: s"],[0,"midpoint: a"],[1,"midpoint: b"],[1,"x_point: p"]],"more":false},{"nodes":[[0,["a","1"],["a","2"]],[1,["a","5"],["a","8"]],[2,["p",0],["p",1]]],"names":[[0,"a"],[1,"b"],[2,"s"],[2,"midpoint: s"],[0,"midpoint: a"],[1,"midpoint: b"]],"more":false},{"nodes":[[0,["a","1"],["a","2"]],[1,["a","5"],["a","8"]],[2,["p",0],["p",1]]],"names":[[0,"a"],[1,"b"],[2,"s"],[2,"midpoint: s"],[0,"midpoint: a"],[1,"midpoint: b"],[0,"y_point: p"]],"more":false},{"nodes":[[0,["a","1"],["a","2"]],[1,["a","5"],["a","8"]],[2,["p",0],["p",1]]],"names":[[0,"a"],[1,"b"],[2,"s"],[2,"midpoint: s"],[0,"midpoint: a"],[1,"midpoint: b"],[1,"y_point: p"]],"more":false},{"nodes":[[0,["a","1"],["a","2"]],[1,["a","5"],["a","8"]],[2,["p",0],["p",1]]],"names":[[0,"a"],[1,"b"],[2,"s"],[2,"midpoint: s"],[0,"midpoint: a"],[1,"midpoint: b"]],"more":false},{"nodes":[[0,["a","1"],["a","2"]],[1,["a","5"],["a","8"]],[2,["p",0],["p",1]],[3,["a","3.0"],["a","5.0"]]],"names":[[0,"a"],[1,"b"],[2,"s"],[3,"m"]],"more":false}],"forests":[]}}],"start":0},"w8":{"key":"try4-1","hint":"The checks are the examples of the solution.","starter":"# Define distance, segment_length and translate here.\n","context":80,"session":"Return the distance between the points p and q.\n\n>>> distance(make_point(0, 0), make_point(3, 4))\n5.0\n>>> distance(make_point(1, 2), make_point(1, 2))\n0.0\n\nReturn the length of the segment s.\n\n>>> segment_length(make_segment(make_point(1, 2), make_point(4, 6)))\n5.0\n\nReturn the point that lies dx to the right of p and dy above it.\n\n>>> print_point(translate(make_point(1, 2), 10, 20))\n(11, 22)\n","examples":[{"source":"distance(make_point(0, 0), make_point(3, 4))","want":"5.0"},{"source":"distance(make_point(1, 2), make_point(1, 2))","want":"0.0"},{"source":"segment_length(make_segment(make_point(1, 2), make_point(4, 6)))","want":"5.0"},{"source":"print_point(translate(make_point(1, 2), 10, 20))","want":"(11, 22)"}],"example":"distance(make_point(0, 0), make_point(3, 4))"},"w9":{"view":"frames","key":"fig5","presets":[{"label":"this program","trace":{"source":"def pair(a, b):\n    def get(part):\n        if part == 0:\n            return a\n        return b\n    return get\n\ndef first(p):\n    return p(0)\n\ndef rest(p):\n    return p(1)\n\np = pair(1, 2)\nn = first(p) + rest(p)\n","steps":[{"e":"line","line":1,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[]}]},{"e":"line","line":8,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b) [parent=Global]","function"]]}]},{"e":"line","line":11,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b) [parent=Global]","function"],["first","function first(p) [parent=Global]","function"]]}]},{"e":"line","line":14,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b) [parent=Global]","function"],["first","function first(p) [parent=Global]","function"],["rest","function rest(p) [parent=Global]","function"]]}]},{"e":"call","line":1,"fid":1,"out":0,"label":"pair(1, 2)","of":0,"parent":"Global","frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b) [parent=Global]","function"],["first","function first(p) [parent=Global]","function"],["rest","function rest(p) [parent=Global]","function"]]},{"id":1,"title":"pair(1, 2)","vars":[["a","1","value"],["b","2","value"]],"tag":"f1","parent":"Global"}]},{"e":"line","line":2,"fid":1,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b) [parent=Global]","function"],["first","function first(p) [parent=Global]","function"],["rest","function rest(p) [parent=Global]","function"]]},{"id":1,"title":"pair(1, 2)","vars":[["a","1","value"],["b","2","value"]],"tag":"f1","parent":"Global"}]},{"e":"line","line":6,"fid":1,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b) [parent=Global]","function"],["first","function first(p) [parent=Global]","function"],["rest","function rest(p) [parent=Global]","function"]]},{"id":1,"title":"pair(1, 2)","vars":[["a","1","value"],["b","2","value"],["get","function get(part) [parent=f1]","function"]],"tag":"f1","parent":"Global"}]},{"e":"return","line":6,"fid":1,"out":0,"ret":"function get(part) [parent=f1]","frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b) [parent=Global]","function"],["first","function first(p) [parent=Global]","function"],["rest","function rest(p) [parent=Global]","function"]]},{"id":1,"title":"pair(1, 2)","vars":[["a","1","value"],["b","2","value"],["get","function get(part) [parent=f1]","function"]],"tag":"f1","parent":"Global"}],"kept":true},{"e":"line","line":15,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b) [parent=Global]","function"],["first","function first(p) [parent=Global]","function"],["rest","function rest(p) [parent=Global]","function"],["p","function get(part) [parent=f1]","function"]]},{"id":1,"title":"pair(1, 2)","vars":[["a","1","value"],["b","2","value"],["get","function get(part) [parent=f1]","function"]],"tag":"f1","parent":"Global","done":true,"ret":"function get(part) [parent=f1]"}]},{"e":"call","line":8,"fid":2,"out":0,"label":"first(get)","of":1,"parent":"Global","frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b) [parent=Global]","function"],["first","function first(p) [parent=Global]","function"],["rest","function rest(p) [parent=Global]","function"],["p","function get(part) [parent=f1]","function"]]},{"id":1,"title":"pair(1, 2)","vars":[["a","1","value"],["b","2","value"],["get","function get(part) [parent=f1]","function"]],"tag":"f1","parent":"Global","done":true,"ret":"function get(part) [parent=f1]"},{"id":2,"title":"first(get)","vars":[["p","function get(part) [parent=f1]","function"]],"tag":"f2","parent":"Global"}]},{"e":"line","line":9,"fid":2,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b) [parent=Global]","function"],["first","function first(p) [parent=Global]","function"],["rest","function rest(p) [parent=Global]","function"],["p","function get(part) [parent=f1]","function"]]},{"id":1,"title":"pair(1, 2)","vars":[["a","1","value"],["b","2","value"],["get","function get(part) [parent=f1]","function"]],"tag":"f1","parent":"Global","done":true,"ret":"function get(part) [parent=f1]"},{"id":2,"title":"first(get)","vars":[["p","function get(part) [parent=f1]","function"]],"tag":"f2","parent":"Global"}]},{"e":"call","line":2,"fid":3,"out":0,"label":"get(0)","of":2,"parent":"f1","frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b) [parent=Global]","function"],["first","function first(p) [parent=Global]","function"],["rest","function rest(p) [parent=Global]","function"],["p","function get(part) [parent=f1]","function"]]},{"id":1,"title":"pair(1, 2)","vars":[["a","1","value"],["b","2","value"],["get","function get(part) [parent=f1]","function"]],"tag":"f1","parent":"Global","done":true,"ret":"function get(part) [parent=f1]"},{"id":2,"title":"first(get)","vars":[["p","function get(part) [parent=f1]","function"]],"tag":"f2","parent":"Global"},{"id":3,"title":"get(0)","vars":[["part","0","value"]],"tag":"f3","parent":"f1"}]},{"e":"line","line":3,"fid":3,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b) [parent=Global]","function"],["first","function first(p) [parent=Global]","function"],["rest","function rest(p) [parent=Global]","function"],["p","function get(part) [parent=f1]","function"]]},{"id":1,"title":"pair(1, 2)","vars":[["a","1","value"],["b","2","value"],["get","function get(part) [parent=f1]","function"]],"tag":"f1","parent":"Global","done":true,"ret":"function get(part) [parent=f1]"},{"id":2,"title":"first(get)","vars":[["p","function get(part) [parent=f1]","function"]],"tag":"f2","parent":"Global"},{"id":3,"title":"get(0)","vars":[["part","0","value"]],"tag":"f3","parent":"f1"}]},{"e":"line","line":4,"fid":3,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b) [parent=Global]","function"],["first","function first(p) [parent=Global]","function"],["rest","function rest(p) [parent=Global]","function"],["p","function get(part) [parent=f1]","function"]]},{"id":1,"title":"pair(1, 2)","vars":[["a","1","value"],["b","2","value"],["get","function get(part) [parent=f1]","function"]],"tag":"f1","parent":"Global","done":true,"ret":"function get(part) [parent=f1]"},{"id":2,"title":"first(get)","vars":[["p","function get(part) [parent=f1]","function"]],"tag":"f2","parent":"Global"},{"id":3,"title":"get(0)","vars":[["part","0","value"]],"tag":"f3","parent":"f1"}]},{"e":"return","line":4,"fid":3,"out":0,"ret":"1","frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b) [parent=Global]","function"],["first","function first(p) [parent=Global]","function"],["rest","function rest(p) [parent=Global]","function"],["p","function get(part) [parent=f1]","function"]]},{"id":1,"title":"pair(1, 2)","vars":[["a","1","value"],["b","2","value"],["get","function get(part) [parent=f1]","function"]],"tag":"f1","parent":"Global","done":true,"ret":"function get(part) [parent=f1]"},{"id":2,"title":"first(get)","vars":[["p","function get(part) [parent=f1]","function"]],"tag":"f2","parent":"Global"},{"id":3,"title":"get(0)","vars":[["part","0","value"]],"tag":"f3","parent":"f1"}]},{"e":"return","line":9,"fid":2,"out":0,"ret":"1","frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b) [parent=Global]","function"],["first","function first(p) [parent=Global]","function"],["rest","function rest(p) [parent=Global]","function"],["p","function get(part) [parent=f1]","function"]]},{"id":1,"title":"pair(1, 2)","vars":[["a","1","value"],["b","2","value"],["get","function get(part) [parent=f1]","function"]],"tag":"f1","parent":"Global","done":true,"ret":"function get(part) [parent=f1]"},{"id":2,"title":"first(get)","vars":[["p","function get(part) [parent=f1]","function"]],"tag":"f2","parent":"Global"}]},{"e":"call","line":11,"fid":4,"out":0,"label":"rest(get)","of":3,"parent":"Global","frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b) [parent=Global]","function"],["first","function first(p) [parent=Global]","function"],["rest","function rest(p) [parent=Global]","function"],["p","function get(part) [parent=f1]","function"]]},{"id":1,"title":"pair(1, 2)","vars":[["a","1","value"],["b","2","value"],["get","function get(part) [parent=f1]","function"]],"tag":"f1","parent":"Global","done":true,"ret":"function get(part) [parent=f1]"},{"id":4,"title":"rest(get)","vars":[["p","function get(part) [parent=f1]","function"]],"tag":"f4","parent":"Global"}]},{"e":"line","line":12,"fid":4,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b) [parent=Global]","function"],["first","function first(p) [parent=Global]","function"],["rest","function rest(p) [parent=Global]","function"],["p","function get(part) [parent=f1]","function"]]},{"id":1,"title":"pair(1, 2)","vars":[["a","1","value"],["b","2","value"],["get","function get(part) [parent=f1]","function"]],"tag":"f1","parent":"Global","done":true,"ret":"function get(part) [parent=f1]"},{"id":4,"title":"rest(get)","vars":[["p","function get(part) [parent=f1]","function"]],"tag":"f4","parent":"Global"}]},{"e":"call","line":2,"fid":5,"out":0,"label":"get(1)","of":2,"parent":"f1","frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b) [parent=Global]","function"],["first","function first(p) [parent=Global]","function"],["rest","function rest(p) [parent=Global]","function"],["p","function get(part) [parent=f1]","function"]]},{"id":1,"title":"pair(1, 2)","vars":[["a","1","value"],["b","2","value"],["get","function get(part) [parent=f1]","function"]],"tag":"f1","parent":"Global","done":true,"ret":"function get(part) [parent=f1]"},{"id":4,"title":"rest(get)","vars":[["p","function get(part) [parent=f1]","function"]],"tag":"f4","parent":"Global"},{"id":5,"title":"get(1)","vars":[["part","1","value"]],"tag":"f5","parent":"f1"}]},{"e":"line","line":3,"fid":5,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b) [parent=Global]","function"],["first","function first(p) [parent=Global]","function"],["rest","function rest(p) [parent=Global]","function"],["p","function get(part) [parent=f1]","function"]]},{"id":1,"title":"pair(1, 2)","vars":[["a","1","value"],["b","2","value"],["get","function get(part) [parent=f1]","function"]],"tag":"f1","parent":"Global","done":true,"ret":"function get(part) [parent=f1]"},{"id":4,"title":"rest(get)","vars":[["p","function get(part) [parent=f1]","function"]],"tag":"f4","parent":"Global"},{"id":5,"title":"get(1)","vars":[["part","1","value"]],"tag":"f5","parent":"f1"}]},{"e":"line","line":5,"fid":5,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b) [parent=Global]","function"],["first","function first(p) [parent=Global]","function"],["rest","function rest(p) [parent=Global]","function"],["p","function get(part) [parent=f1]","function"]]},{"id":1,"title":"pair(1, 2)","vars":[["a","1","value"],["b","2","value"],["get","function get(part) [parent=f1]","function"]],"tag":"f1","parent":"Global","done":true,"ret":"function get(part) [parent=f1]"},{"id":4,"title":"rest(get)","vars":[["p","function get(part) [parent=f1]","function"]],"tag":"f4","parent":"Global"},{"id":5,"title":"get(1)","vars":[["part","1","value"]],"tag":"f5","parent":"f1"}]},{"e":"return","line":5,"fid":5,"out":0,"ret":"2","frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b) [parent=Global]","function"],["first","function first(p) [parent=Global]","function"],["rest","function rest(p) [parent=Global]","function"],["p","function get(part) [parent=f1]","function"]]},{"id":1,"title":"pair(1, 2)","vars":[["a","1","value"],["b","2","value"],["get","function get(part) [parent=f1]","function"]],"tag":"f1","parent":"Global","done":true,"ret":"function get(part) [parent=f1]"},{"id":4,"title":"rest(get)","vars":[["p","function get(part) [parent=f1]","function"]],"tag":"f4","parent":"Global"},{"id":5,"title":"get(1)","vars":[["part","1","value"]],"tag":"f5","parent":"f1"}]},{"e":"return","line":12,"fid":4,"out":0,"ret":"2","frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b) [parent=Global]","function"],["first","function first(p) [parent=Global]","function"],["rest","function rest(p) [parent=Global]","function"],["p","function get(part) [parent=f1]","function"]]},{"id":1,"title":"pair(1, 2)","vars":[["a","1","value"],["b","2","value"],["get","function get(part) [parent=f1]","function"]],"tag":"f1","parent":"Global","done":true,"ret":"function get(part) [parent=f1]"},{"id":4,"title":"rest(get)","vars":[["p","function get(part) [parent=f1]","function"]],"tag":"f4","parent":"Global"}]},{"e":"end","line":null,"fid":null,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b) [parent=Global]","function"],["first","function first(p) [parent=Global]","function"],["rest","function rest(p) [parent=Global]","function"],["p","function get(part) [parent=f1]","function"],["n","3","value"]]},{"id":1,"title":"pair(1, 2)","vars":[["a","1","value"],["b","2","value"],["get","function get(part) [parent=f1]","function"]],"tag":"f1","parent":"Global","done":true,"ret":"function get(part) [parent=f1]"}]}],"stdout":"","error":null,"truncated":false,"loops":[],"calls":[{"id":0,"parent":null,"label":"pair(1, 2)","key":"0 pair(1, 2)","start":4,"end":7,"ret":"function get(part) [parent=f1]","raised":false},{"id":1,"parent":null,"label":"first(get)","key":"1 first(get)","start":9,"end":15,"ret":"1","raised":false},{"id":2,"parent":1,"label":"get(0)","key":"2 get(0)","start":11,"end":14,"ret":"1","raised":false},{"id":3,"parent":null,"label":"rest(get)","key":"3 rest(get)","start":16,"end":22,"ret":"2","raised":false},{"id":4,"parent":3,"label":"get(1)","key":"2 get(1)","start":18,"end":21,"ret":"2","raised":false}],"max_steps":1500,"parents":true,"heaps":[],"forests":[]}}],"start":0},"w10":{"key":"fig6","setup":"def pair2(a, b):\n    return lambda m: m(a, b)\n\ndef first2(p):\n    return p(lambda a, b: a)\n","expand":true,"presets":[{"label":"first2(pair2(1, 2))","run":{"setup":"def pair2(a, b):\n    return lambda m: m(a, b)\n\ndef first2(p):\n    return p(lambda a, b: a)\n","expression":"first2(pair2(1, 2))","expand":true,"steps":[{"text":"first2(pair2(1, 2))","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"This is the expression to evaluate."},{"text":"first2(lambda m: m(1, 2))","was":[7,18],"now":[7,24],"note":"Apply `pair2` to `1` and `2`: replace the call by the body of `pair2`, with `1` in place of `a`, `2` in place of `b`.","out":0,"marks":[],"skip":[]},{"text":"(lambda m: m(1, 2))(lambda a, b: a)","was":[0,25],"now":[0,35],"note":"Apply `first2` to `lambda m: m(1, 2)`: replace the call by the body of `first2`, with `lambda m: m(1, 2)` in place of `p`.","out":0,"marks":[],"skip":[]},{"text":"(lambda a, b: a)(1, 2)","was":[0,35],"now":[0,22],"note":"Apply `lambda m: m(1, 2)` to `lambda a, b: a`: replace the call by the body of the lambda expression, with `lambda a, b: a` in place of `m`.","out":0,"marks":[],"skip":[]},{"text":"1","was":[0,22],"now":[0,1],"note":"Apply `lambda a, b: a` to `1` and `2`: replace the call by the body of the lambda expression, with `1` in place of `a`, `2` in place of `b`.","out":0,"marks":[],"skip":[]},{"text":"1","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"The value of the expression is `1`.","end":true}],"nodes":[],"stdout":"","error":null,"truncated":false,"max_steps":150}}],"start":0},"w11":{"key":"try5-1","hint":"The checks are the examples of the solution.","starter":"# Define rest2 here.\n","context":108,"session":"Return the rest of the pair p.\n\n>>> rest2(pair2(1, 2))\n2\n>>> first2(rest2(pair2(1, pair2(2, 3))))\n2\n>>> rest2(rest2(pair2(1, pair2(2, 3))))\n3\n","examples":[{"source":"rest2(pair2(1, 2))","want":"2"},{"source":"first2(rest2(pair2(1, pair2(2, 3))))","want":"2"},{"source":"rest2(rest2(pair2(1, pair2(2, 3))))","want":"3"}],"example":"rest2(pair2(1, 2))"},"w12":{"key":"try6-1","hint":"The checks are the examples of the solution.","starter":"# Define sub_interval and width here.\n","context":120,"session":"Return the interval of all differences a - b, for a in x and b in y.\n\n>>> print_interval(sub_interval(make_interval(5, 8), make_interval(1, 2)))\n[3, 7]\n>>> print_interval(sub_interval(make_interval(1, 2), make_interval(1, 2)))\n[-1, 1]\n\nReturn half of the distance between the bounds of the interval i.\n\n>>> width(make_interval(95, 105))\n5.0\n>>> width(sub_interval(make_interval(5, 8), make_interval(1, 2)))\n2.0\n","examples":[{"source":"print_interval(sub_interval(make_interval(5, 8), make_interval(1, 2)))","want":"[3, 7]"},{"source":"print_interval(sub_interval(make_interval(1, 2), make_interval(1, 2)))","want":"[-1, 1]"},{"source":"width(make_interval(95, 105))","want":"5.0"},{"source":"width(sub_interval(make_interval(5, 8), make_interval(1, 2)))","want":"2.0"}],"example":"print_interval(sub_interval(make_interval(5, 8), make_interval(1, 2)))"},"w13":{"key":"self-check","hint":"Predict the display of each item, then check.","items":[{"label":"Item 1","code":"from sicp import pair, first, rest\n\nfour = pair(pair(1, 2), pair(3, 4))\nprint(first(rest(four)), rest(first(four)), first(first(four)) + rest(rest(four)))","display":"3 2 5","error":null,"note":"Read each selection from the inside out. The rest of \u003ccode>four\u003c/code> is \u003ccode>pair(3, 4)\u003c/code>, and its first part is 3. The last value is 1 + 4."},{"label":"Item 2","code":"from sicp import pair, first, rest\n\ninner = pair(1, 2)\nouter = pair(inner, pair(inner, 3))\nprint(outer)\nprint(first(outer) == first(rest(outer)), rest(rest(outer)) == rest(inner) + 1)","display":"pair(pair(1, 2), pair(pair(1, 2), 3))\nTrue True","error":null,"note":"\u003ccode>print\u003c/code> shows a pair as the expression that would build it. The pair \u003ccode>inner\u003c/code> is a part of \u003ccode>outer\u003c/code> twice, so the two parts that are compared are the same pair. The second comparison is 3 == 2 + 1."},{"label":"Item 3","code":"from sicp import pair, first, rest\n\ndef make_rat(n, d):\n    return pair(n, d)\n\ndef numer(x):\n    return first(x)\n\ndef denom(x):\n    return rest(x)\n\ndef add_rat(x, y):\n    return make_rat(numer(x) * denom(y) + numer(y) * denom(x), denom(x) * denom(y))\n\nquarter = make_rat(1, 4)\ntotal = add_rat(quarter, quarter)\nprint(numer(total), denom(total))","display":"8 16","error":null,"note":"1/4 + 1/4 is 8/16 with this constructor: (1 × 4 + 1 × 4) / (4 × 4). Nothing reduces the fraction, because this \u003ccode>make_rat\u003c/code> has no \u003ccode>gcd\u003c/code>."},{"label":"Item 4","code":"from math import gcd\nfrom sicp import pair, first, rest\n\ndef make_frac(n, d):\n    return pair(n, d)\n\ndef top(x):\n    return first(x) // gcd(first(x), rest(x))\n\ndef bottom(x):\n    return rest(x) // gcd(first(x), rest(x))\n\nfrac = make_frac(6, 8)\nprint(top(frac), bottom(frac), first(frac), rest(frac))","display":"3 4 6 8","error":null,"note":"The pair stores 6 and 8, and the selectors \u003ccode>top\u003c/code> and \u003ccode>bottom\u003c/code> reduce when they are called. A function that reaches below them with \u003ccode>first\u003c/code> and \u003ccode>rest\u003c/code> sees the stored 6 and 8."},{"label":"Item 5","code":"def make_time(h, m):\n    return h * 60 + m\n\ndef hours(t):\n    return t // 60\n\ndef minutes(t):\n    return t % 60\n\nbefore = make_time(11, 50)\nlater = make_time(hours(before), minutes(before) + 25)\nprint(before, hours(later), minutes(later))","display":"710 12 15","error":null,"note":"A time of day is stored as minutes since midnight, so \u003ccode>before\u003c/code> is the integer 710. \u003ccode>make_time(11, 75)\u003c/code> is 735 minutes, and the selectors give back 12 and 15: this representation carries extra minutes into the hours by itself."},{"label":"Item 6","code":"from sicp import pair, first, rest\n\ndef make_interval(low, high):\n    return pair(low, high)\n\ndef lower(i):\n    return first(i)\n\ndef upper(i):\n    return rest(i)\n\ndef mul_interval(x, y):\n    p1, p2 = lower(x) * lower(y), lower(x) * upper(y)\n    p3, p4 = upper(x) * lower(y), upper(x) * upper(y)\n    return make_interval(min(p1, p2, p3, p4), max(p1, p2, p3, p4))\n\nproduct = mul_interval(make_interval(-1, 2), make_interval(3, 4))\nprint(lower(product), upper(product))","display":"-4 8","error":null,"note":"The four products are -3, -4, 6, and 8. The lower bound of the product is the smallest of them, and it is not the product of the two lower bounds."},{"label":"Item 7","code":"def pair(a, b):\n    def get(part):\n        if part == 0:\n            return a\n        return b\n    return get\n\np = pair(10, 20)\nq = pair(p, 30)\nprint(p(1), q(1), q(0)(0))","display":"20 30 10","error":null,"note":"A pair is the function \u003ccode>get\u003c/code>, so \u003ccode>p(1)\u003c/code> asks \u003ccode>p\u003c/code> for its rest. \u003ccode>q(0)\u003c/code> is the pair \u003ccode>p\u003c/code>, and \u003ccode>q(0)(0)\u003c/code> asks that pair for its first part."}]}},"runtime":{"base":"../assets/pyodide/"},"chunks":["1 / 2 + 1 / 3\n","5 / 6\n","1 / 2 + 1 / 3 == 5 / 6\n","def add_numer(n1, d1, n2, d2):\n    \"\"\"Return the numerator of n1/d1 + n2/d2.\"\"\"\n    return n1 * d2 + n2 * d1\n\ndef add_denom(n1, d1, n2, d2):\n    \"\"\"Return the denominator of n1/d1 + n2/d2.\"\"\"\n    return d1 * d2\n","add_numer(1, 2, 1, 3)\n","add_denom(1, 2, 1, 3)\n","add_numer(add_numer(1, 2, 1, 3), add_denom(1, 2, 1, 3), 1, 6)\n","add_denom(add_numer(1, 2, 1, 3), add_denom(1, 2, 1, 3), 1, 6)\n","def add_rat(x, y):\n    \"\"\"Return the sum of the rational numbers x and y.\"\"\"\n    return make_rat(numer(x) * denom(y) + numer(y) * denom(x),\n                    denom(x) * denom(y))\n\ndef sub_rat(x, y):\n    \"\"\"Return the difference x - y of the rational numbers x and y.\"\"\"\n    return make_rat(numer(x) * denom(y) - numer(y) * denom(x),\n                    denom(x) * denom(y))\n\ndef mul_rat(x, y):\n    \"\"\"Return the product of the rational numbers x and y.\"\"\"\n    return make_rat(numer(x) * numer(y), denom(x) * denom(y))\n\ndef div_rat(x, y):\n    \"\"\"Return the quotient x / y of the rational numbers x and y.\"\"\"\n    return make_rat(numer(x) * denom(y), denom(x) * numer(y))\n\ndef equal_rat(x, y):\n    \"\"\"Return True if the rational numbers x and y are equal.\"\"\"\n    return numer(x) * denom(y) == numer(y) * denom(x)\n\ndef print_rat(x):\n    \"\"\"Print the rational number x in the form numerator/denominator.\"\"\"\n    print(numer(x), \"/\", denom(x), sep=\"\")\n","from sicp import pair, first, rest\n","p = pair(1, 2)\n","p\n","first(p)\n","rest(p)\n","q = pair(p, 3)\n","q\n","first(q)\n","first(first(q))\n","rest(q)\n","first(5)\n","from sicp import is_pair\n","is_pair(q)\n","is_pair(rest(q))\n","a = pair(3, 4)\nb = pair(a, pair(5, 6))\n","first(a) + rest(a)\nfirst(rest(b))\nrest(first(b))\nfirst(pair(pair(7, 8), 9))\nrest(pair(1, pair(2, 3)))\n","first(a) + rest(a)\n","first(rest(b))\n","rest(first(b))\n","first(pair(pair(7, 8), 9))\n","rest(pair(1, pair(2, 3)))\n","def make_rat(n, d):\n    \"\"\"Return the rational number n/d.\"\"\"\n    return pair(n, d)\n\ndef numer(x):\n    \"\"\"Return the numerator of the rational number x.\"\"\"\n    return first(x)\n\ndef denom(x):\n    \"\"\"Return the denominator of the rational number x.\"\"\"\n    return rest(x)\n","half = make_rat(1, 2)\n","third = make_rat(1, 3)\n","print_rat(add_rat(half, third))\n","print_rat(sub_rat(half, third))\n","print_rat(mul_rat(half, third))\n","print_rat(div_rat(half, third))\n","equal_rat(make_rat(2, 4), half)\n","print_rat(add_rat(add_rat(half, third), make_rat(1, 6)))\n","print_rat(add_rat(third, third))\n","print_rat(make_rat(1, -2))\n","print_rat(make_rat(1, 0))\n","def gcd(a, b):\n    \"\"\"Return the greatest common divisor of the non-negative integers a and b.\"\"\"\n    while b != 0:\n        a, b = b, a % b\n    return a\n\ndef make_rat(n, d):\n    \"\"\"Return the rational number n/d, for integers n and d with d not 0.\n\n    The numerator and the denominator of the result have no common factor,\n    and the denominator is positive.\n    \"\"\"\n    assert d != 0, \"the denominator of a rational number cannot be 0\"\n    g = gcd(abs(n), abs(d))\n    if d \u003c 0:\n        g = -g\n    return pair(n // g, d // g)\n","print_rat(add_rat(third, third))\n","print_rat(make_rat(1, -2))\n","print_rat(make_rat(-6, -9))\n","print_rat(add_rat(add_rat(half, third), make_rat(1, 6)))\n","print_rat(sub_rat(third, half))\n","print_rat(div_rat(half, make_rat(-1, 3)))\n","make_rat(1, 0)\n","from fractions import Fraction\n","Fraction(1, 2) + Fraction(1, 3)\n","Fraction(6, 9)\n","def neg_rat(x):\n    \"\"\"Return the rational number -x.\n\n    >>> print_rat(neg_rat(make_rat(1, 2)))\n    -1/2\n    >>> print_rat(neg_rat(make_rat(-2, 3)))\n    2/3\n    \"\"\"\n    return make_rat(-numer(x), denom(x))\n\ndef less_rat(x, y):\n    \"\"\"Return True if the rational number x is smaller than y.\n\n    >>> less_rat(make_rat(1, 3), make_rat(1, 2))\n    True\n    >>> less_rat(make_rat(1, 2), make_rat(1, 3))\n    False\n    >>> less_rat(make_rat(1, -2), make_rat(1, 3))\n    True\n    >>> less_rat(make_rat(2, 4), make_rat(1, 2))\n    False\n    \"\"\"\n    return numer(x) * denom(y) \u003c numer(y) * denom(x)\n\ndef rat_to_float(x):\n    \"\"\"Return the float nearest to the rational number x.\n\n    >>> rat_to_float(make_rat(3, 4))\n    0.75\n    >>> rat_to_float(make_rat(-1, 8))\n    -0.125\n    \"\"\"\n    return numer(x) / denom(x)\n","def is_whole(x):\n    \"\"\"Return True if the rational number x is an integer.\"\"\"\n    return denom(x) == 1\n\ndef is_whole_bad(x):\n    \"\"\"Return True if the rational number x is an integer.\"\"\"\n    return rest(x) == 1\n","two = make_rat(4, 2)\n","is_whole(two)\n","is_whole_bad(two)\n","is_whole_bad(half)\n","def make_rat(n, d):\n    \"\"\"Return the rational number n/d, for integers n and d with d not 0.\"\"\"\n    assert d != 0, \"the denominator of a rational number cannot be 0\"\n    return pair(n, d)\n\ndef divisor_of(x):\n    \"\"\"Return the number by which both parts of the stored pair x are divided.\"\"\"\n    g = gcd(abs(first(x)), abs(rest(x)))\n    return -g if rest(x) \u003c 0 else g\n\ndef numer(x):\n    \"\"\"Return the numerator of the rational number x, in lowest terms.\"\"\"\n    return first(x) // divisor_of(x)\n\ndef denom(x):\n    \"\"\"Return the denominator of the rational number x; it is positive.\"\"\"\n    return rest(x) // divisor_of(x)\n","two = make_rat(4, 2)\n","two\n","print_rat(two)\n","print_rat(add_rat(make_rat(1, 3), make_rat(1, 3)))\n","print_rat(div_rat(make_rat(1, 2), make_rat(-1, 3)))\n","is_whole(two)\n","is_whole_bad(two)\n","def make_rat(n, d):\n    \"\"\"Return the rational number n/d, for integers n and d with d not 0.\n\n    The numerator and the denominator of the result have no common factor,\n    and the denominator is positive.\n    \"\"\"\n    assert d != 0, \"the denominator of a rational number cannot be 0\"\n    g = gcd(abs(n), abs(d))\n    if d \u003c 0:\n        g = -g\n    return pair(n // g, d // g)\n\ndef numer(x):\n    \"\"\"Return the numerator of the rational number x.\"\"\"\n    return first(x)\n\ndef denom(x):\n    \"\"\"Return the denominator of the rational number x.\"\"\"\n    return rest(x)\n","def half_of(x):\n    return make_rat(numer(x), denom(x) * 2)\n\ndef is_positive(x):\n    return first(x) > 0\n\ndef reciprocal(x):\n    return pair(rest(x), first(x))\n\ndef cube_rat(x):\n    return mul_rat(x, mul_rat(x, x))\n","print_rat(reciprocal(make_rat(-1, 2)))\nprint_rat(reciprocal(make_rat(0, 5)))\n","print_rat(reciprocal(make_rat(-1, 2)))\n","print_rat(reciprocal(make_rat(0, 5)))\n","def make_point(x, y):\n    \"\"\"Return the point with the coordinates x and y.\"\"\"\n    return pair(x, y)\n\ndef x_point(p):\n    \"\"\"Return the x coordinate of the point p.\"\"\"\n    return first(p)\n\ndef y_point(p):\n    \"\"\"Return the y coordinate of the point p.\"\"\"\n    return rest(p)\n\ndef print_point(p):\n    \"\"\"Print the point p in the form (x, y).\"\"\"\n    print(\"(\", x_point(p), \", \", y_point(p), \")\", sep=\"\")\n","def make_segment(start, end):\n    \"\"\"Return the line segment from the point start to the point end.\"\"\"\n    return pair(start, end)\n\ndef start_segment(s):\n    \"\"\"Return the point at which the segment s starts.\"\"\"\n    return first(s)\n\ndef end_segment(s):\n    \"\"\"Return the point at which the segment s ends.\"\"\"\n    return rest(s)\n\ndef midpoint(s):\n    \"\"\"Return the point in the middle of the segment s.\"\"\"\n    a, b = start_segment(s), end_segment(s)\n    return make_point((x_point(a) + x_point(b)) / 2,\n                      (y_point(a) + y_point(b)) / 2)\n","a = make_point(1, 2)\n","b = make_point(5, 8)\n","s = make_segment(a, b)\n","print_point(midpoint(s))\n","s\n","print_rat(a)\n","from math import sqrt\n\ndef distance(p, q):\n    \"\"\"Return the distance between the points p and q.\n\n    >>> distance(make_point(0, 0), make_point(3, 4))\n    5.0\n    >>> distance(make_point(1, 2), make_point(1, 2))\n    0.0\n    \"\"\"\n    dx = x_point(p) - x_point(q)\n    dy = y_point(p) - y_point(q)\n    return sqrt(dx * dx + dy * dy)\n\ndef segment_length(s):\n    \"\"\"Return the length of the segment s.\n\n    >>> segment_length(make_segment(make_point(1, 2), make_point(4, 6)))\n    5.0\n    \"\"\"\n    return distance(start_segment(s), end_segment(s))\n\ndef translate(p, dx, dy):\n    \"\"\"Return the point that lies dx to the right of p and dy above it.\n\n    >>> print_point(translate(make_point(1, 2), 10, 20))\n    (11, 22)\n    \"\"\"\n    return make_point(x_point(p) + dx, y_point(p) + dy)\n","def make_time(h, m):\n    \"\"\"Return the time of day h:m, for 0 \u003c= h \u003c 24 and 0 \u003c= m \u003c 60.\"\"\"\n    return pair(h, m)\n\ndef hours(t):\n    \"\"\"Return the hours of the time of day t.\"\"\"\n    return first(t)\n\ndef minutes(t):\n    \"\"\"Return the minutes of the time of day t.\"\"\"\n    return rest(t)\n","def print_time(t):\n    \"\"\"Print the time of day t with two digits for each part, as in 09:05.\"\"\"\n    h, m = hours(t), minutes(t)\n    print(h // 10, h % 10, \":\", m // 10, m % 10, sep=\"\")\n\ndef add_minutes(t, k):\n    \"\"\"Return the time of day that comes k minutes after t, for k >= 0.\"\"\"\n    total = hours(t) * 60 + minutes(t) + k\n    return make_time(total // 60 % 24, total % 60)\n\ndef is_earlier(t, u):\n    \"\"\"Return True if the time of day t is earlier than u.\"\"\"\n    return hours(t) * 60 + minutes(t) \u003c hours(u) * 60 + minutes(u)\n","start = make_time(9, 50)\n","end = add_minutes(start, 135)\n","print_time(end)\n","print_time(add_minutes(make_time(23, 30), 45))\n","is_earlier(start, end)\n","start\n","def make_time(h, m):\n    \"\"\"Return the time of day h:m, for 0 \u003c= h \u003c 24 and 0 \u003c= m \u003c 60.\"\"\"\n    return h * 60 + m\n\ndef hours(t):\n    \"\"\"Return the hours of the time of day t.\"\"\"\n    return t // 60\n\ndef minutes(t):\n    \"\"\"Return the minutes of the time of day t.\"\"\"\n    return t % 60\n","start = make_time(9, 50)\n","end = add_minutes(start, 135)\n","print_time(end)\n","print_time(add_minutes(make_time(23, 30), 45))\n","is_earlier(start, end)\n","start\n","def pair(a, b):\n    \"\"\"Return a pair with the first part a and the rest b.\"\"\"\n    def get(part):\n        if part == 0:\n            return a\n        return b\n    return get\n\ndef first(p):\n    \"\"\"Return the first part of the pair p.\"\"\"\n    return p(0)\n\ndef rest(p):\n    \"\"\"Return the rest of the pair p.\"\"\"\n    return p(1)\n","p = pair(1, 2)\n","first(p)\n","rest(p)\n","q = pair(p, 3)\n","first(first(q))\n","third = make_rat(1, 3)\n","print_rat(add_rat(third, third))\n","print_point(midpoint(make_segment(make_point(1, 2), make_point(5, 8))))\n","p\n","from sicp import pair, first, rest\n","def pair2(a, b):\n    \"\"\"Return a pair with the first part a and the rest b.\"\"\"\n    return lambda m: m(a, b)\n\ndef first2(p):\n    \"\"\"Return the first part of the pair p.\"\"\"\n    return p(lambda a, b: a)\n","def rest2(p):\n    \"\"\"Return the rest of the pair p.\n\n    >>> rest2(pair2(1, 2))\n    2\n    >>> first2(rest2(pair2(1, pair2(2, 3))))\n    2\n    >>> rest2(rest2(pair2(1, pair2(2, 3))))\n    3\n    \"\"\"\n    return p(lambda a, b: b)\n","def make_interval(low, high):\n    \"\"\"Return the interval from low to high, for low \u003c= high.\"\"\"\n    return pair(low, high)\n\ndef lower_bound(i):\n    \"\"\"Return the lower bound of the interval i.\"\"\"\n    return first(i)\n\ndef upper_bound(i):\n    \"\"\"Return the upper bound of the interval i.\"\"\"\n    return rest(i)\n\ndef print_interval(i):\n    \"\"\"Print the interval i in the form [low, high].\"\"\"\n    print(\"[\", lower_bound(i), \", \", upper_bound(i), \"]\", sep=\"\")\n","def add_interval(x, y):\n    \"\"\"Return the interval of all sums a + b, for a in x and b in y.\"\"\"\n    return make_interval(lower_bound(x) + lower_bound(y),\n                         upper_bound(x) + upper_bound(y))\n","def mul_interval(x, y):\n    \"\"\"Return the interval of all products a * b, for a in x and b in y.\"\"\"\n    p1 = lower_bound(x) * lower_bound(y)\n    p2 = lower_bound(x) * upper_bound(y)\n    p3 = upper_bound(x) * lower_bound(y)\n    p4 = upper_bound(x) * upper_bound(y)\n    return make_interval(min(p1, p2, p3, p4), max(p1, p2, p3, p4))\n","def div_interval(x, y):\n    \"\"\"Return the interval of all quotients a / b, for a in x and b in y.\"\"\"\n    assert lower_bound(y) > 0 or upper_bound(y) \u003c 0, \"the divisor contains 0\"\n    return mul_interval(x, make_interval(1 / upper_bound(y), 1 / lower_bound(y)))\n","x = make_interval(1, 2)\n","y = make_interval(3, 5)\n","print_interval(add_interval(x, y))\n","print_interval(mul_interval(x, y))\n","print_interval(mul_interval(make_interval(-2, 3), make_interval(4, 5)))\n","print_interval(div_interval(x, make_interval(4, 5)))\n","div_interval(x, make_interval(-1, 1))\n","def sub_interval(x, y):\n    \"\"\"Return the interval of all differences a - b, for a in x and b in y.\n\n    >>> print_interval(sub_interval(make_interval(5, 8), make_interval(1, 2)))\n    [3, 7]\n    >>> print_interval(sub_interval(make_interval(1, 2), make_interval(1, 2)))\n    [-1, 1]\n    \"\"\"\n    return make_interval(lower_bound(x) - upper_bound(y),\n                         upper_bound(x) - lower_bound(y))\n\ndef width(i):\n    \"\"\"Return half of the distance between the bounds of the interval i.\n\n    >>> width(make_interval(95, 105))\n    5.0\n    >>> width(sub_interval(make_interval(5, 8), make_interval(1, 2)))\n    2.0\n    \"\"\"\n    return (upper_bound(i) - lower_bound(i)) / 2\n","def par1(r1, r2):\n    \"\"\"Return r1 * r2 / (r1 + r2), for the intervals r1 and r2.\"\"\"\n    return div_interval(mul_interval(r1, r2), add_interval(r1, r2))\n\ndef par2(r1, r2):\n    \"\"\"Return 1 / (1 / r1 + 1 / r2), for the intervals r1 and r2.\"\"\"\n    one = make_interval(1, 1)\n    return div_interval(one, add_interval(div_interval(one, r1),\n                                          div_interval(one, r2)))\n","r = make_interval(2, 4)\n","print_interval(par1(r, r))\n","print_interval(par2(r, r))\n","print_interval(div_interval(r, r))\n","from sicp import pair, first, rest\n\nfour = pair(pair(1, 2), pair(3, 4))\nprint(first(rest(four)), rest(first(four)), first(first(four)) + rest(rest(four)))\n","from sicp import pair, first, rest\n\ninner = pair(1, 2)\nouter = pair(inner, pair(inner, 3))\nprint(outer)\nprint(first(outer) == first(rest(outer)), rest(rest(outer)) == rest(inner) + 1)\n","from sicp import pair, first, rest\n\ndef make_rat(n, d):\n    return pair(n, d)\n\ndef numer(x):\n    return first(x)\n\ndef denom(x):\n    return rest(x)\n\ndef add_rat(x, y):\n    return make_rat(numer(x) * denom(y) + numer(y) * denom(x), denom(x) * denom(y))\n\nquarter = make_rat(1, 4)\ntotal = add_rat(quarter, quarter)\nprint(numer(total), denom(total))\n","from math import gcd\nfrom sicp import pair, first, rest\n\ndef make_frac(n, d):\n    return pair(n, d)\n\ndef top(x):\n    return first(x) // gcd(first(x), rest(x))\n\ndef bottom(x):\n    return rest(x) // gcd(first(x), rest(x))\n\nfrac = make_frac(6, 8)\nprint(top(frac), bottom(frac), first(frac), rest(frac))\n","def make_time(h, m):\n    return h * 60 + m\n\ndef hours(t):\n    return t // 60\n\ndef minutes(t):\n    return t % 60\n\nbefore = make_time(11, 50)\nlater = make_time(hours(before), minutes(before) + 25)\nprint(before, hours(later), minutes(later))\n","from sicp import pair, first, rest\n\ndef make_interval(low, high):\n    return pair(low, high)\n\ndef lower(i):\n    return first(i)\n\ndef upper(i):\n    return rest(i)\n\ndef mul_interval(x, y):\n    p1, p2 = lower(x) * lower(y), lower(x) * upper(y)\n    p3, p4 = upper(x) * lower(y), upper(x) * upper(y)\n    return make_interval(min(p1, p2, p3, p4), max(p1, p2, p3, p4))\n\nproduct = mul_interval(make_interval(-1, 2), make_interval(3, 4))\nprint(lower(product), upper(product))\n","def pair(a, b):\n    def get(part):\n        if part == 0:\n            return a\n        return b\n    return get\n\np = pair(10, 20)\nq = pair(p, 30)\nprint(p(1), q(1), q(0)(0))\n","print(first(rest(four)), rest(first(four)), first(first(four)) + rest(rest(four)))\n","print(outer)\n","print(first(outer) == first(rest(outer)), rest(rest(outer)) == rest(inner) + 1)\n","print(numer(total), denom(total))\n","print(top(frac), bottom(frac), first(frac), rest(frac))\n","print(before, hours(later), minutes(later))\n","print(lower(product), upper(product))\n","print(p(1), q(1), q(0)(0))\n"]}</script>
+<script src="../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

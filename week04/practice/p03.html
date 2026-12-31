@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 4, problem 3: Sum of the Even Digits</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 4 lecture</a>
+<a href="index.html">Week 4 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 4 · Practice · Problem 3 of 16</p>
+<h1>Sum of the Even Digits</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 8 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Write a recursive function <code>sum_even_digits(n)</code> that returns the sum of the
+even decimal digits of <code>n</code>. Odd digits are not added. A number without an
+even digit gives 0.</p>
+<p><code>n</code> is a non-negative integer.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Your solution must be recursive.</li><li>Do not use loops or comprehensions.</li><li>Do not use <code>str</code>.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p02.html">← Problem 2</a>
+<a href="index.html">All Week 4 problems</a>
+<a href="p04.html">Problem 4 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week04/practice/p03.html","widgets":{"w1":{"id":"04-sum-of-the-even-digits","points":2,"constraints":["recursive","no-loops","banned:str"],"entry":["sum_even_digits"],"provided":[],"starter":"def sum_even_digits(n):\n    \"\"\"Return the sum of the even decimal digits of n.\n\n    >>> sum_even_digits(2468)\n    20\n    >>> sum_even_digits(2027)\n    4\n    >>> sum_even_digits(135)\n    0\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _even_sum(n):\n    return sum(int(c) for c in str(n) if c in \"02468\")\n","tests":{"basic":[["sum_even_digits(2468)","20"],["sum_even_digits(2027)","4"],["sum_even_digits(48)","12"]],"general":[["sum_even_digits(123456)","12"],["sum_even_digits(8642)","20"],["sum_even_digits(4096)","10"],["sum_even_digits(2222)","8"],["sum_even_digits(18181)","16"]],"edge":[["sum_even_digits(0)","0"],["sum_even_digits(135)","0"],["sum_even_digits(7)","0"],["sum_even_digits(8)","8"],["sum_even_digits(10)","0"],["sum_even_digits(21)","2"],["sum_even_digits(1000)","0"],["result_and_output(sum_even_digits, 2027)","(4, '')"]],"advanced":[["sum_even_digits(8 * (10 ** 50 - 1) // 9)","400"],["sum_even_digits(12345678901234567890)","40"],["sum_even_digits(2 ** 100)","58"],["sum_even_digits(10 ** 60 + 2)","2"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"sum_even_digits(2468)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

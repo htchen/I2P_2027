@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 5, problem 5: Fix the Pipeline</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 5 lecture</a>
+<a href="index.html">Week 5 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 5 · Practice · Problem 5 of 16</p>
+<h1>Fix the Pipeline</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 6 minutes</li><li>Debugging</li></ul>
+</header>
+<div class="statement">
+<p><code>pipeline(f, g, h)</code> should return the function that applies <code>f</code> first, then
+<code>g</code> to the result of <code>f</code>, and then <code>h</code> to the result of <code>g</code>. The three
+functions are applied from left to right, in the order of the parameters.
+Each of them takes one number and returns a number.</p>
+<p>The function below was written for this, but its docstring examples fail.
+Find the mistake and repair it.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p04.html">← Problem 4</a>
+<a href="index.html">All Week 5 problems</a>
+<a href="p06.html">Problem 6 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week05/practice/p05.html","widgets":{"w1":{"id":"05-fix-the-pipeline","points":2,"constraints":[],"entry":["pipeline"],"provided":[],"starter":"def pipeline(f, g, h):\n    \"\"\"Return the function that applies f, then g, then h.\n\n    >>> pipeline(lambda x: x + 1, lambda x: x * 2, lambda x: x - 3)(5)\n    9\n    >>> pipeline(abs, lambda x: x + 1, lambda x: x * x)(-4)\n    25\n    \"\"\"\n    return lambda x: f(g(h(x)))\n","support":"","tests":{"basic":[["pipeline(lambda x: x + 1, lambda x: x * 2, lambda x: x - 3)(5)","9"],["pipeline(abs, lambda x: x + 1, lambda x: x * x)(-4)","25"],["pipeline(lambda x: x * x, lambda x: x + 1, lambda x: x * 10)(3)","100"]],"general":[["pipeline(lambda x: x - 1, lambda x: x * x, lambda x: -x)(4)","-9"],["pipeline(lambda x: 2 * x, lambda x: x + 10, lambda x: x // 3)(7)","8"],["pipeline(lambda x: x % 10, lambda x: x * x, lambda x: x + 1)(27)","50"],["pipeline(lambda x: x + 1, lambda x: x + 2, lambda x: x + 3)(0)","6"],["pipeline(abs, abs, lambda x: -x)(-5)","-5"],["(lambda p: p(1) + p(2))(pipeline(lambda x: x + 1, lambda x: x * x, lambda x: x * 2))","26"]],"edge":[["pipeline(lambda x: x, lambda x: x, lambda x: x)(42)","42"],["pipeline(lambda x: x, lambda x: x + 1, lambda x: x * 2)(0)","2"],["pipeline(lambda x: x * 2, lambda x: x, lambda x: x + 1)(0)","1"],["pipeline(lambda x: 0, lambda x: x + 1, lambda x: x * 5)(99)","5"],["pipeline(lambda x: x + 1, lambda x: 0, lambda x: x - 1)(99)","-1"],["callable(pipeline(abs, abs, abs))","True"],["result_and_output(pipeline(lambda x: x + 1, lambda x: x * 2, lambda x: x - 3), 5)","(9, '')"]],"advanced":[["pipeline(pipeline(lambda x: x + 1, lambda x: x * 2, lambda x: x - 3), lambda x: x * x, lambda x: x + 1)(5)","82"],["pipeline(lambda x: x ** 2, lambda x: x % 1000, lambda x: x + 1)(123456)","937"],["pipeline(lambda x: x / 2, lambda x: x + 0.5, lambda x: x * 4)(3)","8.0"],["pipeline(lambda x: x * 2, lambda x: x * 3, lambda x: x * 5)(7)","210"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"pipeline(lambda x: x + 1, lambda x: x * 2, lambda x: x - 3)(5)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

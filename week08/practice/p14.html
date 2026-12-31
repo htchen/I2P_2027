@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 8, problem 14: Balanced Parentheses</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 8 lecture</a>
+<a href="index.html">Week 8 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 8 · Practice · Problem 14 of 16</p>
+<h1>Balanced Parentheses</h1>
+<ul class="facts"><li>Intermediate</li><li>3 points</li><li>about 20 minutes</li></ul>
+</header>
+<div class="statement">
+<p>A string of parentheses is <em>balanced</em> if every <code>(</code> is closed by a <code>)</code>
+after it, and every <code>)</code> closes a <code>(</code> before it. So <code>(()())</code> and <code>()(())</code>
+are balanced, and <code>())(</code> and <code>(()</code> are not. A way to check: read the string
+from left to right and count the parentheses that are open; the count
+never falls below 0, and it is 0 at the end.</p>
+<p>Write <code>balanced(n)</code>, which returns the list of all balanced strings with
+<code>n</code> opening and <code>n</code> closing parentheses. <code>n</code> is a non-negative integer.
+The strings are in increasing order, the order in which <code>sorted</code> puts
+strings: <code>(</code> comes before <code>)</code>.</p>
+<p>Plan before you write. A recursion needs to know more than <code>n</code>: build the
+strings from left to right, and let a helper function know how many
+parentheses of each kind are still to be written. Which parenthesis may
+come next?</p>
+<p>The hidden tests use <code>n</code> up to 6, for which there are 132 strings.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Your solution must be recursive.</li><li>Do not import anything.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p13.html">← Problem 13</a>
+<a href="index.html">All Week 8 problems</a>
+<a href="p15.html">Problem 15 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week08/practice/p14.html","widgets":{"w1":{"id":"08-balanced-parentheses","points":3,"constraints":["recursive","no-imports"],"entry":["balanced"],"provided":[],"starter":"def balanced(n):\n    \"\"\"Return the list of all balanced strings of n pairs of parentheses.\n\n    >>> balanced(1)\n    ['()']\n    >>> balanced(2)\n    ['(())', '()()']\n    >>> balanced(3)\n    ['((()))', '(()())', '(())()', '()(())', '()()()']\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\n# Define your helper functions here.\n","support":"def _is_balanced(text):\n    opened = 0\n    for c in text:\n        if c not in \"()\":\n            return False\n        opened = opened + (1 if c == \"(\" else -1)\n        if opened \u003c 0:\n            return False\n    return opened == 0\n\ndef _report(n):\n    \"\"\"Look at the result of balanced(n). Return the number of strings, whether\n    every one is a balanced string of n pairs, whether no string is there twice,\n    and whether the strings are in increasing order.\"\"\"\n    strings = balanced(n)\n    if type(strings) is not list or not all([type(s) is str for s in strings]):\n        return \"not a list of strings\"\n    sound = all([len(s) == 2 * n and _is_balanced(s) for s in strings])\n    different = len(set(strings)) == len(strings)\n    return len(strings), sound, different, strings == sorted(strings)\n","tests":{"basic":[["balanced(1)","['()']"],["balanced(2)","['(())', '()()']"],["balanced(3)","['((()))', '(()())', '(())()', '()(())', '()()()']"]],"general":[["balanced(4)","['(((())))', '((()()))', '((())())', '((()))()', '(()(()))', '(()()())', '(()())()', '(())(())', '(())()()', '()((()))', '()(()())', '()(())()', '()()(())', '()()()()']"],["len(balanced(4))","14"],["len(balanced(5))","42"],["balanced(5)[0]","'((((()))))'"],["balanced(5)[20]","'(()()())()'"],["balanced(5)[41]","'()()()()()'"],["'(())(())' in balanced(4)","True"],["')()(' in balanced(2) or '))((' in balanced(2)","False"],["sorted(balanced(4)) == balanced(4)","True"]],"edge":[["balanced(0)","['']"],["len(balanced(0))","1"],["len(balanced(1))","1"],["type(balanced(2)) is list and type(balanced(2)[0]) is str","True"],["[len(s) for s in balanced(3)]","[6, 6, 6, 6, 6]"],["len(set(balanced(4)))","14"],["result_and_output(balanced, 2)","(['(())', '()()'], '')"]],"advanced":[["_report(5)","(42, True, True, True)"],["_report(6)","(132, True, True, True)"],["len(balanced(6))","132"],["balanced(6)[:2]","['(((((())))))', '((((()()))))']"],["balanced(6)[66]","'(()()()(()))'"],["balanced(6)[100]","'()((())()())'"],["balanced(6)[131]","'()()()()()()'"],["[len(balanced(n)) for n in range(7)]","[1, 1, 2, 5, 14, 42, 132]"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"balanced(1)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

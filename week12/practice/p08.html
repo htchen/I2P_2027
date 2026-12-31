@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 12, problem 8: Chunks</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 12 lecture</a>
+<a href="index.html">Week 12 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 12 · Practice · Problem 8 of 16</p>
+<h1>Chunks</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 15 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Write the generator function <code>chunks(iterable, size)</code>. The generator cuts
+the series of items into pieces of <code>size</code> items and yields each piece as a
+list: the first <code>size</code> items, then the next <code>size</code> items, and so on. The
+last list holds the items that are left, so it may be shorter. The
+generator never yields an empty list.</p>
+<p><code>size</code> is an integer that is at least 1. Every list that the generator
+yields is a new list.</p>
+<p>The iterable may be an iterator without end. The generator asks for the
+items of a piece only when that piece is wanted: when it has yielded <code>m</code>
+lists it has asked the iterable for no more than <code>m * size + 1</code> items.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not import anything.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p07.html">← Problem 7</a>
+<a href="index.html">All Week 12 problems</a>
+<a href="p09.html">Problem 9 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week12/practice/p08.html","widgets":{"w1":{"id":"12-chunks","points":2,"constraints":["no-imports"],"entry":["chunks"],"provided":[],"starter":"def chunks(iterable, size):\n    \"\"\"Yield lists of size items of the iterable; the last list may be shorter.\n\n    >>> list(chunks([1, 2, 3, 4, 5, 6, 7], 3))\n    [[1, 2, 3], [4, 5, 6], [7]]\n    >>> list(chunks(\"abcdef\", 2))\n    [['a', 'b'], ['c', 'd'], ['e', 'f']]\n    >>> pairs = chunks((k * k for k in range(10 ** 9)), 2)\n    >>> next(pairs), next(pairs)\n    ([0, 1], [4, 9])\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"_END = [\"the end\"]\n\ndef _first(count, iterable):\n    \"\"\"The first count items of an iterable, or all of them if it has fewer, in a list.\"\"\"\n    reader = iter(iterable)\n    found = []\n    while len(found) \u003c count:\n        got = next(reader, _END)\n        if got is _END:\n            break\n        found.append(got)\n    return found\n\ndef _count_up(log, limit):\n    \"\"\"0, 1, 2, ... without end. Each number is written into log when it is handed over.\n    A reader that asks for more than limit numbers is stopped.\"\"\"\n    number = 0\n    while True:\n        assert number \u003c limit, \"the generator asked for more than %d items\" % limit\n        log.append(number)\n        yield number\n        number += 1\n\ndef _asked(size, m):\n    \"\"\"The first m lists of 0, 1, 2, ... in pieces, and whether the generator asked for no\n    more than m * size + 1 numbers.\"\"\"\n    log = []\n    found = _first(m, chunks(_count_up(log, m * size + 2), size))\n    return found, len(log) \u003c= m * size + 1\n\ndef _poked(n, size):\n    \"\"\"All the lists of range(n), after 99 was added to the first one; and whether they\n    are different lists.\"\"\"\n    found = list(chunks(range(n), size))\n    found[0].append(99)\n    return found, len(set(map(id, found))) == len(found)\n","tests":{"basic":[["list(chunks([1, 2, 3, 4, 5, 6, 7], 3))","[[1, 2, 3], [4, 5, 6], [7]]"],["list(chunks('abcdef', 2))","[['a', 'b'], ['c', 'd'], ['e', 'f']]"],["list(chunks([1, 2, 3, 4, 5], 2))","[[1, 2], [3, 4], [5]]"],["_first(2, chunks(_count_up([], 9), 4))","[[0, 1, 2, 3], [4, 5, 6, 7]]"],["_first(2, chunks((k * k for k in range(10 ** 9)), 2))","[[0, 1], [4, 9]]"]],"general":[["list(chunks((5, 6, 7), 1))","[[5], [6], [7]]"],["list(chunks([1, 2, 3], 10))","[[1, 2, 3]]"],["list(chunks(iter(range(9)), 3))","[[0, 1, 2], [3, 4, 5], [6, 7, 8]]"],["list(chunks(map(str, [1, 2, 3, 4, 5]), 4))","[['1', '2', '3', '4'], ['5']]"],["_asked(3, 2)","([[0, 1, 2], [3, 4, 5]], True)"],["_asked(1, 4)","([[0], [1], [2], [3]], True)"],["_poked(6, 2)","([[0, 1, 99], [2, 3], [4, 5]], True)"],["[len(piece) for piece in chunks(range(23), 5)]","[5, 5, 5, 5, 3]"],["list(chunks([[1], [2], [3]], 2))","[[[1], [2]], [[3]]]"]],"edge":[["(list(chunks([], 3)), list(chunks([1], 3)))","([], [[1]])"],["list(chunks([1, 2, 3, 4], 2))","[[1, 2], [3, 4]]"],["list(chunks([1, 2, 3, 4], 4))","[[1, 2, 3, 4]]"],["list(chunks([7], 1))","[[7]]"],["list(chunks([None, None, 0], 2))","[[None, None], [0]]"],["(list(chunks('', 2)), list(chunks('abc', 2)))","([], [['a', 'b'], ['c']])"],["_poked(5, 5)","([[0, 1, 2, 3, 4, 99]], True)"],["_asked(5, 1)","([[0, 1, 2, 3, 4]], True)"],["result_and_output(list, chunks([1, 2, 3], 2))","([[1, 2], [3]], '')"]],"advanced":[["list(chunks(chunks(range(7), 2), 3))","[[[0, 1], [2, 3], [4, 5]], [[6]]]"],["_first(3, chunks(_count_up([], 13), 4))","[[0, 1, 2, 3], [4, 5, 6, 7], [8, 9, 10, 11]]"],["_asked(250, 40)[1]","True"],["sum(piece[0] for piece in chunks(range(30000), 1000))","435000"],["len(list(chunks(range(100000), 7)))","14286"],["list(chunks(range(100000), 7))[-1]","[99995, 99996, 99997, 99998, 99999]"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"list(chunks([1, 2, 3, 4, 5, 6, 7], 3))"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

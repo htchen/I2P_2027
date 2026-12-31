@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 12, problem 5: Fix the Shares</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 12 lecture</a>
+<a href="index.html">Week 12 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 12 · Practice · Problem 5 of 16</p>
+<h1>Fix the Shares</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 8 minutes</li><li>Debugging</li></ul>
+</header>
+<div class="statement">
+<p><code>shares(amounts)</code> is meant to return a list with the share of each amount
+in the total: the amount divided by the sum of all the amounts. <code>amounts</code>
+is an iterable of positive numbers. It may be a list, a tuple, or a range,
+and it may also be an iterator, such as a generator or the result of <code>map</code>.</p>
+<p>The function below is right for a list. For some other arguments it
+returns a wrong list, and Python reports no error. Find the mistake and
+correct it. Change as little as you can.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p04.html">← Problem 4</a>
+<a href="index.html">All Week 12 problems</a>
+<a href="p06.html">Problem 6 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week12/practice/p05.html","widgets":{"w1":{"id":"12-fix-the-shares","points":2,"constraints":[],"entry":["shares"],"provided":[],"starter":"def shares(amounts):\n    \"\"\"Return the list of the shares of the amounts in their total.\n\n    >>> shares([1, 3])\n    [0.25, 0.75]\n    >>> shares(iter([1, 3]))\n    [0.25, 0.75]\n    >>> shares(map(abs, [-5, 1, -2]))\n    [0.625, 0.125, 0.25]\n    \"\"\"\n    total = sum(amounts)\n    return [amount / total for amount in amounts]\n","support":"def _stream(items):\n    \"\"\"A generator that yields the items of a list: it can be read once.\"\"\"\n    for value in items:\n        yield value\n\ndef _kept(items):\n    \"\"\"The shares of a list, and the list after the call.\"\"\"\n    numbers = list(items)\n    found = shares(numbers)\n    return found, numbers\n","tests":{"basic":[["shares([1, 3])","[0.25, 0.75]"],["shares(iter([1, 3]))","[0.25, 0.75]"],["shares(map(abs, [-5, 1, -2]))","[0.625, 0.125, 0.25]"],["shares(_stream([2, 6]))","[0.25, 0.75]"]],"general":[["shares(_stream([1, 1, 2]))","[0.25, 0.25, 0.5]"],["shares(iter((5, 3)))","[0.625, 0.375]"],["shares(x * x for x in [1, 1, 1, 1, 2])","[0.125, 0.125, 0.125, 0.125, 0.5]"],["shares(filter(lambda x: x > 0, [3, -9, 5, 0, 8]))","[0.1875, 0.3125, 0.5]"],["shares((1, 2, 5))","[0.125, 0.25, 0.625]"],["shares(map(lambda pair: pair[0] * pair[1], zip([1, 2], [3, 6.5])))","[0.1875, 0.8125]"],["shares(iter(range(1, 3)))","[0.3333333333333333, 0.6666666666666666]"],["shares(reversed([7, 9]))","[0.5625, 0.4375]"]],"edge":[["shares(iter([4]))","[1.0]"],["shares(_stream([8]))","[1.0]"],["shares(iter([2.5, 7.5]))","[0.25, 0.75]"],["shares(_stream([1] * 8))","[0.125, 0.125, 0.125, 0.125, 0.125, 0.125, 0.125, 0.125]"],["_kept([3, 5])","([0.375, 0.625], [3, 5])"],["shares(iter({1: 'a', 7: 'b'}))","[0.125, 0.875]"],["shares(iter([10 ** 20, 3 * 10 ** 20]))","[0.25, 0.75]"],["result_and_output(shares, iter([1, 1]))","([0.5, 0.5], '')"]],"advanced":[["shares(shares(_stream([1, 3])))","[0.25, 0.75]"],["shares(map(float, _stream([1, 3, 12])))","[0.0625, 0.1875, 0.75]"],["shares(_stream([2 ** k for k in range(11)] + [1]))[-3:]","[0.25, 0.5, 0.00048828125]"],["sum(shares(_stream(list(range(1, 1001)))))","1.0"],["len(shares(iter(range(1, 50001))))","50000"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"shares([1, 3])"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 12, problem 3: Every Other Item</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 12 lecture</a>
+<a href="index.html">Week 12 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 12 · Practice · Problem 3 of 16</p>
+<h1>Every Other Item</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 8 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Write the generator function <code>every_other(iterable)</code>. Its generator yields
+the items at the positions 0, 2, 4, and so on of the iterable: the first
+item, the third, the fifth. The items in between are left out.</p>
+<p>The argument may be any iterable, also an iterator that has no end. So the
+generator works one item at a time: to yield its first <code>m</code> items it asks
+the iterable for no more than <code>2 * m</code> items.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not use indexing or slicing.</li><li>Do not import anything.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p02.html">← Problem 2</a>
+<a href="index.html">All Week 12 problems</a>
+<a href="p04.html">Problem 4 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week12/practice/p03.html","widgets":{"w1":{"id":"12-every-other-item","points":2,"constraints":["no-subscripts","no-imports"],"entry":["every_other"],"provided":[],"starter":"def every_other(iterable):\n    \"\"\"Yield the items at the positions 0, 2, 4, ... of the iterable.\n\n    >>> list(every_other([1, 2, 3, 4, 5]))\n    [1, 3, 5]\n    >>> list(every_other(\"abcdef\"))\n    ['a', 'c', 'e']\n    >>> squares = every_other(k * k for k in range(10 ** 9))\n    >>> next(squares), next(squares), next(squares)\n    (0, 4, 16)\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"_END = [\"the end\"]\n\ndef _first(count, iterable):\n    \"\"\"The first count items of an iterable, or all of them if it has fewer, in a list.\"\"\"\n    reader = iter(iterable)\n    found = []\n    while len(found) \u003c count:\n        got = next(reader, _END)\n        if got is _END:\n            break\n        found.append(got)\n    return found\n\ndef _count_up(log, limit):\n    \"\"\"0, 1, 2, ... without end. Each number is written into log when it is handed over.\n    A reader that asks for more than limit numbers is stopped.\"\"\"\n    number = 0\n    while True:\n        assert number \u003c limit, \"the generator asked for more than %d items\" % limit\n        log.append(number)\n        yield number\n        number += 1\n\ndef _asked(m):\n    \"\"\"The first m items of every_other(0, 1, 2, ...), and whether no more than 2 * m\n    items were asked for.\"\"\"\n    log = []\n    found = _first(m, every_other(_count_up(log, 2 * m + 2)))\n    return found, len(log) \u003c= 2 * m\n\ndef _parts(items):\n    \"\"\"What makes the result an iterator: iter gives it back itself, and next works.\"\"\"\n    made = every_other(items)\n    return iter(made) is made, next(made), next(made)\n","tests":{"basic":[["list(every_other([1, 2, 3, 4, 5]))","[1, 3, 5]"],["list(every_other('abcdef'))","['a', 'c', 'e']"],["list(every_other(range(10)))","[0, 2, 4, 6, 8]"],["_first(3, every_other(_count_up([], 20)))","[0, 2, 4]"],["_first(3, every_other(k * k for k in range(10 ** 9)))","[0, 4, 16]"]],"general":[["list(every_other((10, 20, 30, 40)))","[10, 30]"],["list(every_other(iter([7, 8, 9, 10, 11, 12, 13])))","[7, 9, 11, 13]"],["list(every_other(map(abs, [-1, -2, -3])))","[1, 3]"],["_asked(4)","([0, 2, 4, 6], True)"],["_asked(1)","([0], True)"],["list(every_other(every_other(range(10))))","[0, 4, 8]"],["_parts('hello')","(True, 'h', 'l')"],["sum(every_other([5, 100, 6, 100, 7]))","18"],["list(every_other({'a': 1, 'b': 2, 'c': 3}))","['a', 'c']"]],"edge":[["(list(every_other([])), list(every_other([7])))","([], [7])"],["list(every_other([1, 2]))","[1]"],["list(every_other([1, 2, 3]))","[1, 3]"],["list(every_other([None, 1, None, 2, 0]))","[None, None, 0]"],["list(every_other([[1], [2], [3]]))","[[1], [3]]"],["(list(every_other('')), list(every_other('xy')))","([], ['x'])"],["_first(2, every_other(_count_up([], 4)))","[0, 2]"],["result_and_output(list, every_other([4, 5, 6]))","([4, 6], '')"]],"advanced":[["list(every_other(every_other(every_other(range(40)))))","[0, 8, 16, 24, 32]"],["_first(5, every_other(every_other(_count_up([], 40))))","[0, 4, 8, 12, 16]"],["(_asked(1000)[1], _asked(1000)[0][-1])","(True, 1998)"],["len(list(every_other(range(99999))))","50000"],["sum(every_other(range(200001)))","10000100000"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"list(every_other([1, 2, 3, 4, 5]))"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

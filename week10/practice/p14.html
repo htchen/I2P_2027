@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 10, problem 14: Counting Lists</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 10 lecture</a>
+<a href="index.html">Week 10 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 10 · Practice · Problem 14 of 16</p>
+<h1>Counting Lists</h1>
+<ul class="facts"><li>Intermediate</li><li>3 points</li><li>about 20 minutes</li></ul>
+</header>
+<div class="statement">
+<p>How many lists are there in <code>[[1, 2], [3, [4]]]</code>? Four: the outer list,
+<code>[1, 2]</code>, <code>[3, [4]]</code>, and <code>[4]</code>. The question is harder when a list is
+shared.</p>
+<pre class="code" data-language="python"><code>row = [0, 0]
+grid = [row, row, row]</code></pre>
+<p><code>grid</code> is displayed with three rows, but there are only two lists: <code>grid</code>,
+and the one list that is its item three times. A list can even hold itself:</p>
+<pre class="code" data-language="python"><code>loop = [1, 2]
+loop.append(loop)</code></pre>
+<p>Write <code>count_lists(s)</code>. It returns the number of different list <em>objects</em>
+that can be reached from the list <code>s</code>: <code>s</code> itself, the items of <code>s</code> that
+are lists, the items of those that are lists, and so on. A list that is
+reached in several ways is counted once. Two lists that are equal, but are
+not the same object, are two lists. An item that is not a list is not
+looked into. For <code>grid</code> the result is 2, and for <code>loop</code> it is 1.</p>
+<p>Two hints. A list cannot be put into a set or be the key of a dictionary.
+And <code>x in seen</code> compares with <code>==</code>, which takes two equal lists for one
+list: keep the lists that were counted in a list, and compare with <code>is</code>.</p>
+<p>The hidden tests reach at most 300 lists, and a recursion that follows the
+items of the lists never has to go more than 100 calls deep.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not import anything.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p13.html">← Problem 13</a>
+<a href="index.html">All Week 10 problems</a>
+<a href="p15.html">Problem 15 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week10/practice/p14.html","widgets":{"w1":{"id":"10-counting-lists","points":3,"constraints":["no-imports"],"entry":["count_lists"],"provided":[],"starter":"def count_lists(s):\n    \"\"\"Return the number of different list objects that can be reached\n    from the list s, with s itself.\n\n    >>> count_lists([[1, 2], [3, [4]]])\n    4\n    >>> row = [0, 0]\n    >>> count_lists([row, row, row])\n    2\n    >>> count_lists([[0, 0], [0, 0], [0, 0]])\n    4\n    >>> loop = [1, 2]\n    >>> loop.append(loop)\n    >>> count_lists(loop)\n    1\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _rows(n):\n    \"\"\"A list that has one row n times.\"\"\"\n    row = [0, 0]\n    return [row] * n\n\ndef _loop():\n    \"\"\"A list that is its own last item.\"\"\"\n    s = [1, 2]\n    s.append(s)\n    return s\n\ndef _ring(n):\n    \"\"\"n lists in a ring: the last item of each is the next list, and the last item of\n    the last list is the first one. The result is the first list.\"\"\"\n    lists = [[k] for k in range(n)]\n    for k in range(n):\n        lists[k].append(lists[(k + 1) % n])\n    return lists[0]\n\ndef _diamond(n):\n    \"\"\"A list whose two items are one list, whose two items are one list, and so on for\n    n levels: n + 1 lists.\"\"\"\n    s = [0]\n    for _ in range(n):\n        s = [s, s]\n    return s\n\ndef _web(n):\n    \"\"\"n lists, each of which has all n lists as its items. The result is the first.\"\"\"\n    lists = [[] for _ in range(n)]\n    for one in lists:\n        one.extend(lists)\n    return lists[0]\n\ndef _tower(n):\n    \"\"\"[n, [n - 1, [... [1, []]]]]: n + 1 lists.\"\"\"\n    s = []\n    for k in range(1, n + 1):\n        s = [k, s]\n    return s\n\ndef _deep_share():\n    \"\"\"One list that is reached at three depths.\"\"\"\n    x = [1]\n    return [x, [x, [x]]]\n","tests":{"basic":[["count_lists([[1, 2], [3, [4]]])","4"],["count_lists(_rows(3))","2"],["count_lists([[0, 0], [0, 0], [0, 0]])","4"],["count_lists(_loop())","1"],["count_lists([1, 2, 3])","1"],["count_lists([[1], [1]])","3"],["[count_lists([[1], [1]]), count_lists(_rows(3))]","[3, 2]"]],"general":[["count_lists([[], []])","3"],["count_lists([[[[]]]])","4"],["count_lists([[1, [2]], [[3], 4], 5])","5"],["count_lists(_diamond(1))","2"],["count_lists(_diamond(2))","3"],["count_lists(_diamond(5))","6"],["count_lists(_ring(3))","3"],["count_lists(_ring(2))","2"],["count_lists([_rows(2), _rows(2)])","5"],["count_lists([_loop(), _loop()])","3"],["count_lists(_deep_share())","4"],["count_lists(_tower(5))","6"],["count_lists(_web(4))","4"],["[count_lists(_rows(4)), count_lists(_rows(4)), count_lists([[1], [1]])]","[2, 2, 3]"]],"edge":[["count_lists([])","1"],["count_lists([[]])","2"],["count_lists([[], [[]], [[], []]])","7"],["count_lists(['abc', ['de']])","2"],["count_lists([1, 'ab', (1, [2]), None])","1"],["count_lists([(1, 2), [(3, 4)]])","2"],["count_lists([[0] * 3, [0] * 3])","3"],["count_lists(_ring(1))","1"],["count_lists(_rows(1))","2"],["count_lists(_web(1))","1"],["count_lists([_ring(2), _ring(2)[1]])","5"],["count_lists(_diamond(0))","1"],["[count_lists([]), count_lists([[]]), count_lists([])]","[1, 2, 1]"],["result_and_output(count_lists, [[1], 2])","(2, '')"]],"advanced":[["count_lists(_ring(90))","90"],["count_lists(_diamond(12))","13"],["count_lists([[k] for k in range(200)])","201"],["count_lists(_rows(250))","2"],["count_lists([_ring(40), _ring(40), _diamond(8)])","90"],["count_lists(_tower(80))","81"],["count_lists(_web(12))","12"],["[count_lists(_ring(k)) for k in range(1, 8)]","[1, 2, 3, 4, 5, 6, 7]"],["count_lists([[k % 3, [k % 3]] for k in range(100)])","201"],["[count_lists(_ring(30)), count_lists(_diamond(6)), count_lists(_ring(30))]","[30, 7, 30]"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"count_lists([[1, 2], [3, [4]]])"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

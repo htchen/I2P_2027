@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 4, problem 11: Fibonacci as an Iterative Process</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 4 lecture</a>
+<a href="index.html">Week 4 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 4 · Practice · Problem 11 of 16</p>
+<h1>Fibonacci as an Iterative Process</h1>
+<ul class="facts"><li>Intermediate</li><li>3 points</li><li>about 20 minutes</li></ul>
+</header>
+<div class="statement">
+<p>The Fibonacci numbers start with F(0) = 0 and F(1) = 1. Every later number
+is the sum of the two before it: 0, 1, 1, 2, 3, 5, 8, 13, ...</p>
+<p>Last week a loop computed F(<code>n</code>) with two state variables that hold two
+neighbouring Fibonacci numbers. Write the same iterative process without a
+loop: a function <code>fib(n)</code> that returns F(<code>n</code>).</p>
+<p>Use a helper function that has the state variables as parameters, as
+<code>fact_iter</code> has in the lecture. Every recursive call must be a tail call.</p>
+<p><code>n</code> is an integer from 0 to 300.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Your solution must be tail-recursive: a function calls itself, and it returns the value of every such call at once, with nothing left to do.</li><li>Do not use loops or comprehensions.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p10.html">← Problem 10</a>
+<a href="index.html">All Week 4 problems</a>
+<a href="p12.html">Problem 12 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week04/practice/p11.html","widgets":{"w1":{"id":"04-fibonacci-as-an-iterative-process","points":3,"constraints":["tail-recursive","no-loops"],"entry":["fib"],"provided":[],"starter":"# Define your helper function here.\n\n\ndef fib(n):\n    \"\"\"Return the Fibonacci number F(n).\n\n    >>> fib(6)\n    8\n    >>> fib(10)\n    55\n    >>> fib(0)\n    0\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _fib(n):\n    a, b = 0, 1\n    for _ in range(n):\n        a, b = b, a + b\n    return a\n","tests":{"basic":[["fib(6)","8"],["fib(10)","55"],["fib(2)","1"]],"general":[["fib(7)","13"],["fib(12)","144"],["fib(15)","610"],["fib(20)","6765"],["fib(30)","832040"]],"edge":[["fib(0)","0"],["fib(1)","1"],["fib(3)","2"],["fib(4)","3"],["result_and_output(fib, 10)","(55, '')"]],"advanced":[["fib(90)","2880067194370816120"],["fib(200)","280571172992510140037611932413038677189525"],["fib(300)","222232244629420445529739893461909967206666939096499764990979600"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"fib(6)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

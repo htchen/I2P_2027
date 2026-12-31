@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <title>Week 3, problem 10: Find and Fix: Primality Test</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="../../assets/site.css?v=de119d71b4">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
 </head>
 <body data-python="eager">
 <header class="topbar"><nav class="topbar__inner" aria-label="Site">
@@ -57,7 +57,7 @@ loop must also stop at the square root of <code>n</code>.</li>
 </footer>
 </div>
 <script type="application/json" id="page-data">{"page":"week03/practice/p10.html","widgets":{"w1":{"id":"03-find-and-fix-primality-test","points":2,"constraints":["no-recursion","no-imports"],"entry":["counterexample","fixed_is_prime"],"provided":[],"starter":"counterexample = 0\n\n\ndef fixed_is_prime(n):\n    \"\"\"Return whether the non-negative integer n is a prime number.\n\n    >>> fixed_is_prime(2)\n    True\n    >>> fixed_is_prime(15)\n    False\n    >>> fixed_is_prime(97)\n    True\n    >>> fixed_is_prime(1)\n    False\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"import math as _math\n\ndef _buggy_is_prime(n):\n    if n \u003c 2:\n        return False\n    d = 2\n    while d * d \u003c n:\n        if n % d == 0:\n            return False\n        d = d + 1\n    return True\n\ndef _reference_is_prime(n):\n    return n >= 2 and all(n % d != 0 for d in range(2, _math.isqrt(n) + 1))\n\ndef _exposes_bug(value):\n    return (type(value) is int and 0 \u003c= value \u003c= 1000\n            and _buggy_is_prime(value) != _reference_is_prime(value))\n","tests":{"basic":[["_exposes_bug(counterexample)","True"],["fixed_is_prime(7)","True"],["fixed_is_prime(15)","False"],["fixed_is_prime(2)","True"]],"general":[["_exposes_bug(counterexample)","True"],["fixed_is_prime(97)","True"],["fixed_is_prime(91)","False"],["fixed_is_prime(101)","True"],["fixed_is_prime(49)","False"],["fixed_is_prime(121)","False"]],"edge":[["_exposes_bug(counterexample)","True"],["fixed_is_prime(0)","False"],["fixed_is_prime(1)","False"],["fixed_is_prime(3)","True"],["fixed_is_prime(4)","False"],["fixed_is_prime(9)","False"],["fixed_is_prime(25)","False"],["result_and_output(fixed_is_prime, 97)","(True, '')"]],"advanced":[["fixed_is_prime(1000003)","True"],["fixed_is_prime(1000000007)","True"],["fixed_is_prime(999966000289)","False"],["fixed_is_prime(999999999989)","True"],["fixed_is_prime(1000000000000)","False"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"fixed_is_prime(2)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
-<script src="../../assets/python.js?v=de119d71b4"></script>
-<script src="../../assets/site.js?v=de119d71b4"></script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
 </body>
 </html>

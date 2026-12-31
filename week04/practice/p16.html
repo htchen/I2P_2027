@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 4, problem 16: Sort the Digits</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 4 lecture</a>
+<a href="index.html">Week 4 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 4 · Practice · Problem 16 of 16</p>
+<h1>Sort the Digits</h1>
+<ul class="facts"><li>Challenging</li><li>3 points</li><li>about 30 minutes</li></ul>
+</header>
+<div class="statement">
+<p>The largest number that can be written with the digits of 2027 is 7220: the
+same digits, in order from the largest to the smallest. Define two recursive
+functions.</p>
+<ul>
+<li><code>insert_digit(n, d)</code> takes a positive integer <code>n</code> whose decimal digits are
+already in order from the largest to the smallest, and a digit <code>d</code> from 0
+to 9. It returns the number that has the digits of <code>n</code> and the digit <code>d</code>,
+again in order from the largest to the smallest. For example,
+<code>insert_digit(820, 5)</code> is 8520.</li>
+<li><code>sort_digits(n)</code> returns the number that has the decimal digits of <code>n</code> in
+order from the largest to the smallest. <code>n</code> is a non-negative integer. The
+function must use <code>insert_digit</code>.</li>
+</ul>
+<p>A plan for <code>sort_digits</code>: sort the number without its last digit, and then
+insert the last digit into the result.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Your solution must be recursive.</li><li>Do not use loops or comprehensions.</li><li>Do not use <code>str</code>.</li><li>Do not use <code>sorted</code>.</li><li>Your solution must use <code>insert_digit</code>.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p15.html">← Problem 15</a>
+<a href="index.html">All Week 4 problems</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week04/practice/p16.html","widgets":{"w1":{"id":"04-sort-the-digits","points":3,"constraints":["recursive","no-loops","banned:str","banned:sorted","uses:insert_digit"],"entry":["insert_digit","sort_digits"],"provided":[],"starter":"def insert_digit(n, d):\n    \"\"\"Return the digits of n and the digit d, from the largest to the smallest.\n\n    >>> insert_digit(820, 5)\n    8520\n    >>> insert_digit(820, 9)\n    9820\n    >>> insert_digit(820, 0)\n    8200\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef sort_digits(n):\n    \"\"\"Return the digits of n in order from the largest to the smallest.\n\n    >>> sort_digits(2027)\n    7220\n    >>> sort_digits(314)\n    431\n    >>> sort_digits(5)\n    5\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _sorted(n):\n    return int(\"\".join(sorted(str(n), reverse=True)))\n","tests":{"basic":[["insert_digit(820, 5)","8520"],["sort_digits(2027)","7220"],["sort_digits(314)","431"]],"general":[["insert_digit(820, 9)","9820"],["insert_digit(820, 0)","8200"],["insert_digit(9753, 6)","97653"],["sort_digits(123456789)","987654321"],["sort_digits(5040)","5400"],["sort_digits(86420)","86420"],["sort_digits(31415926)","96543211"]],"edge":[["sort_digits(5)","5"],["sort_digits(0)","0"],["sort_digits(10)","10"],["sort_digits(12)","21"],["sort_digits(11)","11"],["sort_digits(1000)","1000"],["sort_digits(1001)","1100"],["insert_digit(5, 5)","55"],["insert_digit(5, 9)","95"],["insert_digit(5, 0)","50"],["insert_digit(8820, 8)","88820"],["result_and_output(sort_digits, 2027)","(7220, '')"]],"advanced":[["sort_digits(12345678901234567890)","99887766554433221100"],["sort_digits(10 ** 40 + 7)","71000000000000000000000000000000000000000"],["sort_digits(2 ** 100)","9987776666655443322222211000000"],["sort_digits(3 ** 80)","999888887766654444333333222221111100000"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"insert_digit(820, 5)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

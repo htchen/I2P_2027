@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 11, problem 4: A Gradebook</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 11 lecture</a>
+<a href="index.html">Week 11 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 11 · Practice · Problem 4 of 16</p>
+<h1>A Gradebook</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 8 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Write the class <code>Gradebook</code>, which keeps the scores of the students of a
+course.</p>
+<ul>
+<li><code>Gradebook()</code> makes a gradebook with no scores.</li>
+<li><code>book.record(student, score)</code> writes down one more score of a student.
+The student is a string, and the score is a number. It returns <code>None</code>.</li>
+<li><code>book.scores(student)</code> returns a list of the scores of that student, in
+the order in which they were recorded. For a student with no scores it
+is the empty list. The list is a new list each time: a caller who
+changes it does not change the gradebook.</li>
+<li><code>book.average(student)</code> returns the average of the scores of that
+student, and 0 for a student with no scores.</li>
+<li><code>book.students()</code> returns a list of the students who have at least one
+score, in alphabetical order.</li>
+</ul>
+<p>Every gradebook has scores of its own.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p03.html">← Problem 3</a>
+<a href="index.html">All Week 11 problems</a>
+<a href="p05.html">Problem 5 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week11/practice/p04.html","widgets":{"w1":{"id":"11-a-gradebook","points":2,"constraints":[],"entry":["Gradebook"],"provided":[],"starter":"class Gradebook:\n    \"\"\"The scores of the students of a course.\n\n    >>> book = Gradebook()\n    >>> book.record(\"Mei\", 80)\n    >>> book.record(\"Ana\", 70)\n    >>> book.record(\"Mei\", 95)\n    >>> book.scores(\"Mei\")\n    [80, 95]\n    >>> book.average(\"Mei\")\n    87.5\n    >>> book.students()\n    ['Ana', 'Mei']\n    >>> book.scores(\"Tom\"), book.average(\"Tom\")\n    ([], 0)\n    >>> other = Gradebook()\n    >>> other.students()\n    []\n    \"\"\"\n\n    def __init__(self):\n        \"*** YOUR CODE HERE ***\"\n\n    def record(self, student, score):\n        \"\"\"Write down one more score of the student.\"\"\"\n        \"*** YOUR CODE HERE ***\"\n\n    def scores(self, student):\n        \"\"\"Return a new list of the scores of the student.\"\"\"\n        \"*** YOUR CODE HERE ***\"\n\n    def average(self, student):\n        \"\"\"Return the average of the scores of the student, or 0.\"\"\"\n        \"*** YOUR CODE HERE ***\"\n\n    def students(self):\n        \"\"\"Return the students with at least one score, in alphabetical order.\"\"\"\n        \"*** YOUR CODE HERE ***\"\n","support":"def _book(records):\n    \"\"\"A gradebook with the records, a list of pairs (student, score).\"\"\"\n    book = Gradebook()\n    for student, score in records:\n        book.record(student, score)\n    return book\n\ndef _report(records, names):\n    \"\"\"Fill a gradebook and ask it about the names. The result is the list of the students,\n    and for each name the pair (scores, average).\"\"\"\n    book = _book(records)\n    return [book.students()] + [(book.scores(name), book.average(name)) for name in names]\n\ndef _poked(records, name):\n    \"\"\"Change the list that scores returns, and ask again. The result is the two lists.\"\"\"\n    book = _book(records)\n    first = book.scores(name)\n    first.append(-1)\n    first[0:1] = []\n    return [first, book.scores(name), book.average(name), book.students()]\n\ndef _two(first, second, name):\n    \"\"\"Two gradebooks, filled one after the other. The result is what each says about\n    the name, and the students of each.\"\"\"\n    a = Gradebook()\n    b = Gradebook()\n    for student, score in first:\n        a.record(student, score)\n    for student, score in second:\n        b.record(student, score)\n    return [a.scores(name), b.scores(name), a.students(), b.students()]\n\nMEI = [(\"Mei\", 80), (\"Ana\", 70), (\"Mei\", 95)]\n","tests":{"basic":[["_report(MEI, ['Mei'])","[['Ana', 'Mei'], ([80, 95], 87.5)]"],["_report(MEI, ['Ana', 'Tom'])","[['Ana', 'Mei'], ([70], 70.0), ([], 0)]"],["_report([], ['Mei'])","[[], ([], 0)]"],["_report([('Bo', 10), ('Bo', 20), ('Bo', 60)], ['Bo'])","[['Bo'], ([10, 20, 60], 30.0)]"],["(_book(MEI).record('Zoe', 1), _book(MEI).students())","(None, ['Ana', 'Mei'])"]],"general":[["_report([('c', 1), ('a', 2), ('b', 3), ('a', 4)], ['a', 'b', 'c'])","[['a', 'b', 'c'], ([2, 4], 3.0), ([3], 3.0), ([1], 1.0)]"],["_report([('x', 90), ('x', 60), ('x', 90), ('x', 60)], ['x'])","[['x'], ([90, 60, 90, 60], 75.0)]"],["_report([('Li', 1), ('Li', 2)], ['Li', 'li', 'L'])","[['Li'], ([1, 2], 1.5), ([], 0), ([], 0)]"],["_report([('p', 7.5), ('p', 8.5), ('q', 3)], ['p', 'q'])","[['p', 'q'], ([7.5, 8.5], 8.0), ([3], 3.0)]"],["_report([('Zed', 5), ('amy', 5), ('Bob', 5)], [])","[['Bob', 'Zed', 'amy']]"],["_poked(MEI, 'Mei')","[[95, -1], [80, 95], 87.5, ['Ana', 'Mei']]"],["_two(MEI, [('Mei', 1)], 'Mei')","[[80, 95], [1], ['Ana', 'Mei'], ['Mei']]"],["_two([], MEI, 'Ana')","[[], [70], [], ['Ana', 'Mei']]"],["_two([('a', 1)], [], 'a')","[[1], [], ['a'], []]"]],"edge":[["_report([('Mei', 0)], ['Mei'])","[['Mei'], ([0], 0.0)]"],["_report([('Mei', 0), ('Mei', 0)], ['Mei', 'Ana'])","[['Mei'], ([0, 0], 0.0), ([], 0)]"],["_report([('', 3)], [''])","[[''], ([3], 3.0)]"],["_report([('a', 1), ('a', 2)], ['a'])","[['a'], ([1, 2], 1.5)]"],["_report([('a', -4), ('a', 4)], ['a'])","[['a'], ([-4, 4], 0.0)]"],["_poked([('a', 5)], 'a')","[[-1], [5], 5.0, ['a']]"],["[_book(MEI).scores('Tom'), _book(MEI).average('Tom'), _book(MEI).students()]","[[], 0, ['Ana', 'Mei']]"],["_report(MEI, ['Tom', 'Tom', 'Uma'])[0]","['Ana', 'Mei']"],["[book.scores('Tom') for book in [_book(MEI)]] + [_report(MEI + [('Tom', 3)], ['Tom'])]","[[], [['Ana', 'Mei', 'Tom'], ([3], 3.0)]]"],["result_and_output(_book(MEI).scores, 'Ana')","([70], '')"],["_two([('a', 1)], [('a', 2)], 'a')","[[1], [2], ['a'], ['a']]"]],"advanced":[["_report([(str(k % 3), k) for k in range(30)], ['0', '1', '2'])[0]","['0', '1', '2']"],["[average for scores, average in _report([(str(k % 3), k) for k in range(30)], ['0', '1', '2', '3'])[1:]]","[13.5, 14.5, 15.5, 0]"],["_report([('s', k) for k in range(1, 101)], ['s'])[1][1]","50.5"],["len(_report([('s' + str(k), k) for k in range(200)], [])[0])","200"],["_report([('s' + str(k), k) for k in [10, 9, 100, 1]], [])[0]","['s1', 's10', 's100', 's9']"],["_two([(str(k), k) for k in range(5)], [(str(k), -k) for k in range(3)], '2')","[[2], [-2], ['0', '1', '2', '3', '4'], ['0', '1', '2']]"],["[_poked([('a', k), ('a', 2 * k)], 'a')[1] for k in [1, 2]]","[[1, 2], [2, 4]]"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":""}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 13, problem 1: The First Answer</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 13 lecture</a>
+<a href="index.html">Week 13 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 13 · Practice · Problem 1 of 16</p>
+<h1>The First Answer</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 6 minutes</li></ul>
+</header>
+<div class="statement">
+<p><code>thunks</code> is a list of functions without parameters. Each of them looks for
+an answer: it returns the answer, or <code>None</code> if it has found none.</p>
+<p>Write <code>first_value(thunks, make_default)</code>. It calls the functions of the
+list in order and returns the first result that is not <code>None</code>. If no
+function of the list has an answer, it returns the value of
+<code>make_default()</code>; <code>make_default</code> is a function without parameters as well.</p>
+<p>The function does no more work than it must. It calls no function of the
+list after the one that gave the answer, it calls no function twice, and
+it calls <code>make_default</code> only when the list has given no answer. An answer
+may be any value except <code>None</code>, also a false one such as <code>0</code> or <code>""</code>.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="index.html">All Week 13 problems</a>
+<a href="p02.html">Problem 2 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week13/practice/p01.html","widgets":{"w1":{"id":"13-the-first-answer","points":2,"constraints":[],"entry":["first_value"],"provided":[],"starter":"def first_value(thunks, make_default):\n    \"\"\"Return the first result of the thunks that is not None, or the value of\n    make_default() if there is none.\n\n    >>> first_value([lambda: None, lambda: 7, lambda: 1 / 0], lambda: 0)\n    7\n    >>> first_value([lambda: None, lambda: None], lambda: \"no answer\")\n    'no answer'\n    >>> first_value([lambda: 0, lambda: 5], lambda: 1 / 0)\n    0\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _trial(results, default=\"the default\"):\n    \"\"\"Thunks that return the given results, and a thunk for the default. The value that\n    first_value returns, and the thunks that were called, in the order of the calls.\"\"\"\n    called = []\n\n    def thunk_for(position, result):\n        def thunk():\n            called.append(position)\n            return result\n        return thunk\n\n    def make_default():\n        called.append(\"default\")\n        return default\n\n    value = first_value([thunk_for(k, r) for k, r in enumerate(results)], make_default)\n    return value, called\n\ndef _ticking():\n    \"\"\"A thunk that returns 1 at its first call, 2 at its second call, and so on.\"\"\"\n    count = [0]\n\n    def tick():\n        count[0] += 1\n        return count[0]\n    return tick\n","tests":{"basic":[["first_value([lambda: None, lambda: 7, lambda: 1 / 0], lambda: 0)","7"],["first_value([lambda: None, lambda: None], lambda: 'no answer')","'no answer'"],["first_value([lambda: 0, lambda: 5], lambda: 1 / 0)","0"],["_trial([None, 7, 8])","(7, [0, 1])"]],"general":[["_trial([3, None, 4])","(3, [0])"],["_trial([None, None, None, 'x'])","('x', [0, 1, 2, 3])"],["_trial([None, None])","('the default', [0, 1, 'default'])"],["_trial([None, [1, 2], None, 5])","([1, 2], [0, 1])"],["first_value([lambda: None, _ticking()], lambda: 0)","1"],["_trial([None, 2.5], default=9)","(2.5, [0, 1])"]],"edge":[["_trial([])","('the default', ['default'])"],["_trial([0, 5])","(0, [0])"],["_trial([None, '', 'later'])","('', [0, 1])"],["_trial([False, True])","(False, [0])"],["_trial([None, [], 1])","([], [0, 1])"],["_trial([None], default=0)","(0, [0, 'default'])"],["result_and_output(first_value, [lambda: None, lambda: 'a'], lambda: 'b')","('a', '')"]],"advanced":[["first_value([_ticking(), _ticking()], _ticking())","1"],["_trial([None, 0.0, None])","(0.0, [0, 1])"],["_trial([None] * 300 + [1] + [None] * 300) == (1, list(range(301)))","True"],["_trial([None] * 5000) == ('the default', list(range(5000)) + ['default'])","True"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"first_value([lambda: None, lambda: 7, lambda: 1 / 0], lambda: 0)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

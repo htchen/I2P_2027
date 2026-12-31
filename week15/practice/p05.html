@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 15, problem 5: Fix the Special Forms</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 15 lecture</a>
+<a href="index.html">Week 15 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 15 · Practice · Problem 5 of 16</p>
+<h1>Fix the Special Forms</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 10 minutes</li><li>Debugging</li></ul>
+</header>
+<div class="statement">
+<p><code>evaluate(e, env)</code> is a small evaluator. Expressions are nested tuples,
+and <code>env</code> is a dictionary that binds names to values; <code>basic_env()</code>
+returns a new one with the names <code>true</code> and <code>false</code> and a few primitive
+functions, which take the list of their arguments.</p>
+<p>A number is its own value, and a name has the value that <code>env</code> gives it.
+Two kinds of combinations are special forms, and each has a rule of its
+own that says which of its parts are evaluated.</p>
+<ul>
+<li><code>("define", name, expression)</code>: the expression is evaluated, the name
+is bound to its value in <code>env</code>, and the value of the form is the name.
+The name itself is not evaluated.</li>
+<li><code>("if", test, yes, no)</code>: the test is evaluated. If its value is not
+false, the value of the form is the value of <code>yes</code>, and <code>no</code> is not
+evaluated. If its value is false, the value of the form is the value
+of <code>no</code>, and <code>yes</code> is not evaluated. Only <code>False</code>, the value of the
+name <code>false</code>, is false: the number 0 is not.</li>
+</ul>
+<p>For every other combination all parts are evaluated, and the first value
+is called with the list of the others.</p>
+<p>The function below was written from this description, and it has two
+mistakes. Find them and repair them.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p04.html">← Problem 4</a>
+<a href="index.html">All Week 15 problems</a>
+<a href="p06.html">Problem 6 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week15/practice/p05.html","widgets":{"w1":{"id":"15-fix-the-special-forms","points":2,"constraints":[],"entry":["evaluate"],"provided":["basic_env"],"starter":"def basic_env():\n    \"\"\"Return a new dictionary with true, false, and six primitives. (Given.)\"\"\"\n    return {\n        \"true\": True,\n        \"false\": False,\n        \"+\": sum,\n        \"-\": lambda numbers: numbers[0] - numbers[1],\n        \"*\": lambda numbers: numbers[0] * numbers[1],\n        \"/\": lambda numbers: numbers[0] / numbers[1],\n        \"=\": lambda numbers: numbers[0] == numbers[1],\n        \"\u003c\": lambda numbers: numbers[0] \u003c numbers[1],\n    }\n\n\ndef evaluate(e, env):\n    \"\"\"Return the value of the expression e; the dictionary env binds the names.\n\n    >>> env = basic_env()\n    >>> evaluate((\"define\", \"x\", (\"+\", 1, 2)), env)\n    'x'\n    >>> evaluate((\"*\", \"x\", \"x\"), env)\n    9\n    >>> evaluate((\"if\", (\"=\", \"x\", 3), (\"/\", 12, \"x\"), (\"/\", 12, 0)), env)\n    4.0\n    >>> negative, positive = (\"define\", \"sign\", -1), (\"define\", \"sign\", 1)\n    >>> evaluate((\"if\", (\"\u003c\", \"x\", 0), negative, positive), env)\n    'sign'\n    >>> evaluate(\"sign\", env)\n    1\n    \"\"\"\n    if isinstance(e, (int, float)):\n        return e\n    if isinstance(e, str):\n        return env[e]\n    if e[0] == \"define\":\n        env[e[1]] = e[2]\n        return e[1]\n    if e[0] == \"if\":\n        test, yes, no = [evaluate(part, env) for part in e[1:]]\n        if test is not False:\n            return yes\n        return no\n    function = evaluate(e[0], env)\n    return function([evaluate(operand, env) for operand in e[1:]])\n","support":"def _session(expressions):\n    \"\"\"The values of the expressions, evaluated one after the other in one environment.\n\n    A primitive `note` records its argument and returns it. The result is the list of\n    the values and the list of the notes; an exception ends the session, and its class\n    is the last value.\"\"\"\n    notes = []\n\n    def note(arguments):\n        notes.append(arguments[0])\n        return arguments[0]\n\n    env = basic_env()\n    env[\"note\"] = note\n    values = []\n    for e in expressions:\n        try:\n            values.append(evaluate(e, env))\n        except Exception as problem:\n            values.append(type(problem).__name__)\n            break\n    return values, notes\n\ndef _values(expressions):\n    return _session(expressions)[0]\n\ndef _ladder(steps, wanted):\n    \"\"\"(if (= wanted 0) (note 0) (if (= wanted 1) (note 1) ... -1))\"\"\"\n    e = -1\n    for k in range(steps - 1, -1, -1):\n        e = (\"if\", (\"=\", wanted, k), (\"note\", k), e)\n    return e\n","tests":{"basic":[["_values([('define', 'x', ('+', 1, 2)), ('*', 'x', 'x')])","['x', 9]"],["_values([('define', 'x', 3), ('if', ('=', 'x', 3), ('/', 12, 'x'), ('/', 12, 0))])","['x', 4.0]"],["_values([('define', 'x', 3), ('if', ('\u003c', 'x', 0), ('define', 'sign', -1), ('define', 'sign', 1)), 'sign'])","['x', 'sign', 1]"],["_values([('define', 'x', -3), ('if', ('\u003c', 'x', 0), ('define', 'sign', -1), ('define', 'sign', 1)), 'sign'])","['x', 'sign', -1]"],["_values([('if', ('\u003c', 1, 2), 10, 20), ('if', ('\u003c', 2, 1), 10, 20)])","[10, 20]"]],"general":[["_values([('define', 'a', 5), ('define', 'b', ('*', 'a', 'a')), ('+', 'b', 1)])","['a', 'b', 26]"],["_values([('define', 'a', 5), ('define', 'b', 'a'), ('define', 'a', 6), 'b'])","['a', 'b', 'a', 5]"],["_session([('define', 'k', ('note', 7)), 'k', 'k'])","(['k', 7, 7], [7])"],["_session([('if', ('note', 1), ('note', 2), ('note', 3))])","([2], [1, 2])"],["_session([('if', ('\u003c', ('note', 2), 1), ('note', 4), ('note', 5))])","([5], [2, 5])"],["_values([('define', 'n', 0), ('if', ('=', 'n', 0), 0, ('/', 10, 'n'))])","['n', 0]"],["_values([('if', 'true', 1, 'nobody'), ('if', 'false', 'nobody', 2)])","[1, 2]"],["_values([('define', 'f', ('if', 'true', '+', '*')), ('f', 3, 4)])","['f', 7]"]],"edge":[["_values([('if', 0, 1, 2), ('if', 0.0, 1, 2)])","[1, 1]"],["_values([('define', 'zero', ('-', 3, 3)), ('if', 'zero', 1, 2)])","['zero', 1]"],["_values([('if', ('=', 1, 1), ('if', ('=', 1, 2), 1, 2), 3)])","[2]"],["_values([('define', 't', ('\u003c', 1, 2)), 't', ('if', 't', 1, 2)])","['t', True, 1]"],["_values([('define', 'x', 1), ('define', 'x', ('+', 'x', 1)), 'x'])","['x', 'x', 2]"],["_values([('define', 'y', ('/', 1, 0)), 5])","['ZeroDivisionError']"],["_values([('if', ('/', 1, 0), 1, 2), 5])","['ZeroDivisionError']"],["_values([('define', 'x', ('if', ('\u003c', 1, 2), ('+', 1, 1), ('nobody',))), 'x'])","['x', 2]"],["_session([('+', ('note', 1), ('if', ('note', 0), ('note', 2), ('note', 3)))])","([3], [1, 0, 2])"],["result_and_output(_values, [('define', 'x', ('+', 1, 1)), ('if', 0, 'x', 0)])","(['x', 2], '')"]],"advanced":[["_session([_ladder(60, 45)])","([45], [45])"],["_session([_ladder(60, 99)])","([-1], [])"],["_session([('define', 'a', ('if', ('note', 0), ('note', 1), ('note', 2))), ('define', 'b', ('if', ('\u003c', 'a', 1), ('note', 3), ('+', 'a', ('note', 4)))), 'b'])","(['a', 'b', 5], [0, 1, 4])"],["_values([('define', 'n', 4), ('define', 'n', ('if', ('\u003c', 'n', 5), ('*', 'n', 'n'), 'n')), ('define', 'n', ('if', ('\u003c', 'n', 5), ('*', 'n', 'n'), 'n')), 'n'])","['n', 'n', 'n', 16]"],["_session([('if', ('if', ('note', 0), 'false', 'true'), ('note', 1), ('note', 2))])","([2], [0, 2])"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"env = basic_env()"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

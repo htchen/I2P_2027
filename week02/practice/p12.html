@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <title>Week 2, problem 12: Logic Without `if`</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="../../assets/site.css?v=de119d71b4">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
 </head>
 <body data-python="eager">
 <header class="topbar"><nav class="topbar__inner" aria-label="Site">
@@ -44,7 +44,7 @@ are <code>True</code>, and <code>False</code> otherwise.</li>
 </footer>
 </div>
 <script type="application/json" id="page-data">{"page":"week02/practice/p12.html","widgets":{"w1":{"id":"02-logic-without-if","points":3,"constraints":["logic-only"],"entry":["xor","majority"],"provided":[],"starter":"def xor(a, b):\n    \"\"\"Return whether exactly one of the booleans a and b is True.\n\n    >>> xor(True, False)\n    True\n    >>> xor(True, True)\n    False\n    >>> xor(False, False)\n    False\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef majority(a, b, c):\n    \"\"\"Return whether at least two of the booleans a, b, and c are True.\n\n    >>> majority(True, True, False)\n    True\n    >>> majority(False, True, False)\n    False\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"","tests":{"basic":[["xor(True, False)","True"],["xor(False, False)","False"],["majority(True, True, False)","True"],["majority(True, False, False)","False"]],"general":[["xor(False, True)","True"],["majority(True, False, True)","True"],["majority(False, True, True)","True"],["majority(False, True, False)","False"],["majority(False, False, True)","False"]],"edge":[["xor(True, True)","False"],["majority(True, True, True)","True"],["majority(False, False, False)","False"],["result_and_output(xor, True, False)","(True, '')"],["result_and_output(majority, True, True, False)","(True, '')"]],"advanced":[["xor(xor(True, False), True)","False"],["xor(xor(True, True), xor(False, True))","True"],["majority(xor(True, False), xor(False, True), xor(True, True))","True"],["xor(majority(True, True, False), majority(False, False, True))","True"],["xor(3 > 2, 2 > 3)","True"],["majority(1 \u003c 2, 2 \u003c 3, 3 \u003c 1)","True"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"xor(True, False)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
-<script src="../../assets/python.js?v=de119d71b4"></script>
-<script src="../../assets/site.js?v=de119d71b4"></script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
 </body>
 </html>

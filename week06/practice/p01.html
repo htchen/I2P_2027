@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 6, problem 1: The Parts of a Pair</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 6 lecture</a>
+<a href="index.html">Week 6 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 6 · Practice · Problem 1 of 16</p>
+<h1>The Parts of a Pair</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 6 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Write two functions that take pairs apart and build new pairs. Use <code>pair</code>,
+<code>first</code>, and <code>rest</code> from the module <code>sicp</code>.</p>
+<ul>
+<li><code>swap(p)</code> returns a pair with the two parts of the pair <code>p</code> in the other
+order: the rest of <code>p</code> becomes the first part, and the first part of <code>p</code>
+becomes the rest. A part of <code>p</code> may be any value, also a pair; <code>swap</code> does
+not look inside the parts.</li>
+<li><code>add_pairs(p, q)</code> takes two pairs whose parts are numbers. It returns the
+pair whose first part is the sum of the two first parts and whose rest is
+the sum of the two rests.</li>
+</ul>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="index.html">All Week 6 problems</a>
+<a href="p02.html">Problem 2 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week06/practice/p01.html","widgets":{"w1":{"id":"06-parts-of-a-pair","points":2,"constraints":[],"entry":["swap","add_pairs"],"provided":[],"starter":"from sicp import pair, first, rest\n\n\ndef swap(p):\n    \"\"\"Return a pair with the two parts of the pair p in the other order.\n\n    >>> swap(pair(1, 2))\n    pair(2, 1)\n    >>> swap(pair(pair(1, 2), 3))\n    pair(3, pair(1, 2))\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef add_pairs(p, q):\n    \"\"\"Return the pair of first(p) + first(q) and rest(p) + rest(q).\n\n    >>> add_pairs(pair(1, 2), pair(10, 20))\n    pair(11, 22)\n    >>> add_pairs(pair(0.5, -1), pair(0.5, 1))\n    pair(1.0, 0)\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"","tests":{"basic":[["repr(swap(pair(1, 2)))","'pair(2, 1)'"],["repr(swap(pair(pair(1, 2), 3)))","'pair(3, pair(1, 2))'"],["repr(add_pairs(pair(1, 2), pair(10, 20)))","'pair(11, 22)'"],["repr(add_pairs(pair(0.5, -1), pair(0.5, 1)))","'pair(1.0, 0)'"]],"general":[["repr(swap(pair('a', 'b')))","\"pair('b', 'a')\""],["repr(swap(pair(7, -7)))","'pair(-7, 7)'"],["first(swap(pair(5, 6)))","6"],["rest(swap(pair(5, 6)))","5"],["repr(add_pairs(pair(3, 4), pair(-3, 6)))","'pair(0, 10)'"],["repr(add_pairs(pair(100, 200), pair(1, 2)))","'pair(101, 202)'"],["first(add_pairs(pair(5, 6), pair(7, 8)))","12"],["rest(add_pairs(pair(5, 6), pair(7, 8)))","14"]],"edge":[["repr(swap(pair(4, 4)))","'pair(4, 4)'"],["repr(swap(pair(pair(1, 2), pair(3, 4))))","'pair(pair(3, 4), pair(1, 2))'"],["repr(swap(pair(True, None)))","'pair(None, True)'"],["repr(swap(pair(1, pair(2, pair(3, 4)))))","'pair(pair(2, pair(3, 4)), 1)'"],["repr(add_pairs(pair(0, 0), pair(0, 0)))","'pair(0, 0)'"],["repr(add_pairs(pair(-1, -2), pair(1, 2)))","'pair(0, 0)'"],["repr(add_pairs(pair(1, 2.5), pair(1, 2.5)))","'pair(2, 5.0)'"],["result_and_output(lambda: repr(swap(pair(1, 2))))","('pair(2, 1)', '')"],["result_and_output(lambda: repr(add_pairs(pair(1, 2), pair(3, 4))))","('pair(4, 6)', '')"]],"advanced":[["repr(swap(swap(pair(1, 2))))","'pair(1, 2)'"],["repr(add_pairs(swap(pair(1, 2)), add_pairs(pair(10, 20), pair(100, 200))))","'pair(112, 221)'"],["repr(swap(add_pairs(pair(10 ** 30, 1), pair(1, 2))))","'pair(3, 1000000000000000000000000000001)'"],["repr(add_pairs(swap(pair(2, 3)), swap(pair(5, 7))))","'pair(10, 7)'"],["repr(swap(pair(swap(pair(1, 2)), swap(pair(3, 4)))))","'pair(pair(4, 3), pair(2, 1))'"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"swap(pair(1, 2))"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

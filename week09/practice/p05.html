@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 9, problem 5: Fix the Variables</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 9 lecture</a>
+<a href="index.html">Week 9 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 9 · Practice · Problem 5 of 16</p>
+<h1>Fix the Variables</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 8 minutes</li><li>Debugging</li></ul>
+</header>
+<div class="statement">
+<p><code>variables(e)</code> should return the list of the different variables of the
+expression <code>e</code>. Every variable is in the list once, and the variables are
+in the order in which they first appear in <code>e</code>, from left to right.</p>
+<p>An expression is a number, a variable, or a compound expression: a tuple
+with an operator in front of its operands, as in the lecture. The place
+decides what a symbol is. The first item of a compound expression is its
+operator, and every other symbol is a variable, whatever its name is.</p>
+<p>For most expressions the function below returns a list that holds symbols
+which are not variables of the expression. Find the mistake and repair it.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Your solution must be recursive.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p04.html">← Problem 4</a>
+<a href="index.html">All Week 9 problems</a>
+<a href="p06.html">Problem 6 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week09/practice/p05.html","widgets":{"w1":{"id":"09-fix-the-variables","points":2,"constraints":["recursive"],"entry":["variables"],"provided":["is_number","is_variable","operator","operands"],"starter":"def is_number(e):\n    \"\"\"Return True if the expression e is a number.\"\"\"\n    return isinstance(e, (int, float))\n\n\ndef is_variable(e):\n    \"\"\"Return True if the expression e is a variable.\"\"\"\n    return isinstance(e, str)\n\n\ndef operator(e):\n    \"\"\"Return the operator of the compound expression e.\"\"\"\n    return e[0]\n\n\ndef operands(e):\n    \"\"\"Return the tuple of the operands of the compound expression e.\"\"\"\n    return e[1:]\n\n\ndef variables(e):\n    \"\"\"Return the list of the different variables of the expression e, in\n    the order of their first appearance.\n\n    >>> variables((\"+\", (\"*\", \"x\", \"y\"), (\"*\", \"x\", 3)))\n    ['x', 'y']\n    >>> variables((\"sqrt\", (\"+\", \"b\", \"a\")))\n    ['b', 'a']\n    >>> variables(7)\n    []\n    \"\"\"\n    if is_number(e):\n        return []\n    if is_variable(e):\n        return [e]\n    result = []\n    for part in e:\n        for name in variables(part):\n            if name not in result:\n                result = result + [name]\n    return result\n","support":"def _chain(n):\n    \"\"\"(+ x0 (+ x1 (+ x2 ... (+ x(n-1) 1)))): n additions and n different variables.\"\"\"\n    e = 1\n    for k in range(n - 1, -1, -1):\n        e = (\"+\", \"x\" + str(k), e)\n    return e\n\ndef _full(d, names):\n    \"\"\"A product of products, d levels deep; the variables are taken from names in turn.\"\"\"\n    def build(level, start):\n        if level == 0:\n            return names[start % len(names)]\n        return (\"*\", build(level - 1, 2 * start), build(level - 1, 2 * start + 1))\n    return build(d, 0)\n","tests":{"basic":[["variables(('+', ('*', 'x', 'y'), ('*', 'x', 3)))","['x', 'y']"],["variables(('sqrt', ('+', 'b', 'a')))","['b', 'a']"],["variables(7)","[]"],["variables(('+', 'x', 3))","['x']"],["variables(('*', 'x', 'y'))","['x', 'y']"]],"general":[["variables(('-', ('*', 'b', 'b'), ('*', 4, ('*', 'a', 'c'))))","['b', 'a', 'c']"],["variables(('+', ('+', 'x', 'y'), ('+', 'y', 'z')))","['x', 'y', 'z']"],["variables(('*', ('+', 'x', 1), ('+', 'x', ('*', 2, 'y'))))","['x', 'y']"],["variables(('/', 'total', 'count'))","['total', 'count']"],["variables(('max', 'x', 'y', 4))","['x', 'y']"],["variables(('max', 'c', 'b', 'a', 'b', 'c'))","['c', 'b', 'a']"],["variables(('+', 1, ('*', 2, ('-', 3, 'z'))))","['z']"],["variables(('*', 'y', ('*', 'x', ('*', 'y', 'x'))))","['y', 'x']"],["variables(('**', ('+', ('*', 3, 'x'), 1), 2))","['x']"],["variables(('-', 'x', 'x'))","['x']"]],"edge":[["variables('x')","['x']"],["variables(2.5)","[]"],["variables(('+', 1, 2))","[]"],["variables(('*', ('+', 1, 2), ('-', 3, 4)))","[]"],["variables(('sqrt', 16))","[]"],["variables(('sqrt', 'x'))","['x']"],["variables(('max', 'max', 'min'))","['max', 'min']"],["variables(('+', 'plus', ('*', 'times', 'plus')))","['plus', 'times']"],["variables(('f', 'g', ('g', 'f')))","['g', 'f']"],["variables(('+', 'x', ('+', 'x', ('+', 'x', 'x'))))","['x']"],["variables(('-', ('-', ('-', 'a', 'b'), 'c'), 'd'))","['a', 'b', 'c', 'd']"],["variables(('-', 'd', ('-', 'c', ('-', 'b', 'a'))))","['d', 'c', 'b', 'a']"],["result_and_output(variables, ('+', 'x', 3))","(['x'], '')"]],"advanced":[["variables(_chain(60)) == ['x' + str(k) for k in range(60)]","True"],["len(variables(_chain(100)))","100"],["variables(_full(6, ['a', 'b', 'c']))","['a', 'b', 'c']"],["variables(_full(7, ['q', 'p']))","['q', 'p']"],["variables(_full(5, list('zyxwvuts')))","['z', 'y', 'x', 'w', 'v', 'u', 't', 's']"],["variables(('+', _chain(3), _full(2, ['x2', 'y', 'x0'])))","['x0', 'x1', 'x2', 'y']"],["variables(('*', _full(3, ['m', 'n']), _chain(2)))","['m', 'n', 'x0', 'x1']"],["variables(('max', _chain(2), _chain(4), _chain(1)))","['x0', 'x1', 'x2', 'x3']"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"variables((\"+\", (\"*\", \"x\", \"y\"), (\"*\", \"x\", 3)))"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

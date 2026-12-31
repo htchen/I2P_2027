@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 13, problem 5: Fix the Stream of a List</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 13 lecture</a>
+<a href="index.html">Week 13 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 13 · Practice · Problem 5 of 16</p>
+<h1>Fix the Stream of a List</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 8 minutes</li><li>Debugging</li></ul>
+</header>
+<div class="statement">
+<p><code>stream_of(items)</code> is meant to return the stream of the items of a Python
+list, in the order of the list. For an empty list it returns
+<code>empty_stream</code>.</p>
+<p>The function below builds the stream from the back. It starts with the
+empty stream and puts one item after the other in front of it. But the
+stream that it returns is wrong for almost every list. Try it, and look at
+the display of the result. Find the mistake and correct it. Change as
+little as you can.</p>
+<p>The file gives you <code>take</code>, to look at the beginning of a stream.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p04.html">← Problem 4</a>
+<a href="index.html">All Week 13 problems</a>
+<a href="p06.html">Problem 6 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week13/practice/p05.html","widgets":{"w1":{"id":"13-fix-the-stream-of-a-list","points":2,"constraints":[],"entry":["stream_of"],"provided":["take"],"starter":"from sicp import stream, stream_first, stream_rest, empty_stream\n\n\ndef take(s, n):\n    \"\"\"Return the list of the first n items of the stream s, or of all its\n    items if it has fewer than n. (Given.)\"\"\"\n    items = []\n    while n > 0 and s is not empty_stream:\n        items.append(stream_first(s))\n        n = n - 1\n        if n > 0:\n            s = stream_rest(s)\n    return items\n\n\ndef stream_of(items):\n    \"\"\"Return the stream of the items of the list items.\n\n    >>> take(stream_of([1, 2, 3]), 5)\n    [1, 2, 3]\n    >>> s = stream_of([\"a\", \"b\"])\n    >>> take(s, 5)\n    ['a', 'b']\n    >>> s\n    stream('a', stream('b', empty_stream))\n    >>> stream_of([])\n    empty_stream\n    \"\"\"\n    s = empty_stream\n    k = len(items)\n    while k > 0:\n        k = k - 1\n        s = stream(items[k], lambda: s)\n    return s\n","support":"def _first(count, s):\n    \"\"\"The first count items of a stream in a list, or all of them if it has fewer.\"\"\"\n    found = []\n    while count > 0 and s is not empty_stream:\n        found.append(stream_first(s))\n        count -= 1\n        if count > 0:\n            s = stream_rest(s)\n    return found\n\ndef _item(s, position):\n    \"\"\"The item at a position of a stream.\"\"\"\n    while position > 0:\n        s = stream_rest(s)\n        position -= 1\n    return stream_first(s)\n\ndef _shown(items, count):\n    \"\"\"The first count items of stream_of(items), and the display of the stream after\n    they have been read.\"\"\"\n    s = stream_of(items)\n    return _first(count, s), repr(s)\n\ndef _kept(items):\n    \"\"\"The items of the stream, and the list of the caller after the call.\"\"\"\n    mine = list(items)\n    s = stream_of(mine)\n    return _first(len(items) + 2, s), mine\n\ndef _two():\n    \"\"\"Two streams of two lists do not get into each other's way.\"\"\"\n    s, t = stream_of([1, 2, 3]), stream_of([\"x\", \"y\"])\n    return _first(5, t), _first(5, s), _first(5, t)\n","tests":{"basic":[["_first(5, stream_of([1, 2, 3]))","[1, 2, 3]"],["_shown(['a', 'b'], 5)","(['a', 'b'], \"stream('a', stream('b', empty_stream))\")"],["stream_of([]) is empty_stream","True"],["_first(4, stream_of(list(range(10))))","[0, 1, 2, 3]"]],"general":[["_first(10, stream_of([5, 5, 5]))","[5, 5, 5]"],["_first(9, stream_of(['x', 'y', 'z', 'x']))","['x', 'y', 'z', 'x']"],["_first(6, stream_of([[1], [2, 3], []]))","[[1], [2, 3], []]"],["_item(stream_of([10, 20, 30, 40]), 3)","40"],["_two()","(['x', 'y'], [1, 2, 3], ['x', 'y'])"],["_kept([3, 1, 2])","([3, 1, 2], [3, 1, 2])"]],"edge":[["_shown([7], 3)","([7], 'stream(7, empty_stream)')"],["_first(9, stream_of(['x']))","['x']"],["_first(7, stream_of([None, 0, '']))","[None, 0, '']"],["_shown([1, 2, 3], 2)","([1, 2], 'stream(1, stream(2, \u003cpromise>))')"],["_first(3, stream_of([0, 0]))","[0, 0]"],["result_and_output(_first, 4, stream_of([1, 2]))","([1, 2], '')"]],"advanced":[["_first(400, stream_of(list(range(300)))) == list(range(300))","True"],["_item(stream_of(list(range(3000))), 2999)","2999"],["len(_first(4000, stream_of(['w'] * 3000)))","3000"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"take(stream_of([1, 2, 3]), 5)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

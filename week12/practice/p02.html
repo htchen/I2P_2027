@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 12, problem 2: Multiples Without End</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 12 lecture</a>
+<a href="index.html">Week 12 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 12 · Practice · Problem 2 of 16</p>
+<h1>Multiples Without End</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 8 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Write the generator function <code>multiples(n)</code>. The generator that it returns
+yields the multiples of the integer <code>n</code>: first <code>n</code> itself, then <code>2 * n</code>,
+then <code>3 * n</code>, and so on. It never ends: whoever uses it decides how many
+multiples to take.</p>
+<p>Every call of <code>multiples</code> returns a new generator, which starts at <code>n</code>
+again and has a place of its own.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not import anything.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p01.html">← Problem 1</a>
+<a href="index.html">All Week 12 problems</a>
+<a href="p03.html">Problem 3 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week12/practice/p02.html","widgets":{"w1":{"id":"12-multiples-without-end","points":2,"constraints":["no-imports"],"entry":["multiples"],"provided":[],"starter":"def multiples(n):\n    \"\"\"Yield n, 2 * n, 3 * n, ... without end.\n\n    >>> threes = multiples(3)\n    >>> next(threes)\n    3\n    >>> next(threes)\n    6\n    >>> [next(threes) for _ in range(4)]\n    [9, 12, 15, 18]\n    >>> tens = multiples(10)\n    >>> next(tens), next(threes), next(tens)\n    (10, 21, 20)\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"_END = [\"the end\"]\n\ndef _first(count, iterable):\n    \"\"\"The first count items of an iterable, or all of them if it has fewer, in a list.\"\"\"\n    reader = iter(iterable)\n    found = []\n    while len(found) \u003c count:\n        got = next(reader, _END)\n        if got is _END:\n            break\n        found.append(got)\n    return found\n\ndef _turns(a, b, rounds):\n    \"\"\"Two generators at once: a multiple of a, then one of b, and so on.\"\"\"\n    left, right = multiples(a), multiples(b)\n    seen = []\n    for _ in range(rounds):\n        seen.append(next(left))\n        seen.append(next(right))\n    return seen\n\ndef _parts(n):\n    \"\"\"What makes the result an iterator: iter gives the generator itself, and next works.\"\"\"\n    made = multiples(n)\n    return iter(made) is made, next(made), next(made)\n","tests":{"basic":[["_first(6, multiples(3))","[3, 6, 9, 12, 15, 18]"],["_first(4, multiples(10))","[10, 20, 30, 40]"],["_first(1, multiples(7))","[7]"],["_first(3, multiples(1))","[1, 2, 3]"],["_turns(10, 3, 2)","[10, 3, 20, 6]"]],"general":[["_first(6, multiples(25))","[25, 50, 75, 100, 125, 150]"],["_turns(2, 5, 4)","[2, 5, 4, 10, 6, 15, 8, 20]"],["_first(3, multiples(-4))","[-4, -8, -12]"],["_first(100, multiples(6))[-1]","600"],["(_first(2, multiples(9)), _first(3, multiples(9)))","([9, 18], [9, 18, 27])"],["_turns(4, 4, 3)","[4, 4, 8, 8, 12, 12]"],["_parts(12)","(True, 12, 24)"],["[x for x, y in zip(multiples(8), 'abc')]","[8, 16, 24]"]],"edge":[["_first(4, multiples(0))","[0, 0, 0, 0]"],["_first(0, multiples(5)) + _first(2, multiples(5))","[5, 10]"],["_first(3, multiples(10 ** 20))","[100000000000000000000, 200000000000000000000, 300000000000000000000]"],["_first(3, multiples(-1))","[-1, -2, -3]"],["_parts(1)","(True, 1, 2)"],["result_and_output(_first, 2, multiples(2))","([2, 4], '')"],["_turns(1, -1, 3)","[1, -1, 2, -2, 3, -3]"]],"advanced":[["_turns(7, 11, 300)[-2:]","[2100, 3300]"],["_first(5, filter(lambda x: x % 9 == 0, multiples(6)))","[18, 36, 54, 72, 90]"],["[_first(k, multiples(k))[-1] for k in range(1, 8)]","[1, 4, 9, 16, 25, 36, 49]"],["sum(_first(1000, multiples(3)))","1501500"],["_first(100000, multiples(2))[-1]","200000"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"threes = multiples(3)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

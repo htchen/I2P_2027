@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 9, problem 2: Measuring an Expression</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 9 lecture</a>
+<a href="index.html">Week 9 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 9 · Practice · Problem 2 of 16</p>
+<h1>Measuring an Expression</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 8 minutes</li></ul>
+</header>
+<div class="statement">
+<p>An expression is a number, a variable, or a compound expression: a tuple
+with an operator in front of its operands, as in the lecture. An operator
+may have one operand or several, as in <code>("sqrt", "x")</code> and
+<code>("max", "x", "y", 4)</code>.</p>
+<p>Write two functions that measure an expression.</p>
+<ul>
+<li><code>operations(e)</code> returns the number of operations of the expression <code>e</code>:
+the number of compound expressions in <code>e</code>, and <code>e</code> itself counts if it is
+one.</li>
+<li><code>depth(e)</code> returns how deep the operations of <code>e</code> are nested. The depth
+of a number or of a variable is 0. The depth of a compound expression is
+one more than the largest depth among its operands.</li>
+</ul>
+<p>The expression <code>("+", ("*", "x", "y"), 3)</code> has 2 operations, and its depth
+is 2.</p>
+<p>The functions of the lecture that tell the kinds of expression apart and
+that take a compound expression apart are given. Work with them: your own
+functions need no indexing. Some of the hidden tests replace <code>operator</code>
+and <code>operands</code> by the functions of another representation.</p>
+<p>The expressions of the hidden tests have at most 300 numbers and variables,
+and their depth is at most 100.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Your solution must be recursive.</li><li>Do not use indexing or slicing.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p01.html">← Problem 1</a>
+<a href="index.html">All Week 9 problems</a>
+<a href="p03.html">Problem 3 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week09/practice/p02.html","widgets":{"w1":{"id":"09-measuring-an-expression","points":2,"constraints":["recursive","no-subscripts"],"entry":["operations","depth"],"provided":["is_number","is_variable","is_compound","operator","operands"],"starter":"def is_number(e):\n    \"\"\"Return True if the expression e is a number.\"\"\"\n    return isinstance(e, (int, float))\n\n\ndef is_variable(e):\n    \"\"\"Return True if the expression e is a variable.\"\"\"\n    return isinstance(e, str)\n\n\ndef is_compound(e):\n    \"\"\"Return True if the expression e is a compound expression.\"\"\"\n    return isinstance(e, tuple)\n\n\ndef operator(e):\n    \"\"\"Return the operator of the compound expression e.\"\"\"\n    return e[0]\n\n\ndef operands(e):\n    \"\"\"Return the tuple of the operands of the compound expression e.\"\"\"\n    return e[1:]\n\n\ndef operations(e):\n    \"\"\"Return the number of operations of the expression e.\n\n    >>> operations((\"+\", (\"*\", \"x\", \"y\"), 3))\n    2\n    >>> operations((\"max\", \"x\", \"y\", 4))\n    1\n    >>> operations(\"x\")\n    0\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef depth(e):\n    \"\"\"Return how deep the operations of the expression e are nested.\n\n    >>> depth((\"+\", (\"*\", \"x\", \"y\"), 3))\n    2\n    >>> depth((\"max\", \"x\", \"y\", 4))\n    1\n    >>> depth(7)\n    0\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _other():\n    \"\"\"Replace operator and operands by those of another representation: a compound\n    expression is a tuple of the operator and the list of the operands.\"\"\"\n    globals().update(operator=lambda e: e[0], operands=lambda e: tuple(e[1]))\n    return True\n\ndef _moved(e):\n    \"\"\"The expression e in the other representation.\"\"\"\n    if isinstance(e, tuple):\n        return (e[0], [_moved(part) for part in e[1:]])\n    return e\n\ndef _chain(n):\n    \"\"\"n additions, each inside the next: (+ 1 (+ 1 (+ 1 ... x))).\"\"\"\n    e = \"x\"\n    for _ in range(n):\n        e = (\"+\", 1, e)\n    return e\n\ndef _left_chain(n):\n    \"\"\"n subtractions that are nested on the left: (- (- (- x 1) 1) 1).\"\"\"\n    e = \"x\"\n    for _ in range(n):\n        e = (\"-\", e, 1)\n    return e\n\ndef _wide(n):\n    \"\"\"One operation with n operands.\"\"\"\n    return (\"max\",) + tuple(range(n))\n\ndef _full(d):\n    \"\"\"A product of products, d levels deep, with 2 ** d variables.\"\"\"\n    if d == 0:\n        return \"x\"\n    return (\"*\", _full(d - 1), _full(d - 1))\n","tests":{"basic":[["operations(('+', ('*', 'x', 'y'), 3))","2"],["operations(('max', 'x', 'y', 4))","1"],["operations('x')","0"],["depth(('+', ('*', 'x', 'y'), 3))","2"],["depth(('max', 'x', 'y', 4))","1"],["depth(7)","0"]],"general":[["operations(('+', 'x', 3))","1"],["operations(('*', ('+', 'x', 1), ('+', 'x', ('*', 2, 'y'))))","4"],["operations(('+', ('*', 'a', 'b'), ('*', 'c', 'd')))","3"],["operations(('sqrt', ('+', ('*', 'x', 'x'), ('*', 'y', 'y'))))","4"],["operations(('max', ('+', 'x', 1), ('+', 'y', 2), ('+', 'z', 3)))","4"],["operations(('-', ('-', ('-', 'x', 1), 2), 3))","3"],["depth(('+', 'x', 3))","1"],["depth(('*', ('+', 'x', 1), ('+', 'x', ('*', 2, 'y'))))","3"],["depth(('+', ('*', 'a', 'b'), ('*', 'c', 'd')))","2"],["depth(('sqrt', ('+', ('*', 'x', 'x'), ('*', 'y', 'y'))))","3"],["depth(('max', ('+', 'x', 1), ('+', 'y', 2), ('+', 'z', 3)))","2"],["depth(('-', ('-', ('-', 'x', 1), 2), 3))","3"],["depth(('+', 1, ('+', 2, ('+', 3, ('+', 4, 5)))))","4"],["depth(('max', 1, ('+', 2, ('*', 3, 4)), ('sqrt', 5)))","3"]],"edge":[["operations(0)","0"],["operations(2.5)","0"],["operations('width')","0"],["depth('x')","0"],["depth(-3)","0"],["depth(2.5)","0"],["operations(('sqrt', 'x'))","1"],["depth(('sqrt', 'x'))","1"],["operations(('sqrt', ('sqrt', ('sqrt', 16))))","3"],["depth(('sqrt', ('sqrt', ('sqrt', 16))))","3"],["operations(('+', 0, 0))","1"],["depth(('+', ('+', 0, 0), ('+', 0, 0)))","2"],["operations(('+', 'plus', 'times'))","1"],["depth(('*', 'x', ('max', 1, 2, 3, 4, 5, 6, 7)))","2"],["_other() and operations(_moved(('+', ('*', 'x', 'y'), 3)))","2"],["_other() and depth(_moved(('+', ('*', 'x', 'y'), 3)))","2"],["_other() and operations(_moved(('max', ('+', 'x', 1), ('+', 'y', 2), 4)))","3"],["result_and_output(operations, ('+', 'x', 3))","(1, '')"],["result_and_output(depth, ('+', 'x', 3))","(1, '')"]],"advanced":[["operations(_chain(100))","100"],["depth(_chain(100))","100"],["operations(_left_chain(100))","100"],["depth(_left_chain(100))","100"],["operations(_wide(250))","1"],["depth(_wide(250))","1"],["operations(_full(8))","255"],["depth(_full(8))","8"],["operations(('+', _full(5), _chain(40)))","72"],["depth(('+', _full(5), _chain(40)))","41"],["depth(('max', _full(3), _chain(7), _left_chain(5), 1))","8"],["_other() and operations(_moved(_full(6)))","63"],["_other() and depth(_moved(('max', _full(3), _chain(7), _left_chain(5), 1)))","8"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"operations((\"+\", (\"*\", \"x\", \"y\"), 3))"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

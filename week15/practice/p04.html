@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 15, problem 4: let Is a Call</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 15 lecture</a>
+<a href="index.html">Week 15 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 15 · Practice · Problem 4 of 16</p>
+<h1>let Is a Call</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 10 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Scheme has a form that gives names to values for the length of one
+expression:</p>
+<pre class="code" data-language="text"><code>(let ((x 3) (y 4))
+  (+ (* x x) (* y y)))</code></pre>
+<p>The small Lisp needs no new rule of evaluation for this form, because it
+says the same as a call of a <code>lambda</code> expression:</p>
+<pre class="code" data-language="text"><code>((lambda (x y) (+ (* x x) (* y y))) 3 4)</code></pre>
+<p>The names become the parameters, the body of the <code>let</code> becomes the body
+of the function, and the expressions for the values become the operands.
+A form that is turned into other forms in this way is a derived
+expression.</p>
+<p>Write <code>let_to_call(e)</code>. Its argument is one <code>let</code> form as a nested tuple,
+<code>("let", bindings, body)</code>, in which <code>bindings</code> is a tuple of pairs
+<code>(name, expression)</code>. The function returns the call that says the same,
+as a nested tuple.</p>
+<p>The function evaluates nothing. It leaves the body and the expressions
+of the bindings as they are, also where one of them is a <code>let</code> form
+itself.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p03.html">← Problem 3</a>
+<a href="index.html">All Week 15 problems</a>
+<a href="p05.html">Problem 5 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week15/practice/p04.html","widgets":{"w1":{"id":"15-let-is-a-call","points":2,"constraints":[],"entry":["let_to_call"],"provided":[],"starter":"def let_to_call(e):\n    \"\"\"Return the call of a lambda expression that says the same as the let form e.\n\n    >>> body = (\"+\", (\"*\", \"x\", \"x\"), (\"*\", \"y\", \"y\"))\n    >>> let_to_call((\"let\", ((\"x\", 3), (\"y\", 4)), body))\n    (('lambda', ('x', 'y'), ('+', ('*', 'x', 'x'), ('*', 'y', 'y'))), 3, 4)\n    >>> let_to_call((\"let\", ((\"n\", (\"+\", 1, 2)),), (\"*\", \"n\", \"n\")))\n    (('lambda', ('n',), ('*', 'n', 'n')), ('+', 1, 2))\n    >>> let_to_call((\"let\", (), 5))\n    (('lambda', (), 5),)\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _wide(count):\n    \"\"\"A let form with count bindings, and the call that it becomes.\"\"\"\n    names = tuple([\"v%d\" % k for k in range(count)])\n    bindings = tuple([(name, (\"*\", k, k)) for k, name in enumerate(names)])\n    form = (\"let\", bindings, (\"list\",) + names)\n    call = ((\"lambda\", names, (\"list\",) + names),) + tuple([(\"*\", k, k) for k in range(count)])\n    return let_to_call(form) == call, type(let_to_call(form)).__name__\n\n_INNER = (\"let\", ((\"y\", 2),), (\"+\", \"x\", \"y\"))\n","tests":{"basic":[["let_to_call(('let', (('x', 3), ('y', 4)), ('+', ('*', 'x', 'x'), ('*', 'y', 'y'))))","(('lambda', ('x', 'y'), ('+', ('*', 'x', 'x'), ('*', 'y', 'y'))), 3, 4)"],["let_to_call(('let', (('n', ('+', 1, 2)),), ('*', 'n', 'n')))","(('lambda', ('n',), ('*', 'n', 'n')), ('+', 1, 2))"],["let_to_call(('let', (), 5))","(('lambda', (), 5),)"],["let_to_call(('let', (('a', 1), ('b', 2), ('c', 3)), ('+', 'a', 'b', 'c')))","(('lambda', ('a', 'b', 'c'), ('+', 'a', 'b', 'c')), 1, 2, 3)"]],"general":[["let_to_call(('let', (('x', 'y'), ('y', 'x')), ('-', 'x', 'y')))","(('lambda', ('x', 'y'), ('-', 'x', 'y')), 'y', 'x')"],["let_to_call(('let', (('f', ('lambda', ('k',), ('*', 'k', 2))),), ('f', 21)))","(('lambda', ('f',), ('f', 21)), ('lambda', ('k',), ('*', 'k', 2)))"],["let_to_call(('let', (('s', ('quote', (1, 2, 3))),), ('car', 's')))","(('lambda', ('s',), ('car', 's')), ('quote', (1, 2, 3)))"],["let_to_call(('let', (('x', 1.5),), 'x'))","(('lambda', ('x',), 'x'), 1.5)"],["let_to_call(('let', (('a', ('f', ('g', 1))), ('b', ('h',))), ('if', 'a', 'b', 0)))","(('lambda', ('a', 'b'), ('if', 'a', 'b', 0)), ('f', ('g', 1)), ('h',))"],["let_to_call(('let', (('x', 1),), ('begin', ('define', 'y', 2), ('+', 'x', 'y'))))","(('lambda', ('x',), ('begin', ('define', 'y', 2), ('+', 'x', 'y'))), 1)"]],"edge":[["let_to_call(('let', (), ('f',)))","(('lambda', (), ('f',)),)"],["let_to_call(('let', (), ()))","(('lambda', (), ()),)"],["let_to_call(('let', (('x', ()),), 'x'))","(('lambda', ('x',), 'x'), ())"],["let_to_call(('let', (('x', 1),), _INNER))","(('lambda', ('x',), ('let', (('y', 2),), ('+', 'x', 'y'))), 1)"],["let_to_call(('let', (('x', _INNER),), 'x'))","(('lambda', ('x',), 'x'), ('let', (('y', 2),), ('+', 'x', 'y')))"],["let_to_call(('let', (('let', 1),), 'let'))","(('lambda', ('let',), 'let'), 1)"],["let_to_call(('let', (('x', ('/', 1, 0)),), 'x'))","(('lambda', ('x',), 'x'), ('/', 1, 0))"],["result_and_output(let_to_call, ('let', (('x', 1),), 'x'))","((('lambda', ('x',), 'x'), 1), '')"]],"advanced":[["_wide(40)","(True, 'tuple')"],["_wide(1)","(True, 'tuple')"],["let_to_call(let_to_call(('let', (('x', 1),), ('let', (('y', 2),), 'y')))[0][2])","(('lambda', ('y',), 'y'), 2)"],["[type(part).__name__ for part in let_to_call(('let', (('x', 1), ('y', 2)), 'x'))[0]]","['str', 'tuple', 'str']"],["len(let_to_call(('let', tuple([('n%d' % k, k) for k in range(300)]), 0)))","301"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"body = (\"+\", (\"*\", \"x\", \"x\"), (\"*\", \"y\", \"y\"))"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

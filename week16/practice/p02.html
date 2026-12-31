@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 16, problem 2: Abundant, Perfect, or Deficient</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 16 lecture</a>
+<a href="index.html">Week 16 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 16 · Practice · Problem 2 of 16</p>
+<h1>Abundant, Perfect, or Deficient</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 8 minutes</li></ul>
+</header>
+<div class="statement">
+<p>The <em>proper divisors</em> of a positive integer <code>n</code> are the positive integers
+that are smaller than <code>n</code> and divide <code>n</code> without a remainder. The proper
+divisors of 12 are 1, 2, 3, 4, and 6.</p>
+<p>Since antiquity, numbers have been sorted into three kinds by the sum of
+their proper divisors.</p>
+<ul>
+<li>A number is <strong>perfect</strong> if the sum is equal to the number:
+6 = 1 + 2 + 3.</li>
+<li>It is <strong>abundant</strong> if the sum is larger than the number:
+for 12 the sum is 16.</li>
+<li>It is <strong>deficient</strong> if the sum is smaller than the number:
+for 8 the sum is 1 + 2 + 4 = 7.</li>
+</ul>
+<p>Write <code>kind_of(n)</code>, which returns the string <code>"perfect"</code>, <code>"abundant"</code>,
+or <code>"deficient"</code> for a positive integer <code>n</code>. The number 1 has no proper
+divisor, so its sum is 0.</p>
+<p>The numbers of the tests are at most 100000.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not import anything.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p01.html">← Problem 1</a>
+<a href="index.html">All Week 16 problems</a>
+<a href="p03.html">Problem 3 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week16/practice/p02.html","widgets":{"w1":{"id":"16-abundant-perfect-or-deficient","points":2,"constraints":["no-imports"],"entry":["kind_of"],"provided":[],"starter":"def kind_of(n):\n    \"\"\"Return \"perfect\", \"abundant\", or \"deficient\" for the positive integer n.\n\n    >>> kind_of(6)\n    'perfect'\n    >>> kind_of(12)\n    'abundant'\n    >>> kind_of(8)\n    'deficient'\n    >>> kind_of(1)\n    'deficient'\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _kinds(low, high):\n    \"\"\"How many numbers from low to high - 1 are of each kind: (perfect, abundant,\n    deficient).\"\"\"\n    found = [kind_of(n) for n in range(low, high)]\n    return (found.count(\"perfect\"), found.count(\"abundant\"), found.count(\"deficient\"))\n","tests":{"basic":[["kind_of(6)","'perfect'"],["kind_of(12)","'abundant'"],["kind_of(8)","'deficient'"],["kind_of(1)","'deficient'"]],"general":[["kind_of(28)","'perfect'"],["kind_of(18)","'abundant'"],["kind_of(20)","'abundant'"],["kind_of(15)","'deficient'"],["kind_of(16)","'deficient'"],["kind_of(7)","'deficient'"],["kind_of(496)","'perfect'"],["kind_of(100)","'abundant'"],["[kind_of(n) for n in [24, 25, 26, 27]]","['abundant', 'deficient', 'deficient', 'deficient']"]],"edge":[["kind_of(2)","'deficient'"],["kind_of(3)","'deficient'"],["kind_of(4)","'deficient'"],["kind_of(945)","'abundant'"],["kind_of(944)","'deficient'"],["kind_of(8128)","'perfect'"],["kind_of(8127)","'deficient'"],["kind_of(64)","'deficient'"],["result_and_output(kind_of, 28)","('perfect', '')"]],"advanced":[["_kinds(1, 501)","(3, 121, 376)"],["[n for n in range(1, 200) if kind_of(n) == 'abundant'][:8]","[12, 18, 20, 24, 30, 36, 40, 42]"],["[n for n in range(1, 1000, 2) if kind_of(n) == 'abundant']","[945]"],["[kind_of(n) for n in [65536, 30240, 49999, 50000]]","['deficient', 'abundant', 'deficient', 'abundant']"],["kind_of(100000)","'abundant'"],["kind_of(99991)","'deficient'"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"kind_of(6)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 6, problem 16: Powers of Anything</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 6 lecture</a>
+<a href="index.html">Week 6 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 6 · Practice · Problem 16 of 16</p>
+<h1>Powers of Anything</h1>
+<ul class="facts"><li>Challenging</li><li>3 points</li><li>about 30 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Week 4 computed <code>b</code> to the power <code>n</code> with about log2(<code>n</code>) multiplications,
+by successive squaring. The method needs two things of the values that it
+multiplies: a way to multiply two of them, and a value that plays the role
+of 1. So it works for every kind of data that has those two things.</p>
+<p><strong>Part 1.</strong> Write <code>power(x, n, mul, one)</code>. It returns <code>x</code> multiplied by
+itself until there are <code>n</code> factors: <code>x</code> for <code>n</code> = 1, <code>mul(x, x)</code> for
+<code>n</code> = 2, and so on. <code>n</code> is a non-negative integer. <code>mul</code> is a function of
+two arguments. You may assume that it is associative: <code>mul(mul(a, b), c)</code>
+equals <code>mul(a, mul(b, c))</code>. <code>one</code> is the value for which <code>mul(one, a)</code> and
+<code>mul(a, one)</code> equal <code>a</code>; it is the result for <code>n</code> = 0.</p>
+<p><code>power</code> must be fast. For an <code>n</code> with <code>k</code> binary digits it may call <code>mul</code> at
+most 2 * <code>k</code> times; 1000000 has 20 binary digits. The hidden tests count
+the calls.</p>
+<p><strong>Part 2.</strong> A 2-by-2 matrix has four numbers in two rows. Define a data type
+for it: <code>make_matrix(a, b, c, d)</code> returns the matrix with the first row <code>a</code>,
+<code>b</code> and the second row <code>c</code>, <code>d</code>, and the selectors <code>top_left</code>, <code>top_right</code>,
+<code>bottom_left</code>, and <code>bottom_right</code> return the four numbers.</p>
+<p><code>mul_matrix(p, q)</code> returns the product of two matrices. If <code>p</code> has the rows
+<code>a</code>, <code>b</code> and <code>c</code>, <code>d</code>, and <code>q</code> has the rows <code>e</code>, <code>f</code> and <code>g</code>, <code>h</code>, then the
+product has the rows</p>
+<ul>
+<li><code>a * e + b * g</code>, <code>a * f + b * h</code></li>
+<li><code>c * e + d * g</code>, <code>c * f + d * h</code></li>
+</ul>
+<p><strong>Part 3.</strong> The matrix with the rows 1, 1 and 1, 0, multiplied by itself
+until there are <code>n</code> factors, has the rows F(<code>n</code> + 1), F(<code>n</code>) and F(<code>n</code>),
+F(<code>n</code> - 1), where F(<code>n</code>) is the <code>n</code>-th Fibonacci number: F(0) = 0,
+F(1) = 1, F(2) = 1, F(3) = 2. Write <code>fib(n)</code> with <code>power</code> and the matrix
+type. It returns F(<code>n</code>) for an integer <code>n</code> &gt;= 0.</p>
+<p><code>mul_matrix</code> and <code>fib</code> must work above the abstraction barrier: some of the
+hidden tests replace the constructor and the four selectors by another
+representation.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Respect the abstraction barrier: only <code>make_matrix</code>, <code>top_left</code>, <code>top_right</code>, <code>bottom_left</code>, and <code>bottom_right</code> may use <code>pair</code>, <code>first</code>, or <code>rest</code>.</li><li>Your solution must use <code>power</code>.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p15.html">← Problem 15</a>
+<a href="index.html">All Week 6 problems</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week06/practice/p16.html","widgets":{"w1":{"id":"06-powers-of-anything","points":3,"constraints":["barrier:pair,first,rest:make_matrix,top_left,top_right,bottom_left,bottom_right","uses:power"],"entry":["power","make_matrix","top_left","top_right","bottom_left","bottom_right","mul_matrix","fib"],"provided":[],"starter":"from sicp import pair, first, rest\n\n\ndef power(x, n, mul, one):\n    \"\"\"Return the product of n factors x under mul; one is the product of no factors.\n\n    >>> power(2, 10, lambda a, b: a * b, 1)\n    1024\n    >>> power(7, 0, lambda a, b: a * b, 1)\n    1\n    >>> power(5, 3, lambda a, b: a + b, 0)\n    15\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef make_matrix(a, b, c, d):\n    \"\"\"Return the 2-by-2 matrix with the first row a, b and the second row c, d.\n\n    >>> m = make_matrix(1, 2, 3, 4)\n    >>> top_right(m)\n    2\n    >>> bottom_left(m)\n    3\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef top_left(m):\n    \"\"\"Return the first number of the first row of the matrix m.\"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef top_right(m):\n    \"\"\"Return the second number of the first row of the matrix m.\"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef bottom_left(m):\n    \"\"\"Return the first number of the second row of the matrix m.\"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef bottom_right(m):\n    \"\"\"Return the second number of the second row of the matrix m.\"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef mul_matrix(p, q):\n    \"\"\"Return the product of the 2-by-2 matrices p and q.\n\n    >>> product = mul_matrix(make_matrix(1, 2, 3, 4), make_matrix(5, 6, 7, 8))\n    >>> top_left(product)\n    19\n    >>> bottom_right(product)\n    50\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef fib(n):\n    \"\"\"Return the n-th Fibonacci number, for an integer n >= 0.\n\n    >>> fib(10)\n    55\n    >>> fib(0)\n    0\n    >>> fib(90)\n    2880067194370816120\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _m(m):\n    \"\"\"The four numbers of a matrix, read with the selectors that are in use.\"\"\"\n    return (top_left(m), top_right(m), bottom_left(m), bottom_right(m))\n\ndef _calls(n):\n    \"\"\"How often power calls mul for the exponent n. The result must be right as well.\"\"\"\n    count = [0]\n\n    def mul(a, b):\n        count[0] += 1\n        return a * b % 1000003\n\n    if power(3, n, mul, 1) != pow(3, n, 1000003):\n        return \"wrong result\"\n    return count[0]\n\ndef _fib(n):\n    \"\"\"The n-th Fibonacci number by a loop, without the submission.\"\"\"\n    a, b = 0, 1\n    for _ in range(n):\n        a, b = b, a + b\n    return a\n\n_MODULUS = 1000007\n\ndef _fib_mod(n):\n    \"\"\"F(n) modulo _MODULUS by the doubling formulas, without the submission.\"\"\"\n    def two(k):\n        \"\"\"(F(k), F(k + 1)) modulo _MODULUS.\"\"\"\n        if k == 0:\n            return (0, 1)\n        a, b = two(k // 2)\n        c = a * (2 * b - a) % _MODULUS\n        d = (a * a + b * b) % _MODULUS\n        return (d, (c + d) % _MODULUS) if k % 2 else (c, d)\n    return two(n)[0]\n\ndef _mul_mod(p, q):\n    \"\"\"The product of two matrices of the submission, every number modulo _MODULUS.\"\"\"\n    return make_matrix(*[value % _MODULUS for value in _m(mul_matrix(p, q))])\n\ndef _fib_mod_by_power(n):\n    \"\"\"F(n) modulo _MODULUS with the power and the matrices of the submission.\"\"\"\n    return top_right(power(make_matrix(1, 1, 1, 0), n, _mul_mod, make_matrix(1, 0, 0, 1)))\n\ndef _other_make_matrix(a, b, c, d):\n    \"\"\"Another representation: a function of a row number and a column number.\"\"\"\n    return lambda row, column: ((a, b), (c, d))[row][column]\n\ndef _other():\n    \"\"\"Replace the functions below the barrier by the other representation.\"\"\"\n    globals().update(make_matrix=_other_make_matrix,\n                     top_left=lambda m: m(0, 0), top_right=lambda m: m(0, 1),\n                     bottom_left=lambda m: m(1, 0), bottom_right=lambda m: m(1, 1))\n    return True\n","tests":{"basic":[["power(2, 10, lambda a, b: a * b, 1)","1024"],["power(5, 3, lambda a, b: a + b, 0)","15"],["_m(make_matrix(1, 2, 3, 4))","(1, 2, 3, 4)"],["_m(mul_matrix(make_matrix(1, 2, 3, 4), make_matrix(5, 6, 7, 8)))","(19, 22, 43, 50)"],["fib(10)","55"]],"general":[["power(3, 5, lambda a, b: a * b, 1)","243"],["power(3, 6, lambda a, b: a * b, 1)","729"],["power(2.0, 4, lambda a, b: a * b, 1.0)","16.0"],["power('ab', 3, lambda a, b: a + b, '')","'ababab'"],["power(7, 13, lambda a, b: a * b % 1000, 1)","407"],["power(lambda v: v + 3, 5, lambda f, g: lambda v: f(g(v)), lambda v: v)(100)","115"],["_m(mul_matrix(make_matrix(5, 6, 7, 8), make_matrix(1, 2, 3, 4)))","(23, 34, 31, 46)"],["_m(mul_matrix(make_matrix(2, 0, 0, 3), make_matrix(1, 1, 1, 1)))","(2, 2, 3, 3)"],["_m(power(make_matrix(1, 1, 1, 0), 5, mul_matrix, make_matrix(1, 0, 0, 1)))","(8, 5, 5, 3)"],["_m(power(make_matrix(2, 1, 0, 2), 3, mul_matrix, make_matrix(1, 0, 0, 1)))","(8, 12, 0, 8)"],["fib(7)","13"],["fib(20)","6765"],["fib(31)","1346269"],["fib(90)","2880067194370816120"],["fib(300)","222232244629420445529739893461909967206666939096499764990979600"],["fib(5000) % 10 ** 12","674382863125"]],"edge":[["power(7, 0, lambda a, b: a * b, 1)","1"],["power(7, 1, lambda a, b: a * b, 1)","7"],["power(7, 2, lambda a, b: a * b, 1)","49"],["power('ab', 0, lambda a, b: a + b, '')","''"],["power('ab', 1, lambda a, b: a + b, '')","'ab'"],["power(9, 0, lambda a, b: a * b, 'the value one')","'the value one'"],["power(0, 5, lambda a, b: a * b, 1)","0"],["_m(mul_matrix(make_matrix(1, 0, 0, 1), make_matrix(5, 6, 7, 8)))","(5, 6, 7, 8)"],["_m(mul_matrix(make_matrix(5, 6, 7, 8), make_matrix(0, 0, 0, 0)))","(0, 0, 0, 0)"],["_m(mul_matrix(make_matrix(0, 1, 1, 0), make_matrix(5, 6, 7, 8)))","(7, 8, 5, 6)"],["_m(mul_matrix(make_matrix(5, 6, 7, 8), make_matrix(0, 1, 1, 0)))","(6, 5, 8, 7)"],["fib(0)","0"],["fib(1)","1"],["fib(2)","1"],["fib(3)","2"],["result_and_output(fib, 10)","(55, '')"]],"advanced":[["_other() and _m(mul_matrix(make_matrix(1, 2, 3, 4), make_matrix(5, 6, 7, 8)))","(19, 22, 43, 50)"],["_other() and _m(mul_matrix(make_matrix(5, 6, 7, 8), make_matrix(0, 1, 1, 0)))","(6, 5, 8, 7)"],["_other() and fib(300)","222232244629420445529739893461909967206666939096499764990979600"],["_calls(1) \u003c= 2","True"],["_calls(1000) \u003c= 20","True"],["_calls(1000000) \u003c= 40","True"],["power(7, 10 ** 18, lambda a, b: a * b % 1000007, 1)","676084"],["power(2, 10 ** 12 + 7, lambda a, b: a * b % 998244353, 1)","165580884"],["power(1, 10 ** 15, lambda a, b: a + b, 0)","1000000000000000"],["_fib_mod_by_power(10 ** 15)","629279"],["_fib_mod_by_power(2 ** 40 - 1)","110114"],["_calls(2 ** 30 - 1) \u003c= 60","True"],["_calls(10 ** 18) \u003c= 120","True"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"power(2, 10, lambda a, b: a * b, 1)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

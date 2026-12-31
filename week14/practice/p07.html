@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 14, problem 7: Operators at the End</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 14 lecture</a>
+<a href="index.html">Week 14 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 14 · Practice · Problem 7 of 16</p>
+<h1>Operators at the End</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 12 minutes</li></ul>
+</header>
+<div class="statement">
+<p>In <em>postfix notation</em> an operator stands after its two operands: <code>1 2 +</code>
+means 1 + 2, and <code>1 2 3 * +</code> means 1 + 2 * 3. The notation needs no
+parentheses, and no rule about which operator comes first.</p>
+<p>Write <code>postfix(text)</code>, which returns the value of an expression in
+postfix notation. The tokens of <code>text</code> are separated by spaces. A token
+is one of the operators <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, or an integer in a form that
+<code>int</code> accepts.</p>
+<p>The value is computed with a list of numbers, which is empty at the
+beginning. The tokens are read from left to right.</p>
+<ul>
+<li>A number is put at the end of the list.</li>
+<li>An operator takes the last two numbers out of the list, is applied to
+them, and its result is put at the end of the list. The number that was
+the last one in the list is the right operand, so <code>7 2 -</code> is 5. The
+operators mean what they mean in Python: <code>/</code> is the division with <code>/</code>.</li>
+</ul>
+<p>After the last token one number is left in the list. It is the value.</p>
+<p>A mistake in the text is answered with a <code>ValueError</code>:</p>
+<ul>
+<li>with the message <code>"too few operands"</code>, if an operator finds fewer than
+two numbers in the list;</li>
+<li>with the message <code>"too many operands"</code>, if more than one number is left
+at the end;</li>
+<li>with the message <code>"no expression"</code>, if no number is left at the end,
+because the text has no token;</li>
+<li>for a token that is no operator and that <code>int</code> refuses, the <code>ValueError</code>
+of <code>int</code> is the right exception: do not handle it.</li>
+</ul>
+<p>A division by zero is no mistake of the notation. The function does not
+handle the <code>ZeroDivisionError</code> of Python either.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p06.html">← Problem 6</a>
+<a href="index.html">All Week 14 problems</a>
+<a href="p08.html">Problem 8 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week14/practice/p07.html","widgets":{"w1":{"id":"14-operators-at-the-end","points":2,"constraints":[],"entry":["postfix"],"provided":[],"starter":"from operator import add, sub, mul, truediv\n\n\ndef postfix(text):\n    \"\"\"Return the value of the expression in postfix notation that text shows.\n\n    >>> postfix(\"1 2 +\")\n    3\n    >>> postfix(\"1 2 3 * +\")\n    7\n    >>> postfix(\"7 2 -\")\n    5\n    >>> postfix(\"2 3 4 +\")\n    Traceback (most recent call last):\n        ...\n    ValueError: too many operands\n    >>> postfix(\"2 +\")\n    Traceback (most recent call last):\n        ...\n    ValueError: too few operands\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _raised(function, *arguments):\n    \"\"\"The class and the message of the exception that a call raises.\"\"\"\n    try:\n        value = function(*arguments)\n    except Exception as problem:\n        return type(problem).__name__, str(problem)\n    return \"no exception\", value\n\n_FEW = (\"ValueError\", \"too few operands\")\n\n_MANY = (\"ValueError\", \"too many operands\")\n\n_NONE = (\"ValueError\", \"no expression\")\n","tests":{"basic":[["postfix('1 2 +')","3"],["postfix('1 2 3 * +')","7"],["postfix('7 2 -')","5"],["_raised(postfix, '2 3 4 +')","('ValueError', 'too many operands')"],["_raised(postfix, '2 +')","('ValueError', 'too few operands')"]],"general":[["postfix('8 4 /')","2.0"],["postfix('1 2 + 3 4 + *')","21"],["postfix('10 2 3 * - 4 +')","8"],["postfix('2 3 4 5 + * -')","-25"],["postfix('-5 3 *')","-15"],["postfix('9 2 / 3 /')","1.5"],["_raised(postfix, '1 2 + +')","('ValueError', 'too few operands')"],["_raised(postfix, '+ 1 2')","('ValueError', 'too few operands')"]],"edge":[["postfix('42')","42"],["_raised(postfix, '')","('ValueError', 'no expression')"],["_raised(postfix, '   ')","('ValueError', 'no expression')"],["_raised(postfix, '*')","('ValueError', 'too few operands')"],["_raised(postfix, '1 2')","('ValueError', 'too many operands')"],["_raised(postfix, '1 + 2')","('ValueError', 'too few operands')"],["_raised(postfix, '2 x +')[0]","'ValueError'"],["_raised(postfix, '2 x 3 +')","('ValueError', \"invalid literal for int() with base 10: 'x'\")"],["_raised(postfix, '1 2 + 3.5')[0]","'ValueError'"],["_raised(postfix, '4 0 /')[0]","'ZeroDivisionError'"],["_raised(postfix, '1 0 / +')[0]","'ZeroDivisionError'"],["postfix('  6   3   -  ')","3"],["postfix('5 -3 -')","8"],["result_and_output(postfix, '2 3 *')","(6, '')"]],"advanced":[["postfix('1 ' * 5000 + '+ ' * 4999)","5000"],["postfix(' '.join(['1'] + ['1 +'] * 5000))","5001"],["postfix('2 ' + '2 * ' * 200) == 2 ** 201","True"],["_raised(postfix, '1 ' * 3000 + '+ ' * 2998)","('ValueError', 'too many operands')"],["_raised(postfix, '1 ' * 30 + '+ ' * 30)","('ValueError', 'too few operands')"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"postfix(\"1 2 +\")"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 16, problem 6: Always True</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 16 lecture</a>
+<a href="index.html">Week 16 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 16 · Practice · Problem 6 of 16</p>
+<h1>Always True</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 15 minutes</li></ul>
+</header>
+<div class="statement">
+<p>"It rains or it does not rain" is true whatever the weather is. A
+sentence of logic that is true in every case is called a <em>tautology</em>.</p>
+<p>An expression of logic is written as in Week 9. It is</p>
+<ul>
+<li><code>True</code> or <code>False</code>;</li>
+<li>a string, which is a name that stands for a truth value;</li>
+<li><code>("not", a)</code>, which is true if <code>a</code> is false;</li>
+<li><code>("and", a, b)</code>, which is true if both <code>a</code> and <code>b</code> are true;</li>
+<li><code>("or", a, b)</code>, which is true if at least one of <code>a</code> and <code>b</code> is true;</li>
+<li><code>("implies", a, b)</code>, which is false only if <code>a</code> is true and <code>b</code> is
+false;</li>
+<li><code>("same", a, b)</code>, which is true if <code>a</code> and <code>b</code> have the same truth
+value.</li>
+</ul>
+<p>Here <code>a</code> and <code>b</code> are expressions again.</p>
+<p>Write <code>always_true(e, names)</code>. <code>e</code> is an expression, and <code>names</code> is a list
+of different names. Every name of <code>e</code> is in the list, and the list may
+hold names that <code>e</code> does not use. The function returns <code>True</code> if <code>e</code> is
+true for every way of giving each name the value <code>True</code> or <code>False</code>, and
+<code>False</code> otherwise.</p>
+<p>With <code>n</code> names there are <code>2 ** n</code> ways. The tests have at most 10 names.</p>
+<p>Two ideas of the course meet here. Finding the truth value of an
+expression, when the values of its names are known, is the evaluator of
+Week 9. Going through all the ways is the tree recursion of Week 8: the
+first name is true or it is false, and in both cases the same question is
+left for the other names.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not import anything.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p05.html">← Problem 5</a>
+<a href="index.html">All Week 16 problems</a>
+<a href="p07.html">Problem 7 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week16/practice/p06.html","widgets":{"w1":{"id":"16-always-true","points":2,"constraints":["no-imports"],"entry":["always_true"],"provided":[],"starter":"def always_true(e, names):\n    \"\"\"Return True if the expression e is true for all truth values of the names.\n\n    >>> always_true((\"or\", \"rain\", (\"not\", \"rain\")), [\"rain\"])\n    True\n    >>> always_true((\"or\", \"p\", \"q\"), [\"p\", \"q\"])\n    False\n    >>> always_true((\"implies\", (\"and\", \"p\", \"q\"), \"p\"), [\"p\", \"q\"])\n    True\n    >>> left = (\"not\", (\"and\", \"p\", \"q\"))\n    >>> right = (\"or\", (\"not\", \"p\"), (\"not\", \"q\"))\n    >>> always_true((\"same\", left, right), [\"p\", \"q\"])\n    True\n    >>> always_true((\"implies\", \"p\", \"q\"), [\"p\", \"q\"])\n    False\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _chain(n, complete):\n    \"\"\"((p0 implies p1) and (p1 implies p2) and ...) implies (p0 implies p(n-1)).\n    Without one link in the middle, if complete is False.\"\"\"\n    names = [\"p%d\" % k for k in range(n)]\n    links = [(\"implies\", names[k], names[k + 1]) for k in range(n - 1)]\n    if not complete:\n        links = links[:n // 2] + links[n // 2 + 1:]\n    body = links[0]\n    for link in links[1:]:\n        body = (\"and\", body, link)\n    return (\"implies\", body, (\"implies\", names[0], names[-1])), names\n\ndef _join(operator, names):\n    \"\"\"a op (b op (c op ...)) for the names of the list.\"\"\"\n    e = names[-1]\n    for name in names[-2::-1]:\n        e = (operator, name, e)\n    return e\n\ndef _letters(n):\n    return [chr(ord(\"a\") + k) for k in range(n)]\n\ndef _kept():\n    \"\"\"The expression and the list of names are not changed.\"\"\"\n    e = (\"implies\", (\"and\", \"p\", \"q\"), (\"or\", \"q\", \"r\"))\n    names = [\"p\", \"q\", \"r\"]\n    result = always_true(e, names)\n    return (result, e == (\"implies\", (\"and\", \"p\", \"q\"), (\"or\", \"q\", \"r\")),\n            names == [\"p\", \"q\", \"r\"])\n\n_DE_MORGAN = (\"same\", (\"not\", (\"and\", \"p\", \"q\")), (\"or\", (\"not\", \"p\"), (\"not\", \"q\")))\n\n_PONENS = (\"implies\", (\"and\", (\"implies\", \"p\", \"q\"), \"p\"), \"q\")\n\n_CONVERSE = (\"implies\", (\"and\", (\"implies\", \"p\", \"q\"), \"q\"), \"p\")\n\n_CONTRA = (\"same\", (\"implies\", \"p\", \"q\"), (\"implies\", (\"not\", \"q\"), (\"not\", \"p\")))\n\n_DISTRIBUTE = (\"same\", (\"and\", \"p\", (\"or\", \"q\", \"r\")),\n               (\"or\", (\"and\", \"p\", \"q\"), (\"and\", \"p\", \"r\")))\n\n_WRONG_DISTRIBUTE = (\"same\", (\"and\", \"p\", (\"or\", \"q\", \"r\")),\n                     (\"or\", (\"and\", \"p\", \"q\"), \"r\"))\n","tests":{"basic":[["always_true(('or', 'rain', ('not', 'rain')), ['rain'])","True"],["always_true(('or', 'p', 'q'), ['p', 'q'])","False"],["always_true(('implies', ('and', 'p', 'q'), 'p'), ['p', 'q'])","True"],["always_true(_DE_MORGAN, ['p', 'q'])","True"],["always_true(('implies', 'p', 'q'), ['p', 'q'])","False"]],"general":[["always_true('p', ['p'])","False"],["always_true(('not', 'p'), ['p'])","False"],["always_true(('implies', 'p', 'p'), ['p'])","True"],["always_true(('and', 'p', ('not', 'p')), ['p'])","False"],["always_true(('not', ('and', 'p', ('not', 'p'))), ['p'])","True"],["always_true(_PONENS, ['p', 'q'])","True"],["always_true(_CONVERSE, ['p', 'q'])","False"],["always_true(_CONTRA, ['p', 'q'])","True"],["always_true(_DISTRIBUTE, ['p', 'q', 'r'])","True"],["always_true(_WRONG_DISTRIBUTE, ['p', 'q', 'r'])","False"],["always_true(('same', 'p', 'q'), ['p', 'q'])","False"],["always_true(('same', ('same', 'p', 'q'), ('same', 'q', 'p')), ['p', 'q'])","True"],["always_true(('implies', 'p', ('implies', 'q', 'p')), ['p', 'q'])","True"],["always_true(('implies', ('implies', 'p', 'q'), 'p'), ['p', 'q'])","False"]],"edge":[["always_true(True, [])","True"],["always_true(False, [])","False"],["always_true(('not', False), [])","True"],["always_true(('implies', False, 'p'), ['p'])","True"],["always_true(('or', 'p', True), ['p'])","True"],["always_true(('and', 'p', True), ['p'])","False"],["always_true(('or', 'p', ('not', 'p')), ['p', 'q', 'r'])","True"],["always_true('p', ['q', 'p'])","False"],["always_true(_DE_MORGAN, ['q', 'p'])","True"],["always_true(('or', 'not', ('not', 'not')), ['not'])","True"],["always_true(('same', 'and', 'or'), ['or', 'and'])","False"],["always_true(_join('or', _letters(4)), _letters(4))","False"],["always_true(('not', _join('and', _letters(4))), _letters(4))","False"],["always_true(('or', ('not', 'a'), _join('or', _letters(4))), _letters(4))","True"],["_kept()","(True, True, True)"],["result_and_output(always_true, ('or', 'p', ('not', 'p')), ['p'])","(True, '')"]],"advanced":[["always_true(*_chain(4, True))","True"],["always_true(*_chain(4, False))","False"],["always_true(*_chain(10, True))","True"],["always_true(*_chain(10, False))","False"],["always_true(_join('or', _letters(10)), _letters(10))","False"],["always_true(('not', _join('and', _letters(10))), _letters(10))","False"],["always_true(('implies', _join('and', _letters(10)), _join('or', _letters(10))), _letters(10))","True"],["always_true(('implies', _join('or', _letters(9)), _join('and', _letters(9))), _letters(9))","False"],["always_true(('same', _join('same', _letters(8)), _join('same', _letters(8)[::-1])), _letters(8))","True"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"always_true((\"or\", \"rain\", (\"not\", \"rain\")), [\"rain\"])"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

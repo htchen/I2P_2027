@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 13, problem 7: Running Totals</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 13 lecture</a>
+<a href="index.html">Week 13 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 13 · Practice · Problem 7 of 16</p>
+<h1>Running Totals</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 12 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Write <code>running(f, s)</code>. <code>s</code> is a stream with the items <code>x0, x1, x2, ...</code>,
+and <code>f</code> is a function of two arguments. The result is the stream</p>
+<pre class="code" data-language="text"><code>x0,  f(x0, x1),  f(f(x0, x1), x2),  f(f(f(x0, x1), x2), x3),  ...</code></pre>
+<p>Its first item is the first item of <code>s</code>. Every later item is <code>f</code> applied
+to the item before it <em>in the result</em> and to the next item of <code>s</code>. With
+addition for <code>f</code> these are the running totals of <code>s</code>, and with <code>max</code> each
+item is the largest item of <code>s</code> so far.</p>
+<p>The result has as many items as <code>s</code>. It has no end if <code>s</code> has none, and it
+is <code>empty_stream</code> if <code>s</code> is. The function looks no further than it is
+asked to: when <code>m</code> items of the result have been computed, <code>m</code> items of
+<code>s</code> have been computed, and <code>f</code> has been called <code>m - 1</code> times.</p>
+<p>The file gives you <code>take</code> and <code>integers_from</code>.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p06.html">← Problem 6</a>
+<a href="index.html">All Week 13 problems</a>
+<a href="p08.html">Problem 8 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week13/practice/p07.html","widgets":{"w1":{"id":"13-running-totals","points":2,"constraints":[],"entry":["running"],"provided":["take","integers_from"],"starter":"from sicp import stream, stream_first, stream_rest, empty_stream\n\n\ndef take(s, n):\n    \"\"\"Return the list of the first n items of the stream s, or of all its\n    items if it has fewer than n. (Given.)\"\"\"\n    items = []\n    while n > 0 and s is not empty_stream:\n        items.append(stream_first(s))\n        n = n - 1\n        if n > 0:\n            s = stream_rest(s)\n    return items\n\n\ndef integers_from(n):\n    \"\"\"Return the stream of the integers n, n + 1, n + 2, ... (Given.)\"\"\"\n    return stream(n, lambda: integers_from(n + 1))\n\n\ndef running(f, s):\n    \"\"\"Return the stream of the running results of f over the stream s.\n\n    >>> take(running(lambda total, x: total + x, integers_from(1)), 6)\n    [1, 3, 6, 10, 15, 21]\n    >>> take(running(lambda number, digit: 10 * number + digit, integers_from(1)), 5)\n    [1, 12, 123, 1234, 12345]\n    >>> short = stream(3, lambda: stream(1, lambda: stream(4, lambda: empty_stream)))\n    >>> take(running(max, short), 9)\n    [3, 3, 4]\n    >>> running(max, empty_stream)\n    empty_stream\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _first(count, s):\n    \"\"\"The first count items of a stream in a list, or all of them if it has fewer.\"\"\"\n    found = []\n    while count > 0 and s is not empty_stream:\n        found.append(stream_first(s))\n        count -= 1\n        if count > 0:\n            s = stream_rest(s)\n    return found\n\ndef _item(s, position):\n    \"\"\"The item at a position of a stream.\"\"\"\n    while position > 0:\n        s = stream_rest(s)\n        position -= 1\n    return stream_first(s)\n\ndef _numbers(log, n, limit):\n    \"\"\"The stream n, n + 1, n + 2, ... Each number is written into log when it is\n    computed. A function that asks for more than limit numbers is stopped.\"\"\"\n    assert len(log) \u003c limit, \"the function asked for more than %d items\" % limit\n    log.append(n)\n    return stream(n, lambda: _numbers(log, n + 1, limit))\n\ndef _listed(log, items, k=0):\n    \"\"\"The stream of the items of a list. The position of an item is written into log\n    when the item is computed.\"\"\"\n    if k == len(items):\n        return empty_stream\n    log.append(k)\n    return stream(items[k], lambda: _listed(log, items, k + 1))\n\ndef _watched(m, limit):\n    \"\"\"The first m running totals of 1, 2, 3, ..., then how many items of that stream were\n    computed and how often f was called. The stream and f both stop after limit.\"\"\"\n    log, calls = [], []\n\n    def add(total, x):\n        assert len(calls) \u003c limit, \"f was called more than %d times\" % limit\n        calls.append((total, x))\n        return total + x\n\n    result = running(add, _numbers(log, 1, limit))\n    return _first(m, result), len(log), len(calls)\n\ndef _ended(items):\n    \"\"\"The running totals of the stream of a list, and how many of its items were\n    computed.\"\"\"\n    log = []\n    result = running(lambda total, x: total + x, _listed(log, items))\n    return _first(len(items) + 3, result), len(log)\n\ndef _twice():\n    \"\"\"A result that is read twice computes nothing twice.\"\"\"\n    calls = []\n\n    def add(total, x):\n        calls.append(x)\n        return total + x\n\n    result = running(add, _numbers([], 1, 9))\n    return _first(5, result), _first(5, result), len(calls)\n","tests":{"basic":[["_first(6, running(lambda total, x: total + x, _numbers([], 1, 7)))","[1, 3, 6, 10, 15, 21]"],["_first(5, running(lambda number, digit: 10 * number + digit, _numbers([], 1, 7)))","[1, 12, 123, 1234, 12345]"],["_watched(4, 5)","([1, 3, 6, 10], 4, 3)"],["_first(9, running(max, _listed([], [3, 1, 4])))","[3, 3, 4]"],["running(max, empty_stream) is empty_stream","True"]],"general":[["_first(5, running(lambda a, b: a + b, _listed([], ['a', 'b', 'c', 'd'])))","['a', 'ab', 'abc', 'abcd']"],["_first(5, running(lambda a, b: a - b, _numbers([], 10, 6)))","[10, -1, -13, -26, -40]"],["_first(7, running(min, _listed([], [5, 7, 3, 4, 1, 9, 2])))","[5, 5, 3, 3, 1, 1, 1]"],["_first(6, running(lambda a, b: b, _numbers([], 4, 7)))","[4, 5, 6, 7, 8, 9]"],["_first(4, running(lambda a, b: a, _numbers([], 4, 5)))","[4, 4, 4, 4]"],["_first(6, running(lambda product, x: product * x, _numbers([], 1, 7)))","[1, 2, 6, 24, 120, 720]"],["_watched(5, 6)","([1, 3, 6, 10, 15], 5, 4)"]],"edge":[["_first(3, running(lambda a, b: 1 / 0, _listed([], [7])))","[7]"],["_watched(1, 2)","([1], 1, 0)"],["_watched(2, 3)","([1, 3], 2, 1)"],["_ended([5, 1, 2])","([5, 6, 8], 3)"],["_first(4, running(lambda a, b: b, _listed([], [None, 1, None])))","[None, 1, None]"],["_first(3, running(lambda a, b: a + [b], _listed([], [[], 1, 2])))","[[], [1], [1, 2]]"],["_twice()","([1, 3, 6, 10, 15], [1, 3, 6, 10, 15], 4)"],["result_and_output(_first, 3, running(max, _numbers([], 1, 4)))","([1, 2, 3], '')"]],"advanced":[["_watched(400, 401)[1:]","(400, 399)"],["_item(running(lambda a, b: a + b, _numbers([], 1, 5002)), 5000)","12507501"],["_item(running(lambda a, b: (a * b) % 1000003, _numbers([], 1, 20002)), 20000)","324828"],["_ended(list(range(3000)))[0][-1]","4498500"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"take(running(lambda total, x: total + x, integers_from(1)), 6)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

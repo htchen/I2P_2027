@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 5, problem 7: Filtered Accumulate</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 5 lecture</a>
+<a href="index.html">Week 5 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 5 · Practice · Problem 7 of 16</p>
+<h1>Filtered Accumulate</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 15 minutes</li></ul>
+</header>
+<div class="statement">
+<p><code>accumulate</code> of the lecture combines the terms for all the indices from 1
+to <code>n</code>. Write <code>filtered_accumulate(combiner, base, n, term, keep)</code>, which
+uses only the indices that pass a test:</p>
+<ul>
+<li>start with the result <code>base</code>;</li>
+<li>for <code>k</code> = 1, 2, ..., <code>n</code>, in this order: if <code>keep(k)</code> is true, replace the
+result by <code>combiner(term(k), result)</code>;</li>
+<li>return the result.</li>
+</ul>
+<p><code>combiner</code> is a function of two arguments, and <code>term</code> and <code>keep</code> are
+functions of one argument. <code>n</code> is a non-negative integer that may be as
+large as 100000.</p>
+<p>Then use it. Write <code>product_of_coprimes(n)</code>, which returns the product of
+all the positive integers smaller than <code>n</code> whose greatest common divisor
+with <code>n</code> is 1, for a positive integer <code>n</code>. For 10 these integers are 1, 3,
+7, and 9. The function <code>gcd</code> is given.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not use recursion; no function may call itself.</li><li>Your solution must use <code>filtered_accumulate</code>.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p06.html">← Problem 6</a>
+<a href="index.html">All Week 5 problems</a>
+<a href="p08.html">Problem 8 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week05/practice/p07.html","widgets":{"w1":{"id":"05-filtered-accumulate","points":2,"constraints":["no-recursion","uses:filtered_accumulate"],"entry":["filtered_accumulate","product_of_coprimes"],"provided":["gcd"],"starter":"def gcd(a, b):\n    \"\"\"Return the greatest common divisor of a and b.\"\"\"\n    if b == 0:\n        return a\n    return gcd(b, a % b)\n\n\ndef filtered_accumulate(combiner, base, n, term, keep):\n    \"\"\"Combine term(k) for the k from 1 to n that pass keep, starting from base.\n\n    >>> is_even = lambda k: k % 2 == 0\n    >>> filtered_accumulate(lambda x, y: x + y, 0, 10, lambda k: k, is_even)\n    30\n    >>> filtered_accumulate(max, 0, 5, lambda k: k * k, lambda k: k \u003c 4)\n    9\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef product_of_coprimes(n):\n    \"\"\"Return the product of the positive integers below n that are coprime to n.\n\n    >>> product_of_coprimes(10)\n    189\n    >>> product_of_coprimes(7)\n    720\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"from math import gcd as _gcd, prod as _prod\n\ndef _coprime_product(n):\n    return _prod(k for k in range(1, n) if _gcd(k, n) == 1)\n","tests":{"basic":[["filtered_accumulate(lambda x, y: x + y, 0, 10, lambda k: k, lambda k: k % 2 == 0)","30"],["filtered_accumulate(max, 0, 5, lambda k: k * k, lambda k: k \u003c 4)","9"],["product_of_coprimes(10)","189"],["product_of_coprimes(7)","720"]],"general":[["filtered_accumulate(lambda x, y: x * y, 1, 6, lambda k: k, lambda k: k % 2 == 1)","15"],["filtered_accumulate(lambda x, y: x + y, 100, 4, lambda k: k * k, lambda k: True)","130"],["filtered_accumulate(lambda x, acc: acc * 10 + x, 0, 9, lambda k: k, lambda k: k % 2 == 1)","13579"],["filtered_accumulate(lambda x, acc: acc * 10 + x, 7, 4, lambda k: 9 - k, lambda k: k != 2)","7865"],["filtered_accumulate(min, 1000, 8, lambda k: (k - 5) * (k - 5), lambda k: k % 2 == 0)","1"],["product_of_coprimes(12)","385"],["product_of_coprimes(9)","2240"]],"edge":[["filtered_accumulate(lambda x, y: x + y, 0, 0, lambda k: k, lambda k: True)","0"],["filtered_accumulate(lambda x, y: x + y, 42, 10, lambda k: k, lambda k: False)","42"],["filtered_accumulate(lambda x, y: x + y, 0, 1, lambda k: 5, lambda k: True)","5"],["filtered_accumulate(lambda x, y: x + y, 0, 10, lambda k: k, lambda k: k == 10)","10"],["filtered_accumulate(lambda x, y: x + y, 0, 10, lambda k: 100 - k, lambda k: k > 95)","0"],["product_of_coprimes(1)","1"],["product_of_coprimes(2)","1"],["product_of_coprimes(3)","2"],["result_and_output(product_of_coprimes, 10)","(189, '')"]],"advanced":[["filtered_accumulate(lambda x, y: x + y, 0, 100000, lambda k: 2 * k + 1, lambda k: k % 7 == 0)","1428542855"],["filtered_accumulate(lambda x, y: (x + y) % 1000003, 1, 100000, lambda k: k * k + 1, lambda k: k % 3 != 0)","980893"],["product_of_coprimes(30)","215656441"],["product_of_coprimes(1000) % 1000000007","153009642"],["product_of_coprimes(2027) % 1000000007","886538426"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"is_even = lambda k: k % 2 == 0"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

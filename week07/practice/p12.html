@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 7, problem 12: Folding from Both Sides</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 7 lecture</a>
+<a href="index.html">Week 7 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 7 · Practice · Problem 12 of 16</p>
+<h1>Folding from Both Sides</h1>
+<ul class="facts"><li>Intermediate</li><li>3 points</li><li>about 20 minutes</li></ul>
+</header>
+<div class="statement">
+<p>The function <code>reduce_list</code> of the lecture combines the items of a list from
+left to right. The items can also be combined from right to left, as the
+procedure <code>accumulate</code> of SICP does. Write both, for a function <code>combine</code> of
+two arguments, a list <code>s</code> with the items x0, x1, ..., xn, and a value
+<code>start</code>:</p>
+<ul>
+<li><code>fold_left(combine, s, start)</code> returns
+<code>combine(...combine(combine(start, x0), x1)..., xn)</code>.</li>
+<li><code>fold_right(combine, s, start)</code> returns
+<code>combine(x0, combine(x1, ...combine(xn, start)...))</code>.</li>
+</ul>
+<p>For the empty list both return <code>start</code>. With the function <code>sub</code> of the
+module <code>operator</code>, which subtracts, <code>fold_left(sub, [1, 2, 3], 0)</code> is
+((0 - 1) - 2) - 3 = -6, and <code>fold_right(sub, [1, 2, 3], 0)</code> is
+1 - (2 - (3 - 0)) = 2.</p>
+<p>Then write three functions whose bodies are a single <code>return</code> statement with
+a call of a fold. Do not use a loop, a comprehension, or a slice in them:
+let the fold do the work.</p>
+<ul>
+<li><code>reverse_left(s)</code> returns the list <code>s</code> in the opposite order, with
+<code>fold_left</code>.</li>
+<li><code>reverse_right(s)</code> returns the same list, with <code>fold_right</code>.</li>
+<li><code>map_fold(f, s)</code> returns the list of <code>f(x)</code> for every item <code>x</code> of <code>s</code>, in
+order, with either fold.</li>
+</ul>
+<p>The lists of the hidden tests have at most 300 items.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p11.html">← Problem 11</a>
+<a href="index.html">All Week 7 problems</a>
+<a href="p13.html">Problem 13 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week07/practice/p12.html","widgets":{"w1":{"id":"07-folding-from-both-sides","points":3,"constraints":[],"entry":["fold_left","fold_right","reverse_left","reverse_right","map_fold"],"provided":[],"starter":"from operator import sub\n\n\ndef fold_left(combine, s, start):\n    \"\"\"Combine start with the items of the list s, from left to right.\n\n    >>> fold_left(sub, [1, 2, 3], 0)\n    -6\n    >>> fold_left(sub, [], 10)\n    10\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef fold_right(combine, s, start):\n    \"\"\"Combine the items of the list s with start, from right to left.\n\n    >>> fold_right(sub, [1, 2, 3], 0)\n    2\n    >>> fold_right(sub, [], 10)\n    10\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef reverse_left(s):\n    \"\"\"Return the list s in the opposite order, with fold_left.\n\n    >>> reverse_left([1, 2, 3])\n    [3, 2, 1]\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef reverse_right(s):\n    \"\"\"Return the list s in the opposite order, with fold_right.\n\n    >>> reverse_right([1, 2, 3])\n    [3, 2, 1]\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef map_fold(f, s):\n    \"\"\"Return the list of f(x) for every item x of the list s, with a fold.\n\n    >>> map_fold(abs, [-1, 2, -3])\n    [1, 2, 3]\n    >>> map_fold(abs, [])\n    []\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"from operator import add, mul, truediv\n\ndef _watch(names, function, *arguments):\n    \"\"\"Call function while the folds called `names` count their calls. Return the\n    result, and whether one of these folds was called.\"\"\"\n    originals = {name: globals()[name] for name in names}\n    calls = []\n\n    def counting(original):\n        def fold(combine, s, start):\n            calls.append(1)\n            return original(combine, s, start)\n        return fold\n\n    globals().update({name: counting(original) for name, original in originals.items()})\n    try:\n        result = function(*arguments)\n    finally:\n        globals().update(originals)\n    return result, len(calls) > 0\n\ndef _brackets(a, b):\n    return \"(\" + str(a) + str(b) + \")\"\n\ndef _nest_left(result, x):\n    return (result, x)\n\ndef _nest_right(x, result):\n    return (x, result)\n\ndef _kept(function, s):\n    \"\"\"Call function on a copy of the list s. Return the result, and whether the copy\n    still equals s.\"\"\"\n    given = list(s)\n    result = function(given)\n    return result, given == s\n","tests":{"basic":[["fold_left(sub, [1, 2, 3], 0)","-6"],["fold_left(sub, [], 10)","10"],["fold_right(sub, [1, 2, 3], 0)","2"],["fold_right(sub, [], 10)","10"],["reverse_left([1, 2, 3])","[3, 2, 1]"],["reverse_right([1, 2, 3])","[3, 2, 1]"],["map_fold(abs, [-1, 2, -3])","[1, 2, 3]"],["map_fold(abs, [])","[]"]],"general":[["fold_left(add, [1, 2, 3, 4], 0)","10"],["fold_right(add, [1, 2, 3, 4], 0)","10"],["fold_left(mul, [1, 2, 3, 4], 1)","24"],["fold_right(mul, [1, 2, 3, 4], 1)","24"],["fold_left(sub, [10, 20], 100)","70"],["fold_right(sub, [10, 20], 100)","90"],["fold_left(truediv, [2, 4], 64)","8.0"],["fold_right(truediv, [64, 4], 2)","32.0"],["fold_left(_brackets, ['a', 'b', 'c'], '')","'(((a)b)c)'"],["fold_right(_brackets, ['a', 'b', 'c'], '')","'(a(b(c)))'"],["fold_left(_nest_left, [1, 2, 3], 0)","(((0, 1), 2), 3)"],["fold_right(_nest_right, [1, 2, 3], 0)","(1, (2, (3, 0)))"],["reverse_left(['a', 'b', 'c', 'd'])","['d', 'c', 'b', 'a']"],["reverse_right(['a', 'b', 'c', 'd'])","['d', 'c', 'b', 'a']"],["map_fold(lambda x: x * x, [1, 2, 3, 4])","[1, 4, 9, 16]"],["map_fold(len, ['to', 'be', 'or', 'not'])","[2, 2, 2, 3]"],["_watch(['fold_left'], reverse_left, [1, 2, 3])","([3, 2, 1], True)"],["_watch(['fold_right'], reverse_right, [1, 2, 3])","([3, 2, 1], True)"],["_watch(['fold_left', 'fold_right'], map_fold, abs, [-1, 2, -3])","([1, 2, 3], True)"]],"edge":[["fold_left(sub, [5], 0)","-5"],["fold_right(sub, [5], 0)","5"],["fold_left(_nest_left, [], 'start')","'start'"],["fold_right(_nest_right, [], 'start')","'start'"],["fold_left(_nest_left, [None], None)","(None, None)"],["fold_left(_brackets, [1, 2], 0)","'((01)2)'"],["fold_right(_brackets, [1, 2], 0)","'(1(20))'"],["fold_left(lambda result, x: result, [1, 2, 3], 'kept')","'kept'"],["fold_right(lambda x, result: x, [1, 2, 3], 'lost')","1"],["reverse_left([])","[]"],["reverse_right([])","[]"],["reverse_left([7])","[7]"],["reverse_right([7])","[7]"],["reverse_left([[1, 2], [3]])","[[3], [1, 2]]"],["reverse_right([[1, 2], [3]])","[[3], [1, 2]]"],["map_fold(lambda x: [x], [1, 2])","[[1], [2]]"],["map_fold(lambda x: x, [0, None, ''])","[0, None, '']"],["_kept(reverse_left, [1, 2, 3])","([3, 2, 1], True)"],["_kept(reverse_right, [1, 2, 3])","([3, 2, 1], True)"],["_watch(['fold_left'], reverse_left, [])","([], True)"],["_watch(['fold_right'], reverse_right, [])","([], True)"],["result_and_output(lambda: fold_right(sub, [1, 2, 3], 0))","(2, '')"]],"advanced":[["fold_left(sub, list(range(1, 301)), 0)","-45150"],["fold_right(sub, list(range(1, 301)), 0)","-150"],["fold_left(lambda result, x: 10 * result + x, [2, 0, 2, 7], 0)","2027"],["fold_right(lambda x, result: 10 * result + x, [2, 0, 2, 7], 0)","7202"],["fold_right(lambda x, result: x + result * 2, [1, 0, 1, 1], 0)","13"],["reverse_left(list(range(300))) == list(range(299, -1, -1))","True"],["reverse_right(list(range(300))) == list(range(299, -1, -1))","True"],["map_fold(lambda x: x + 1, list(range(300))) == list(range(1, 301))","True"],["_watch(['fold_left'], reverse_left, list(range(50)))","([49, 48, 47, 46, 45, 44, 43, 42, 41, 40, 39, 38, 37, 36, 35, 34, 33, 32, 31, 30, 29, 28, 27, 26, 25, 24, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0], True)"],["_watch(['fold_right'], reverse_right, list(range(50)))","([49, 48, 47, 46, 45, 44, 43, 42, 41, 40, 39, 38, 37, 36, 35, 34, 33, 32, 31, 30, 29, 28, 27, 26, 25, 24, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0], True)"],["fold_left(lambda result, x: fold_right(add, x, result), [[1, 2], [3], [4, 5, 6]], 0)","21"],["map_fold(reverse_left, [[1, 2], [3, 4, 5]])","[[2, 1], [5, 4, 3]]"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"fold_left(sub, [1, 2, 3], 0)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 13, problem 12: Numbers with Small Factors</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 13 lecture</a>
+<a href="index.html">Week 13 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 13 · Practice · Problem 12 of 16</p>
+<h1>Numbers with Small Factors</h1>
+<ul class="facts"><li>Intermediate</li><li>3 points</li><li>about 22 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Write two functions.</p>
+<p><code>merge(s, t)</code> takes two streams of numbers. Each of them is in increasing
+order and has no number twice, and each may have an end or not. The result
+is the stream of all the numbers of both, in increasing order and again
+without a number twice: a number that stands in both streams stands once
+in the result. The function looks no further than it must. When <code>m</code> items
+of the result have been computed, <code>s</code> and <code>t</code> together have computed at
+most one item that is not among them.</p>
+<p><code>smooth(factors)</code> takes a list of one or more different integers, each of
+them 2 or larger. It returns the stream, in increasing order, of all the
+positive integers that are a product of numbers of the list. A number of
+the list may be used in a product as often as you like, or not at all, so
+the first item is 1, the product of no numbers. <code>smooth([2, 3, 5])</code> begins
+with 1, 2, 3, 4, 5, 6, 8, 9, 10, 12, 15, 16. The numbers 7, 11, 13, and 14
+are missing, because they have a factor that is not in the list.</p>
+<p>A test of every integer in turn is too slow, because these numbers soon
+lie far apart. Describe the stream by itself instead: it begins with 1,
+and when <code>x</code> is in the stream, then so is <code>x</code> times each number of the
+list.</p>
+<p>The file gives you <code>take</code>, <code>integers_from</code>, and <code>scale_stream</code>.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p11.html">← Problem 11</a>
+<a href="index.html">All Week 13 problems</a>
+<a href="p13.html">Problem 13 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week13/practice/p12.html","widgets":{"w1":{"id":"13-numbers-with-small-factors","points":3,"constraints":[],"entry":["merge","smooth"],"provided":["take","integers_from","scale_stream"],"starter":"from sicp import stream, stream_first, stream_rest, empty_stream\n\n\ndef take(s, n):\n    \"\"\"Return the list of the first n items of the stream s, or of all its\n    items if it has fewer than n. (Given.)\"\"\"\n    items = []\n    while n > 0 and s is not empty_stream:\n        items.append(stream_first(s))\n        n = n - 1\n        if n > 0:\n            s = stream_rest(s)\n    return items\n\n\ndef integers_from(n):\n    \"\"\"Return the stream of the integers n, n + 1, n + 2, ... (Given.)\"\"\"\n    return stream(n, lambda: integers_from(n + 1))\n\n\ndef scale_stream(s, k):\n    \"\"\"Return the stream of the items of the stream s, each multiplied by k.\n    (Given.)\"\"\"\n    if s is empty_stream:\n        return empty_stream\n    return stream(stream_first(s) * k, lambda: scale_stream(stream_rest(s), k))\n\n\ndef merge(s, t):\n    \"\"\"Return the stream of the numbers of the increasing streams s and t, in\n    increasing order, each number once.\n\n    >>> twos = scale_stream(integers_from(1), 2)\n    >>> threes = scale_stream(integers_from(1), 3)\n    >>> take(merge(twos, threes), 8)\n    [2, 3, 4, 6, 8, 9, 10, 12]\n    >>> short = stream(5, lambda: stream(7, lambda: empty_stream))\n    >>> take(merge(short, twos), 7)\n    [2, 4, 5, 6, 7, 8, 10]\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef smooth(factors):\n    \"\"\"Return the stream of the positive integers that are products of numbers\n    of the list factors, in increasing order.\n\n    >>> take(smooth([2, 3, 5]), 12)\n    [1, 2, 3, 4, 5, 6, 8, 9, 10, 12, 15, 16]\n    >>> take(smooth([2]), 8)\n    [1, 2, 4, 8, 16, 32, 64, 128]\n    >>> take(smooth([3, 7]), 8)\n    [1, 3, 7, 9, 21, 27, 49, 63]\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _first(count, s):\n    \"\"\"The first count items of a stream in a list, or all of them if it has fewer.\"\"\"\n    found = []\n    while count > 0 and s is not empty_stream:\n        found.append(stream_first(s))\n        count -= 1\n        if count > 0:\n            s = stream_rest(s)\n    return found\n\ndef _item(s, position):\n    \"\"\"The item at a position of a stream.\"\"\"\n    while position > 0:\n        s = stream_rest(s)\n        position -= 1\n    return stream_first(s)\n\ndef _steps(log, start, step, limit):\n    \"\"\"The stream start, start + step, start + 2 * step, ... Each number is written into\n    log when it is computed. A function that asks for more than limit numbers is stopped.\"\"\"\n    assert len(log) \u003c limit, \"the function asked for more than %d items\" % limit\n    log.append(start)\n    return stream(start, lambda: _steps(log, start + step, step, limit))\n\ndef _listed(items, k=0):\n    \"\"\"The stream of the items of a list.\"\"\"\n    if k == len(items):\n        return empty_stream\n    return stream(items[k], lambda: _listed(items, k + 1))\n\ndef _looked(m, step_s, step_t):\n    \"\"\"The first m items of the merge of the multiples of two numbers, and how many items\n    the two streams together have computed that are not among them.\"\"\"\n    one, two = [], []\n    result = _first(m, merge(_steps(one, step_s, step_s, m + 2),\n                             _steps(two, step_t, step_t, m + 2)))\n    return result, len([x for x in one + two if x not in result])\n","tests":{"basic":[["_first(8, merge(_steps([], 2, 2, 9), _steps([], 3, 3, 9)))","[2, 3, 4, 6, 8, 9, 10, 12]"],["_first(7, merge(_listed([5, 7]), _steps([], 2, 2, 9)))","[2, 4, 5, 6, 7, 8, 10]"],["_first(12, smooth([2, 3, 5]))","[1, 2, 3, 4, 5, 6, 8, 9, 10, 12, 15, 16]"],["_first(8, smooth([2]))","[1, 2, 4, 8, 16, 32, 64, 128]"],["_first(8, smooth([3, 7]))","[1, 3, 7, 9, 21, 27, 49, 63]"]],"general":[["_first(9, merge(_listed([1, 4, 9]), _listed([2, 4, 6, 8])))","[1, 2, 4, 6, 8, 9]"],["_first(6, merge(_steps([], 1, 2, 7), _steps([], 2, 2, 7)))","[1, 2, 3, 4, 5, 6]"],["_first(5, merge(_steps([], 5, 5, 7), _steps([], 5, 5, 7)))","[5, 10, 15, 20, 25]"],["_looked(6, 2, 3)","([2, 3, 4, 6, 8, 9], 1)"],["_looked(5, 7, 4)","([4, 7, 8, 12, 14], 1)"],["_first(10, smooth([5, 3, 2]))","[1, 2, 3, 4, 5, 6, 8, 9, 10, 12]"],["_first(14, smooth([2, 3]))","[1, 2, 3, 4, 6, 8, 9, 12, 16, 18, 24, 27, 32, 36]"],["_first(9, smooth([7, 11, 13]))","[1, 7, 11, 13, 49, 77, 91, 121, 143]"],["_first(12, smooth([2, 3, 5, 7]))","[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14]"]],"edge":[["merge(empty_stream, empty_stream) is empty_stream","True"],["_first(4, merge(empty_stream, _listed([1, 2])))","[1, 2]"],["_first(4, merge(_listed([1, 2]), empty_stream))","[1, 2]"],["_first(5, merge(_listed([1.5, 2.5]), _listed([2, 3])))","[1.5, 2, 2.5, 3]"],["_looked(1, 2, 3)","([2], 1)"],["_looked(4, 3, 3)","([3, 6, 9, 12], 0)"],["_first(4, smooth([10]))","[1, 10, 100, 1000]"],["_first(6, smooth([2, 4]))","[1, 2, 4, 8, 16, 32]"],["_first(8, smooth([4, 6]))","[1, 4, 6, 16, 24, 36, 64, 96]"],["_first(12, smooth([4, 6, 9]))","[1, 4, 6, 9, 16, 24, 36, 54, 64, 81, 96, 144]"],["_first(7, smooth([2, 3, 5, 7, 11, 13, 17]))","[1, 2, 3, 4, 5, 6, 7]"],["repr(smooth([2, 3])) + repr(merge(_listed([1, 2]), _listed([3])))","'stream(1, \u003cpromise>)stream(1, \u003cpromise>)'"],["result_and_output(_first, 3, smooth([3, 5]))","([1, 3, 5], '')"]],"advanced":[["_looked(300, 5, 7)[1]","1"],["_item(merge(_steps([], 0, 2, 9000), _steps([], 1, 2, 9000)), 15000)","15000"],["_item(smooth([4, 6, 9]), 300)","5566277615616"],["(_item(smooth([2]), 60), _item(smooth([3, 5]), 200))","(1152921504606846976, 94143178827)"],["_item(smooth([3, 5, 7]), 800)","11625271875"],["(_item(smooth([2, 3, 5]), 999), _item(smooth([2, 3, 5]), 1500))","(51200000, 860934420)"],["_item(smooth([2, 3, 5, 7]), 3000)","50331648"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"twos = scale_stream(integers_from(1), 2)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

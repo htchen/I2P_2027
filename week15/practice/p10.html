@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 15, problem 10: Find and Fix: Whose Names?</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 15 lecture</a>
+<a href="index.html">Week 15 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 15 · Practice · Problem 10 of 16</p>
+<h1>Find and Fix: Whose Names?</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 15 minutes</li><li>Find and fix</li></ul>
+</header>
+<div class="statement">
+<p>A very small language has numbers, names, sums, and functions of one
+parameter. Its expressions are nested tuples.</p>
+<div class="table-scroll"><table class="grid">
+<thead><tr><th>Expression</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>a number</td><td>itself</td></tr>
+<tr><td>a string</td><td>a name, with the value that the environment gives it</td></tr>
+<tr><td><code>("+", a, b)</code></td><td>the sum of the values of <code>a</code> and <code>b</code></td></tr>
+<tr><td><code>("fn", name, body)</code></td><td>a function with the parameter <code>name</code></td></tr>
+<tr><td><code>(f, a)</code></td><td>a call: the value of <code>f</code> is applied to the value of <code>a</code></td></tr>
+</tbody>
+</table></div>
+<p>An environment is a dictionary. The value of a <code>fn</code> form is the tuple
+<code>("function", name, body, env)</code>, in which <code>env</code> is the dictionary in
+which the form was evaluated. A call makes a new dictionary and evaluates
+the body of the function in it. The rule of the language is the rule of
+the lecture: the new dictionary has the bindings of the dictionary <em>of
+the function</em>, and one more, the parameter bound to the argument. No
+dictionary is ever changed after it was made, so a copy does the work of
+a frame with a parent.</p>
+<p><code>value(e, env)</code> is supposed to return the value of <code>e</code> in <code>env</code>.</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> value(e, env):
+    <span class="tok-kw">if</span> isinstance(e, (int, float)):
+        <span class="tok-kw">return</span> e
+    <span class="tok-kw">if</span> isinstance(e, str):
+        <span class="tok-kw">return</span> env[e]
+    <span class="tok-kw">if</span> e[0] == <span class="tok-str">"+"</span>:
+        <span class="tok-kw">return</span> value(e[1], env) + value(e[2], env)
+    <span class="tok-kw">if</span> e[0] == <span class="tok-str">"fn"</span>:
+        <span class="tok-kw">return</span> (<span class="tok-str">"function"</span>, e[1], e[2], env)
+    function = value(e[0], env)
+    argument = value(e[1], env)
+    frame = dict(env)
+    frame[function[1]] = argument
+    <span class="tok-kw">return</span> value(function[2], frame)</code></pre>
+<p>The function has a bug. Do two things.</p>
+<ol>
+<li>Bind the name <code>counterexample</code> to an expression of the language whose
+value in the empty environment is a number, and for which
+<code>value(counterexample, {})</code> does not return that number: it returns
+another one, or it stops with an exception. Written as a nested
+tuple, the expression has at most 50 strings and numbers. For many
+expressions the function is right, so choose with care.</li>
+<li>Write <code>fixed_value(e, env)</code>, which returns the right value of every
+expression of the language in every environment.</li>
+</ol>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not import anything.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p09.html">← Problem 9</a>
+<a href="index.html">All Week 15 problems</a>
+<a href="p11.html">Problem 11 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week15/practice/p10.html","widgets":{"w1":{"id":"15-find-and-fix-whose-names","points":2,"constraints":["no-imports"],"entry":["counterexample","fixed_value"],"provided":[],"starter":"counterexample = ((\"fn\", \"x\", (\"+\", \"x\", 1)), 2)\n\n\ndef fixed_value(e, env):\n    \"\"\"Return the value of the expression e in the dictionary env.\n\n    >>> fixed_value((\"+\", \"n\", 1), {\"n\": 4})\n    5\n    >>> fixed_value(((\"fn\", \"x\", (\"+\", \"x\", \"x\")), 21), {})\n    42\n    >>> fixed_value(((\"fn\", \"f\", (\"f\", (\"f\", 5))), (\"fn\", \"n\", (\"+\", \"n\", 1))), {})\n    7\n    >>> fixed_value((\"fn\", \"x\", (\"+\", \"x\", \"k\")), {\"k\": 1})\n    ('function', 'x', ('+', 'x', 'k'), {'k': 1})\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _given(e, env):\n    \"\"\"The function of the statement.\"\"\"\n    if isinstance(e, (int, float)):\n        return e\n    if isinstance(e, str):\n        return env[e]\n    if e[0] == \"+\":\n        return _given(e[1], env) + _given(e[2], env)\n    if e[0] == \"fn\":\n        return (\"function\", e[1], e[2], env)\n    function = _given(e[0], env)\n    argument = _given(e[1], env)\n    frame = dict(env)\n    frame[function[1]] = argument\n    return _given(function[2], frame)\n\ndef _is_number(x):\n    return type(x) in (int, float) and x == x and x not in (float(\"inf\"), -float(\"inf\"))\n\ndef _is_name(x):\n    return type(x) is str and x.isidentifier()\n\ndef _well_formed(e):\n    \"\"\"True if e is an expression of the language.\"\"\"\n    if _is_number(e) or _is_name(e):\n        return True\n    if type(e) is not tuple or len(e) == 0:\n        return False\n    if e[0] == \"+\":\n        return len(e) == 3 and _well_formed(e[1]) and _well_formed(e[2])\n    if e[0] == \"fn\":\n        return len(e) == 3 and _is_name(e[1]) and _well_formed(e[2])\n    return len(e) == 2 and _well_formed(e[0]) and _well_formed(e[1])\n\ndef _size(e):\n    \"\"\"The number of strings and numbers in the nested tuple e.\"\"\"\n    if type(e) is tuple:\n        return sum([_size(part) for part in e])\n    return 1\n\ndef _python(e):\n    \"\"\"The expression as an expression of Python.\n\n    Python has the rule of scope that the language wants, so Python can say what the\n    right value is. A name gets a prefix, so that no name is a word of Python, and a\n    call goes through the function _c, which the evaluation below supplies.\"\"\"\n    if isinstance(e, (int, float)):\n        return repr(e)\n    if isinstance(e, str):\n        return \"v_\" + e\n    if e[0] == \"+\":\n        return \"(\" + _python(e[1]) + \" + \" + _python(e[2]) + \")\"\n    if e[0] == \"fn\":\n        return \"(lambda v_\" + e[1] + \": \" + _python(e[2]) + \")\"\n    return \"_c(\" + _python(e[0]) + \", \" + _python(e[1]) + \")\"\n\ndef _exposes_bug(example):\n    \"\"\"True for an expression of at most 50 atoms whose value is a number that the\n    given function does not return.\"\"\"\n    if not (type(example) in (tuple, str, int, float) and _size(example) \u003c= 50\n            and _well_formed(example)):\n        return \"not an expression of the language of at most 50 strings and numbers\"\n    try:\n        right = eval(_python(example), {\"__builtins__\": {}, \"_c\": lambda f, a: f(a)})\n    except Exception:\n        return \"the expression has no value in the empty environment\"\n    if not _is_number(right):\n        return \"the value of the expression is not a number\"\n    try:\n        found = _given(example, {})\n    except Exception:\n        return True\n    if type(found) is type(right) and found == right:\n        return \"value returns the right number for this expression\"\n    return True\n\ndef _run(e, env):\n    \"\"\"The value of e, or the class of the exception.\"\"\"\n    try:\n        return fixed_value(e, env)\n    except Exception as problem:\n        return type(problem).__name__\n\ndef _unchanged(e, env):\n    \"\"\"The value of e, and whether env and the dictionaries inside it are as they were.\"\"\"\n    before = repr(env)\n    value = fixed_value(e, env)\n    return value, repr(env) == before\n\ndef _nest(depth):\n    \"\"\"(((fn a0 (fn a1 ... (+ a0 (+ a1 ...)))) 0) 1) ...: functions inside functions.\"\"\"\n    body = 0\n    for k in range(depth):\n        body = (\"+\", \"a%d\" % k, body)\n    e = body\n    for k in range(depth - 1, -1, -1):\n        e = (\"fn\", \"a%d\" % k, e)\n    for k in range(depth):\n        e = (e, k + 1)\n    return e\n\n_ADD = (\"fn\", \"x\", (\"fn\", \"y\", (\"+\", \"x\", \"y\")))\n\n_TWICE = (\"fn\", \"f\", (\"fn\", \"x\", (\"f\", (\"f\", \"x\"))))\n\n_INC = (\"fn\", \"n\", (\"+\", \"n\", 1))\n\n_COMPOSE = (\"fn\", \"f\", (\"fn\", \"g\", (\"fn\", \"x\", (\"f\", (\"g\", \"x\")))))\n\n_CONST = (\"fn\", \"x\", (\"fn\", \"y\", \"x\"))\n\n_SHADOW = (\"fn\", \"x\", ((\"fn\", \"f\", ((\"fn\", \"x\", (\"f\", 0)), 2)), (\"fn\", \"y\", \"x\")))\n\n_CALLER = (\"fn\", \"n\", ((\"fn\", \"show\", ((\"fn\", \"n\", (\"show\", 0)), 5)), (\"fn\", \"k\", \"n\")))\n\n_F_ENV = {\"n\": 100, \"f\": (\"function\", \"x\", (\"+\", \"x\", \"n\"), {\"n\": 1})}\n\n_FIVE = (\"fn\", \"q\", 5)\n\n_TWO_AT_ONCE = ((\"fn\", \"c\", (\"c\", \"c\")), (\"fn\", \"p\", (\"+\", (\"p\", _FIVE), (\"p\", _FIVE))))\n","tests":{"basic":[["_exposes_bug(counterexample)","True"],["fixed_value(((_ADD, 3), 4), {})","7"],["fixed_value((('fn', 'x', ('+', 'x', 'x')), 21), {})","42"],["fixed_value(('+', 'n', 1), {'n': 4})","5"],["fixed_value((_SHADOW, 1), {})","1"]],"general":[["fixed_value(((_TWICE, _INC), 5), {})","7"],["fixed_value((((_TWICE, _TWICE), _INC), 0), {})","4"],["fixed_value((((_COMPOSE, (_ADD, 10)), (_ADD, 100)), 1), {})","111"],["fixed_value(((_CONST, 7), 8), {})","7"],["fixed_value((_CALLER, 100), {})","100"],["fixed_value(('f', 5), _F_ENV)","6"],["fixed_value((('fn', 'a', (('fn', 'b', ('+', ('a', 1), ('b', 1))), (_ADD, 20))), (_ADD, 10)), {})","32"],["fixed_value((('fn', 'f', ('f', ('f', 5))), _INC), {})","7"]],"edge":[["[fixed_value(5, {}), fixed_value(2.5, {}), fixed_value('x', {'x': 0})]","[5, 2.5, 0]"],["fixed_value(('fn', 'x', ('+', 'x', 'k')), {'k': 1})","('function', 'x', ('+', 'x', 'k'), {'k': 1})"],["fixed_value((_ADD, 3), {})","('function', 'y', ('+', 'x', 'y'), {'x': 3})"],["fixed_value(((_ADD, 0.5), 0.25), {})","0.75"],["fixed_value((('fn', 'x', (('fn', 'x', ('+', 'x', 1)), ('+', 'x', 10))), 5), {})","16"],["fixed_value((('fn', 'x', (('fn', 'g', ('+', ('g', 5), 'x')), ('fn', 'x', 'x'))), 1), {})","6"],["_run('x', {})","'KeyError'"],["_run((('fn', 'f', (('fn', 'x', ('f', 0)), 5)), ('fn', 'y', 'x')), {})","'KeyError'"],["_run((_INC, 'n'), {})","'KeyError'"],["_unchanged(('f', ('+', 'x', 1)), {'x': 1, 'f': ('function', 'y', ('+', 'y', 'y'), {})})","(4, True)"],["result_and_output(fixed_value, ((_ADD, 1), 2), {})","(3, '')"]],"advanced":[["fixed_value(_nest(30), {})","465"],["fixed_value(((((('fn', 'a', ('fn', 'b', ('fn', 'c', ('+', 'a', ('+', 'b', 'c'))))), 1), 2), 3)), {})","6"],["fixed_value((('fn', 'add', (('fn', 'p', (('fn', 'q', ('+', ('p', 1), ('+', ('q', 1), ('p', 2)))), ('add', 20))), ('add', 10))), _ADD), {})","44"],["_unchanged((('fn', 'h', ('+', ('h', 1), ('h', 2))), ('f', 0)), {'f': ('function', 'a', ('fn', 'b', ('+', 'a', 'b')), {})})","(3, True)"],["fixed_value(((('fn', 'f', ('fn', 'x', ('f', ('f', ('f', 'x'))))), (_ADD, 7)), 1), {})","22"],["fixed_value(_TWO_AT_ONCE, {})","20"],["_run((('fn', 'g', (('fn', 'c', ('g', 1)), 7)), ('fn', 'b', ('+', 'b', 'c'))), {})","'KeyError'"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"fixed_value((\"+\", \"n\", 1), {\"n\": 4})"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

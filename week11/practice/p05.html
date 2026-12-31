@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 11, problem 5: Fix the Team</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 11 lecture</a>
+<a href="index.html">Week 11 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 11 · Practice · Problem 5 of 16</p>
+<h1>Fix the Team</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 8 minutes</li><li>Debugging</li></ul>
+</header>
+<div class="statement">
+<p>The class <code>Team</code> is meant to work as follows.</p>
+<ul>
+<li><code>Team(name)</code> makes a team with that name and with no members. The
+attribute <code>name</code> holds the name, and the attribute <code>members</code> holds a
+list of the members, in the order in which they joined.</li>
+<li><code>team.add(member)</code> adds a member to the team, unless the team has that
+member already.</li>
+<li><code>team.size()</code> returns the number of members.</li>
+</ul>
+<p>Every team has a list of members of its own, from the moment that it is
+made: adding a member to one team must not change another team.</p>
+<p>The class below has three mistakes. Find them and correct them. Change as
+little as you can.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p04.html">← Problem 4</a>
+<a href="index.html">All Week 11 problems</a>
+<a href="p06.html">Problem 6 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week11/practice/p05.html","widgets":{"w1":{"id":"11-fix-the-team","points":2,"constraints":[],"entry":["Team"],"provided":[],"starter":"class Team:\n    \"\"\"A team with a name and a list of members.\n\n    >>> red = Team(\"Red\")\n    >>> blue = Team(\"Blue\")\n    >>> red.add(\"Ana\")\n    >>> red.add(\"Bo\")\n    >>> red.add(\"Ana\")\n    >>> red.members\n    ['Ana', 'Bo']\n    >>> red.size(), blue.size()\n    (2, 0)\n    >>> blue.members\n    []\n    >>> red.name, blue.name\n    ('Red', 'Blue')\n    \"\"\"\n    members = []\n\n    def __init__(self, name):\n        name = name\n\n    def add(self, member):\n        \"\"\"Add a member, unless the team has that member already.\"\"\"\n        if member not in self.members:\n            self.members.append(member)\n\n    def size(self):\n        \"\"\"Return the number of members.\"\"\"\n        return len(members)\n","support":"def _team(name, members):\n    team = Team(name)\n    for member in members:\n        team.add(member)\n    return team\n\ndef _show(team):\n    return (team.name, team.members, team.size())\n\ndef _teams(specs):\n    \"\"\"Make all the teams first and then add the members, team after team. A spec is a\n    pair (name, members). The result is the list of what each team shows at the end.\"\"\"\n    teams = [Team(name) for name, members in specs]\n    for team, spec in zip(teams, specs):\n        for member in spec[1]:\n            team.add(member)\n    return [_show(team) for team in teams]\n\ndef _in_turns(names, joins):\n    \"\"\"Make a team for each name. Then the members join one by one: joins is a list of\n    pairs (number of the team, member). The result is what each team shows at the end.\"\"\"\n    teams = [Team(name) for name in names]\n    for which, member in joins:\n        teams[which].add(member)\n    return [_show(team) for team in teams]\n","tests":{"basic":[["_show(_team('Red', ['Ana', 'Bo']))","('Red', ['Ana', 'Bo'], 2)"],["_show(_team('Red', ['Ana', 'Bo', 'Ana']))","('Red', ['Ana', 'Bo'], 2)"],["_show(Team('Blue'))","('Blue', [], 0)"],["_teams([('Red', ['Ana', 'Bo']), ('Blue', [])])","[('Red', ['Ana', 'Bo'], 2), ('Blue', [], 0)]"],["_teams([('Red', ['Ana']), ('Blue', ['Cy', 'Di'])])","[('Red', ['Ana'], 1), ('Blue', ['Cy', 'Di'], 2)]"]],"general":[["_show(_team('A', ['x', 'y', 'z', 'y', 'x', 'w']))","('A', ['x', 'y', 'z', 'w'], 4)"],["_show(_team('A', ['x'] * 5))","('A', ['x'], 1)"],["_teams([('A', ['x']), ('B', ['x']), ('C', ['x'])])","[('A', ['x'], 1), ('B', ['x'], 1), ('C', ['x'], 1)]"],["_teams([('A', ['p', 'q']), ('B', ['q', 'r']), ('C', [])])","[('A', ['p', 'q'], 2), ('B', ['q', 'r'], 2), ('C', [], 0)]"],["_in_turns(['A', 'B'], [(0, 'x'), (1, 'y'), (0, 'z'), (1, 'x')])","[('A', ['x', 'z'], 2), ('B', ['y', 'x'], 2)]"],["_in_turns(['A', 'B'], [(0, 'x'), (0, 'y')])","[('A', ['x', 'y'], 2), ('B', [], 0)]"],["_in_turns(['A', 'B'], [(1, 'x'), (1, 'y'), (1, 'x')])","[('A', [], 0), ('B', ['x', 'y'], 2)]"],["[Team('One').name, Team('Two').name, Team('One').size()]","['One', 'Two', 0]"],["[_team('A', ['x']).size(), _team('B', ['y', 'z']).size(), Team('C').size()]","[1, 2, 0]"]],"edge":[["_show(Team(''))","('', [], 0)"],["_show(_team('A', ['']))","('A', [''], 1)"],["_show(_team('A', ['a', 'A', 'a ']))","('A', ['a', 'A', 'a '], 3)"],["_show(_team('A', ['A']))","('A', ['A'], 1)"],["_teams([('Same', ['x']), ('Same', ['y'])])","[('Same', ['x'], 1), ('Same', ['y'], 1)]"],["[Team('A').members is Team('B').members, Team('A').members == Team('B').members]","[False, True]"],["[_team('A', ['x']).add('y'), _team('A', ['x']).add('x'), _team('A', ['x']).size()]","[None, None, 1]"],["_show(_team('N', [1, 2, 1, 3]))","('N', [1, 2, 3], 3)"],["result_and_output(_team('A', ['x', 'y']).size)","(2, '')"],["_in_turns(['A', 'B', 'C'], [(2, 'x')])","[('A', [], 0), ('B', [], 0), ('C', ['x'], 1)]"]],"advanced":[["_show(_team('Big', [str(k % 7) for k in range(100)]))","('Big', ['0', '1', '2', '3', '4', '5', '6'], 7)"],["_show(_team('Big', list(range(50))))[2]","50"],["[size for name, members, size in _teams([(str(k), list(range(k))) for k in range(6)])]","[0, 1, 2, 3, 4, 5]"],["[name for name, members, size in _teams([(str(k), []) for k in range(5)])]","['0', '1', '2', '3', '4']"],["_in_turns(['A', 'B'], [(k % 2, k // 2) for k in range(12)])","[('A', [0, 1, 2, 3, 4, 5], 6), ('B', [0, 1, 2, 3, 4, 5], 6)]"],["_in_turns(['A', 'B', 'C'], [(k % 3, k % 4) for k in range(24)])[2]","('C', [2, 1, 0, 3], 4)"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":""}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

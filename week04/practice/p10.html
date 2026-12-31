@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 4, problem 10: Find and Fix: Increasing Digits</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 4 lecture</a>
+<a href="index.html">Week 4 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 4 · Practice · Problem 10 of 16</p>
+<h1>Find and Fix: Increasing Digits</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 12 minutes</li><li>Find and fix</li></ul>
+</header>
+<div class="statement">
+<p>The digits of a number are <em>increasing</em> if every digit is larger than the
+digit to its left: 1359 and 28 are increasing, 1339 and 2027 are not. A
+number with one digit is increasing.</p>
+<p>This function is supposed to return whether the digits of the non-negative
+integer <code>n</code> are increasing, but it has a bug:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> is_increasing(n):
+    <span class="tok-kw">if</span> n &lt; 10:
+        <span class="tok-kw">return</span> <span class="tok-kw">True</span>
+    <span class="tok-kw">if</span> n // 10 % 10 &gt;= n % 10:
+        <span class="tok-kw">return</span> <span class="tok-kw">False</span>
+    <span class="tok-kw">return</span> is_increasing(n // 100)</code></pre>
+<p>Do two things.</p>
+<ol>
+<li>Bind the name <code>counterexample</code> to an integer from 0 to 9999 for which
+<code>is_increasing</code> returns the wrong answer. For most arguments the buggy
+function is right, so choose with care.</li>
+<li>Write <code>fixed_is_increasing(n)</code>, which returns the correct answer for
+every non-negative integer <code>n</code>. Keep the idea of the recursion.</li>
+</ol>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Your solution must be recursive.</li><li>Do not use loops or comprehensions.</li><li>Do not use <code>str</code>.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p09.html">← Problem 9</a>
+<a href="index.html">All Week 4 problems</a>
+<a href="p11.html">Problem 11 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week04/practice/p10.html","widgets":{"w1":{"id":"04-find-and-fix-increasing-digits","points":2,"constraints":["recursive","no-loops","banned:str"],"entry":["counterexample","fixed_is_increasing"],"provided":[],"starter":"counterexample = 0\n\n\ndef fixed_is_increasing(n):\n    \"\"\"Return whether every decimal digit of n is larger than the digit to its left.\n\n    >>> fixed_is_increasing(1359)\n    True\n    >>> fixed_is_increasing(1339)\n    False\n    >>> fixed_is_increasing(7)\n    True\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _buggy_is_increasing(n):\n    if n \u003c 10:\n        return True\n    if n // 10 % 10 >= n % 10:\n        return False\n    return _buggy_is_increasing(n // 100)\n\ndef _reference_is_increasing(n):\n    digits = str(n)\n    return all(left \u003c right for left, right in zip(digits, digits[1:]))\n\ndef _exposes_bug(value):\n    return (type(value) is int and 0 \u003c= value \u003c= 9999\n            and _buggy_is_increasing(value) != _reference_is_increasing(value))\n","tests":{"basic":[["_exposes_bug(counterexample)","True"],["fixed_is_increasing(1359)","True"],["fixed_is_increasing(1339)","False"],["fixed_is_increasing(2027)","False"]],"general":[["_exposes_bug(counterexample)","True"],["fixed_is_increasing(123456789)","True"],["fixed_is_increasing(213)","False"],["fixed_is_increasing(1324)","False"],["fixed_is_increasing(2468)","True"],["fixed_is_increasing(13579)","True"],["fixed_is_increasing(1243)","False"]],"edge":[["_exposes_bug(counterexample)","True"],["fixed_is_increasing(7)","True"],["fixed_is_increasing(0)","True"],["fixed_is_increasing(12)","True"],["fixed_is_increasing(21)","False"],["fixed_is_increasing(11)","False"],["fixed_is_increasing(10)","False"],["fixed_is_increasing(122)","False"],["fixed_is_increasing(112)","False"],["result_and_output(fixed_is_increasing, 1359)","(True, '')"]],"advanced":[["fixed_is_increasing(13245789)","False"],["fixed_is_increasing(1245789)","True"],["fixed_is_increasing(12457893)","False"],["fixed_is_increasing(21345678)","False"],["fixed_is_increasing(10 ** 30 + 1)","False"],["fixed_is_increasing(12345678912345)","False"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"fixed_is_increasing(1359)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

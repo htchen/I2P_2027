@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 4, problem 7: Hailstone Length</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 4 lecture</a>
+<a href="index.html">Week 4 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 4 · Practice · Problem 7 of 16</p>
+<h1>Hailstone Length</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 10 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Start with a positive integer <code>n</code> and repeat this step until the number is 1:</p>
+<ul>
+<li>if the number is even, halve it;</li>
+<li>if the number is odd, multiply it by 3 and add 1.</li>
+</ul>
+<p>The numbers that appear form the hailstone sequence of <code>n</code>. From 6 the
+sequence is 6, 3, 10, 5, 16, 8, 4, 2, 1. It has 9 terms.</p>
+<p>Write a recursive function <code>hailstone_length(n)</code> that returns the number of
+terms of the hailstone sequence of <code>n</code>. Both <code>n</code> and the final 1 are
+counted. The sequence of 1 is the single term 1. (Last week's example
+<code>hailstone_steps</code> counted the steps with a loop. The number of terms is one
+more than the number of steps.)</p>
+<p><code>n</code> is a positive integer whose sequence has fewer than 300 terms. Nobody
+has proved that the sequence reaches 1 for every <code>n</code>, but it does for every
+number that has ever been tried.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Your solution must be recursive.</li><li>Do not use loops or comprehensions.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p06.html">← Problem 6</a>
+<a href="index.html">All Week 4 problems</a>
+<a href="p08.html">Problem 8 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week04/practice/p07.html","widgets":{"w1":{"id":"04-hailstone-length","points":2,"constraints":["recursive","no-loops"],"entry":["hailstone_length"],"provided":[],"starter":"def hailstone_length(n):\n    \"\"\"Return the number of terms of the hailstone sequence that starts at n.\n\n    >>> hailstone_length(6)\n    9\n    >>> hailstone_length(8)\n    4\n    >>> hailstone_length(1)\n    1\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _length(n):\n    count = 1\n    while n != 1:\n        n = n // 2 if n % 2 == 0 else 3 * n + 1\n        count += 1\n    return count\n","tests":{"basic":[["hailstone_length(6)","9"],["hailstone_length(8)","4"],["hailstone_length(7)","17"]],"general":[["hailstone_length(12)","10"],["hailstone_length(19)","21"],["hailstone_length(27)","112"],["hailstone_length(97)","119"],["hailstone_length(100)","26"]],"edge":[["hailstone_length(1)","1"],["hailstone_length(2)","2"],["hailstone_length(3)","8"],["hailstone_length(4)","3"],["hailstone_length(5)","6"],["result_and_output(hailstone_length, 6)","(9, '')"]],"advanced":[["hailstone_length(871)","179"],["hailstone_length(6171)","262"],["hailstone_length(2 ** 200)","201"],["hailstone_length(27 * 2 ** 100)","212"],["hailstone_length(10 ** 12)","147"],["hailstone_length(999999)","259"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"hailstone_length(6)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

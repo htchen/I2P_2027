@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 13, problem 13: All the Pairs</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 13 lecture</a>
+<a href="index.html">Week 13 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 13 · Practice · Problem 13 of 16</p>
+<h1>All the Pairs</h1>
+<ul class="facts"><li>Intermediate</li><li>3 points</li><li>about 20 minutes</li></ul>
+</header>
+<div class="statement">
+<p><code>s</code> and <code>t</code> are two streams without end, with the items <code>s0, s1, s2, ...</code>
+and <code>t0, t1, t2, ...</code>. Write <code>pairs(s, t)</code>. It returns the stream of the
+tuples <code>(si, tj)</code> for all the positions with <code>i &lt;= j</code>. Every such pair
+stands somewhere in the stream, at a position that can be reached. The
+order is this one: the pairs are sorted by <code>j</code>, and pairs with the same
+<code>j</code> are sorted by <code>i</code>.</p>
+<pre class="code" data-language="text"><code>(s0, t0),
+(s0, t1), (s1, t1),
+(s0, t2), (s1, t2), (s2, t2),
+(s0, t3), (s1, t3), ...</code></pre>
+<p>The function looks no further than it must. When the last pair that has
+been computed is one with <code>tj</code>, then no item behind <code>tj</code> has been computed
+in <code>t</code>, and no item behind <code>sj</code> in <code>s</code>.</p>
+<p>Two loops, one inside the other, would print these pairs. A stream cannot
+loop without end. What the loops keep in their variables, your function
+has to hand on in the arguments of a delayed call.</p>
+<p>The file gives you <code>take</code> and <code>integers_from</code>.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p12.html">← Problem 12</a>
+<a href="index.html">All Week 13 problems</a>
+<a href="p14.html">Problem 14 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week13/practice/p13.html","widgets":{"w1":{"id":"13-all-the-pairs","points":3,"constraints":[],"entry":["pairs"],"provided":["take","integers_from"],"starter":"from sicp import stream, stream_first, stream_rest, empty_stream\n\n\ndef take(s, n):\n    \"\"\"Return the list of the first n items of the stream s, or of all its\n    items if it has fewer than n. (Given.)\"\"\"\n    items = []\n    while n > 0 and s is not empty_stream:\n        items.append(stream_first(s))\n        n = n - 1\n        if n > 0:\n            s = stream_rest(s)\n    return items\n\n\ndef integers_from(n):\n    \"\"\"Return the stream of the integers n, n + 1, n + 2, ... (Given.)\"\"\"\n    return stream(n, lambda: integers_from(n + 1))\n\n\ndef pairs(s, t):\n    \"\"\"Return the stream of the tuples (si, tj) with i \u003c= j, sorted by j and\n    then by i.\n\n    >>> take(pairs(integers_from(0), integers_from(0)), 7)\n    [(0, 0), (0, 1), (1, 1), (0, 2), (1, 2), (2, 2), (0, 3)]\n    >>> take(pairs(integers_from(1), integers_from(10)), 5)\n    [(1, 10), (1, 11), (2, 11), (1, 12), (2, 12)]\n    >>> s = integers_from(1)\n    >>> take(pairs(s, s), 4)\n    [(1, 1), (1, 2), (2, 2), (1, 3)]\n    >>> s\n    stream(1, stream(2, stream(3, \u003cpromise>)))\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _first(count, s):\n    \"\"\"The first count items of a stream in a list, or all of them if it has fewer.\"\"\"\n    found = []\n    while count > 0 and s is not empty_stream:\n        found.append(stream_first(s))\n        count -= 1\n        if count > 0:\n            s = stream_rest(s)\n    return found\n\ndef _item(s, position):\n    \"\"\"The item at a position of a stream.\"\"\"\n    while position > 0:\n        s = stream_rest(s)\n        position -= 1\n    return stream_first(s)\n\ndef _numbers(log, n, limit):\n    \"\"\"The stream n, n + 1, n + 2, ... Each number is written into log when it is\n    computed. A function that asks for more than limit numbers is stopped.\"\"\"\n    assert len(log) \u003c limit, \"the function asked for more than %d items\" % limit\n    log.append(n)\n    return stream(n, lambda: _numbers(log, n + 1, limit))\n\ndef _round(items, k=0):\n    \"\"\"The stream without end that repeats the items of a list.\"\"\"\n    return stream(items[k % len(items)], lambda: _round(items, k + 1))\n\ndef _expected(m):\n    \"\"\"The first m pairs of positions.\"\"\"\n    found, j = [], 0\n    while len(found) \u003c m:\n        found.extend((i, j) for i in range(j + 1))\n        j += 1\n    return found[:m]\n\ndef _reach(m):\n    \"\"\"The first m pairs of 0, 1, 2, ... and 100, 101, ..., and whether the two streams\n    have been computed no further than they may be.\"\"\"\n    one, two = [], []\n    found = _first(m, pairs(_numbers(one, 0, m + 2), _numbers(two, 100, m + 2)))\n    j = found[-1][1] - 100\n    return found, len(one) - 1 \u003c= j, len(two) - 1 \u003c= j\n\ndef _far(m):\n    \"\"\"True if the first m pairs of 0, 1, 2, ... and 0, 1, 2, ... are the right ones.\"\"\"\n    return _first(m, pairs(_numbers([], 0, m + 2), _numbers([], 0, m + 2))) == _expected(m)\n","tests":{"basic":[["_first(7, pairs(_numbers([], 0, 9), _numbers([], 0, 9)))","[(0, 0), (0, 1), (1, 1), (0, 2), (1, 2), (2, 2), (0, 3)]"],["_first(8, pairs(_numbers([], 1, 9), _numbers([], 10, 9)))","[(1, 10), (1, 11), (2, 11), (1, 12), (2, 12), (3, 12), (1, 13), (2, 13)]"],["_reach(9)","([(0, 100), (0, 101), (1, 101), (0, 102), (1, 102), (2, 102), (0, 103), (1, 103), (2, 103)], True, True)"]],"general":[["_first(6, pairs(_round(['a', 'b', 'c']), _numbers([], 1, 9)))","[('a', 1), ('a', 2), ('b', 2), ('a', 3), ('b', 3), ('c', 3)]"],["_first(6, pairs(_numbers([], 1, 9), _round(['x', 'y'])))","[(1, 'x'), (1, 'y'), (2, 'y'), (1, 'x'), (2, 'x'), (3, 'x')]"],["_far(15)","True"],["_reach(6)[1:]","(True, True)"],["_reach(7)[1:]","(True, True)"],["_item(pairs(_numbers([], 0, 50), _numbers([], 0, 50)), 54)","(9, 9)"]],"edge":[["_first(1, pairs(_numbers([], 5, 2), _numbers([], 8, 2)))","[(5, 8)]"],["_reach(1)","([(0, 100)], True, True)"],["_reach(2)","([(0, 100), (0, 101)], True, True)"],["_reach(3)","([(0, 100), (0, 101), (1, 101)], True, True)"],["_first(7, pairs(_round([None]), _round([0, ''])))","[(None, 0), (None, ''), (None, ''), (None, 0), (None, 0), (None, 0), (None, '')]"],["type(_item(pairs(_numbers([], 0, 5), _numbers([], 0, 5)), 2)) is tuple","True"],["result_and_output(_first, 7, pairs(_numbers([], 0, 5), _numbers([], 0, 5)))","([(0, 0), (0, 1), (1, 1), (0, 2), (1, 2), (2, 2), (0, 3)], '')"]],"advanced":[["_far(300)","True"],["_reach(210)[1:]","(True, True)"],["_item(pairs(_numbers([], 0, 120), _numbers([], 0, 120)), 5049)","(99, 99)"],["_item(pairs(_numbers([], 0, 120), _numbers([], 0, 120)), 4950)","(0, 99)"],["_item(pairs(_numbers([], 0, 120), _numbers([], 0, 120)), 4999)","(49, 99)"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"take(pairs(integers_from(0), integers_from(0)), 7)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

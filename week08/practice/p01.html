@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 8, problem 1: Pascal&#x27;s Triangle</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 8 lecture</a>
+<a href="index.html">Week 8 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 8 · Practice · Problem 1 of 16</p>
+<h1>Pascal's Triangle</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 7 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Pascal's triangle begins like this:</p>
+<pre class="code" data-language="text"><code>row 0:          1
+row 1:        1   1
+row 2:      1   2   1
+row 3:    1   3   3   1
+row 4:  1   4   6   4   1</code></pre>
+<p>The numbers at the two ends of a row are 1. Every other number is the sum
+of the two numbers above it: the 6 in row 4 is 3 + 3.</p>
+<p>Write two functions. Rows and columns are counted from 0, and a column is
+a position in its row, counted from the left.</p>
+<ul>
+<li><code>pascal(row, column)</code> returns the number in the given row and column.
+<code>row</code> and <code>column</code> are integers with 0 &lt;= <code>column</code> &lt;= <code>row</code>. Compute the
+number with a tree-recursive process, from the rule above.</li>
+<li><code>pascal_row(row)</code> returns the list of the numbers of the given row.</li>
+</ul>
+<p>The hidden tests use rows up to 16.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Your solution must be recursive.</li><li>Do not import anything.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="index.html">All Week 8 problems</a>
+<a href="p02.html">Problem 2 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week08/practice/p01.html","widgets":{"w1":{"id":"08-pascals-triangle","points":2,"constraints":["recursive","no-imports"],"entry":["pascal","pascal_row"],"provided":[],"starter":"def pascal(row, column):\n    \"\"\"Return the number in the given row and column of Pascal's triangle.\n\n    >>> pascal(4, 2)\n    6\n    >>> pascal(3, 1)\n    3\n    >>> pascal(5, 0)\n    1\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef pascal_row(row):\n    \"\"\"Return the list of the numbers of the given row of Pascal's triangle.\n\n    >>> pascal_row(4)\n    [1, 4, 6, 4, 1]\n    >>> pascal_row(0)\n    [1]\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"from math import comb as _comb\n","tests":{"basic":[["pascal(4, 2)","6"],["pascal(3, 1)","3"],["pascal(5, 0)","1"],["pascal_row(4)","[1, 4, 6, 4, 1]"],["pascal_row(0)","[1]"]],"general":[["pascal(2, 1)","2"],["pascal(3, 2)","3"],["pascal(5, 2)","10"],["pascal(5, 3)","10"],["pascal(6, 3)","20"],["pascal(7, 2)","21"],["pascal(8, 5)","56"],["pascal(9, 4)","126"],["pascal_row(2)","[1, 2, 1]"],["pascal_row(3)","[1, 3, 3, 1]"],["pascal_row(5)","[1, 5, 10, 10, 5, 1]"],["pascal_row(7)","[1, 7, 21, 35, 35, 21, 7, 1]"]],"edge":[["pascal(0, 0)","1"],["pascal(1, 0)","1"],["pascal(1, 1)","1"],["pascal(6, 6)","1"],["pascal(9, 0)","1"],["pascal(9, 9)","1"],["pascal(9, 1)","9"],["pascal(9, 8)","9"],["pascal_row(1)","[1, 1]"],["len(pascal_row(10))","11"],["result_and_output(pascal, 4, 2)","(6, '')"],["result_and_output(pascal_row, 2)","([1, 2, 1], '')"]],"advanced":[["pascal(12, 6)","924"],["pascal(14, 5)","2002"],["pascal(15, 7)","6435"],["pascal(16, 8)","12870"],["pascal(16, 13)","560"],["pascal_row(10)","[1, 10, 45, 120, 210, 252, 210, 120, 45, 10, 1]"],["pascal_row(12) == [_comb(12, k) for k in range(13)]","True"],["sum(pascal_row(11))","2048"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"pascal(4, 2)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

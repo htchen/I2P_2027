@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 10, problem 6: A Monitored Function</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 10 lecture</a>
+<a href="index.html">Week 10 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 10 · Practice · Problem 6 of 16</p>
+<h1>A Monitored Function</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 12 minutes</li></ul>
+</header>
+<div class="statement">
+<p>When a program is tested, it is useful to know how often a function is
+called. Write <code>make_monitored(f)</code>. The argument <code>f</code> is a function of one
+argument. The result is a function <code>mf</code>, also of one argument, that keeps a
+count of its own:</p>
+<ul>
+<li><code>mf("how-many-calls?")</code> returns the count;</li>
+<li><code>mf("reset-count")</code> sets the count back to 0 and returns <code>None</code>;</li>
+<li>for any other argument <code>x</code>, <code>mf(x)</code> adds 1 to the count and returns
+<code>f(x)</code>.</li>
+</ul>
+<p>The count starts at 0. The two special strings are not passed on to <code>f</code>,
+and they are not counted. <code>mf</code> calls <code>f</code> once for every other argument,
+also for a string. Every function that <code>make_monitored</code> returns has a count
+of its own.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p05.html">← Problem 5</a>
+<a href="index.html">All Week 10 problems</a>
+<a href="p07.html">Problem 7 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week10/practice/p06.html","widgets":{"w1":{"id":"10-a-monitored-function","points":2,"constraints":[],"entry":["make_monitored"],"provided":[],"starter":"def make_monitored(f):\n    \"\"\"Return a function that works as the function f of one argument and\n    counts how often it is called.\n\n    >>> double = make_monitored(lambda x: 2 * x)\n    >>> double(21)\n    42\n    >>> double(\"ab\")\n    'abab'\n    >>> double(\"how-many-calls?\")\n    2\n    >>> double(\"reset-count\")\n    >>> double(\"how-many-calls?\")\n    0\n    >>> double(5)\n    10\n    >>> double(\"how-many-calls?\")\n    1\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"HOW, RESET = \"how-many-calls?\", \"reset-count\"\n\ndef _play(f, arguments):\n    \"\"\"The values of the calls of one monitored f with each of the arguments, in order.\"\"\"\n    mf = make_monitored(f)\n    return [mf(x) for x in arguments]\n\ndef _two(f, g, script):\n    \"\"\"Two monitored functions, of f and of g. The script is a list of pairs (which\n    function, argument); the result is the list of the values.\"\"\"\n    one, two = make_monitored(f), make_monitored(g)\n    return [(one if which == 0 else two)(x) for which, x in script]\n\ndef _seen(arguments):\n    \"\"\"The values of a monitored function that adds 1 to its argument, and the list of\n    the arguments with which that function was called.\"\"\"\n    seen = []\n\n    def plus_one(x):\n        seen.append(x)\n        return x + 1 if not isinstance(x, str) else x + \"+\"\n\n    mf = make_monitored(plus_one)\n    return [mf(x) for x in arguments], seen\n","tests":{"basic":[["_play(lambda x: 2 * x, [21, 'ab', HOW])","[42, 'abab', 2]"],["_play(lambda x: 2 * x, [21, 'ab', HOW, RESET, HOW, 5, HOW])","[42, 'abab', 2, None, 0, 10, 1]"],["_play(abs, [HOW])","[0]"],["_two(abs, abs, [(0, -3), (1, -4), (0, HOW), (1, HOW)])","[3, 4, 1, 1]"],["_play(abs, [-3, HOW, -4, HOW, -5, HOW])","[3, 1, 4, 2, 5, 3]"]],"general":[["_play(lambda x: x * x, [3, HOW])","[9, 1]"],["_play(lambda x: x + 1, [1, 2, 3, 4, HOW])","[2, 3, 4, 5, 4]"],["_play(lambda x: x + 1, [1, 2, RESET, 3, HOW])","[2, 3, None, 4, 1]"],["_play(len, ['a', 'bc', HOW, 'def', HOW])","[1, 2, 2, 3, 3]"],["_play(len, [[1, 2], (), HOW])","[2, 0, 2]"],["_two(len, len, [(0, 'ab'), (0, 'abc'), (1, HOW), (0, HOW)])","[2, 3, 0, 2]"],["_play(lambda x: None, [1, HOW, 2, HOW])","[None, 1, None, 2]"],["_play(str, [10, HOW, RESET, HOW, 20, 30, HOW])","['10', 1, None, 0, '20', '30', 2]"],["_two(abs, len, [(0, -1), (1, 'ab'), (0, -2), (0, HOW), (1, HOW)])","[1, 2, 2, 2, 1]"],["_two(abs, abs, [(0, -1), (0, -2), (1, HOW), (1, -3), (0, RESET), (1, HOW), (0, HOW)])","[1, 2, 0, 3, None, 1, 0]"],["_seen([1, HOW, 2, RESET, 3])","([2, 1, 3, None, 4], [1, 2, 3])"]],"edge":[["_play(abs, [RESET])","[None]"],["_play(abs, [RESET, HOW])","[None, 0]"],["_play(abs, [HOW, HOW, HOW])","[0, 0, 0]"],["_play(abs, [-1, RESET, RESET, HOW])","[1, None, None, 0]"],["_play(abs, [0, HOW])","[0, 1]"],["_play(len, ['how-many-calls', 'reset', HOW])","[14, 5, 2]"],["_play(len, ['', 'How-Many-Calls?', HOW])","[0, 15, 2]"],["_two(lambda x: x == 0, abs, [(0, 0), (1, -1), (0, 1), (0, HOW), (1, HOW)])","[True, 1, False, 2, 1]"],["_play(lambda x: x, ['calls', None, HOW])","['calls', None, 2]"],["_two(lambda x: [x], str, [(0, 1), (1, 1), (0, RESET), (1, HOW), (0, HOW)])","[[1], '1', None, 1, 0]"],["_two(len, len, [(0, 'a'), (1, HOW), (0, HOW), (1, RESET), (0, HOW)])","[1, 0, 1, None, 1]"],["_seen([HOW, RESET, HOW])","([0, None, 0], [])"],["_seen(['a', 'b', HOW])","(['a+', 'b+', 2], ['a', 'b'])"],["result_and_output(make_monitored(abs), -2)","(2, '')"]],"advanced":[["_play(abs, list(range(100)) + [HOW])[-1]","100"],["_play(abs, [1, 2, RESET] * 20 + [3, HOW])[-2:]","[3, 1]"],["_play(abs, [k if k % 5 else HOW for k in range(1, 31)])[4::5]","[4, 8, 12, 16, 20, 24]"],["_seen(list(range(50)))[1] == list(range(50))","True"],["_two(abs, abs, [(k % 2, k) for k in range(31)] + [(0, HOW), (1, HOW)])[-2:]","[16, 15]"],["[mf(HOW) for mf in [make_monitored(abs) for _ in range(4)] if mf(1) and mf(2)]","[2, 2, 2, 2]"],["_play(make_monitored(abs), [-1, -2, HOW, RESET, -3, HOW])","[1, 2, 2, None, 3, 1]"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"double = make_monitored(lambda x: 2 * x)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

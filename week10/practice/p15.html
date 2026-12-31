@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 10, problem 15: A Memo Table of Limited Size</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 10 lecture</a>
+<a href="index.html">Week 10 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 10 · Practice · Problem 15 of 16</p>
+<h1>A Memo Table of Limited Size</h1>
+<ul class="facts"><li>Challenging</li><li>3 points</li><li>about 30 minutes</li></ul>
+</header>
+<div class="statement">
+<p><code>memo</code> of the lecture keeps every result that it has computed, so its table
+grows without limit. A program that runs for a long time cannot afford
+that. This problem keeps the results that were used most recently and
+forgets the others.</p>
+<p>Write <code>memo_limited(f, size)</code>. <code>f</code> is a function of one argument, and
+<code>size</code> is a whole number, at least 1. The result is a function <code>g</code> of one
+argument that has a table of its own with room for <code>size</code> results. A call
+<code>g(x)</code> works as follows.</p>
+<ul>
+<li>If the table has a result for <code>x</code>, the call returns it and does not call
+<code>f</code>.</li>
+<li>Otherwise the call computes <code>f(x)</code>. When <code>f</code> has returned, the call
+stores the result for <code>x</code> in the table and returns it. If the table
+holds <code>size</code> results at that moment, one of them is removed first: the
+one that was used longest ago.</li>
+</ul>
+<p>A result is <em>used</em> when it is stored, and every time it is returned from
+the table. With <code>size</code> 2, the calls <code>g(3)</code>, <code>g(4)</code>, <code>g(3)</code>, <code>g(5)</code> leave
+the results for 3 and 5 in the table: when the result for 5 is stored, the
+result for 4 is the one that was used longest ago.</p>
+<p>The arguments are numbers, strings, or tuples of these. <code>f</code> may return any
+value, also <code>None</code> or 0. And <code>f</code> may call <code>g</code>, as a recursive function does
+whose name was bound to its version with a table.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not import anything.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p14.html">← Problem 14</a>
+<a href="index.html">All Week 10 problems</a>
+<a href="p16.html">Problem 16 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week10/practice/p15.html","widgets":{"w1":{"id":"10-a-memo-table-of-limited-size","points":3,"constraints":["no-imports"],"entry":["memo_limited"],"provided":[],"starter":"def memo_limited(f, size):\n    \"\"\"Return a function that works as the function f of one argument and\n    keeps the size results that were used most recently in a table.\n\n    >>> seen = []\n    >>> def square(x):\n    ...     seen.append(x)\n    ...     return x * x\n    >>> fast = memo_limited(square, 2)\n    >>> [fast(3), fast(4), fast(3), fast(5), fast(4), fast(5)]\n    [9, 16, 9, 25, 16, 25]\n    >>> seen\n    [3, 4, 5, 4]\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _recorded(seen, value_of):\n    \"\"\"A function that notes its argument in the list seen and returns value_of(x).\"\"\"\n    def function(x):\n        seen.append(x)\n        return value_of(x)\n    return function\n\ndef _double(x):\n    return x * x if isinstance(x, (int, float)) else x + x\n\ndef _calls(size, arguments):\n    \"\"\"Call the limited version of a function for each of the arguments. The function\n    squares a number and doubles a string or a tuple. The result is the list of the\n    values, and the list of the arguments with which the function itself was called.\"\"\"\n    seen = []\n    g = memo_limited(_recorded(seen, _double), size)\n    return [g(x) for x in arguments], seen\n\ndef _constant(value, size, arguments):\n    \"\"\"As _calls, for a function that returns value for every argument.\"\"\"\n    seen = []\n    g = memo_limited(_recorded(seen, lambda x: value), size)\n    return [g(x) for x in arguments], seen\n\ndef _two(size, script):\n    \"\"\"Two limited versions of the squaring function, each with a table of the given\n    size. The script is a list of pairs (which version, argument). The result is the\n    list of the values, and for each version the arguments that reached its function.\"\"\"\n    seen = [[], []]\n    versions = [memo_limited(_recorded(seen[0], _double), size),\n                memo_limited(_recorded(seen[1], _double), size)]\n    return [versions[which](x) for which, x in script], seen[0], seen[1]\n\ndef _fib(n, size):\n    \"\"\"fib(n) for a fib whose recursive calls go to its limited version, and the\n    arguments of the calls that reached fib itself.\"\"\"\n    seen = []\n\n    def fib(k):\n        seen.append(k)\n        return k if k \u003c 2 else fast(k - 1) + fast(k - 2)\n\n    fast = memo_limited(fib, size)\n    return fast(n), seen\n\ndef _paths(n, size):\n    \"\"\"The number of paths through an open grid of n rows and n columns, by a function of\n    a pair (row, column) whose recursive calls go to its limited version, and how often\n    the function itself was called.\"\"\"\n    seen = []\n\n    def paths(cell):\n        seen.append(cell)\n        r, c = cell\n        if r == 0 or c == 0:\n            return 1\n        return fast((r - 1, c)) + fast((r, c - 1))\n\n    fast = memo_limited(paths, size)\n    return fast((n - 1, n - 1)), len(seen)\n","tests":{"basic":[["_calls(2, [3, 4, 3, 5, 4, 5])","([9, 16, 9, 25, 16, 25], [3, 4, 5, 4])"],["_calls(2, [3, 3, 3])","([9, 9, 9], [3])"],["_calls(2, [1, 2, 1, 3, 1])","([1, 4, 1, 9, 1], [1, 2, 3])"],["_calls(2, [1, 2, 3, 2])","([1, 4, 9, 4], [1, 2, 3])"],["_calls(3, [1, 2, 3, 1, 4, 1])","([1, 4, 9, 1, 16, 1], [1, 2, 3, 4])"],["_calls(2, [1, 2, 3, 1])","([1, 4, 9, 1], [1, 2, 3, 1])"],["_calls(1, [1, 1, 2, 2, 1])","([1, 1, 4, 4, 1], [1, 2, 1])"]],"general":[["_calls(2, [1, 2, 1, 3, 1, 2])","([1, 4, 1, 9, 1, 4], [1, 2, 3, 2])"],["_calls(3, [1, 2, 3, 4, 1])","([1, 4, 9, 16, 1], [1, 2, 3, 4, 1])"],["_calls(3, [1, 2, 3, 1, 4, 2])","([1, 4, 9, 1, 16, 4], [1, 2, 3, 4, 2])"],["_calls(3, [1, 2, 3, 1, 4, 1, 5, 1, 6, 1])","([1, 4, 9, 1, 16, 1, 25, 1, 36, 1], [1, 2, 3, 4, 5, 6])"],["_calls(2, ['a', 'b', 'a', 'c', 'b'])","(['aa', 'bb', 'aa', 'cc', 'bb'], ['a', 'b', 'c', 'b'])"],["_calls(2, [(1, 2), (2, 1), (1, 2)])","([(1, 2, 1, 2), (2, 1, 2, 1), (1, 2, 1, 2)], [(1, 2), (2, 1)])"],["_calls(10, [5, 6, 5, 6, 7, 5])","([25, 36, 25, 36, 49, 25], [5, 6, 7])"],["_calls(2, [1, 2, 3, 4, 3, 4, 3, 4])","([1, 4, 9, 16, 9, 16, 9, 16], [1, 2, 3, 4])"],["_calls(2, [1, 2, 3, 2, 1])","([1, 4, 9, 4, 1], [1, 2, 3, 1])"],["_calls(2, [1, 2, 1, 1, 3, 2])","([1, 4, 1, 1, 9, 4], [1, 2, 3, 2])"],["_constant(None, 2, [1, 2, 1, 2])","([None, None, None, None], [1, 2])"],["_constant(0, 2, [1, 1, 2, 1])","([0, 0, 0, 0], [1, 2])"],["_two(2, [(0, 1), (1, 1), (0, 1), (1, 1), (0, 2), (0, 3), (1, 1), (0, 1)])","([1, 1, 1, 1, 4, 9, 1, 1], [1, 2, 3, 1], [1])"],["_fib(5, 10)","(5, [5, 4, 3, 2, 1, 0])"]],"edge":[["_calls(1, [1, 2, 1, 2])","([1, 4, 1, 4], [1, 2, 1, 2])"],["_calls(1, [5, 5, 5])","([25, 25, 25], [5])"],["_calls(2, [0, 0, 1, 0])","([0, 0, 1, 0], [0, 1])"],["_calls(2, [-1, 0.5, -1])","([1, 0.25, 1], [-1, 0.5])"],["_calls(2, ['', 'a', ''])","(['', 'aa', ''], ['', 'a'])"],["_calls(3, [1, 2, 3, 3, 2, 1])","([1, 4, 9, 9, 4, 1], [1, 2, 3])"],["_calls(3, [1, 2, 3, 1, 4, 4, 3, 2, 1])","([1, 4, 9, 1, 16, 16, 9, 4, 1], [1, 2, 3, 4, 2, 1])"],["_calls(2, ['a', 'b', 'a', 'c', 'a'])","(['aa', 'bb', 'aa', 'cc', 'aa'], ['a', 'b', 'c'])"],["_constant(0, 2, [1, 2, 1, 3, 1])","([0, 0, 0, 0, 0], [1, 2, 3])"],["_calls(2, [1, 2, 3, 4, 5])","([1, 4, 9, 16, 25], [1, 2, 3, 4, 5])"],["_calls(2, [7, 8, 7, 8, 7, 9, 8])","([49, 64, 49, 64, 49, 81, 64], [7, 8, 9, 8])"],["_constant(None, 1, [1, 1, 2, 1])","([None, None, None, None], [1, 2, 1])"],["_constant('', 2, [1, 1])","(['', ''], [1])"],["_constant(False, 1, [7, 7, 7])","([False, False, False], [7])"],["_two(1, [(0, 1), (1, 2), (0, 1), (1, 2), (0, 2), (1, 1)])","([1, 4, 1, 4, 4, 1], [1, 2], [2, 1])"],["_fib(1, 1)","(1, [1])"],["result_and_output(memo_limited(abs, 2), -3)","(3, '')"]],"advanced":[["_fib(6, 2)","(8, [6, 5, 4, 3, 2, 1, 0, 1, 2, 0, 3, 1, 4, 2, 1, 0])"],["_fib(12, 3)","(144, [12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0])"],["_fib(9, 2)[1][-12:]","[7, 5, 4, 3, 2, 1, 0, 1, 2, 0, 3, 1]"],["(_fib(25, 4)[0], len(_fib(25, 4)[1]))","(75025, 26)"],["(_fib(16, 2)[0], len(_fib(16, 2)[1]))","(987, 455)"],["(_fib(12, 1)[0], len(_fib(12, 1)[1]))","(144, 465)"],["_paths(8, 100)","(3432, 63)"],["_paths(8, 8)","(3432, 63)"],["_paths(6, 3)","(252, 73)"],["len(_calls(50, list(range(60)) + list(range(60)))[1])","120"],["len(_calls(60, list(range(60)) + list(range(60)))[1])","60"],["_calls(5, [k * k % 11 for k in range(200)])[1][-8:]","[3, 0, 3, 0, 3, 0, 3, 0]"],["len(_calls(4, [k * k % 13 for k in range(500)])[1])","234"],["_calls(3, [k % 2 + k % 3 + k % 5 for k in range(120)])[1][-6:]","[6, 2, 4, 2, 3, 7]"],["len(_calls(3, [0 if k % 2 else k // 2 % 6 + 1 for k in range(80)])[1])","41"],["_calls(4, [0 if k % 3 == 0 else k % 7 + 1 for k in range(90)])[1][-7:]","[4, 6, 7, 2, 3, 5, 6]"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"seen = []"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 6, problem 11: Intervals with Exact Bounds</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 6 lecture</a>
+<a href="index.html">Week 6 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 6 · Practice · Problem 11 of 16</p>
+<h1>Intervals with Exact Bounds</h1>
+<ul class="facts"><li>Intermediate</li><li>3 points</li><li>about 22 minutes</li></ul>
+</header>
+<div class="statement">
+<p>The interval arithmetic of the lecture computed with floats. In this problem
+the bounds of an interval are rational numbers, so every result is exact.
+Two data types are given below.</p>
+<ul>
+<li>Rational numbers: <code>make_rat</code>, <code>numer</code>, and <code>denom</code>, with the operations
+<code>add_rat</code>, <code>sub_rat</code>, <code>mul_rat</code>, and <code>less_rat</code>.</li>
+<li>Intervals: <code>make_interval(low, high)</code>, <code>lower_bound</code>, and <code>upper_bound</code>.
+Both bounds are rational numbers, and <code>low</code> is not greater than <code>high</code>.</li>
+</ul>
+<p>Write four operations on intervals.</p>
+<ul>
+<li><code>add_interval(i, j)</code> returns the interval of all sums of a number in <code>i</code>
+and a number in <code>j</code>.</li>
+<li><code>mul_interval(i, j)</code> returns the interval of all products of a number in
+<code>i</code> and a number in <code>j</code>. Bounds may be negative, so the smallest product
+can come from any of the four pairs of bounds.</li>
+<li><code>width(i)</code> returns half of the distance between the two bounds of <code>i</code>, as
+a rational number.</li>
+<li><code>contains(i, x)</code> returns <code>True</code> if the rational number <code>x</code> lies in the
+interval <code>i</code>, and <code>False</code> otherwise. The bounds belong to the interval.</li>
+</ul>
+<p>Your functions stand above two abstraction barriers. They may not use
+<code>pair</code>, <code>first</code>, or <code>rest</code>. Some of the hidden tests replace the
+constructors and selectors of both types by other representations.</p>
+<p>Plan before you write. The built-in <code>min</code> and <code>max</code> cannot compare rational
+numbers; two small helper functions that can are worth their lines.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Respect the abstraction barrier: only <code>make_rat</code>, <code>numer</code>, <code>denom</code>, <code>make_interval</code>, <code>lower_bound</code>, and <code>upper_bound</code> may use <code>pair</code>, <code>first</code>, or <code>rest</code>.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p10.html">← Problem 10</a>
+<a href="index.html">All Week 6 problems</a>
+<a href="p12.html">Problem 12 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week06/practice/p11.html","widgets":{"w1":{"id":"06-intervals-with-exact-bounds","points":3,"constraints":["barrier:pair,first,rest:make_rat,numer,denom,make_interval,lower_bound,upper_bound"],"entry":["add_interval","mul_interval","width","contains"],"provided":["gcd","make_rat","numer","denom","add_rat","sub_rat","mul_rat","less_rat","make_interval","lower_bound","upper_bound"],"starter":"from sicp import pair, first, rest\n\n\ndef gcd(a, b):\n    \"\"\"Return the greatest common divisor of the non-negative integers a and b.\"\"\"\n    while b != 0:\n        a, b = b, a % b\n    return a\n\n\ndef make_rat(n, d):\n    \"\"\"Return the rational number n/d, for integers n and d with d not 0.\"\"\"\n    assert d != 0, \"the denominator of a rational number cannot be 0\"\n    g = gcd(abs(n), abs(d))\n    if d \u003c 0:\n        g = -g\n    return pair(n // g, d // g)\n\n\ndef numer(x):\n    \"\"\"Return the numerator of the rational number x.\"\"\"\n    return first(x)\n\n\ndef denom(x):\n    \"\"\"Return the denominator of the rational number x; it is positive.\"\"\"\n    return rest(x)\n\n\ndef add_rat(x, y):\n    \"\"\"Return the sum of the rational numbers x and y.\"\"\"\n    return make_rat(numer(x) * denom(y) + numer(y) * denom(x),\n                    denom(x) * denom(y))\n\n\ndef sub_rat(x, y):\n    \"\"\"Return the difference x - y of the rational numbers x and y.\"\"\"\n    return make_rat(numer(x) * denom(y) - numer(y) * denom(x),\n                    denom(x) * denom(y))\n\n\ndef mul_rat(x, y):\n    \"\"\"Return the product of the rational numbers x and y.\"\"\"\n    return make_rat(numer(x) * numer(y), denom(x) * denom(y))\n\n\ndef less_rat(x, y):\n    \"\"\"Return True if the rational number x is smaller than y.\"\"\"\n    return numer(x) * denom(y) \u003c numer(y) * denom(x)\n\n\ndef make_interval(low, high):\n    \"\"\"Return the interval from the rational number low to the rational number high.\"\"\"\n    return pair(low, high)\n\n\ndef lower_bound(i):\n    \"\"\"Return the lower bound of the interval i, a rational number.\"\"\"\n    return first(i)\n\n\ndef upper_bound(i):\n    \"\"\"Return the upper bound of the interval i, a rational number.\"\"\"\n    return rest(i)\n\n\n# Define your helper functions here.\n\n\ndef add_interval(i, j):\n    \"\"\"Return the interval of all sums a + b, for a in i and b in j.\n\n    >>> s = add_interval(make_interval(make_rat(1, 2), make_rat(2, 3)),\n    ...                  make_interval(make_rat(1, 3), make_rat(1, 2)))\n    >>> numer(lower_bound(s))\n    5\n    >>> denom(lower_bound(s))\n    6\n    >>> numer(upper_bound(s))\n    7\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef mul_interval(i, j):\n    \"\"\"Return the interval of all products a * b, for a in i and b in j.\n\n    >>> p = mul_interval(make_interval(make_rat(-1, 2), make_rat(1, 3)),\n    ...                  make_interval(make_rat(1, 2), make_rat(3, 1)))\n    >>> numer(lower_bound(p))\n    -3\n    >>> denom(lower_bound(p))\n    2\n    >>> numer(upper_bound(p))\n    1\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef width(i):\n    \"\"\"Return half of the distance between the bounds of the interval i.\n\n    >>> w = width(make_interval(make_rat(1, 3), make_rat(1, 2)))\n    >>> numer(w)\n    1\n    >>> denom(w)\n    12\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef contains(i, x):\n    \"\"\"Return True if the rational number x lies in the interval i.\n\n    >>> third_to_half = make_interval(make_rat(1, 3), make_rat(1, 2))\n    >>> contains(third_to_half, make_rat(2, 5))\n    True\n    >>> contains(third_to_half, make_rat(3, 5))\n    False\n    >>> contains(third_to_half, make_rat(1, 2))\n    True\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"from math import gcd as _gcd\n\ndef _i(a, b, c, d):\n    \"\"\"The interval from a/b to c/d, built with the constructors that are in use.\"\"\"\n    return make_interval(make_rat(a, b), make_rat(c, d))\n\ndef _nd(x):\n    return (numer(x), denom(x))\n\ndef _bounds(i):\n    \"\"\"Numerator and denominator of both bounds, read with the selectors in use.\"\"\"\n    return _nd(lower_bound(i)) + _nd(upper_bound(i))\n\ndef _part(n, d, which):\n    g = _gcd(abs(n), abs(d))\n    if d \u003c 0:\n        g = -g\n    return n // g if which == \"numer\" else d // g\n\ndef _other():\n    \"\"\"Replace the functions below both barriers by other representations: a rational\n    number is a function that reduces when it is asked for a part, and an interval is\n    a function that answers a request.\"\"\"\n    globals().update(\n        make_rat=lambda n, d: lambda which: _part(n, d, which),\n        numer=lambda x: x(\"numer\"),\n        denom=lambda x: x(\"denom\"),\n        make_interval=lambda low, high: lambda request: low if request == \"low\" else high,\n        lower_bound=lambda i: i(\"low\"),\n        upper_bound=lambda i: i(\"high\"),\n    )\n    return True\n","tests":{"basic":[["_bounds(add_interval(_i(1, 2, 2, 3), _i(1, 3, 1, 2)))","(5, 6, 7, 6)"],["_bounds(mul_interval(_i(-1, 2, 1, 3), _i(1, 2, 3, 1)))","(-3, 2, 1, 1)"],["_nd(width(_i(1, 3, 1, 2)))","(1, 12)"],["contains(_i(1, 3, 1, 2), make_rat(2, 5))","True"],["contains(_i(1, 3, 1, 2), make_rat(3, 5))","False"]],"general":[["_bounds(add_interval(_i(1, 1, 2, 1), _i(3, 1, 5, 1)))","(4, 1, 7, 1)"],["_bounds(add_interval(_i(-3, 4, 1, 4), _i(1, 4, 3, 4)))","(-1, 2, 1, 1)"],["_bounds(mul_interval(_i(1, 1, 2, 1), _i(3, 1, 5, 1)))","(3, 1, 10, 1)"],["_bounds(mul_interval(_i(1, 2, 2, 3), _i(3, 4, 6, 5)))","(3, 8, 4, 5)"],["_bounds(mul_interval(_i(-2, 1, 3, 1), _i(4, 1, 5, 1)))","(-10, 1, 15, 1)"],["_bounds(mul_interval(_i(-3, 1, -2, 1), _i(4, 1, 5, 1)))","(-15, 1, -8, 1)"],["_bounds(mul_interval(_i(-3, 1, -2, 1), _i(-5, 1, -4, 1)))","(8, 1, 15, 1)"],["_nd(width(_i(95, 1, 105, 1)))","(5, 1)"],["_nd(width(_i(-1, 2, 2, 3)))","(7, 12)"],["contains(_i(-1, 2, 2, 3), make_rat(0, 1))","True"],["contains(_i(-1, 2, 2, 3), make_rat(-2, 3))","False"],["contains(_i(-1, 2, 2, 3), make_rat(3, 4))","False"]],"edge":[["_bounds(mul_interval(_i(-2, 1, 3, 1), _i(-5, 1, 4, 1)))","(-15, 1, 12, 1)"],["_bounds(mul_interval(_i(-3, 1, 2, 1), _i(-5, 1, 4, 1)))","(-12, 1, 15, 1)"],["_bounds(mul_interval(_i(0, 1, 0, 1), _i(-5, 1, 4, 1)))","(0, 1, 0, 1)"],["_bounds(mul_interval(_i(-1, 1, 1, 1), _i(-1, 1, 1, 1)))","(-1, 1, 1, 1)"],["_bounds(mul_interval(_i(2, 3, 2, 3), _i(3, 2, 3, 2)))","(1, 1, 1, 1)"],["_bounds(add_interval(_i(1, 3, 1, 3), _i(-1, 3, -1, 3)))","(0, 1, 0, 1)"],["_nd(width(_i(2, 7, 2, 7)))","(0, 1)"],["contains(_i(1, 3, 1, 2), make_rat(1, 2))","True"],["contains(_i(1, 3, 1, 2), make_rat(1, 3))","True"],["contains(_i(1, 3, 1, 2), make_rat(2, 6))","True"],["contains(_i(2, 7, 2, 7), make_rat(4, 14))","True"],["contains(_i(2, 7, 2, 7), make_rat(3, 10))","False"],["result_and_output(lambda: _nd(width(_i(1, 3, 1, 2))))","((1, 12), '')"]],"advanced":[["_other() and _bounds(add_interval(_i(1, 2, 2, 3), _i(1, 3, 1, 2)))","(5, 6, 7, 6)"],["_other() and _bounds(mul_interval(_i(-1, 2, 1, 3), _i(1, 2, 3, 1)))","(-3, 2, 1, 1)"],["_other() and _bounds(mul_interval(_i(-3, 1, 2, 1), _i(-5, 1, 4, 1)))","(-12, 1, 15, 1)"],["_other() and _nd(width(_i(-1, 2, 2, 3)))","(7, 12)"],["_other() and (contains(_i(1, 3, 1, 2), make_rat(2, 5)), contains(_i(1, 3, 1, 2), make_rat(3, 5)))","(True, False)"],["_bounds(mul_interval(add_interval(_i(1, 2, 1, 1), _i(-1, 1, -1, 3)), _i(-2, 1, 3, 1)))","(-3, 2, 2, 1)"],["_bounds(mul_interval(_i(10 ** 20, 3, 10 ** 20, 1), _i(-1, 10 ** 20, 1, 10 ** 20)))","(-1, 1, 1, 1)"],["contains(mul_interval(_i(1, 3, 1, 2), _i(1, 3, 1, 2)), make_rat(1, 9))","True"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"s = add_interval(make_interval(make_rat(1, 2), make_rat(2, 3)),"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

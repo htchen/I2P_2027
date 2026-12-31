@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 8, problem 11: Binary Mobiles</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 8 lecture</a>
+<a href="index.html">Week 8 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 8 · Practice · Problem 11 of 16</p>
+<h1>Binary Mobiles</h1>
+<ul class="facts"><li>Intermediate</li><li>3 points</li><li>about 18 minutes</li></ul>
+</header>
+<div class="statement">
+<p>A <em>binary mobile</em> has two branches, a left one and a right one. A branch is
+a rod of a certain length, and from its end hangs either a weight, which is
+a number, or another mobile.</p>
+<p>The data type is given below. <code>mobile(left, right)</code> builds a mobile from
+two branches, and <code>left_branch</code> and <code>right_branch</code> return them.
+<code>branch(length, structure)</code> builds a branch, and <code>branch_length</code> and
+<code>branch_structure</code> return its parts; the structure is a weight or a
+mobile. <code>is_mobile(structure)</code> tells the two kinds of structure apart.</p>
+<p>Write two functions above this barrier. The lengths and the weights are
+positive integers.</p>
+<ul>
+<li><code>total_weight(m)</code> returns the sum of all the weights that hang in the
+mobile <code>m</code>, however deep.</li>
+<li><code>is_balanced(m)</code> returns <code>True</code> if the mobile <code>m</code> is balanced, and
+<code>False</code> otherwise. A mobile is balanced if its two branches pull with the
+same force, and every mobile that hangs in it is balanced as well. The
+force of a branch is its length times the total weight that hangs from
+it.</li>
+</ul>
+<p>Plan before you write: both functions need to know what hangs from a
+branch, and that is a weight or a mobile.</p>
+<p>Some of the hidden tests replace the seven given functions by functions
+that store mobiles and branches in another way, and then call your two
+functions. The mobiles of the hidden tests have at most 300 weights, and no
+weight hangs more than 60 mobiles deep.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Respect the abstraction barrier: only <code>mobile</code>, <code>left_branch</code>, <code>right_branch</code>, <code>branch</code>, <code>branch_length</code>, <code>branch_structure</code>, and <code>is_mobile</code> may use <code>pair</code>, <code>first</code>, <code>rest</code>, or <code>is_pair</code>.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p10.html">← Problem 10</a>
+<a href="index.html">All Week 8 problems</a>
+<a href="p12.html">Problem 12 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week08/practice/p11.html","widgets":{"w1":{"id":"08-binary-mobiles","points":3,"constraints":["barrier:pair,first,rest,is_pair:mobile,left_branch,right_branch,branch,branch_length,branch_structure,is_mobile"],"entry":["total_weight","is_balanced"],"provided":["mobile","left_branch","right_branch","branch","branch_length","branch_structure","is_mobile"],"starter":"from sicp import pair, first, rest, is_pair\n\n\ndef mobile(left, right):\n    \"\"\"Return the mobile with the branches left and right.\"\"\"\n    return pair(left, right)\n\n\ndef left_branch(m):\n    \"\"\"Return the left branch of the mobile m.\"\"\"\n    return first(m)\n\n\ndef right_branch(m):\n    \"\"\"Return the right branch of the mobile m.\"\"\"\n    return rest(m)\n\n\ndef branch(length, structure):\n    \"\"\"Return a branch of the given length, from which the structure hangs.\n    The structure is a weight or a mobile.\"\"\"\n    return pair(length, structure)\n\n\ndef branch_length(b):\n    \"\"\"Return the length of the branch b.\"\"\"\n    return first(b)\n\n\ndef branch_structure(b):\n    \"\"\"Return what hangs from the branch b: a weight or a mobile.\"\"\"\n    return rest(b)\n\n\ndef is_mobile(structure):\n    \"\"\"Return True if the structure is a mobile, and False if it is a weight.\"\"\"\n    return is_pair(structure)\n\n\ndef total_weight(m):\n    \"\"\"Return the sum of all the weights that hang in the mobile m.\n\n    >>> small = mobile(branch(2, 3), branch(3, 2))\n    >>> total_weight(small)\n    5\n    >>> total_weight(mobile(branch(4, small), branch(2, 10)))\n    15\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef is_balanced(m):\n    \"\"\"Return True if the mobile m is balanced.\n\n    >>> small = mobile(branch(2, 3), branch(3, 2))\n    >>> is_balanced(small)\n    True\n    >>> is_balanced(mobile(branch(4, small), branch(2, 10)))\n    True\n    >>> is_balanced(mobile(branch(1, small), branch(1, 6)))\n    False\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\n# Define your helper functions here.\n","support":"def _other():\n    \"\"\"Replace the functions below the barrier by another representation: a mobile is\n    a function that answers a request, and a branch is a tuple with the structure\n    first.\"\"\"\n    def other_mobile(left, right):\n        return lambda side: left if side == \"left\" else right\n\n    globals().update(\n        mobile=other_mobile,\n        left_branch=lambda m: m(\"left\"),\n        right_branch=lambda m: m(\"right\"),\n        branch=lambda length, structure: (structure, length),\n        branch_length=lambda b: b[1],\n        branch_structure=lambda b: b[0],\n        is_mobile=callable,\n    )\n    return True\n\ndef _small():\n    \"\"\"Balanced, with the weights 3 and 2.\"\"\"\n    return mobile(branch(2, 3), branch(3, 2))\n\ndef _big():\n    \"\"\"Balanced, with _small on the left: 4 * 5 == 2 * 10.\"\"\"\n    return mobile(branch(4, _small()), branch(2, 10))\n\ndef _crooked():\n    \"\"\"Balanced at the top, 3 * 4 == 2 * 6, but not in the mobile on the left.\"\"\"\n    return mobile(branch(3, mobile(branch(1, 1), branch(2, 3))), branch(2, 6))\n\ndef _ladder(n):\n    \"\"\"A balanced mobile, n mobiles deep: every mobile hangs on the left of the next,\n    and a weight as heavy as the mobile hangs on the right.\"\"\"\n    m, weight = mobile(branch(1, 1), branch(1, 1)), 2\n    for _ in range(n - 1):\n        m, weight = mobile(branch(1, m), branch(1, weight)), 2 * weight\n    return m\n\ndef _full(depth, length):\n    \"\"\"A mobile with 2 ** depth weights of 1, all rods of the same length.\"\"\"\n    if depth == 0:\n        return 1\n    below = _full(depth - 1, length)\n    return mobile(branch(length, below), branch(length, below))\n\ndef _lopsided(n):\n    \"\"\"Like _ladder(n), but the lowest mobile is out of balance.\"\"\"\n    m, weight = mobile(branch(1, 1), branch(2, 1)), 2\n    for _ in range(n - 1):\n        m, weight = mobile(branch(1, m), branch(1, weight)), 2 * weight\n    return m\n","tests":{"basic":[["total_weight(_small())","5"],["total_weight(_big())","15"],["is_balanced(_small())","True"],["is_balanced(_big())","True"],["is_balanced(mobile(branch(1, _small()), branch(1, 6)))","False"],["total_weight(mobile(branch(1, 4), branch(1, 4)))","8"]],"general":[["total_weight(mobile(branch(5, 1), branch(1, 7)))","8"],["total_weight(mobile(branch(1, _small()), branch(1, _small())))","10"],["total_weight(mobile(branch(7, _big()), branch(9, _small())))","20"],["total_weight(_crooked())","10"],["total_weight(mobile(branch(2, mobile(branch(3, mobile(branch(1, 2), branch(1, 4))), branch(5, 8))), branch(6, 16)))","30"],["is_balanced(mobile(branch(1, 4), branch(1, 4)))","True"],["is_balanced(mobile(branch(2, 4), branch(1, 4)))","False"],["is_balanced(mobile(branch(5, 1), branch(1, 5)))","True"],["is_balanced(mobile(branch(1, 5), branch(1, 6)))","False"],["is_balanced(mobile(branch(1, _small()), branch(1, _small())))","True"],["is_balanced(mobile(branch(3, _big()), branch(9, _small())))","True"],["is_balanced(mobile(branch(3, _big()), branch(8, _small())))","False"],["is_balanced(_crooked())","False"],["is_balanced(mobile(branch(2, 6), branch(3, mobile(branch(1, 1), branch(2, 3)))))","False"]],"edge":[["total_weight(mobile(branch(1, 1), branch(1, 1)))","2"],["total_weight(mobile(branch(100, 1), branch(1, 100)))","101"],["is_balanced(mobile(branch(1, 1), branch(1, 1)))","True"],["is_balanced(mobile(branch(1, 2), branch(2, 1)))","True"],["is_balanced(mobile(branch(2, 2), branch(1, 1)))","False"],["is_balanced(mobile(branch(1, 1), branch(1, mobile(branch(1, 1), branch(1, 1)))))","False"],["is_balanced(mobile(branch(2, 1), branch(1, mobile(branch(1, 1), branch(1, 1)))))","True"],["is_balanced(mobile(branch(2, 1), branch(1, mobile(branch(3, 1), branch(1, 1)))))","False"],["is_balanced(mobile(branch(1, _crooked()), branch(1, 10)))","False"],["is_balanced(mobile(branch(1, 10), branch(1, _crooked())))","False"],["is_balanced(mobile(branch(6, 2), branch(4, 3))) is True","True"],["result_and_output(total_weight, _big())","(15, '')"],["result_and_output(is_balanced, _big())","(True, '')"]],"advanced":[["_other() and (total_weight(_small()), total_weight(_big()))","(5, 15)"],["_other() and (is_balanced(_small()), is_balanced(_big()), is_balanced(_crooked()))","(True, True, False)"],["_other() and (total_weight(_ladder(20)), is_balanced(_ladder(20)))","(1048576, True)"],["_other() and (total_weight(_full(5, 3)), is_balanced(_lopsided(8)))","(32, False)"],["total_weight(_ladder(60))","1152921504606846976"],["is_balanced(_ladder(60))","True"],["is_balanced(_lopsided(60))","False"],["total_weight(_full(8, 2))","256"],["is_balanced(_full(8, 2))","True"],["is_balanced(mobile(branch(2, _full(7, 1)), branch(1, _full(8, 5))))","True"],["is_balanced(mobile(branch(2, _full(7, 1)), branch(1, _lopsided(8))))","False"],["is_balanced(mobile(branch(1, _ladder(20)), branch(1, _ladder(21))))","False"],["is_balanced(mobile(branch(3, _full(6, 2)), branch(2, _full(6, 1))))","False"],["is_balanced(mobile(branch(2, _ladder(20)), branch(1, _ladder(21))))","True"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"small = mobile(branch(2, 3), branch(3, 2))"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

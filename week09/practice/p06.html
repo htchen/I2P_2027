@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 9, problem 6: Conditions and Local Names</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 9 lecture</a>
+<a href="index.html">Week 9 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 9 · Practice · Problem 6 of 16</p>
+<h1>Conditions and Local Names</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 14 minutes</li></ul>
+</header>
+<div class="statement">
+<p>The evaluator of the lecture looks the operator of a compound expression up
+in the table <code>OPERATORS</code>, and applies the function that it finds to the
+values of all the operands:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> evaluate(e, env):
+    <span class="tok-kw">if</span> is_number(e):
+        <span class="tok-kw">return</span> e
+    <span class="tok-kw">if</span> is_variable(e):
+        <span class="tok-kw">return</span> lookup(e, env)
+    function = lookup(operator(e), OPERATORS)
+    arguments = [evaluate(part, env) <span class="tok-kw">for</span> part <span class="tok-kw">in</span> operands(e)]
+    <span class="tok-kw">return</span> function(*arguments)</code></pre>
+<p>Two useful kinds of expression do not fit this rule, because some of their
+parts must not be evaluated.</p>
+<ul>
+<li><code>("if", test, yes, no)</code> is a conditional expression. To evaluate it,
+evaluate <code>test</code> first. If its value is true, the value of the whole
+expression is the value of <code>yes</code>, and <code>no</code> is not evaluated at all.
+Otherwise it is the value of <code>no</code>, and <code>yes</code> is not evaluated at all.</li>
+<li><code>("let", name, value, body)</code> gives a variable a value for a part of a
+formula. To evaluate it, evaluate the expression <code>value</code> in <code>env</code>. Then
+evaluate <code>body</code> in an environment in which the symbol <code>name</code> is bound to
+that value, and every other variable has the value that it has in <code>env</code>.
+If <code>env</code> has a value for <code>name</code> already, <code>body</code> sees the new one.</li>
+</ul>
+<p>Write <code>evaluate(e, env)</code> with these two kinds of expression in addition to
+the three of the lecture. The table below has two new rows for comparisons,
+so a test can be written as <code>("&lt;", "x", 0)</code> or as <code>("=", "x", "y")</code>.</p>
+<pre class="code" data-language="text"><code>("if", ("&lt;", "x", 0), ("-", 0, "x"), "x")          the absolute value of x
+("let", "d", ("-", "x", "y"), ("*", "d", "d"))     the square of x - y</code></pre>
+<p>Expressions of all five kinds may be nested in each other. In the hidden
+tests, every variable that must be evaluated has a value.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Your solution must be recursive.</li><li>Do not use <code>eval</code>.</li><li>Do not use <code>exec</code>.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p05.html">← Problem 5</a>
+<a href="index.html">All Week 9 problems</a>
+<a href="p07.html">Problem 7 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week09/practice/p06.html","widgets":{"w1":{"id":"09-conditions-and-local-names","points":2,"constraints":["recursive","banned:eval","banned:exec"],"entry":["evaluate"],"provided":["is_number","is_variable","operator","operands","lookup"],"starter":"from operator import add, sub, mul, truediv, lt, eq\n\n\ndef is_number(e):\n    \"\"\"Return True if the expression e is a number.\"\"\"\n    return isinstance(e, (int, float))\n\n\ndef is_variable(e):\n    \"\"\"Return True if the expression e is a variable.\"\"\"\n    return isinstance(e, str)\n\n\ndef operator(e):\n    \"\"\"Return the operator of the compound expression e.\"\"\"\n    return e[0]\n\n\ndef operands(e):\n    \"\"\"Return the tuple of the operands of the compound expression e.\"\"\"\n    return e[1:]\n\n\ndef lookup(key, table):\n    \"\"\"Return the value that the association list table gives for key.\n\n    If no pair of the table has the key, return None.\n    \"\"\"\n    for k, value in table:\n        if k == key:\n            return value\n    return None\n\n\nOPERATORS = [(\"+\", add), (\"-\", sub), (\"*\", mul), (\"/\", truediv), (\"\u003c\", lt), (\"=\", eq)]\n\n\ndef evaluate(e, env):\n    \"\"\"Return the value of the expression e; the association list env gives\n    the values of its variables.\n\n    >>> evaluate((\"if\", (\"\u003c\", \"x\", 0), (\"-\", 0, \"x\"), \"x\"), [(\"x\", -7)])\n    7\n    >>> evaluate((\"let\", \"d\", (\"-\", \"x\", \"y\"), (\"*\", \"d\", \"d\")), [(\"x\", 7), (\"y\", 4)])\n    9\n    >>> evaluate((\"if\", (\"=\", \"x\", 0), 0, (\"/\", 6, \"x\")), [(\"x\", 0)])\n    0\n    >>> evaluate((\"let\", \"x\", (\"+\", \"x\", 1), (\"*\", \"x\", 2)), [(\"x\", 5)])\n    12\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"_ABS = (\"if\", (\"\u003c\", \"x\", 0), (\"-\", 0, \"x\"), \"x\")\n\n_SQUARE_OF_DIFFERENCE = (\"let\", \"d\", (\"-\", \"x\", \"y\"), (\"*\", \"d\", \"d\"))\n\n_SAFE = (\"if\", (\"=\", \"x\", 0), 0, (\"/\", 6, \"x\"))\n\n_SIGN = (\"if\", (\"\u003c\", \"x\", 0), -1, (\"if\", (\"=\", \"x\", 0), 0, 1))\n\n_LARGER = (\"if\", (\"\u003c\", \"x\", \"y\"), \"y\", \"x\")\n\ndef _lets(n):\n    \"\"\"let x1 = x0 + 1 in let x2 = x1 + 1 in ... in xn.\"\"\"\n    e = \"x\" + str(n)\n    for k in range(n, 0, -1):\n        e = (\"let\", \"x\" + str(k), (\"+\", \"x\" + str(k - 1), 1), e)\n    return e\n\ndef _same_name(n):\n    \"\"\"let x = x + 1 in let x = x + 1 in ... in x, n times.\"\"\"\n    e = \"x\"\n    for _ in range(n):\n        e = (\"let\", \"x\", (\"+\", \"x\", 1), e)\n    return e\n\ndef _guarded(n):\n    \"\"\"The sum of 12 / (x - k) for k from 0 to n - 1; a term whose divisor is 0 counts\n    as 0.\"\"\"\n    e = 0\n    for k in range(n):\n        e = (\"+\", e, (\"if\", (\"=\", \"x\", k), 0, (\"/\", 12, (\"-\", \"x\", k))))\n    return e\n\ndef _ladder(n):\n    \"\"\"if x = 0 then 0 else if x = 1 then 10 else ... else if x = n - 1 then ... else -1.\"\"\"\n    e = -1\n    for k in range(n - 1, -1, -1):\n        e = (\"if\", (\"=\", \"x\", k), 10 * k, e)\n    return e\n","tests":{"basic":[["evaluate(_ABS, [('x', -7)])","7"],["evaluate(_ABS, [('x', 7)])","7"],["evaluate(_SQUARE_OF_DIFFERENCE, [('x', 7), ('y', 4)])","9"],["evaluate(_SAFE, [('x', 0)])","0"],["evaluate(_SAFE, [('x', 3)])","2.0"],["evaluate(('let', 'x', ('+', 'x', 1), ('*', 'x', 2)), [('x', 5)])","12"]],"general":[["evaluate(_SIGN, [('x', -5)])","-1"],["evaluate(_SIGN, [('x', 0)])","0"],["evaluate(_SIGN, [('x', 12)])","1"],["evaluate(_LARGER, [('x', 3), ('y', 8)])","8"],["evaluate(_LARGER, [('x', 9), ('y', 8)])","9"],["evaluate(('+', _ABS, ('*', 2, _ABS)), [('x', -4)])","12"],["evaluate(('*', ('if', ('\u003c', 'a', 'b'), 'a', 'b'), 10), [('a', 2), ('b', 7)])","20"],["evaluate(('let', 'a', 2, ('let', 'b', ('*', 'a', 3), ('+', 'a', 'b'))), [])","8"],["evaluate(('let', 'big', _LARGER, ('*', 'big', 'big')), [('x', 3), ('y', 8)])","64"],["evaluate(('let', 's', ('+', 'x', 'y'), ('/', ('*', 's', 's'), 2)), [('x', 1), ('y', 3)])","8.0"],["evaluate(('if', ('\u003c', ('let', 'h', ('/', 'x', 2), ('*', 'h', 'h')), 10), 'x', 0), [('x', 6)])","6"],["evaluate(('let', 'x', 4, _ABS), [])","4"],["evaluate(('let', 'x', -4, _ABS), [('x', 100)])","4"],["evaluate(('+', ('let', 'x', 10, 'x'), 'x'), [('x', 1)])","11"],["evaluate(('+', 'x', ('let', 'x', 10, 'x')), [('x', 1)])","11"],["evaluate(('+', _SAFE, 1), [('x', 0)])","1"],["evaluate(('let', 'd', ('-', 'x', 'y'), ('if', ('=', 'd', 0), 0, ('/', 1, 'd'))), [('x', 4), ('y', 4)])","0"],["evaluate(('if', ('\u003c', 'x', 0), ('+', 'u', 1), 'x'), [('x', 3)])","3"]],"edge":[["evaluate(('if', ('\u003c', 0, 'x'), ('/', 1, 'x'), 0), [('x', 0)])","0"],["evaluate(('if', ('\u003c', 'y', 'x'), ('/', 1, ('-', 'x', 'x')), 5), [('x', 2), ('y', 3)])","5"],["evaluate(('if', 'ok', 1, 2), [('ok', True)])","1"],["evaluate(('if', 'ok', 1, 2), [('ok', False)])","2"],["evaluate(('if', ('\u003c', 'x', 'y'), 5, ('/', 1, ('-', 'x', 'x'))), [('x', 2), ('y', 3)])","5"],["evaluate(('let', 'x', 5, ('*', 'x', 'x')), [])","25"],["evaluate(('let', 'y', 3, 'y'), [])","3"],["evaluate(('let', 'y', 3, 'x'), [('x', 8)])","8"],["evaluate(('let', 'y', 3, 7), [])","7"],["evaluate(('let', 'a', 1, ('let', 'a', 2, 'a')), [])","2"],["evaluate(('let', 'a', 1, ('+', ('let', 'a', 2, 'a'), 'a')), [])","3"],["evaluate(('let', 'x', 1, ('let', 'x', ('+', 'x', 1), 'x')), [])","2"],["evaluate(('let', 'x', ('let', 'x', 3, ('*', 'x', 'x')), ('+', 'x', 1)), [('x', 0)])","10"],["evaluate(('\u003c', ('let', 'x', 1, 'x'), 2), [])","True"],["evaluate(('=', _ABS, 3), [('x', -3)])","True"],["evaluate(('if', ('\u003c', 'x', 0), 1, 2), [('x', 0)])","2"],["result_and_output(evaluate, _SQUARE_OF_DIFFERENCE, [('x', 7), ('y', 4)])","(9, '')"]],"advanced":[["evaluate(_lets(50), [('x0', 0)])","50"],["evaluate(_lets(80), [('x0', 20)])","100"],["evaluate(_same_name(60), [('x', 0)])","60"],["evaluate(('+', _same_name(30), 'x'), [('x', 5)])","40"],["evaluate(_ladder(40), [('x', 0)])","0"],["evaluate(_ladder(40), [('x', 39)])","390"],["evaluate(_ladder(40), [('x', 40)])","-1"],["[evaluate(_ladder(6), [('x', k)]) for k in range(8)]","[0, 10, 20, 30, 40, 50, -1, -1]"],["evaluate(_guarded(4), [('x', 2)])","6.0"],["evaluate(_guarded(3), [('x', 1)])","0.0"],["evaluate(_guarded(30), [('x', 15)])","0.8"],["evaluate(('let', 'n', _ladder(5), ('if', ('\u003c', 'n', 0), 0, ('*', 'n', 'n'))), [('x', 3)])","900"],["evaluate(('let', 'x', 3, ('let', 'y', 4, ('let', 'z', ('+', ('*', 'x', 'x'), ('*', 'y', 'y')), ('if', ('=', 'z', 25), 'z', 0)))), [])","25"],["[evaluate(('let', 'a', _ABS, ('if', ('\u003c', 'a', 3), 'a', ('-', 'a', 3))), [('x', k)]) for k in range(-5, 6)]","[2, 1, 0, 2, 1, 0, 1, 2, 0, 1, 2]"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"evaluate((\"if\", (\"\u003c\", \"x\", 0), (\"-\", 0, \"x\"), \"x\"), [(\"x\", -7)])"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 5, problem 4: Make a Linear Function</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 5 lecture</a>
+<a href="index.html">Week 5 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 5 · Practice · Problem 4 of 16</p>
+<h1>Make a Linear Function</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 5 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Write a function <code>make_linear(a, b)</code> that returns a function. The function
+that it returns takes a number <code>x</code> and returns <code>a * x + b</code>.</p>
+<p><code>a</code> and <code>b</code> are numbers. <code>make_linear</code> itself computes nothing: it only
+makes the function. Different calls of <code>make_linear</code> make different
+functions, and each one keeps its own <code>a</code> and <code>b</code>.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p03.html">← Problem 3</a>
+<a href="index.html">All Week 5 problems</a>
+<a href="p05.html">Problem 5 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week05/practice/p04.html","widgets":{"w1":{"id":"05-make-a-linear-function","points":2,"constraints":[],"entry":["make_linear"],"provided":[],"starter":"def make_linear(a, b):\n    \"\"\"Return the function that maps x to a * x + b.\n\n    >>> double_plus_three = make_linear(2, 3)\n    >>> double_plus_three(5)\n    13\n    >>> double_plus_three(0)\n    3\n    >>> make_linear(1, -1)(10)\n    9\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"","tests":{"basic":[["make_linear(2, 3)(5)","13"],["make_linear(2, 3)(0)","3"],["make_linear(1, -1)(10)","9"]],"general":[["make_linear(3, 4)(-2)","-2"],["make_linear(-1, 0)(7)","-7"],["make_linear(10, 1)(10)","101"],["make_linear(0.5, 0.25)(3)","1.75"],["(lambda f: f(1) + f(2) + f(3))(make_linear(2, 1))","15"],["(lambda f, g: f(10) * 100 + g(10))(make_linear(2, 1), make_linear(3, 0))","2130"]],"edge":[["make_linear(0, 4)(100)","4"],["make_linear(1, 0)(7)","7"],["make_linear(0, 0)(5)","0"],["make_linear(5, 5)(-1)","0"],["callable(make_linear(1, 1))","True"],["result_and_output(make_linear(2, 3), 5)","(13, '')"],["(lambda made: (callable(made[0]), made[1]))(result_and_output(make_linear, 2, 3))","(True, '')"]],"advanced":[["make_linear(2, 1)(make_linear(3, 4)(5))","39"],["make_linear(10 ** 20, 1)(10 ** 20)","10000000000000000000000000000000000000001"],["(lambda f, g: g(f(g(f(1)))))(make_linear(2, 0), make_linear(1, 3))","13"],["(lambda f: f(f(f(2))))(make_linear(3, -1))","41"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"double_plus_three = make_linear(2, 3)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

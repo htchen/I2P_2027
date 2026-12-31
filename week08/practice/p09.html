@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 8, problem 9: Deep Reverse</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 8 lecture</a>
+<a href="index.html">Week 8 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 8 · Practice · Problem 9 of 16</p>
+<h1>Deep Reverse</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 12 minutes</li></ul>
+</header>
+<div class="statement">
+<p>The items of a <em>nested list</em> are atoms and nested lists. An atom is a
+value that is not a list: here, a number or a string. In Lisp notation,
+<code>((1 2) 3 (4 (5 6)))</code> is a nested list of three items.</p>
+<p>Write <code>deep_reverse(x)</code>, which returns a nested list like the nested list
+<code>x</code> with the items in reverse order, at every level: the items of <code>x</code> are
+reversed, the items of every list among them are reversed, and so on.</p>
+<pre class="code" data-language="text"><code>(1 2 3)               -&gt;  (3 2 1)
+((1 2) (3 4))         -&gt;  ((4 3) (2 1))
+((1 2) 3 (4 (5 6)))   -&gt;  (((6 5) 4) 3 (2 1))</code></pre>
+<p>The lists are linked lists of the module <code>sicp</code>: take them apart with
+<code>first</code>, <code>rest</code>, <code>is_nil</code>, and <code>is_pair</code>, and build the result with <code>pair</code>
+and <code>nil</code>. Do not change <code>x</code>: the result is a new list. The examples build
+their lists with <code>llist</code> and display them with <code>show</code>; your own code may
+not use <code>llist</code>.</p>
+<p>The lists of the hidden tests have at most 300 items each, and no list is
+nested more than 100 deep.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Work on linked lists with <code>pair</code>, <code>first</code>, <code>rest</code>, <code>nil</code>, and <code>is_nil</code>: no Python lists, no indexing or slicing, no <code>for</code> and no comprehensions, and no <code>llist</code> or <code>to_list</code>.</li><li>Your solution must be recursive.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p08.html">← Problem 8</a>
+<a href="index.html">All Week 8 problems</a>
+<a href="p10.html">Problem 10 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week08/practice/p09.html","widgets":{"w1":{"id":"08-deep-reverse","points":2,"constraints":["linked-lists-only","recursive"],"entry":["deep_reverse"],"provided":[],"starter":"from sicp import pair, first, rest, nil, is_nil, is_pair\n\n\ndef deep_reverse(x):\n    \"\"\"Return the nested list x with the items reversed at every level.\n\n    >>> from sicp import llist, show\n    >>> show(deep_reverse(llist(1, 2, 3)))\n    '(3 2 1)'\n    >>> show(deep_reverse(llist(llist(1, 2), llist(3, 4))))\n    '((4 3) (2 1))'\n    >>> show(deep_reverse(llist(llist(1, 2), 3, llist(4, llist(5, 6)))))\n    '(((6 5) 4) 3 (2 1))'\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\n# Define your helper functions here.\n","support":"from sicp import llist, show\n\ndef _kept(x):\n    \"\"\"Call deep_reverse on x. Return the result in Lisp notation, and whether x\n    is displayed as before.\"\"\"\n    before = repr(x)\n    result = deep_reverse(x)\n    return show(result), repr(x) == before\n\ndef _nest(n):\n    \"\"\"The list (n (n-1 (... (2 (1))))), nested n deep.\"\"\"\n    x = llist(1)\n    for k in range(2, n + 1):\n        x = llist(k, x)\n    return x\n\ndef _nest_reversed(n):\n    \"\"\"The expected result for _nest(n), in Lisp notation.\"\"\"\n    text = \"(1)\"\n    for k in range(2, n + 1):\n        text = \"(\" + text + \" \" + str(k) + \")\"\n    return text\n\ndef _flat(n):\n    return llist(*range(n))\n\ndef _rows(n, m):\n    \"\"\"A list of n lists of m numbers each.\"\"\"\n    return llist(*[llist(*range(r * m, r * m + m)) for r in range(n)])\n\ndef _rows_reversed(n, m):\n    \"\"\"The expected result for _rows(n, m), in Lisp notation.\"\"\"\n    rows = [\"(\" + \" \".join([str(k) for k in range(r * m + m - 1, r * m - 1, -1)]) + \")\"\n            for r in range(n - 1, -1, -1)]\n    return \"(\" + \" \".join(rows) + \")\"\n","tests":{"basic":[["show(deep_reverse(llist(1, 2, 3)))","'(3 2 1)'"],["show(deep_reverse(llist(llist(1, 2), llist(3, 4))))","'((4 3) (2 1))'"],["show(deep_reverse(llist(llist(1, 2), 3, llist(4, llist(5, 6)))))","'(((6 5) 4) 3 (2 1))'"],["repr(deep_reverse(llist(1, 2)))","'pair(2, pair(1, nil))'"]],"general":[["show(deep_reverse(llist(1, 2)))","'(2 1)'"],["show(deep_reverse(llist(1, llist(2, 3))))","'((3 2) 1)'"],["show(deep_reverse(llist(llist(1, 2), 3)))","'(3 (2 1))'"],["show(deep_reverse(llist(1, llist(2, llist(3, llist(4, 5))))))","'((((5 4) 3) 2) 1)'"],["show(deep_reverse(llist(llist(llist(1, 2), 3), 4)))","'(4 (3 (2 1)))'"],["show(deep_reverse(llist('a', llist('b', 'c'), 'd')))","'(d (c b) a)'"],["show(deep_reverse(llist(llist(1, 2, 3), llist(4, 5, 6), llist(7, 8, 9))))","'((9 8 7) (6 5 4) (3 2 1))'"],["show(deep_reverse(llist(1, 2, 3, 4, 5, 6)))","'(6 5 4 3 2 1)'"],["repr(deep_reverse(llist(llist(1, 2), 3)))","'pair(3, pair(pair(2, pair(1, nil)), nil))'"],["show(deep_reverse(deep_reverse(llist(llist(1, 2), 3, llist(4, llist(5, 6))))))","'((1 2) 3 (4 (5 6)))'"]],"edge":[["repr(deep_reverse(nil))","'nil'"],["show(deep_reverse(llist(7)))","'(7)'"],["show(deep_reverse(llist(llist(7))))","'((7))'"],["show(deep_reverse(llist(nil)))","'(())'"],["show(deep_reverse(llist(nil, 1)))","'(1 ())'"],["show(deep_reverse(llist(llist(), llist(1, 2), llist())))","'(() (2 1) ())'"],["show(deep_reverse(llist(llist(llist(llist(1, 2))))))","'((((2 1))))'"],["show(deep_reverse(llist(0, 0, 1)))","'(1 0 0)'"],["show(deep_reverse(llist('ab', 'cd')))","'(cd ab)'"],["_kept(llist(llist(1, 2), 3, llist(4, llist(5, 6))))","('(((6 5) 4) 3 (2 1))', True)"],["_kept(llist(1, 2, 3))","('(3 2 1)', True)"],["result_and_output(lambda: show(deep_reverse(llist(1, llist(2, 3)))))","('((3 2) 1)', '')"]],"advanced":[["show(deep_reverse(_flat(300))) == '(' + ' '.join([str(k) for k in range(299, -1, -1)]) + ')'","True"],["show(deep_reverse(_nest(100))) == _nest_reversed(100)","True"],["show(deep_reverse(_nest(4)))","'((((1) 2) 3) 4)'"],["show(deep_reverse(_rows(3, 4)))","'((11 10 9 8) (7 6 5 4) (3 2 1 0))'"],["show(deep_reverse(_rows(20, 15))) == _rows_reversed(20, 15)","True"],["show(first(deep_reverse(_rows(20, 15))))","'(299 298 297 296 295 294 293 292 291 290 289 288 287 286 285)'"],["show(deep_reverse(llist(_nest(3), _flat(3), _nest(2))))","'(((1) 2) (2 1 0) (((1) 2) 3))'"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"from sicp import llist, show"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

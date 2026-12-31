@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 12, problem 1: The Item at a Position</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 12 lecture</a>
+<a href="index.html">Week 12 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 12 · Practice · Problem 1 of 16</p>
+<h1>The Item at a Position</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 8 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Write <code>nth(iterable, k)</code>, which returns the item at position <code>k</code> of an
+iterable. Positions are counted from 0, as the indices of a list are. If
+the iterable has no item at that position, the function returns <code>None</code>.</p>
+<p>The argument may be any iterable: a list, a string, a range, a dictionary,
+or an iterator such as a generator. An iterator cannot be indexed, and it
+may have no end, so walk to the item with <code>iter</code> and <code>next</code>, or with a
+<code>for</code> statement. Ask the iterable for no more than <code>k + 1</code> items. When the
+argument is an iterator, the items after position <code>k</code> are still in it
+after the call.</p>
+<p><code>k</code> is an integer that is not negative.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not use indexing or slicing.</li><li>Do not import anything.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="index.html">All Week 12 problems</a>
+<a href="p02.html">Problem 2 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week12/practice/p01.html","widgets":{"w1":{"id":"12-the-item-at-a-position","points":2,"constraints":["no-subscripts","no-imports"],"entry":["nth"],"provided":[],"starter":"def nth(iterable, k):\n    \"\"\"Return the item at position k of the iterable, or None if there is none.\n\n    >>> nth([10, 20, 30], 2)\n    30\n    >>> nth(\"python\", 3)\n    'h'\n    >>> letters = iter(\"abcdef\")\n    >>> nth(letters, 1)\n    'b'\n    >>> list(letters)\n    ['c', 'd', 'e', 'f']\n    >>> print(nth([10, 20, 30], 3))\n    None\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _count_up(log, limit):\n    \"\"\"0, 1, 2, ... without end. Each number is written into log when it is handed over.\n    A reader that asks for more than limit numbers is stopped.\"\"\"\n    number = 0\n    while True:\n        assert number \u003c limit, \"the function asked for more than %d items\" % limit\n        log.append(number)\n        yield number\n        number += 1\n\ndef _then(items, k):\n    \"\"\"The item that nth finds in an iterator of the items, and what is left afterwards.\"\"\"\n    reader = iter(items)\n    found = nth(reader, k)\n    return found, list(reader)\n\ndef _asked(k):\n    \"\"\"The item at position k of 0, 1, 2, ..., and how many items the call asked for.\"\"\"\n    log = []\n    found = nth(_count_up(log, k + 3), k)\n    return found, len(log)\n","tests":{"basic":[["nth([10, 20, 30], 2)","30"],["nth([10, 20, 30], 0)","10"],["nth('python', 3)","'h'"],["nth(range(5, 50, 5), 4)","25"],["_then('abcdef', 1)","('b', ['c', 'd', 'e', 'f'])"]],"general":[["nth((4, 5, 6, 7), 1)","5"],["nth(_count_up([], 50), 7)","7"],["nth(iter([3, 1, 4, 1, 5, 9]), 4)","5"],["nth(map(abs, [-3, -1, -4]), 2)","4"],["nth({'a': 1, 'b': 2, 'c': 3}, 1)","'b'"],["_then([1, 2, 3, 4, 5], 1)","(2, [3, 4, 5])"],["_then(range(10, 16), 3)","(13, [14, 15])"],["_asked(5)","(5, 6)"],["nth([[1, 2], [3], []], 1)","[3]"]],"edge":[["(nth([], 0), nth([7], 0))","(None, 7)"],["(nth([1, 2], 2), nth([1, 2], 1))","(None, 2)"],["(nth('', 3), nth('abc', 0))","(None, 'a')"],["_then([1, 2, 3], 9)","(None, [])"],["_then([1, 2, 3], 2)","(3, [])"],["_asked(0)","(0, 1)"],["_asked(1)","(1, 2)"],["nth([None, 0, False], 2)","False"],["(nth(iter(()), 0), nth(iter((8,)), 0))","(None, 8)"],["result_and_output(nth, 'xyz', 2)","('z', '')"]],"advanced":[["[nth(_count_up([], 40), k) for k in [0, 1, 39]]","[0, 1, 39]"],["nth(filter(lambda x: x % 7 == 0, _count_up([], 800)), 100)","700"],["_asked(2500)","(2500, 2501)"],["nth(_count_up([], 100001), 100000)","100000"],["nth((k * k for k in range(10 ** 12)), 999)","998001"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"nth([10, 20, 30], 2)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

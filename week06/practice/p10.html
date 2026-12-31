@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 6, problem 10: Find and Fix: Equal Fractions</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 6 lecture</a>
+<a href="index.html">Week 6 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 6 · Practice · Problem 10 of 16</p>
+<h1>Find and Fix: Equal Fractions</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 12 minutes</li><li>Find and fix</li></ul>
+</header>
+<div class="statement">
+<p>In this program a rational number is stored as it is given: <code>make_rat</code> does
+not reduce the fraction, and it does not move a sign.</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> make_rat(n, d):
+    <span class="tok-kw">return</span> pair(n, d)
+
+<span class="tok-kw">def</span> numer(x):
+    <span class="tok-kw">return</span> first(x)
+
+<span class="tok-kw">def</span> denom(x):
+    <span class="tok-kw">return</span> rest(x)
+
+<span class="tok-kw">def</span> equal_rat(x, y):
+    <span class="tok-kw">return</span> numer(x) == numer(y) <span class="tok-kw">and</span> denom(x) == denom(y)</code></pre>
+<p><code>equal_rat(x, y)</code> is supposed to return <code>True</code> if the rational numbers <code>x</code>
+and <code>y</code> are equal as numbers, and <code>False</code> otherwise. It has a bug.</p>
+<p>Do two things.</p>
+<ol>
+<li>Bind the names <code>n1</code>, <code>d1</code>, <code>n2</code>, and <code>d2</code> to four integers for which
+<code>equal_rat(make_rat(n1, d1), make_rat(n2, d2))</code> returns the wrong answer.
+Neither denominator may be 0. For many fractions the function is right,
+so choose with care.</li>
+<li>Write <code>fixed_equal_rat(x, y)</code>, which returns the correct answer for all
+rational numbers <code>x</code> and <code>y</code>. A numerator may be zero or negative, and a
+denominator may be negative. Leave <code>make_rat</code>, <code>numer</code>, and <code>denom</code> as
+they are, and repair the comparison above the abstraction barrier: some
+of the hidden tests replace the three functions by another
+representation.</li>
+</ol>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Respect the abstraction barrier: only <code>make_rat</code>, <code>numer</code>, and <code>denom</code> may use <code>pair</code>, <code>first</code>, or <code>rest</code>.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p09.html">← Problem 9</a>
+<a href="index.html">All Week 6 problems</a>
+<a href="p11.html">Problem 11 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week06/practice/p10.html","widgets":{"w1":{"id":"06-find-and-fix-equal-fractions","points":2,"constraints":["barrier:pair,first,rest:make_rat,numer,denom"],"entry":["n1","d1","n2","d2","fixed_equal_rat"],"provided":["make_rat","numer","denom"],"starter":"from sicp import pair, first, rest\n\n\ndef make_rat(n, d):\n    \"\"\"Return the rational number n/d, stored as it is given.\"\"\"\n    return pair(n, d)\n\n\ndef numer(x):\n    \"\"\"Return the numerator of the rational number x, as it was given.\"\"\"\n    return first(x)\n\n\ndef denom(x):\n    \"\"\"Return the denominator of the rational number x, as it was given.\"\"\"\n    return rest(x)\n\n\nn1, d1 = 1, 2\nn2, d2 = 1, 3\n\n\ndef fixed_equal_rat(x, y):\n    \"\"\"Return True if the rational numbers x and y are equal as numbers.\n\n    >>> fixed_equal_rat(make_rat(1, 2), make_rat(3, 6))\n    True\n    >>> fixed_equal_rat(make_rat(1, 2), make_rat(1, 3))\n    False\n    >>> fixed_equal_rat(make_rat(1, -2), make_rat(-2, 4))\n    True\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _exposes_bug(a, b, c, d):\n    \"\"\"True if the buggy comparison is wrong for a/b and c/d.\"\"\"\n    if any(type(value) is not int for value in (a, b, c, d)) or b == 0 or d == 0:\n        return False\n    buggy = a == c and b == d\n    return buggy != (a * d == c * b)\n\ndef _other():\n    \"\"\"Replace the functions below the barrier by another representation: a function\n    that answers a request. The parts are still stored as they are given.\"\"\"\n    globals().update(make_rat=lambda n, d: lambda request: n if request == \"numer\" else d,\n                     numer=lambda x: x(\"numer\"), denom=lambda x: x(\"denom\"))\n    return True\n","tests":{"basic":[["_exposes_bug(n1, d1, n2, d2)","True"],["fixed_equal_rat(make_rat(1, 2), make_rat(3, 6))","True"],["fixed_equal_rat(make_rat(1, 2), make_rat(1, 3))","False"],["fixed_equal_rat(make_rat(1, -2), make_rat(-2, 4))","True"]],"general":[["_exposes_bug(n1, d1, n2, d2)","True"],["fixed_equal_rat(make_rat(2, 3), make_rat(2, 3))","True"],["fixed_equal_rat(make_rat(6, 9), make_rat(10, 15))","True"],["fixed_equal_rat(make_rat(6, 9), make_rat(10, 16))","False"],["fixed_equal_rat(make_rat(3, 4), make_rat(4, 3))","False"],["fixed_equal_rat(make_rat(-3, 4), make_rat(3, 4))","False"],["fixed_equal_rat(make_rat(-3, 4), make_rat(6, -8))","True"],["fixed_equal_rat(make_rat(-3, -4), make_rat(3, 4))","True"],["fixed_equal_rat(make_rat(5, 1), make_rat(10, 2))","True"]],"edge":[["_exposes_bug(n1, d1, n2, d2)","True"],["fixed_equal_rat(make_rat(0, 5), make_rat(0, -3))","True"],["fixed_equal_rat(make_rat(0, 5), make_rat(1, 5))","False"],["fixed_equal_rat(make_rat(0, 1), make_rat(0, 1))","True"],["fixed_equal_rat(make_rat(1, 1), make_rat(-1, -1))","True"],["fixed_equal_rat(make_rat(1, 1), make_rat(-1, 1))","False"],["fixed_equal_rat(make_rat(1, 2), make_rat(-1, 2))","False"],["fixed_equal_rat(make_rat(1, 2), make_rat(1, -2))","False"],["fixed_equal_rat(make_rat(7, 7), make_rat(-3, -3))","True"],["result_and_output(fixed_equal_rat, make_rat(1, 2), make_rat(3, 6))","(True, '')"]],"advanced":[["_exposes_bug(n1, d1, n2, d2)","True"],["_other() and fixed_equal_rat(make_rat(1, 2), make_rat(3, 6))","True"],["_other() and (fixed_equal_rat(make_rat(-3, 4), make_rat(6, -8)), fixed_equal_rat(make_rat(1, 2), make_rat(1, 3)))","(True, False)"],["fixed_equal_rat(make_rat(10 ** 30, 3 * 10 ** 30), make_rat(1, 3))","True"],["fixed_equal_rat(make_rat(10 ** 30 + 1, 3 * 10 ** 30), make_rat(1, 3))","False"],["fixed_equal_rat(make_rat(2 ** 70 + 1, 2 ** 70), make_rat(2 ** 70 + 2, 2 ** 70 + 1))","False"],["fixed_equal_rat(make_rat(-(10 ** 25), 10 ** 24), make_rat(100, -10))","True"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"fixed_equal_rat(make_rat(1, 2), make_rat(3, 6))"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

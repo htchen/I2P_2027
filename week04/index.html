@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 4: Recursion</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="lazy">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../index.html">Introduction to Programming (in Python)</a>
+<a href="index.html" aria-current="page">Week 4 lecture</a>
+<a href="practice/index.html">Week 4 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 4 · Lecture notes</p>
+<h1>Recursion</h1>
+<p class="lede">Part II · Abstraction with Functions · Reading: <em>Composing Programs</em> 1.7
+(The Anatomy of Recursive Functions; Mutual Recursion; Printing in Recursive
+Functions) and the appendix Orders of Growth; <em>SICP</em> 1.2.1 and 1.2.3–1.2.5</p>
+</header>
+<details class="toc">
+<summary>Contents</summary>
+<ul><li><a href="#student-route">Student route</a></li>
+<li><a href="#learning-objectives">Learning objectives</a></li>
+<li><a href="#three-hour-plan">Three-hour plan</a></li>
+<li><a href="#hour-1--functions-that-call-themselves">Hour 1 — Functions that call themselves</a><ul><li><a href="#1-a-definition-that-uses-itself">1. A definition that uses itself</a></li><li><a href="#2-why-it-works-one-frame-for-every-call">2. Why it works: one frame for every call</a></li><li><a href="#3-the-anatomy-of-a-recursive-function">3. The anatomy of a recursive function</a></li><li><a href="#4-the-leap-of-faith">4. The leap of faith</a></li><li><a href="#5-recursion-on-digits">5. Recursion on digits</a></li><li><a href="#6-when-recursion-goes-wrong">6. When recursion goes wrong</a></li></ul></li>
+<li><a href="#hour-2--recursive-and-iterative-processes">Hour 2 — Recursive and iterative processes</a><ul><li><a href="#7-the-shape-of-a-process">7. The shape of a process</a></li><li><a href="#8-the-same-value-from-an-iterative-process">8. The same value from an iterative process</a></li><li><a href="#9-from-a-loop-to-a-recursion-and-back">9. From a loop to a recursion, and back</a></li><li><a href="#10-python-keeps-every-frame">10. Python keeps every frame</a></li><li><a href="#11-printing-in-a-recursive-function">11. Printing in a recursive function</a></li><li><a href="#12-mutual-recursion">12. Mutual recursion</a></li></ul></li>
+<li><a href="#hour-3--orders-of-growth">Hour 3 — Orders of growth</a><ul><li><a href="#13-two-resources-steps-and-space">13. Two resources: steps and space</a></li><li><a href="#14-exponentiation-in-fewer-steps">14. Exponentiation in fewer steps</a></li><li><a href="#15-euclids-algorithm-counted">15. Euclid's algorithm, counted</a></li><li><a href="#16-one-call-or-two">16. One call or two?</a></li></ul></li>
+<li><a href="#summary">Summary</a></li>
+<li><a href="#self-check-what-would-python-display">Self-check: what would Python display?</a></li>
+<li><a href="#looking-ahead">Looking ahead</a></li></ul>
+</details>
+<article class="doc">
+<h2 id="student-route">Student route</h2>
+<ul>
+<li><strong>Core:</strong> read a recursive function as a base case and a recursive case;
+write recursive functions on integers and on their digits; trace a
+recursive call with frames and with the substitution model; tell a
+recursive process from an iterative process.</li>
+<li><strong>Practice:</strong> work through the <a href="practice/index.html">Week 4 practice problems</a>.
+Problems 1–10 are the minimum. The <a href="https://github.com/htchen/I2P_2027/tree/main/week04/examples">examples</a> are complete
+programs that you can run and change.</li>
+<li><strong>Supporting ideas:</strong> the exact definition of the Θ notation, the theorem
+behind the step count of Euclid's algorithm, and mutual recursion matter
+less this week than writing and tracing recursive functions.</li>
+<li><strong>Lisp connection:</strong> boxes marked <em>Lisp connection</em> show the Scheme
+procedures of SICP section 1.2, from which this lecture is taken. They are
+not examined.</li>
+</ul>
+<p><strong>Examinations.</strong> Exam 2 takes place this week. It covers Week 3: loops.
+Recursion is not part of it. The material of this lecture is examined in
+Exam 3, next week.</p>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>By the end of this lecture, you should be able to:</p>
+<ol>
+<li>Identify the base case and the recursive case of a recursive function, and
+explain why every recursive call works on a smaller problem.</li>
+<li>Write recursive functions on integers: functions that count down, and
+functions that take a number apart digit by digit.</li>
+<li>Trace a recursive call with frames and with the substitution model, and
+predict the output of a recursive function that prints.</li>
+<li>Argue that a recursive function is correct without tracing every call.</li>
+<li>Tell a recursive process from an iterative process, and write an
+iterative process as a recursive function with an accumulator.</li>
+<li>Explain why deep recursion fails in Python, and choose between recursion
+and a <code>while</code> loop.</li>
+<li>Describe how the steps and the space of a process grow with its argument,
+and use successive squaring to turn linear growth into logarithmic growth.</li>
+</ol>
+<h2 id="three-hour-plan">Three-hour plan</h2>
+<div class="table-scroll"><table class="grid">
+<thead><tr><th>Hour</th><th>Main question</th><th>In-class production</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>How can a function call itself?</td><td>Write recursive functions on numbers and digits; find the bug in a broken one</td></tr>
+<tr><td>2</td><td>What happens when a recursive function runs?</td><td>Compare the shapes of two processes; rewrite a loop as a recursion</td></tr>
+<tr><td>3</td><td>How fast does the work grow?</td><td>Count the steps of linear and logarithmic processes</td></tr>
+</tbody>
+</table></div>
+<p>As before, each hour has short <strong>Try it now</strong> exercises. Predict on paper
+first, then run the code. Open <strong>Reveal solution</strong> only after an attempt.</p>
+<h2 id="hour-1--functions-that-call-themselves">Hour 1 — Functions that call themselves</h2>
+<h3 id="1-a-definition-that-uses-itself">1. A definition that uses itself</h3>
+<p>Last week every repetition was a <code>while</code> loop. The Lisp connection boxes
+showed another way: a Scheme procedure repeats a step by calling <em>itself</em>.
+This week we do the same in Python. Nothing has to be added to the language.
+The body of a function may call any function, and that includes the function
+that is being defined.</p>
+<p>The factorial of <code>n</code>, written <code>n!</code>, is the product of the integers from 1 to
+<code>n</code>. There is a second way to say what it is:</p>
+<pre class="code" data-language="text"><code>n! = n × (n − 1)!     for n &gt; 0
+0! = 1</code></pre>
+<p>The first line defines the factorial of <code>n</code> by the factorial of a smaller
+number. The second line says where this stops. Python lets us write the
+definition down almost word for word:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> factorial(n):
+    <span class="tok-str">"""Return n!, the product of the integers from 1 to n.
+
+    &gt;&gt;&gt; factorial(4)
+    24
+    &gt;&gt;&gt; factorial(0)
+    1
+    """</span>
+    <span class="tok-kw">if</span> n == 0:
+        <span class="tok-kw">return</span> 1
+    <span class="tok-kw">return</span> n * factorial(n - 1)</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>factorial(4)
+<span class="tok-out">24</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>factorial(1)
+<span class="tok-out">1</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>factorial(20)
+<span class="tok-out">2432902008176640000</span></code></pre>
+<p>A function whose body calls the function itself is a <strong>recursive function</strong>.
+The call inside the body is a <strong>recursive call</strong>.</p>
+<p>At first sight the definition looks circular: it explains <code>factorial</code> with
+<code>factorial</code>. It is not circular, for two reasons.</p>
+<ul>
+<li>The recursive call has a <strong>smaller argument</strong>. To compute <code>factorial(4)</code>,
+Python needs <code>factorial(3)</code>. For that it needs <code>factorial(2)</code>, then
+<code>factorial(1)</code>, then <code>factorial(0)</code>.</li>
+<li>One argument is answered <strong>without a recursive call</strong>: <code>factorial(0)</code> is 1.
+The chain of calls ends there.</li>
+</ul>
+<p>There is no loop in this function, and no name is rebound. Compare it with
+last week's version, which needed two state variables and an update rule.
+The recursive version says <em>what</em> a factorial is, and the description is
+enough to compute it.</p>
+<blockquote class="note--lisp">
+<p><strong>Lisp connection.</strong> This is the first procedure of SICP section 1.2.1:</p>
+<pre class="code" data-language="scheme"><code>(define (factorial n)
+  (if (= n 1)
+      1
+      (* n (factorial (- n 1)))))</code></pre>
+<p>SICP stops at 1. We stop at 0, so that <code>factorial(0)</code> also has a value.
+Apart from that, the Python is a translation of the Scheme, part by part.</p>
+</blockquote>
+<h3 id="2-why-it-works-one-frame-for-every-call">2. Why it works: one frame for every call</h3>
+<p>No new rule is needed to understand the recursive call. The rule of Week 1 is
+enough: <em>a call creates a new local frame, binds the parameters to the
+arguments in it, and executes the body in that frame.</em> The rule does not care
+which function makes the call.</p>
+<p>So the call <code>factorial(3)</code> creates a frame in which <code>n</code> is 3. Its body calls
+<code>factorial(2)</code>, which creates a second frame, in which <code>n</code> is 2. The first
+frame does not disappear. It waits, because its multiplication cannot be done
+before <code>factorial(2)</code> has returned. At the deepest point there are four
+frames of the same function:</p>
+<pre class="code" data-language="text"><code>factorial(3)     n: 3     waits for factorial(2)
+factorial(2)     n: 2     waits for factorial(1)
+factorial(1)     n: 1     waits for factorial(0)
+factorial(0)     n: 0     base case: returns 1 at once</code></pre>
+<p>Then the calls return, in the opposite order:</p>
+<pre class="code" data-language="text"><code>factorial(0) returns 1
+factorial(1) returns 1 * 1, which is 1
+factorial(2) returns 2 * 1, which is 2
+factorial(3) returns 3 * 2, which is 6</code></pre>
+<div class="slot" data-widget="trace" data-ref="w1"><pre class="code"><span class="tok-kw">def</span> factorial(n):
+    <span class="tok-kw">if</span> n == 0:
+        <span class="tok-kw">return</span> 1
+    <span class="tok-kw">return</span> n * factorial(n - 1)
+
+print(factorial(3))
+</pre></div>
+<p>Four things in this picture are worth remembering.</p>
+<ul>
+<li><strong>Every call has its own <code>n</code>.</strong> The four frames hold four different values
+under the same name. A name in one frame has nothing to do with the same
+name in another frame. This is the reason why local names matter.</li>
+<li><strong>A call that has made a recursive call waits.</strong> It continues only after
+the recursive call has returned.</li>
+<li><strong>The work is done on the way back.</strong> No multiplication is performed while
+the frames are created. All of them are performed while the calls return.</li>
+<li><strong>The last call to start is the first to finish.</strong></li>
+</ul>
+<h3 id="3-the-anatomy-of-a-recursive-function">3. The anatomy of a recursive function</h3>
+<p>Every recursive function has the same three parts.</p>
+<ol>
+<li>A <strong>base case</strong>: one or more arguments for which the answer is known at
+once, without a recursive call.</li>
+<li>A <strong>recursive call</strong> on a <strong>smaller problem</strong>: an argument that is closer
+to the base case.</li>
+<li>A <strong>combination</strong>: the step that turns the answer to the smaller problem
+into the answer to the original problem.</li>
+</ol>
+<p>Here is a second example with a different kind of "smaller". Recall from
+Week 1 that <code>n % 10</code> is the last digit of <code>n</code> and that <code>n // 10</code> is <code>n</code>
+without its last digit. The sum of the digits of 2027 is the sum of the
+digits of 202, plus 7.</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> sum_digits(n):
+    <span class="tok-str">"""Return the sum of the decimal digits of the non-negative integer n.
+
+    &gt;&gt;&gt; sum_digits(2027)
+    11
+    &gt;&gt;&gt; sum_digits(7)
+    7
+    """</span>
+    <span class="tok-kw">if</span> n &lt; 10:
+        <span class="tok-kw">return</span> n
+    <span class="tok-kw">return</span> sum_digits(n // 10) + n % 10</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>sum_digits(2027)
+<span class="tok-out">11</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>sum_digits(9999)
+<span class="tok-out">36</span></code></pre>
+<div class="table-scroll"><table class="grid">
+<thead><tr><th></th><th><code>factorial(n)</code></th><th><code>sum_digits(n)</code></th></tr></thead>
+<tbody>
+<tr><td>Base case</td><td><code>n == 0</code>: the answer is 1</td><td><code>n &lt; 10</code>: one digit, the answer is <code>n</code></td></tr>
+<tr><td>Smaller problem</td><td><code>n - 1</code></td><td><code>n // 10</code>, a number with one digit less</td></tr>
+<tr><td>Combination</td><td>multiply by <code>n</code></td><td>add the last digit, <code>n % 10</code></td></tr>
+</tbody>
+</table></div>
+<div class="slot" data-widget="trace" data-ref="w2"><pre class="code"><span class="tok-kw">def</span> sum_digits(n):
+    <span class="tok-kw">if</span> n &lt; 10:
+        <span class="tok-kw">return</span> n
+    <span class="tok-kw">return</span> sum_digits(n // 10) + n % 10
+
+print(sum_digits(2027))
+</pre></div>
+<p>Last week a loop was designed by answering five questions. A recursive
+function is designed by answering four.</p>
+<ol>
+<li><strong>Base case.</strong> For which arguments is the answer known at once? What is it?</li>
+<li><strong>Smaller problem.</strong> Which smaller argument brings me closer to the base
+case?</li>
+<li><strong>Trust.</strong> Suppose that the function already works for the smaller
+argument. What does it return there?</li>
+<li><strong>Combination.</strong> How do I get the answer for the original argument from
+that value?</li>
+</ol>
+<p>Question 3 is the unusual one. You use the function while you are still
+writing it. Section 4 explains why this is allowed.</p>
+<section class="try">
+<h4 id="try-it-now-core-live--two-recursive-functions-8-minutes"><span class="try__tag">Try it now</span>two recursive functions <span class="try__meta">· Core live · 8 minutes</span></h4>
+<p>Answer the four questions, then define both functions without a loop.</p>
+<ul>
+<li><code>sum_to(n)</code> returns the sum 1 + 2 + ... + <code>n</code> for a non-negative integer
+<code>n</code>. The sum of no numbers, <code>sum_to(0)</code>, is 0.</li>
+<li><code>power(b, n)</code> returns <code>b</code> to the power <code>n</code> for a non-negative integer <code>n</code>,
+without using <code>**</code>. Any number to the power 0 is 1.</li>
+</ul>
+<div class="slot" data-widget="exercise" data-ref="w3"></div>
+<details class="solution">
+<summary>Reveal solution</summary>
+<div class="table-scroll"><table class="grid">
+<thead><tr><th></th><th><code>sum_to(n)</code></th><th><code>power(b, n)</code></th></tr></thead>
+<tbody>
+<tr><td>Base case</td><td><code>n == 0</code>: the answer is 0</td><td><code>n == 0</code>: the answer is 1</td></tr>
+<tr><td>Smaller problem</td><td><code>n - 1</code></td><td>the same <code>b</code>, and <code>n - 1</code></td></tr>
+<tr><td>Trust</td><td><code>sum_to(n - 1)</code> is 1 + ... + (<code>n</code> − 1)</td><td><code>power(b, n - 1)</code> is <code>b</code> to the power <code>n</code> − 1</td></tr>
+<tr><td>Combination</td><td>add <code>n</code></td><td>multiply by <code>b</code></td></tr>
+</tbody>
+</table></div>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> sum_to(n):
+    <span class="tok-str">"""Return the sum 1 + 2 + ... + n.
+
+    &gt;&gt;&gt; sum_to(4)
+    10
+    &gt;&gt;&gt; sum_to(100)
+    5050
+    &gt;&gt;&gt; sum_to(0)
+    0
+    """</span>
+    <span class="tok-kw">if</span> n == 0:
+        <span class="tok-kw">return</span> 0
+    <span class="tok-kw">return</span> n + sum_to(n - 1)
+
+<span class="tok-kw">def</span> power(b, n):
+    <span class="tok-str">"""Return b to the power n, for a non-negative integer n.
+
+    &gt;&gt;&gt; power(2, 10)
+    1024
+    &gt;&gt;&gt; power(5, 1)
+    5
+    &gt;&gt;&gt; power(7, 0)
+    1
+    """</span>
+    <span class="tok-kw">if</span> n == 0:
+        <span class="tok-kw">return</span> 1
+    <span class="tok-kw">return</span> b * power(b, n - 1)</code></pre>
+<p>The two functions have the same shape as <code>factorial</code>. Only the value of the
+base case and the combination differ. A base case usually returns the value
+that does not change the combination: 0 for a sum, 1 for a product. That is
+the same rule as for the initial value of an accumulating loop.</p>
+</details>
+</section>
+<h3 id="4-the-leap-of-faith">4. The leap of faith</h3>
+<p>How can you be sure that <code>sum_digits</code> is right? Tracing every call is not the
+answer. It works for 2027, but nobody can trace a number with fifty digits.
+The answer is to trust the recursive call. Check three things, and trace
+nothing.</p>
+<ol>
+<li><strong>The base case is right.</strong> A number below 10 has one digit, and the sum
+of its digits is the number itself.</li>
+<li><strong>If the recursive call is right, the result is right.</strong> Do not ask how
+<code>sum_digits(202)</code> works. Assume that it returns the right value, 4. Then
+<code>sum_digits(2027)</code> returns 4 + 7, which is 11. In general: the digits of
+<code>n</code> are the digits of <code>n // 10</code> followed by the digit <code>n % 10</code>, so the
+combination is right for every <code>n</code>.</li>
+<li><strong>Every recursive call is closer to a base case.</strong> <code>n // 10</code> has one digit
+less than <code>n</code>, so after some calls the number is below 10.</li>
+</ol>
+<p>If the three checks pass, the function is right for every argument. The
+reason is simple. It is right for one digit, by check 1. So it is right for
+two digits, by check 2. So it is right for three digits, and so on.</p>
+<p>Composing Programs calls this trust the <strong>recursive leap of faith</strong>. It is
+the same attitude that you have had since Week 1. To use <code>sqrt</code> or
+<code>square</code>, you need its specification, not its body: a function is a black
+box. In a recursive function, one of the black boxes that you use is the
+function that you are writing. Read the docstring, believe it for smaller
+arguments, and check only the step in front of you.</p>
+<blockquote class="note--supporting">
+<p><strong>Supporting.</strong> If you know proof by mathematical induction, you have seen
+this argument before. Check 1 is the base step. Check 2 is the induction
+step: <em>if</em> the statement holds for smaller numbers, <em>then</em> it holds for
+<code>n</code>. A recursive function is an induction that computes.</p>
+</blockquote>
+<h3 id="5-recursion-on-digits">5. Recursion on digits</h3>
+<p>Taking the last digit off a number is the most useful "smaller problem" of
+the next weeks. Here is a predicate. It answers whether the digit <code>d</code> occurs
+in <code>n</code>.</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> has_digit(n, d):
+    <span class="tok-str">"""Return whether the digit d occurs in the non-negative integer n.
+
+    &gt;&gt;&gt; has_digit(2027, 7)
+    True
+    &gt;&gt;&gt; has_digit(2027, 5)
+    False
+    """</span>
+    <span class="tok-kw">if</span> n % 10 == d:
+        <span class="tok-kw">return</span> <span class="tok-kw">True</span>
+    <span class="tok-kw">if</span> n &lt; 10:
+        <span class="tok-kw">return</span> <span class="tok-kw">False</span>
+    <span class="tok-kw">return</span> has_digit(n // 10, d)</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>has_digit(2027, 0)
+<span class="tok-out">True</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>has_digit(0, 0)
+<span class="tok-out">True</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>has_digit(5, 0)
+<span class="tok-out">False</span></code></pre>
+<p>This function has <strong>two base cases</strong>. The search succeeds when the last digit
+is <code>d</code>. It fails when the last digit is not <code>d</code> and no other digit is left.
+The order matters: a number with one digit must be compared with <code>d</code> before
+it is given up.</p>
+<p>Look at the recursive case as well. It returns the value of the recursive
+call <em>unchanged</em>. There is no combination. In <code>factorial</code>, something is still
+to be done after the recursive call returns: a multiplication. In
+<code>has_digit</code>, nothing is. Hour 2 shows that this difference decides the shape
+of the whole process.</p>
+<section class="try">
+<h4 id="try-it-now-core-live--count-the-digits-6-minutes"><span class="try__tag">Try it now</span>count the digits <span class="try__meta">· Core live · 6 minutes</span></h4>
+<p>Define <code>count_digits(n)</code>, which returns the number of decimal digits of a
+non-negative integer <code>n</code>. The number 0 has one digit. Use recursion, not a
+loop.</p>
+<div class="slot" data-widget="exercise" data-ref="w4"></div>
+<details class="solution">
+<summary>Reveal solution</summary>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> count_digits(n):
+    <span class="tok-str">"""Return the number of decimal digits of the non-negative integer n.
+
+    &gt;&gt;&gt; count_digits(2027)
+    4
+    &gt;&gt;&gt; count_digits(7)
+    1
+    &gt;&gt;&gt; count_digits(0)
+    1
+    &gt;&gt;&gt; count_digits(1000000)
+    7
+    """</span>
+    <span class="tok-kw">if</span> n &lt; 10:
+        <span class="tok-kw">return</span> 1
+    <span class="tok-kw">return</span> 1 + count_digits(n // 10)</code></pre>
+<ul>
+<li><strong>Base case:</strong> a number below 10 has one digit.</li>
+<li><strong>Smaller problem:</strong> <code>n // 10</code>, the number without its last digit.</li>
+<li><strong>Combination:</strong> the removed digit counts as one more.</li>
+</ul>
+<p>The base case <code>n == 0</code> with the answer 0 looks natural, but it gives
+<code>count_digits(0)</code> the value 0. Choose the base case by asking which
+arguments are the <em>simplest allowed ones</em>. Here they are the numbers with
+one digit, and 0 is one of them.</p>
+</details>
+</section>
+<h3 id="6-when-recursion-goes-wrong">6. When recursion goes wrong</h3>
+<p><strong>No base case.</strong> Suppose that the test for <code>n == 0</code> is forgotten:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> bad_factorial(n):
+    <span class="tok-kw">return</span> n * bad_factorial(n - 1)</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>bad_factorial(3)
+<span class="tok-out">Traceback (most recent call last):</span>
+<span class="tok-out">  ...</span>
+<span class="tok-out">RecursionError: maximum recursion depth exceeded</span></code></pre>
+<p>The arguments are 3, 2, 1, 0, −1, −2, and so on. No call ever returns, so
+every call waits, and every waiting call keeps its frame. Python stops when
+about a thousand frames are waiting, and reports a <code>RecursionError</code>. The
+limit protects the memory of your computer. An endless loop runs until you
+stop it. An endless recursion stops by itself, with this error. Older
+versions of Python add a few words to the message.</p>
+<p><strong>A base case that is never reached.</strong> Our <code>factorial</code> has a base case, and
+still:</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>factorial(-1)
+<span class="tok-out">Traceback (most recent call last):</span>
+<span class="tok-out">  ...</span>
+<span class="tok-out">RecursionError: maximum recursion depth exceeded</span></code></pre>
+<p>From −1 the arguments are −2, −3, and so on. They move <em>away</em> from 0. The
+same happens for <code>factorial(2.5)</code>, which jumps over 0. The function is
+correct for the arguments that its docstring allows: non-negative integers.
+A recursive function needs that sentence about its arguments even more than
+other functions do.</p>
+<p><strong>No progress.</strong> A recursive call must work on a smaller problem. If
+<code>sum_digits</code> called <code>sum_digits(n)</code> in place of <code>sum_digits(n // 10)</code>, every
+call would ask the same question again, and the result would be the same
+error.</p>
+<p><strong>A forgotten <code>return</code>.</strong> This one is the mistake of Week 1 in a new place:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> forgetful_factorial(n):
+    <span class="tok-kw">if</span> n == 0:
+        <span class="tok-kw">return</span> 1
+    n * forgetful_factorial(n - 1)</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>forgetful_factorial(1)
+<span class="tok-prompt">&gt;&gt;&gt; </span>forgetful_factorial(3)
+<span class="tok-out">Traceback (most recent call last):</span>
+<span class="tok-out">  ...</span>
+<span class="tok-out">TypeError: unsupported operand type(s) for *: 'int' and 'NoneType'</span></code></pre>
+<p>The recursive case computes the product and then throws it away. A function
+that ends without <code>return</code> returns <code>None</code>, so <code>forgetful_factorial(1)</code> is
+<code>None</code>. The call for 2 then tries to compute <code>2 * None</code>. Every case of a
+recursive function must return a value, the recursive case included.</p>
+<p><strong>Too deep, although correct.</strong> The limit of about a thousand frames also
+stops functions that have no mistake at all:</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>factorial(500) &gt; 0
+<span class="tok-out">True</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>factorial(2000)
+<span class="tok-out">Traceback (most recent call last):</span>
+<span class="tok-out">  ...</span>
+<span class="tok-out">RecursionError: maximum recursion depth exceeded</span></code></pre>
+<p><code>factorial(2000)</code> would need 2001 frames at the same time. Hour 2 explains
+what to do about this.</p>
+<section class="try">
+<h4 id="try-it-now-core-live--find-the-bug-7-minutes"><span class="try__tag">Try it now</span>find the bug <span class="try__meta">· Core live · 7 minutes</span></h4>
+<p>This function should count the odd digits of <code>n</code>. Before you run it, decide
+which of the calls <code>count_odd_digits(0)</code>, <code>count_odd_digits(135)</code>, and
+<code>count_odd_digits(12)</code> work, and what happens in the others. Then repair the
+function.</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> count_odd_digits(n):
+    <span class="tok-str">"""Return how many digits of the non-negative integer n are odd."""</span>
+    <span class="tok-kw">if</span> n == 0:
+        <span class="tok-kw">return</span> 0
+    <span class="tok-kw">if</span> n % 2 == 1:
+        <span class="tok-kw">return</span> 1 + count_odd_digits(n // 10)
+    <span class="tok-kw">return</span> count_odd_digits(n)</code></pre>
+<div class="slot" data-widget="exercise" data-ref="w5"></div>
+<details class="solution">
+<summary>Reveal solution</summary>
+<p>The calls with 0 and with 135 work: every digit of 135 is odd, so the last
+line is never reached. The call with 12 fails with a <code>RecursionError</code>. The
+last digit of 12 is even, and the last line then calls
+<code>count_odd_digits(12)</code> again: the same question, with no progress. The
+repair is to remove the last digit in both recursive cases.</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> count_odd_digits(n):
+    <span class="tok-str">"""Return how many digits of the non-negative integer n are odd.
+
+    &gt;&gt;&gt; count_odd_digits(135)
+    3
+    &gt;&gt;&gt; count_odd_digits(12)
+    1
+    &gt;&gt;&gt; count_odd_digits(2468)
+    0
+    &gt;&gt;&gt; count_odd_digits(0)
+    0
+    """</span>
+    <span class="tok-kw">if</span> n == 0:
+        <span class="tok-kw">return</span> 0
+    <span class="tok-kw">if</span> n % 2 == 1:
+        <span class="tok-kw">return</span> 1 + count_odd_digits(n // 10)
+    <span class="tok-kw">return</span> count_odd_digits(n // 10)</code></pre>
+<p>A number is odd exactly when its last digit is odd, so <code>n % 2 == 1</code> tests
+the last digit. Here the base case <code>n == 0</code> is the right one, unlike in
+<code>count_digits</code>: the number 0 has no odd digit, and neither has "no digits
+left".</p>
+</details>
+</section>
+<h2 id="hour-2--recursive-and-iterative-processes">Hour 2 — Recursive and iterative processes</h2>
+<p>Hour 1 was about the text of a recursive function. This hour is about what
+happens when it runs. Recall the distinction of Week 3: a function is a piece
+of text, and a call gives rise to a <strong>process</strong>, the sequence of steps that
+the computer performs.</p>
+<h3 id="7-the-shape-of-a-process">7. The shape of a process</h3>
+<p>The substitution model of Week 1 replaces a call by the body of the function,
+with the arguments in place of the parameters. Apply it to <code>factorial(4)</code>,
+and write only the lines on which something is waiting or finished:</p>
+<pre class="code" data-language="text"><code>factorial(4)
+4 * factorial(3)
+4 * (3 * factorial(2))
+4 * (3 * (2 * factorial(1)))
+4 * (3 * (2 * (1 * factorial(0))))
+4 * (3 * (2 * (1 * 1)))
+4 * (3 * (2 * 1))
+4 * (3 * 2)
+4 * 6
+24</code></pre>
+<p>The process first <strong>expands</strong> and then <strong>contracts</strong>. During the expansion
+it builds a chain of multiplications that cannot be performed yet, because
+their right operands are not known. SICP calls them <strong>deferred operations</strong>.
+The contraction begins when the base case returns, and then the deferred
+multiplications are performed one after another.</p>
+<p>A process that builds a chain of deferred operations is a <strong>recursive
+process</strong>. Here the chain has one multiplication for every unit of <code>n</code>, so
+its length grows in proportion to <code>n</code>. SICP calls this a <strong>linear recursive
+process</strong>.</p>
+<div class="slot" data-widget="eval" data-ref="w6"><pre class="code">factorial(4)
+4 * factorial(4 - 1)
+4 * factorial(3)
+4 * (3 * factorial(3 - 1))
+4 * (3 * factorial(2))
+4 * (3 * (2 * factorial(2 - 1)))
+4 * (3 * (2 * factorial(1)))
+4 * (3 * (2 * (1 * factorial(1 - 1))))
+4 * (3 * (2 * (1 * factorial(0))))
+4 * (3 * (2 * (1 * 1)))
+4 * (3 * (2 * 1))
+4 * (3 * 2)
+4 * 6
+24
+24</pre></div>
+<p>This is the picture of section 2 again, drawn in another way. The widest
+line has four multiplications that wait, and at that moment four frames wait.
+A deferred operation is what a waiting frame still has to do.</p>
+<h3 id="8-the-same-value-from-an-iterative-process">8. The same value from an iterative process</h3>
+<p>Last week's <code>fact_iter</code> kept three state variables and updated them in a
+loop. Its Lisp connection box showed the Scheme original, a procedure that
+calls itself. We can now write the Scheme original in Python:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> fact_iter(product, counter, max_count):
+    <span class="tok-str">"""Return product times counter times (counter + 1) ... times max_count."""</span>
+    <span class="tok-kw">if</span> counter &gt; max_count:
+        <span class="tok-kw">return</span> product
+    <span class="tok-kw">return</span> fact_iter(counter * product, counter + 1, max_count)</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>fact_iter(1, 1, 4)
+<span class="tok-out">24</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>fact_iter(1, 1, 6)
+<span class="tok-out">720</span></code></pre>
+<p>Apply the substitution model to it, and write a line whenever the arguments
+have been evaluated:</p>
+<pre class="code" data-language="text"><code>fact_iter(1, 1, 4)
+fact_iter(1, 2, 4)
+fact_iter(2, 3, 4)
+fact_iter(6, 4, 4)
+fact_iter(24, 5, 4)
+24</code></pre>
+<p>This process does not expand and does not contract. Nothing is deferred.
+Every line is a complete description of the computation: three numbers. The
+lines are the rows of last week's state table. This is an <strong>iterative
+process</strong>, produced without any loop.</p>
+<div class="slot" data-widget="eval" data-ref="w7"><pre class="code">fact_iter(1, 1, 4)
+fact_iter(1 * 1, 1 + 1, 4)
+fact_iter(1, 1 + 1, 4)
+fact_iter(1, 2, 4)
+fact_iter(2 * 1, 2 + 1, 4)
+fact_iter(2, 2 + 1, 4)
+fact_iter(2, 3, 4)
+fact_iter(3 * 2, 3 + 1, 4)
+fact_iter(6, 3 + 1, 4)
+fact_iter(6, 4, 4)
+fact_iter(4 * 6, 4 + 1, 4)
+fact_iter(24, 4 + 1, 4)
+fact_iter(24, 5, 4)
+24
+24</pre></div>
+<p>Where does the difference come from? Look at what a call does after its
+recursive call has returned.</p>
+<ul>
+<li>In <code>factorial</code>, the call still has to multiply by <code>n</code>.</li>
+<li>In <code>fact_iter</code>, the call has nothing left to do. It returns the value of
+the recursive call at once.</li>
+</ul>
+<p>A call whose value is returned at once, as the value of the calling function,
+is a <strong>tail call</strong>. Last week's Lisp connection boxes said that such a call
+is in <em>tail position</em>. A function in which every recursive call is a tail
+call describes an iterative process. <code>has_digit</code> in section 5 was of this
+kind.</p>
+<div class="table-scroll"><table class="grid">
+<thead><tr><th></th><th><code>factorial(n)</code></th><th><code>fact_iter(1, 1, n)</code></th></tr></thead>
+<tbody>
+<tr><td>After the recursive call returns</td><td>multiply by <code>n</code></td><td>nothing</td></tr>
+<tr><td>Shape of the process</td><td>expands, then contracts</td><td>stays the same</td></tr>
+<tr><td>What must be remembered</td><td><code>n</code> deferred multiplications</td><td>three numbers</td></tr>
+<tr><td>Kind of process</td><td>linear recursive</td><td>linear iterative</td></tr>
+</tbody>
+</table></div>
+<p>Keep two ideas apart. Both functions are <strong>recursive functions</strong>: that is a
+fact about the text, in which the body calls the function itself. Only the
+first gives rise to a <strong>recursive process</strong>: that is a fact about the
+computation. A recursive function can describe an iterative process.</p>
+<blockquote class="note--lisp">
+<p><strong>Lisp connection.</strong> SICP section 1.2.1 makes exactly this distinction
+between a recursive <em>procedure</em> and a recursive <em>process</em>. In Scheme it has
+a practical side. A Scheme interpreter must execute a tail call without
+keeping the frame of the caller, so <code>fact-iter</code> runs in the space of three
+numbers however large <code>n</code> is. SICP calls such an interpreter
+<em>tail-recursive</em>. That is why Scheme needs no loop statement: a tail call
+<em>is</em> its loop.</p>
+</blockquote>
+<h3 id="9-from-a-loop-to-a-recursion-and-back">9. From a loop to a recursion, and back</h3>
+<p>A <code>while</code> loop and a function with a tail call say the same thing in two
+notations. The parts correspond:</p>
+<div class="table-scroll"><table class="grid">
+<thead><tr><th><code>while</code> loop</th><th>Recursive function with a tail call</th></tr></thead>
+<tbody>
+<tr><td>state variables</td><td>parameters</td></tr>
+<tr><td>values before the loop</td><td>arguments of the first call</td></tr>
+<tr><td>the condition is false</td><td>the base case</td></tr>
+<tr><td>the update in the body</td><td>the arguments of the recursive call</td></tr>
+<tr><td>the result after the loop</td><td>the value that the base case returns</td></tr>
+</tbody>
+</table></div>
+<p>Take last week's loop for the sum of the digits:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> sum_digits_loop(n):
+    total = 0
+    <span class="tok-kw">while</span> n &gt; 0:
+        total += n % 10
+        n //= 10
+    <span class="tok-kw">return</span> total</code></pre>
+<p>Its state variables are <code>n</code> and <code>total</code>, so the recursive function gets two
+parameters. The loop stops when <code>n &gt; 0</code> is false, so the base case is
+<code>n == 0</code>. The body turns <code>n</code> into <code>n // 10</code> and <code>total</code> into
+<code>total + n % 10</code>, and these become the arguments of the recursive call.</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> sum_digits_iter(n, total):
+    <span class="tok-str">"""Return total plus the sum of the digits of n."""</span>
+    <span class="tok-kw">if</span> n == 0:
+        <span class="tok-kw">return</span> total
+    <span class="tok-kw">return</span> sum_digits_iter(n // 10, total + n % 10)</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>sum_digits_iter(2027, 0)
+<span class="tok-out">11</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>sum_digits_loop(2027)
+<span class="tok-out">11</span></code></pre>
+<p>The parameter <code>total</code> is an <strong>accumulator</strong>: a parameter that carries the
+result so far from one call to the next. Compare this function with
+<code>sum_digits</code> in section 3. There the addition was deferred and performed on
+the way back. Here it is performed before the recursive call, and nothing is
+done on the way back.</p>
+<p>Read the docstring of <code>sum_digits_iter</code> once more. It says what the function
+returns for <em>any</em> value of <code>total</code>, not only for 0. That sentence is the
+loop invariant of Week 3 in a new role: it is the specification that makes
+the leap of faith possible.</p>
+<p>The translation also works in the other direction. This is Euclid's
+algorithm as SICP writes it, and you can read last week's loop out of it:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> gcd(a, b):
+    <span class="tok-str">"""Return the greatest common divisor of the non-negative integers a and b.
+
+    &gt;&gt;&gt; gcd(206, 40)
+    2
+    &gt;&gt;&gt; gcd(16, 28)
+    4
+    """</span>
+    <span class="tok-kw">if</span> b == 0:
+        <span class="tok-kw">return</span> a
+    <span class="tok-kw">return</span> gcd(b, a % b)</code></pre>
+<div class="slot" data-widget="eval" data-ref="w8"><pre class="code">gcd(206, 40)
+gcd(40, 206 % 40)
+gcd(40, 6)
+gcd(6, 40 % 6)
+gcd(6, 4)
+gcd(4, 6 % 4)
+gcd(4, 2)
+gcd(2, 4 % 2)
+gcd(2, 0)
+2
+2</pre></div>
+<section class="try">
+<h4 id="try-it-now-core-live--a-loop-as-a-recursion-8-minutes"><span class="try__tag">Try it now</span>a loop as a recursion <span class="try__meta">· Core live · 8 minutes</span></h4>
+<p>This loop computes <code>b</code> to the power <code>n</code>:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> power_loop(b, n):
+    result = 1
+    <span class="tok-kw">while</span> n &gt; 0:
+        result = result * b
+        n = n - 1
+    <span class="tok-kw">return</span> result</code></pre>
+<p>Define <code>power_iter(b, n, result)</code> with the same state variables, so that
+<code>power_iter(b, n, 1)</code> is <code>b</code> to the power <code>n</code>. Use no loop, and make the
+recursive call a tail call. Then write one sentence that says what
+<code>power_iter(b, n, result)</code> returns for any <code>result</code>.</p>
+<div class="slot" data-widget="exercise" data-ref="w9"></div>
+<details class="solution">
+<summary>Reveal solution</summary>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> power_iter(b, n, result):
+    <span class="tok-str">"""Return result times b to the power n.
+
+    &gt;&gt;&gt; power_iter(2, 10, 1)
+    1024
+    &gt;&gt;&gt; power_iter(3, 0, 1)
+    1
+    &gt;&gt;&gt; power_iter(5, 2, 4)
+    100
+    """</span>
+    <span class="tok-kw">if</span> n == 0:
+        <span class="tok-kw">return</span> result
+    <span class="tok-kw">return</span> power_iter(b, n - 1, result * b)</code></pre>
+<p>The state variables <code>n</code> and <code>result</code> became parameters. <code>b</code> never changes,
+but the recursive call must pass it on. The condition <code>n &gt; 0</code> became the
+base case <code>n == 0</code>, and the two assignments of the body became the arguments
+<code>n - 1</code> and <code>result * b</code>.</p>
+<p>The sentence is the first line of the docstring. Compare this function with
+<code>power</code> in Hour 1, which computes <code>b * power(b, n - 1)</code>: that multiplication
+is deferred, and this one is not.</p>
+</details>
+</section>
+<h3 id="10-python-keeps-every-frame">10. Python keeps every frame</h3>
+<p>An iterative process needs to remember only its state variables. Python does
+not take advantage of that. It creates a frame for every call, and it keeps
+the frame until the call returns, even when the call has nothing left to do.
+So the limit of about a thousand frames stops <code>fact_iter</code> just as it stops
+<code>factorial</code>:</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>fact_iter(1, 1, 2000)
+<span class="tok-out">Traceback (most recent call last):</span>
+<span class="tok-out">  ...</span>
+<span class="tok-out">RecursionError: maximum recursion depth exceeded</span></code></pre>
+<p>The loop of Week 3 runs in one frame and has no such limit:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> fact_loop(n):
+    product, counter = 1, 1
+    <span class="tok-kw">while</span> counter &lt;= n:
+        product, counter = counter * product, counter + 1
+    <span class="tok-kw">return</span> product</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>fact_loop(2000) &gt; 0
+<span class="tok-out">True</span></code></pre>
+<p>So in Python the two notations of section 9 are not equally good for long
+computations. Use this rule in the course.</p>
+<ul>
+<li><strong>Many steps, nothing deferred:</strong> write a <code>while</code> loop. A process that
+takes a million steps needs a loop in Python.</li>
+<li><strong>Few levels:</strong> recursion is fine. Taking off one digit per call never goes
+deeper than the number of digits. Hour 3 shows processes that halve their
+argument in each call, and they stay shallow even for huge arguments.</li>
+<li><strong>Problems that are recursive by nature:</strong> from Week 7 on, the data
+themselves are built from smaller data of the same kind. Recursion is then
+the natural way to write the function, and often the only simple one.</li>
+</ul>
+<p>In the practice problems of this week the arguments are small enough for
+recursion, and loops are not allowed.</p>
+<blockquote class="note--supporting">
+<p><strong>Supporting.</strong> Python has a function that raises the limit. It does not
+change the fact behind the limit: every waiting call occupies memory. The
+limit only decides how much memory a runaway recursion may use before
+Python stops it.</p>
+</blockquote>
+<h3 id="11-printing-in-a-recursive-function">11. Printing in a recursive function</h3>
+<p>A function that prints makes the order of events visible. This example is
+from <em>Composing Programs</em>:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> cascade(n):
+    <span class="tok-str">"""Print n with fewer and fewer digits, and then with more and more."""</span>
+    <span class="tok-kw">if</span> n &lt; 10:
+        print(n)
+    <span class="tok-kw">else</span>:
+        print(n)
+        cascade(n // 10)
+        print(n)</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>cascade(2027)
+<span class="tok-out">2027</span>
+<span class="tok-out">202</span>
+<span class="tok-out">20</span>
+<span class="tok-out">2</span>
+<span class="tok-out">20</span>
+<span class="tok-out">202</span>
+<span class="tok-out">2027</span></code></pre>
+<p>The statement before the recursive call is executed <strong>on the way down</strong>,
+while the frames are created. The statement after it is executed <strong>on the
+way back</strong>, while the calls return. The second <code>2027</code> is printed last: its
+frame is the first to be created and the last to finish, and it has kept its
+own <code>n</code> all the time.</p>
+<div class="slot" data-widget="trace" data-ref="w10"><pre class="code"><span class="tok-kw">def</span> cascade(n):
+    <span class="tok-kw">if</span> n &lt; 10:
+        print(n)
+    <span class="tok-kw">else</span>:
+        print(n)
+        cascade(n // 10)
+        print(n)
+
+cascade(2027)
+</pre></div>
+<section class="try">
+<h4 id="try-it-now-core-live--predict-the-output-5-minutes"><span class="try__tag">Try it now</span>predict the output <span class="try__meta">· Core live · 5 minutes</span></h4>
+<p>What does the call <code>down_up(2)</code> print? Write the lines down in order before
+you run it.</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> down_up(n):
+    <span class="tok-kw">if</span> n == 0:
+        print(<span class="tok-str">"turn"</span>)
+    <span class="tok-kw">else</span>:
+        print(<span class="tok-str">"down"</span>, n)
+        down_up(n - 1)
+        print(<span class="tok-str">"up"</span>, n)</code></pre>
+<div class="slot" data-widget="predict" data-ref="w11"></div>
+<details class="solution">
+<summary>Reveal solution</summary>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>down_up(2)
+<span class="tok-out">down 2</span>
+<span class="tok-out">down 1</span>
+<span class="tok-out">turn</span>
+<span class="tok-out">up 1</span>
+<span class="tok-out">up 2</span></code></pre>
+<p>The lines with <code>down</code> are printed while the frames for 2 and 1 are created.
+The base case prints <code>turn</code>. The lines with <code>up</code> are printed while the calls
+return, so the frame for 1 finishes before the frame for 2.</p>
+</details>
+</section>
+<h3 id="12-mutual-recursion">12. Mutual recursion</h3>
+<p>A recursion can go through more than one function. A non-negative integer is
+even if it is 0, or if the number before it is odd. It is odd if it is not 0
+and the number before it is even.</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> is_even(n):
+    <span class="tok-str">"""Return whether the non-negative integer n is even."""</span>
+    <span class="tok-kw">if</span> n == 0:
+        <span class="tok-kw">return</span> <span class="tok-kw">True</span>
+    <span class="tok-kw">return</span> is_odd(n - 1)
+
+<span class="tok-kw">def</span> is_odd(n):
+    <span class="tok-str">"""Return whether the non-negative integer n is odd."""</span>
+    <span class="tok-kw">if</span> n == 0:
+        <span class="tok-kw">return</span> <span class="tok-kw">False</span>
+    <span class="tok-kw">return</span> is_even(n - 1)</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>is_even(4)
+<span class="tok-out">True</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>is_odd(4)
+<span class="tok-out">False</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>is_odd(7)
+<span class="tok-out">True</span></code></pre>
+<p>Neither function calls itself, but each calls the other. This is <strong>mutual
+recursion</strong>. The rules are the same: there are base cases, and every call
+works on a smaller problem.</p>
+<div class="slot" data-widget="trace" data-ref="w12"><pre class="code"><span class="tok-kw">def</span> is_even(n):
+    <span class="tok-kw">if</span> n == 0:
+        <span class="tok-kw">return</span> <span class="tok-kw">True</span>
+    <span class="tok-kw">return</span> is_odd(n - 1)
+
+<span class="tok-kw">def</span> is_odd(n):
+    <span class="tok-kw">if</span> n == 0:
+        <span class="tok-kw">return</span> <span class="tok-kw">False</span>
+    <span class="tok-kw">return</span> is_even(n - 1)
+
+print(is_even(3))
+</pre></div>
+<p>When Python executes the <code>def</code> statement of <code>is_even</code>, the name <code>is_odd</code> is
+not bound yet. That is not an error. A <code>def</code> statement does not execute the
+body (Week 1). The name <code>is_odd</code> is looked up only when <code>is_even</code> is called,
+and by then both functions exist.</p>
+<p>Nobody tests for even numbers in this way: <code>n % 2 == 0</code> needs one step. The
+example is worth knowing for its shape. In Weeks 14 and 15 the heart of an
+interpreter is a pair of functions that call each other.</p>
+<h2 id="hour-3--orders-of-growth">Hour 3 — Orders of growth</h2>
+<p>Last week ended with a habit: after "is it correct?", ask "how many steps?".
+This hour makes the question precise and answers it for recursive functions.</p>
+<h3 id="13-two-resources-steps-and-space">13. Two resources: steps and space</h3>
+<p>A process uses two resources.</p>
+<ul>
+<li><strong>Time:</strong> the number of steps that it performs. We count one kind of step,
+such as multiplications or calls. We do not measure seconds, because
+seconds depend on the computer.</li>
+<li><strong>Space:</strong> how much it has to remember at one moment. For a recursive
+function, that is the number of frames that exist at the same time.</li>
+</ul>
+<p>For <code>factorial(n)</code> the two counts are easy.</p>
+<div class="table-scroll"><table class="grid">
+<thead><tr><th></th><th>Multiplications</th><th>Frames at the same time</th></tr></thead>
+<tbody>
+<tr><td><code>factorial(n)</code>, a recursive process</td><td><code>n</code></td><td><code>n + 1</code></td></tr>
+<tr><td><code>fact_loop(n)</code>, a loop</td><td><code>n</code></td><td>1</td></tr>
+</tbody>
+</table></div>
+<p>The exact counts matter less than the way they <strong>grow</strong>. If <code>n</code> doubles, the
+number of multiplications doubles. We say that the time of <code>factorial</code> grows
+<em>in proportion to</em> <code>n</code>, or that it is <strong>linear</strong> in <code>n</code>, and we write Θ(<code>n</code>),
+read "theta of n". The space of <code>factorial</code> is also Θ(<code>n</code>). The space of the
+loop does not grow at all: it is <strong>constant</strong>, written Θ(1). How a resource
+grows with the size of the problem is its <strong>order of growth</strong>.</p>
+<div class="table-scroll"><table class="grid">
+<thead><tr><th>Order of growth</th><th>Name</th><th>When <code>n</code> doubles, the count</th><th>Where we have seen it</th></tr></thead>
+<tbody>
+<tr><td>Θ(1)</td><td>constant</td><td>stays the same</td><td>the space of a loop</td></tr>
+<tr><td>Θ(log <code>n</code>)</td><td>logarithmic</td><td>grows by a fixed amount</td><td>this hour</td></tr>
+<tr><td>Θ(<code>n</code>)</td><td>linear</td><td>doubles</td><td>the steps and the space of <code>factorial</code></td></tr>
+<tr><td>Θ(<code>n</code>²)</td><td>quadratic</td><td>becomes four times as large</td><td>a loop inside a loop (Week 3)</td></tr>
+<tr><td>Θ(2ⁿ)</td><td>exponential</td><td>is squared</td><td>section 16</td></tr>
+</tbody>
+</table></div>
+<blockquote class="note--supporting">
+<p><strong>Supporting.</strong> The exact definition, from SICP: a count R(<code>n</code>) has order
+of growth Θ(f(<code>n</code>)) if there are two positive constants such that R(<code>n</code>)
+lies between the first constant times f(<code>n</code>) and the second constant times
+f(<code>n</code>), for every <code>n</code> that is large enough. So constant factors and small
+additions do not matter: <code>3 * n + 5</code> steps and <code>n</code> steps are both Θ(<code>n</code>).</p>
+</blockquote>
+<p>To count the steps of a recursive function, write the function once more and
+compute a count in place of the value. The base case costs nothing. The
+recursive case costs one step more than the smaller problem.</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> factorial_steps(n):
+    <span class="tok-str">"""Return the number of multiplications that factorial(n) performs."""</span>
+    <span class="tok-kw">if</span> n == 0:
+        <span class="tok-kw">return</span> 0
+    <span class="tok-kw">return</span> 1 + factorial_steps(n - 1)</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>factorial_steps(4)
+<span class="tok-out">4</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>factorial_steps(500)
+<span class="tok-out">500</span></code></pre>
+<p>For <code>factorial</code> nobody needs a program to see that the answer is <code>n</code>. The
+same method will count a process below whose answer is not obvious.</p>
+<h3 id="14-exponentiation-in-fewer-steps">14. Exponentiation in fewer steps</h3>
+<p>Here is <code>power</code> from Hour 1 again, under the name that SICP gives it:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> expt(b, n):
+    <span class="tok-str">"""Return b to the power n, for a non-negative integer n."""</span>
+    <span class="tok-kw">if</span> n == 0:
+        <span class="tok-kw">return</span> 1
+    <span class="tok-kw">return</span> b * expt(b, n - 1)</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>expt(2, 10)
+<span class="tok-out">1024</span></code></pre>
+<p>It is a linear recursive process: <code>n</code> multiplications and <code>n + 1</code> frames,
+so Θ(<code>n</code>) time and Θ(<code>n</code>) space. The iterative version, <code>power_iter</code> or a
+loop, also needs <code>n</code> multiplications.</p>
+<p>Fewer multiplications are enough. To compute <code>b</code> to the power 8, do not
+multiply by <code>b</code> seven times. Square three times:</p>
+<pre class="code" data-language="text"><code>b²  = b  × b
+b⁴  = b² × b²
+b⁸  = b⁴ × b⁴</code></pre>
+<p>This works for every exponent, with one more rule for odd exponents:</p>
+<pre class="code" data-language="text"><code>bⁿ = (b^(n/2))²      if n is even
+bⁿ = b × b^(n−1)     if n is odd
+b⁰ = 1</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> square(x):
+    <span class="tok-kw">return</span> x * x
+
+<span class="tok-kw">def</span> fast_expt(b, n):
+    <span class="tok-str">"""Return b to the power n, for a non-negative integer n.
+
+    &gt;&gt;&gt; fast_expt(2, 10)
+    1024
+    &gt;&gt;&gt; fast_expt(3, 13)
+    1594323
+    """</span>
+    <span class="tok-kw">if</span> n == 0:
+        <span class="tok-kw">return</span> 1
+    <span class="tok-kw">if</span> n % 2 == 0:
+        <span class="tok-kw">return</span> square(fast_expt(b, n // 2))
+    <span class="tok-kw">return</span> b * fast_expt(b, n - 1)</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>fast_expt(2, 10)
+<span class="tok-out">1024</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>expt(2, 500) == fast_expt(2, 500)
+<span class="tok-out">True</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>fast_expt(2, 100000) % 1000000
+<span class="tok-out">109376</span></code></pre>
+<p>The method is called <strong>successive squaring</strong>. The last line computes a
+number with more than thirty thousand digits and displays its last six.
+<code>expt(2, 100000)</code> cannot do that: it would need 100001 frames.</p>
+<div class="slot" data-widget="eval" data-ref="w13"><pre class="code">fast_expt(2, 10)
+square(fast_expt(2, 10 // 2))
+square(fast_expt(2, 5))
+square(2 * fast_expt(2, 5 - 1))
+square(2 * fast_expt(2, 4))
+square(2 * square(fast_expt(2, 4 // 2)))
+square(2 * square(fast_expt(2, 2)))
+square(2 * square(square(fast_expt(2, 2 // 2))))
+square(2 * square(square(fast_expt(2, 1))))
+square(2 * square(square(2 * fast_expt(2, 1 - 1))))
+square(2 * square(square(2 * fast_expt(2, 0))))
+square(2 * square(square(2 * 1)))
+square(2 * square(square(2)))
+square(2 * square(2 * 2))
+square(2 * square(4))
+square(2 * (4 * 4))
+square(2 * 16)
+square(32)
+32 * 32
+1024
+1024</pre></div>
+<p>How many multiplications does <code>fast_expt</code> perform? Count them with the
+method of section 13. Each call that is not the base case performs one
+multiplication, in <code>square</code> or by <code>b</code>:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> fast_expt_steps(n):
+    <span class="tok-str">"""Return the number of multiplications that fast_expt(b, n) performs."""</span>
+    <span class="tok-kw">if</span> n == 0:
+        <span class="tok-kw">return</span> 0
+    <span class="tok-kw">if</span> n % 2 == 0:
+        <span class="tok-kw">return</span> 1 + fast_expt_steps(n // 2)
+    <span class="tok-kw">return</span> 1 + fast_expt_steps(n - 1)</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>fast_expt_steps(10)
+<span class="tok-out">5</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>fast_expt_steps(1000)
+<span class="tok-out">15</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>fast_expt_steps(1000000)
+<span class="tok-out">26</span></code></pre>
+<div class="table-scroll"><table class="grid">
+<thead><tr><th><code>n</code></th><th>Multiplications of <code>expt</code></th><th>Multiplications of <code>fast_expt</code></th></tr></thead>
+<tbody>
+<tr><td>10</td><td>10</td><td>5</td></tr>
+<tr><td>100</td><td>100</td><td>9</td></tr>
+<tr><td>1000</td><td>1000</td><td>15</td></tr>
+<tr><td>1000000</td><td>1000000</td><td>26</td></tr>
+<tr><td>1000000000</td><td>1000000000</td><td>42</td></tr>
+</tbody>
+</table></div>
+<p>When <code>n</code> becomes a thousand times as large, <code>fast_expt</code> needs about ten more
+multiplications, not a thousand times as many. The reason is the halving.
+An odd exponent is followed by an even one, so the exponent is halved at
+least in every second call. A number can be halved only a few times before
+it reaches 1: one thousand about 10 times, one million about 20 times, one
+billion about 30 times. The number of halvings is the <strong>logarithm</strong> of <code>n</code>
+to the base 2, written log₂ <code>n</code>. So the time of <code>fast_expt</code> is Θ(log <code>n</code>).
+Doubling <code>n</code> costs one more squaring.</p>
+<p>The space is Θ(log <code>n</code>) as well, because every call waits for the next one.
+That is good news in Python: <code>fast_expt(2, 100000)</code> is only 23 frames
+deep. Recursion that halves its argument never comes near the limit of
+section 10.</p>
+<blockquote class="note--lisp">
+<p><strong>Lisp connection.</strong> This is <code>fast-expt</code> of SICP section 1.2.4:</p>
+<pre class="code" data-language="scheme"><code>(define (fast-expt b n)
+  (cond ((= n 0) 1)
+        ((even? n) (square (fast-expt b (/ n 2))))
+        (else (* b (fast-expt b (- n 1))))))</code></pre>
+<p>SICP then asks for the same idea as an iterative process (Exercise 1.16).
+Problem 15 of last week's practice set, Fast Modular Exponentiation, was
+that exercise with a modulus added.</p>
+</blockquote>
+<section class="try">
+<h4 id="try-it-now-core-live--count-the-halvings-6-minutes"><span class="try__tag">Try it now</span>count the halvings <span class="try__meta">· Core live · 6 minutes</span></h4>
+<p>Define <code>count_halvings(n)</code>, which returns how many times a positive integer
+<code>n</code> can be halved with <code>//</code> before it reaches 1. For example, 8 becomes 4,
+then 2, then 1: three halvings. Use recursion.</p>
+<div class="slot" data-widget="exercise" data-ref="w14"></div>
+<details class="solution">
+<summary>Reveal solution</summary>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> count_halvings(n):
+    <span class="tok-str">"""Return how many times the positive integer n can be halved to reach 1.
+
+    &gt;&gt;&gt; count_halvings(8)
+    3
+    &gt;&gt;&gt; count_halvings(1)
+    0
+    &gt;&gt;&gt; count_halvings(1000)
+    9
+    &gt;&gt;&gt; count_halvings(1000000)
+    19
+    """</span>
+    <span class="tok-kw">if</span> n == 1:
+        <span class="tok-kw">return</span> 0
+    <span class="tok-kw">return</span> 1 + count_halvings(n // 2)</code></pre>
+<p>This function <em>is</em> the logarithm to the base 2, rounded down. Its values
+are small even for large arguments: a million gives 19, and a number with a
+hundred digits gives at most 332. Whenever a process halves its problem in
+each step, the number of steps is a logarithm.</p>
+</details>
+</section>
+<section class="try">
+<h4 id="try-it-now-core-live--count-by-hand-5-minutes"><span class="try__tag">Try it now</span>count by hand <span class="try__meta">· Core live · 5 minutes</span></h4>
+<p>How many multiplications does <code>fast_expt(b, 100)</code> perform? Do not run
+anything. Write down the chain of exponents, starting with 100, and count.</p>
+<div class="slot" data-widget="predict" data-ref="w15"></div>
+<details class="solution">
+<summary>Reveal solution</summary>
+<p>The exponents are 100, 50, 25, 24, 12, 6, 3, 2, 1, 0. Each arrow in this
+chain is one call that multiplies once, and there are nine arrows.</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>fast_expt_steps(100)
+<span class="tok-out">9</span></code></pre>
+<p><code>expt(b, 100)</code> performs 100 multiplications.</p>
+</details>
+</section>
+<h3 id="15-euclids-algorithm-counted">15. Euclid's algorithm, counted</h3>
+<p>Section 9 wrote Euclid's algorithm as a recursive function with a tail call.
+Count its steps in the same way:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> gcd_steps(a, b):
+    <span class="tok-str">"""Return the number of remainders that gcd(a, b) computes."""</span>
+    <span class="tok-kw">if</span> b == 0:
+        <span class="tok-kw">return</span> 0
+    <span class="tok-kw">return</span> 1 + gcd_steps(b, a % b)</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>gcd_steps(206, 40)
+<span class="tok-out">4</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>gcd_steps(1000000, 999999)
+<span class="tok-out">2</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>gcd_steps(832040, 514229)
+<span class="tok-out">28</span></code></pre>
+<p>Even the slowest of these, a pair of neighbouring Fibonacci numbers, needs
+only 28 steps for six-digit arguments. The number of steps of Euclid's
+algorithm grows as the logarithm of its arguments. So the recursive <code>gcd</code>
+is safe in Python for numbers of any size that you will meet.</p>
+<blockquote class="note--supporting">
+<p><strong>Supporting.</strong> The reason is <em>Lamé's theorem</em>, which last week's notes
+quoted from SICP section 1.2.5: if Euclid's algorithm needs <code>k</code> steps,
+then the smaller argument is at least the <code>k</code>-th Fibonacci number.
+Fibonacci numbers grow exponentially, so <code>k</code> grows logarithmically. A
+consequence is easy to remember: the number of steps is at most five
+times the number of decimal digits of the smaller argument.</p>
+</blockquote>
+<h3 id="16-one-call-or-two">16. One call or two?</h3>
+<p>This function returns the largest digit of a number. It is correct.</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> slow_max_digit(n):
+    <span class="tok-str">"""Return the largest digit of the non-negative integer n."""</span>
+    <span class="tok-kw">if</span> n &lt; 10:
+        <span class="tok-kw">return</span> n
+    <span class="tok-kw">if</span> n % 10 &gt; slow_max_digit(n // 10):
+        <span class="tok-kw">return</span> n % 10
+    <span class="tok-kw">return</span> slow_max_digit(n // 10)</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>slow_max_digit(2027)
+<span class="tok-out">7</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>slow_max_digit(9081)
+<span class="tok-out">9</span></code></pre>
+<p>Look at what happens when the last digit is <em>not</em> larger than the largest
+digit of the rest. The condition calls <code>slow_max_digit(n // 10)</code>, and then
+the last line calls it again, for the same argument. Each of these two
+calls may do the same to the next smaller number. For a number that
+consists of <code>d</code> nines, the number of calls is</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> slow_calls(d):
+    <span class="tok-str">"""Return the number of calls that slow_max_digit makes for d nines."""</span>
+    <span class="tok-kw">if</span> d == 1:
+        <span class="tok-kw">return</span> 1
+    <span class="tok-kw">return</span> 1 + 2 * slow_calls(d - 1)</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>slow_calls(3)
+<span class="tok-out">7</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>slow_calls(10)
+<span class="tok-out">1023</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>slow_calls(20)
+<span class="tok-out">1048575</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>slow_calls(40)
+<span class="tok-out">1099511627775</span></code></pre>
+<p>One more digit doubles the work. This is <strong>exponential</strong> growth, Θ(2ᵈ) for
+<code>d</code> digits. At ten million calls a second, forty nines take about thirty
+hours.</p>
+<p>The repair is to make the recursive call once and to bind its value to a
+name:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> max_digit(n):
+    <span class="tok-str">"""Return the largest digit of the non-negative integer n.
+
+    &gt;&gt;&gt; max_digit(2027)
+    7
+    &gt;&gt;&gt; max_digit(9081)
+    9
+    """</span>
+    <span class="tok-kw">if</span> n &lt; 10:
+        <span class="tok-kw">return</span> n
+    rest = max_digit(n // 10)
+    <span class="tok-kw">if</span> n % 10 &gt; rest:
+        <span class="tok-kw">return</span> n % 10
+    <span class="tok-kw">return</span> rest</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>max_digit(10 ** 40 - 1)
+<span class="tok-out">9</span></code></pre>
+<p>Forty calls, and the answer is there at once. Keep this as a rule: <strong>when a
+function needs the value of a recursive call twice, call once and name the
+value.</strong> A process in which one call leads to two or more recursive calls is
+called <em>tree-recursive</em>. Some problems need such processes, and Week 8
+studies them. Here the second call was only an accident.</p>
+<h2 id="summary">Summary</h2>
+<ul>
+<li>A <strong>recursive function</strong> calls itself. It has a <strong>base case</strong>, which is
+answered at once, and a <strong>recursive case</strong>, which calls the function for a
+<strong>smaller problem</strong> and combines the result.</li>
+<li>Every call has its own frame and its own local names. A call that has made
+a recursive call waits until that call returns.</li>
+<li>To check a recursive function, take the <strong>leap of faith</strong>: check the base
+case, assume that the recursive call is right, and check the combination.
+Also check that every call comes closer to a base case.</li>
+<li>Mistakes: no base case, a base case that is not reached, a call that makes
+no progress, a missing <code>return</code>. Python stops an endless recursion with a
+<code>RecursionError</code>.</li>
+<li>The substitution model shows the <strong>shape of a process</strong>. A <strong>recursive
+process</strong> expands into a chain of <strong>deferred operations</strong> and then
+contracts. An <strong>iterative process</strong> keeps the same shape: its state
+variables are all there is.</li>
+<li>A <strong>tail call</strong> is a recursive call whose value is returned at once. A
+recursive function with tail calls describes an iterative process, and its
+extra parameters are <strong>accumulators</strong>. It corresponds to a <code>while</code> loop,
+part by part.</li>
+<li>Python keeps a frame for every call, tail call or not, and allows about a
+thousand frames. Long iterative processes need a <code>while</code> loop in Python.</li>
+<li>Statements before a recursive call run on the way down. Statements after
+it run on the way back.</li>
+<li>The <strong>order of growth</strong> says how the steps and the space of a process grow
+with its argument: constant, logarithmic, linear, quadratic, exponential.</li>
+<li><strong>Successive squaring</strong> computes a power in Θ(log <code>n</code>) steps. A process
+that halves its problem in each step is logarithmic.</li>
+<li>Do not make the same recursive call twice. Call once and name the value.</li>
+</ul>
+<h2 id="self-check-what-would-python-display">Self-check: what would Python display?</h2>
+<p>Predict the display of each numbered item, then open the answers. Each item
+starts in a fresh interpreter.</p>
+<div class="slot" data-widget="predict" data-ref="w16"><p><strong>1.</strong></p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> f(n):
+    <span class="tok-kw">if</span> n == 0:
+        <span class="tok-kw">return</span> 0
+    <span class="tok-kw">return</span> n + f(n - 1)
+
+print(f(4))</code></pre>
+<p><strong>2.</strong></p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> g(n):
+    <span class="tok-kw">if</span> n &lt; 10:
+        <span class="tok-kw">return</span> 1
+    <span class="tok-kw">return</span> 1 + g(n // 100)
+
+print(g(2027), g(5), g(123456))</code></pre>
+<p><strong>3.</strong></p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> k(n, acc):
+    <span class="tok-kw">if</span> n == 0:
+        <span class="tok-kw">return</span> acc
+    <span class="tok-kw">return</span> k(n // 10, acc * 10 + n % 10)
+
+print(k(123, 0), k(40, 7))</code></pre>
+<p><strong>4.</strong></p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> m(n):
+    <span class="tok-kw">if</span> n == 0:
+        <span class="tok-kw">return</span> 0
+    m(n - 1)
+
+print(m(0), m(3))</code></pre>
+<p><strong>5.</strong></p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> p(b, n):
+    <span class="tok-kw">if</span> n == 0:
+        <span class="tok-kw">return</span> 1
+    <span class="tok-kw">if</span> n % 2 == 0:
+        <span class="tok-kw">return</span> p(b * b, n // 2)
+    <span class="tok-kw">return</span> b * p(b, n - 1)
+
+print(p(2, 5), p(3, 4))</code></pre>
+<p><strong>6.</strong></p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> h(n):
+    <span class="tok-kw">if</span> n &gt; 0:
+        h(n - 1)
+        print(n)
+
+h(3)</code></pre>
+<p><strong>7.</strong></p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> q(a, b):
+    <span class="tok-kw">if</span> b == 0:
+        <span class="tok-kw">return</span> a
+    print(a, b)
+    <span class="tok-kw">return</span> q(b, a % b)
+
+print(q(48, 18))</code></pre></div>
+<details class="answers">
+<summary>Reveal answers</summary>
+<p>The last line of each of the first five items displays:</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>print(f(4))
+<span class="tok-out">10</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>print(g(2027), g(5), g(123456))
+<span class="tok-out">3 1 4</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>print(k(123, 0), k(40, 7))
+<span class="tok-out">321 704</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>print(m(0), m(3))
+<span class="tok-out">0 None</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>print(p(2, 5), p(3, 4))
+<span class="tok-out">32 81</span></code></pre>
+<ul>
+<li>Item 1: <code>f(4)</code> is 4 + 3 + 2 + 1 + 0.</li>
+<li>Item 2: <code>g</code> removes <em>two</em> digits in each call, so it counts pairs of
+digits: 2027 gives 20 and then 0, which is three calls.</li>
+<li>Item 3: the accumulator collects the digits of <code>n</code> from the right, so
+<code>k(n, 0)</code> reverses <code>n</code>. In <code>k(40, 7)</code> the digits 0 and 4 are appended to 7.</li>
+<li>Item 4: the recursive case has no <code>return</code>, so every call except <code>m(0)</code>
+returns <code>None</code>. No error occurs, because nothing is done with the <code>None</code>.</li>
+<li>Item 5: <code>p</code> is successive squaring written with an accumulating base:
+2⁵ = 2 × 4², and 3⁴ = 9² = 81¹.</li>
+</ul>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>h(3)
+<span class="tok-out">1</span>
+<span class="tok-out">2</span>
+<span class="tok-out">3</span></code></pre>
+<p>Item 6: <code>print(n)</code> comes after the recursive call, so the numbers are
+printed on the way back, the smallest first. The base case is <code>n == 0</code>,
+where the function does nothing.</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>print(q(48, 18))
+<span class="tok-out">48 18</span>
+<span class="tok-out">18 12</span>
+<span class="tok-out">12 6</span>
+<span class="tok-out">6</span></code></pre>
+<p>Item 7: <code>q</code> is Euclid's algorithm, and it prints its arguments on the way
+down. The outer <code>print</code> displays the value 6 last, after every call has
+returned.</p>
+</details>
+<h2 id="looking-ahead">Looking ahead</h2>
+<p>Exam 2, this week, covers the loops of Week 3. Recursion is examined in
+Exam 3, next week. Look once more at <code>sum_to</code>, <code>factorial</code>, and <code>power</code>:
+they have the same shape, and only the base value and the combination
+differ. Next week's lecture is about <strong>higher-order functions</strong>: functions
+that take other functions as arguments or return them. With them, a shape
+like this is written once and used for all three.</p>
+</article>
+<nav class="pager" aria-label="More"><a href="../week03/index.html">← Week 3 lecture</a>
+<a href="practice/index.html">Week 4 practice problems</a>
+<a href="../week05/index.html">Week 5 lecture →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week04/index.html","widgets":{"w1":{"view":"frames","key":"fig1","presets":[{"label":"print(factorial(3))","trace":{"source":"def factorial(n):\n    if n == 0:\n        return 1\n    return n * factorial(n - 1)\n\nprint(factorial(3))\n","steps":[{"e":"line","line":1,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[]}]},{"e":"line","line":6,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["factorial","function factorial(n)","function"]]}]},{"e":"call","line":1,"fid":1,"out":0,"label":"factorial(3)","of":0,"frames":[{"id":0,"title":"Global frame","vars":[["factorial","function factorial(n)","function"]]},{"id":1,"title":"factorial(3)","vars":[["n","3","value"]]}]},{"e":"line","line":2,"fid":1,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["factorial","function factorial(n)","function"]]},{"id":1,"title":"factorial(3)","vars":[["n","3","value"]]}]},{"e":"line","line":4,"fid":1,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["factorial","function factorial(n)","function"]]},{"id":1,"title":"factorial(3)","vars":[["n","3","value"]]}]},{"e":"call","line":1,"fid":2,"out":0,"label":"factorial(2)","of":0,"frames":[{"id":0,"title":"Global frame","vars":[["factorial","function factorial(n)","function"]]},{"id":1,"title":"factorial(3)","vars":[["n","3","value"]]},{"id":2,"title":"factorial(2)","vars":[["n","2","value"]]}]},{"e":"line","line":2,"fid":2,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["factorial","function factorial(n)","function"]]},{"id":1,"title":"factorial(3)","vars":[["n","3","value"]]},{"id":2,"title":"factorial(2)","vars":[["n","2","value"]]}]},{"e":"line","line":4,"fid":2,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["factorial","function factorial(n)","function"]]},{"id":1,"title":"factorial(3)","vars":[["n","3","value"]]},{"id":2,"title":"factorial(2)","vars":[["n","2","value"]]}]},{"e":"call","line":1,"fid":3,"out":0,"label":"factorial(1)","of":0,"frames":[{"id":0,"title":"Global frame","vars":[["factorial","function factorial(n)","function"]]},{"id":1,"title":"factorial(3)","vars":[["n","3","value"]]},{"id":2,"title":"factorial(2)","vars":[["n","2","value"]]},{"id":3,"title":"factorial(1)","vars":[["n","1","value"]]}]},{"e":"line","line":2,"fid":3,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["factorial","function factorial(n)","function"]]},{"id":1,"title":"factorial(3)","vars":[["n","3","value"]]},{"id":2,"title":"factorial(2)","vars":[["n","2","value"]]},{"id":3,"title":"factorial(1)","vars":[["n","1","value"]]}]},{"e":"line","line":4,"fid":3,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["factorial","function factorial(n)","function"]]},{"id":1,"title":"factorial(3)","vars":[["n","3","value"]]},{"id":2,"title":"factorial(2)","vars":[["n","2","value"]]},{"id":3,"title":"factorial(1)","vars":[["n","1","value"]]}]},{"e":"call","line":1,"fid":4,"out":0,"label":"factorial(0)","of":0,"frames":[{"id":0,"title":"Global frame","vars":[["factorial","function factorial(n)","function"]]},{"id":1,"title":"factorial(3)","vars":[["n","3","value"]]},{"id":2,"title":"factorial(2)","vars":[["n","2","value"]]},{"id":3,"title":"factorial(1)","vars":[["n","1","value"]]},{"id":4,"title":"factorial(0)","vars":[["n","0","value"]]}]},{"e":"line","line":2,"fid":4,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["factorial","function factorial(n)","function"]]},{"id":1,"title":"factorial(3)","vars":[["n","3","value"]]},{"id":2,"title":"factorial(2)","vars":[["n","2","value"]]},{"id":3,"title":"factorial(1)","vars":[["n","1","value"]]},{"id":4,"title":"factorial(0)","vars":[["n","0","value"]]}]},{"e":"line","line":3,"fid":4,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["factorial","function factorial(n)","function"]]},{"id":1,"title":"factorial(3)","vars":[["n","3","value"]]},{"id":2,"title":"factorial(2)","vars":[["n","2","value"]]},{"id":3,"title":"factorial(1)","vars":[["n","1","value"]]},{"id":4,"title":"factorial(0)","vars":[["n","0","value"]]}]},{"e":"return","line":3,"fid":4,"out":0,"ret":"1","frames":[{"id":0,"title":"Global frame","vars":[["factorial","function factorial(n)","function"]]},{"id":1,"title":"factorial(3)","vars":[["n","3","value"]]},{"id":2,"title":"factorial(2)","vars":[["n","2","value"]]},{"id":3,"title":"factorial(1)","vars":[["n","1","value"]]},{"id":4,"title":"factorial(0)","vars":[["n","0","value"]]}]},{"e":"return","line":4,"fid":3,"out":0,"ret":"1","frames":[{"id":0,"title":"Global frame","vars":[["factorial","function factorial(n)","function"]]},{"id":1,"title":"factorial(3)","vars":[["n","3","value"]]},{"id":2,"title":"factorial(2)","vars":[["n","2","value"]]},{"id":3,"title":"factorial(1)","vars":[["n","1","value"]]}]},{"e":"return","line":4,"fid":2,"out":0,"ret":"2","frames":[{"id":0,"title":"Global frame","vars":[["factorial","function factorial(n)","function"]]},{"id":1,"title":"factorial(3)","vars":[["n","3","value"]]},{"id":2,"title":"factorial(2)","vars":[["n","2","value"]]}]},{"e":"return","line":4,"fid":1,"out":0,"ret":"6","frames":[{"id":0,"title":"Global frame","vars":[["factorial","function factorial(n)","function"]]},{"id":1,"title":"factorial(3)","vars":[["n","3","value"]]}]},{"e":"end","line":null,"fid":null,"out":2,"frames":[{"id":0,"title":"Global frame","vars":[["factorial","function factorial(n)","function"]]}]}],"stdout":"6\n","error":null,"truncated":false,"loops":[],"calls":[{"id":0,"parent":null,"label":"factorial(3)","key":"0 factorial(3)","start":2,"end":17,"ret":"6","raised":false},{"id":1,"parent":0,"label":"factorial(2)","key":"0 factorial(2)","start":5,"end":16,"ret":"2","raised":false},{"id":2,"parent":1,"label":"factorial(1)","key":"0 factorial(1)","start":8,"end":15,"ret":"1","raised":false},{"id":3,"parent":2,"label":"factorial(0)","key":"0 factorial(0)","start":11,"end":14,"ret":"1","raised":false}],"max_steps":1500,"parents":false,"heaps":[],"forests":[]}},{"label":"print(factorial(4))","trace":{"source":"def factorial(n):\n    if n == 0:\n        return 1\n    return n * factorial(n - 1)\n\nprint(factorial(4))\n","steps":[{"e":"line","line":1,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[]}]},{"e":"line","line":6,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["factorial","function factorial(n)","function"]]}]},{"e":"call","line":1,"fid":1,"out":0,"label":"factorial(4)","of":0,"frames":[{"id":0,"title":"Global frame","vars":[["factorial","function factorial(n)","function"]]},{"id":1,"title":"factorial(4)","vars":[["n","4","value"]]}]},{"e":"line","line":2,"fid":1,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["factorial","function factorial(n)","function"]]},{"id":1,"title":"factorial(4)","vars":[["n","4","value"]]}]},{"e":"line","line":4,"fid":1,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["factorial","function factorial(n)","function"]]},{"id":1,"title":"factorial(4)","vars":[["n","4","value"]]}]},{"e":"call","line":1,"fid":2,"out":0,"label":"factorial(3)","of":0,"frames":[{"id":0,"title":"Global frame","vars":[["factorial","function factorial(n)","function"]]},{"id":1,"title":"factorial(4)","vars":[["n","4","value"]]},{"id":2,"title":"factorial(3)","vars":[["n","3","value"]]}]},{"e":"line","line":2,"fid":2,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["factorial","function factorial(n)","function"]]},{"id":1,"title":"factorial(4)","vars":[["n","4","value"]]},{"id":2,"title":"factorial(3)","vars":[["n","3","value"]]}]},{"e":"line","line":4,"fid":2,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["factorial","function factorial(n)","function"]]},{"id":1,"title":"factorial(4)","vars":[["n","4","value"]]},{"id":2,"title":"factorial(3)","vars":[["n","3","value"]]}]},{"e":"call","line":1,"fid":3,"out":0,"label":"factorial(2)","of":0,"frames":[{"id":0,"title":"Global frame","vars":[["factorial","function factorial(n)","function"]]},{"id":1,"title":"factorial(4)","vars":[["n","4","value"]]},{"id":2,"title":"factorial(3)","vars":[["n","3","value"]]},{"id":3,"title":"factorial(2)","vars":[["n","2","value"]]}]},{"e":"line","line":2,"fid":3,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["factorial","function factorial(n)","function"]]},{"id":1,"title":"factorial(4)","vars":[["n","4","value"]]},{"id":2,"title":"factorial(3)","vars":[["n","3","value"]]},{"id":3,"title":"factorial(2)","vars":[["n","2","value"]]}]},{"e":"line","line":4,"fid":3,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["factorial","function factorial(n)","function"]]},{"id":1,"title":"factorial(4)","vars":[["n","4","value"]]},{"id":2,"title":"factorial(3)","vars":[["n","3","value"]]},{"id":3,"title":"factorial(2)","vars":[["n","2","value"]]}]},{"e":"call","line":1,"fid":4,"out":0,"label":"factorial(1)","of":0,"frames":[{"id":0,"title":"Global frame","vars":[["factorial","function factorial(n)","function"]]},{"id":1,"title":"factorial(4)","vars":[["n","4","value"]]},{"id":2,"title":"factorial(3)","vars":[["n","3","value"]]},{"id":3,"title":"factorial(2)","vars":[["n","2","value"]]},{"id":4,"title":"factorial(1)","vars":[["n","1","value"]]}]},{"e":"line","line":2,"fid":4,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["factorial","function factorial(n)","function"]]},{"id":1,"title":"factorial(4)","vars":[["n","4","value"]]},{"id":2,"title":"factorial(3)","vars":[["n","3","value"]]},{"id":3,"title":"factorial(2)","vars":[["n","2","value"]]},{"id":4,"title":"factorial(1)","vars":[["n","1","value"]]}]},{"e":"line","line":4,"fid":4,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["factorial","function factorial(n)","function"]]},{"id":1,"title":"factorial(4)","vars":[["n","4","value"]]},{"id":2,"title":"factorial(3)","vars":[["n","3","value"]]},{"id":3,"title":"factorial(2)","vars":[["n","2","value"]]},{"id":4,"title":"factorial(1)","vars":[["n","1","value"]]}]},{"e":"call","line":1,"fid":5,"out":0,"label":"factorial(0)","of":0,"frames":[{"id":0,"title":"Global frame","vars":[["factorial","function factorial(n)","function"]]},{"id":1,"title":"factorial(4)","vars":[["n","4","value"]]},{"id":2,"title":"factorial(3)","vars":[["n","3","value"]]},{"id":3,"title":"factorial(2)","vars":[["n","2","value"]]},{"id":4,"title":"factorial(1)","vars":[["n","1","value"]]},{"id":5,"title":"factorial(0)","vars":[["n","0","value"]]}]},{"e":"line","line":2,"fid":5,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["factorial","function factorial(n)","function"]]},{"id":1,"title":"factorial(4)","vars":[["n","4","value"]]},{"id":2,"title":"factorial(3)","vars":[["n","3","value"]]},{"id":3,"title":"factorial(2)","vars":[["n","2","value"]]},{"id":4,"title":"factorial(1)","vars":[["n","1","value"]]},{"id":5,"title":"factorial(0)","vars":[["n","0","value"]]}]},{"e":"line","line":3,"fid":5,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["factorial","function factorial(n)","function"]]},{"id":1,"title":"factorial(4)","vars":[["n","4","value"]]},{"id":2,"title":"factorial(3)","vars":[["n","3","value"]]},{"id":3,"title":"factorial(2)","vars":[["n","2","value"]]},{"id":4,"title":"factorial(1)","vars":[["n","1","value"]]},{"id":5,"title":"factorial(0)","vars":[["n","0","value"]]}]},{"e":"return","line":3,"fid":5,"out":0,"ret":"1","frames":[{"id":0,"title":"Global frame","vars":[["factorial","function factorial(n)","function"]]},{"id":1,"title":"factorial(4)","vars":[["n","4","value"]]},{"id":2,"title":"factorial(3)","vars":[["n","3","value"]]},{"id":3,"title":"factorial(2)","vars":[["n","2","value"]]},{"id":4,"title":"factorial(1)","vars":[["n","1","value"]]},{"id":5,"title":"factorial(0)","vars":[["n","0","value"]]}]},{"e":"return","line":4,"fid":4,"out":0,"ret":"1","frames":[{"id":0,"title":"Global frame","vars":[["factorial","function factorial(n)","function"]]},{"id":1,"title":"factorial(4)","vars":[["n","4","value"]]},{"id":2,"title":"factorial(3)","vars":[["n","3","value"]]},{"id":3,"title":"factorial(2)","vars":[["n","2","value"]]},{"id":4,"title":"factorial(1)","vars":[["n","1","value"]]}]},{"e":"return","line":4,"fid":3,"out":0,"ret":"2","frames":[{"id":0,"title":"Global frame","vars":[["factorial","function factorial(n)","function"]]},{"id":1,"title":"factorial(4)","vars":[["n","4","value"]]},{"id":2,"title":"factorial(3)","vars":[["n","3","value"]]},{"id":3,"title":"factorial(2)","vars":[["n","2","value"]]}]},{"e":"return","line":4,"fid":2,"out":0,"ret":"6","frames":[{"id":0,"title":"Global frame","vars":[["factorial","function factorial(n)","function"]]},{"id":1,"title":"factorial(4)","vars":[["n","4","value"]]},{"id":2,"title":"factorial(3)","vars":[["n","3","value"]]}]},{"e":"return","line":4,"fid":1,"out":0,"ret":"24","frames":[{"id":0,"title":"Global frame","vars":[["factorial","function factorial(n)","function"]]},{"id":1,"title":"factorial(4)","vars":[["n","4","value"]]}]},{"e":"end","line":null,"fid":null,"out":3,"frames":[{"id":0,"title":"Global frame","vars":[["factorial","function factorial(n)","function"]]}]}],"stdout":"24\n","error":null,"truncated":false,"loops":[],"calls":[{"id":0,"parent":null,"label":"factorial(4)","key":"0 factorial(4)","start":2,"end":21,"ret":"24","raised":false},{"id":1,"parent":0,"label":"factorial(3)","key":"0 factorial(3)","start":5,"end":20,"ret":"6","raised":false},{"id":2,"parent":1,"label":"factorial(2)","key":"0 factorial(2)","start":8,"end":19,"ret":"2","raised":false},{"id":3,"parent":2,"label":"factorial(1)","key":"0 factorial(1)","start":11,"end":18,"ret":"1","raised":false},{"id":4,"parent":3,"label":"factorial(0)","key":"0 factorial(0)","start":14,"end":17,"ret":"1","raised":false}],"max_steps":1500,"parents":false,"heaps":[],"forests":[]}}],"start":0},"w2":{"view":"frames","key":"fig2","presets":[{"label":"print(sum_digits(2027))","trace":{"source":"def sum_digits(n):\n    if n \u003c 10:\n        return n\n    return sum_digits(n // 10) + n % 10\n\nprint(sum_digits(2027))\n","steps":[{"e":"line","line":1,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[]}]},{"e":"line","line":6,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["sum_digits","function sum_digits(n)","function"]]}]},{"e":"call","line":1,"fid":1,"out":0,"label":"sum_digits(2027)","of":0,"frames":[{"id":0,"title":"Global frame","vars":[["sum_digits","function sum_digits(n)","function"]]},{"id":1,"title":"sum_digits(2027)","vars":[["n","2027","value"]]}]},{"e":"line","line":2,"fid":1,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["sum_digits","function sum_digits(n)","function"]]},{"id":1,"title":"sum_digits(2027)","vars":[["n","2027","value"]]}]},{"e":"line","line":4,"fid":1,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["sum_digits","function sum_digits(n)","function"]]},{"id":1,"title":"sum_digits(2027)","vars":[["n","2027","value"]]}]},{"e":"call","line":1,"fid":2,"out":0,"label":"sum_digits(202)","of":0,"frames":[{"id":0,"title":"Global frame","vars":[["sum_digits","function sum_digits(n)","function"]]},{"id":1,"title":"sum_digits(2027)","vars":[["n","2027","value"]]},{"id":2,"title":"sum_digits(202)","vars":[["n","202","value"]]}]},{"e":"line","line":2,"fid":2,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["sum_digits","function sum_digits(n)","function"]]},{"id":1,"title":"sum_digits(2027)","vars":[["n","2027","value"]]},{"id":2,"title":"sum_digits(202)","vars":[["n","202","value"]]}]},{"e":"line","line":4,"fid":2,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["sum_digits","function sum_digits(n)","function"]]},{"id":1,"title":"sum_digits(2027)","vars":[["n","2027","value"]]},{"id":2,"title":"sum_digits(202)","vars":[["n","202","value"]]}]},{"e":"call","line":1,"fid":3,"out":0,"label":"sum_digits(20)","of":0,"frames":[{"id":0,"title":"Global frame","vars":[["sum_digits","function sum_digits(n)","function"]]},{"id":1,"title":"sum_digits(2027)","vars":[["n","2027","value"]]},{"id":2,"title":"sum_digits(202)","vars":[["n","202","value"]]},{"id":3,"title":"sum_digits(20)","vars":[["n","20","value"]]}]},{"e":"line","line":2,"fid":3,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["sum_digits","function sum_digits(n)","function"]]},{"id":1,"title":"sum_digits(2027)","vars":[["n","2027","value"]]},{"id":2,"title":"sum_digits(202)","vars":[["n","202","value"]]},{"id":3,"title":"sum_digits(20)","vars":[["n","20","value"]]}]},{"e":"line","line":4,"fid":3,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["sum_digits","function sum_digits(n)","function"]]},{"id":1,"title":"sum_digits(2027)","vars":[["n","2027","value"]]},{"id":2,"title":"sum_digits(202)","vars":[["n","202","value"]]},{"id":3,"title":"sum_digits(20)","vars":[["n","20","value"]]}]},{"e":"call","line":1,"fid":4,"out":0,"label":"sum_digits(2)","of":0,"frames":[{"id":0,"title":"Global frame","vars":[["sum_digits","function sum_digits(n)","function"]]},{"id":1,"title":"sum_digits(2027)","vars":[["n","2027","value"]]},{"id":2,"title":"sum_digits(202)","vars":[["n","202","value"]]},{"id":3,"title":"sum_digits(20)","vars":[["n","20","value"]]},{"id":4,"title":"sum_digits(2)","vars":[["n","2","value"]]}]},{"e":"line","line":2,"fid":4,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["sum_digits","function sum_digits(n)","function"]]},{"id":1,"title":"sum_digits(2027)","vars":[["n","2027","value"]]},{"id":2,"title":"sum_digits(202)","vars":[["n","202","value"]]},{"id":3,"title":"sum_digits(20)","vars":[["n","20","value"]]},{"id":4,"title":"sum_digits(2)","vars":[["n","2","value"]]}]},{"e":"line","line":3,"fid":4,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["sum_digits","function sum_digits(n)","function"]]},{"id":1,"title":"sum_digits(2027)","vars":[["n","2027","value"]]},{"id":2,"title":"sum_digits(202)","vars":[["n","202","value"]]},{"id":3,"title":"sum_digits(20)","vars":[["n","20","value"]]},{"id":4,"title":"sum_digits(2)","vars":[["n","2","value"]]}]},{"e":"return","line":3,"fid":4,"out":0,"ret":"2","frames":[{"id":0,"title":"Global frame","vars":[["sum_digits","function sum_digits(n)","function"]]},{"id":1,"title":"sum_digits(2027)","vars":[["n","2027","value"]]},{"id":2,"title":"sum_digits(202)","vars":[["n","202","value"]]},{"id":3,"title":"sum_digits(20)","vars":[["n","20","value"]]},{"id":4,"title":"sum_digits(2)","vars":[["n","2","value"]]}]},{"e":"return","line":4,"fid":3,"out":0,"ret":"2","frames":[{"id":0,"title":"Global frame","vars":[["sum_digits","function sum_digits(n)","function"]]},{"id":1,"title":"sum_digits(2027)","vars":[["n","2027","value"]]},{"id":2,"title":"sum_digits(202)","vars":[["n","202","value"]]},{"id":3,"title":"sum_digits(20)","vars":[["n","20","value"]]}]},{"e":"return","line":4,"fid":2,"out":0,"ret":"4","frames":[{"id":0,"title":"Global frame","vars":[["sum_digits","function sum_digits(n)","function"]]},{"id":1,"title":"sum_digits(2027)","vars":[["n","2027","value"]]},{"id":2,"title":"sum_digits(202)","vars":[["n","202","value"]]}]},{"e":"return","line":4,"fid":1,"out":0,"ret":"11","frames":[{"id":0,"title":"Global frame","vars":[["sum_digits","function sum_digits(n)","function"]]},{"id":1,"title":"sum_digits(2027)","vars":[["n","2027","value"]]}]},{"e":"end","line":null,"fid":null,"out":3,"frames":[{"id":0,"title":"Global frame","vars":[["sum_digits","function sum_digits(n)","function"]]}]}],"stdout":"11\n","error":null,"truncated":false,"loops":[],"calls":[{"id":0,"parent":null,"label":"sum_digits(2027)","key":"0 sum_digits(2027)","start":2,"end":17,"ret":"11","raised":false},{"id":1,"parent":0,"label":"sum_digits(202)","key":"0 sum_digits(202)","start":5,"end":16,"ret":"4","raised":false},{"id":2,"parent":1,"label":"sum_digits(20)","key":"0 sum_digits(20)","start":8,"end":15,"ret":"2","raised":false},{"id":3,"parent":2,"label":"sum_digits(2)","key":"0 sum_digits(2)","start":11,"end":14,"ret":"2","raised":false}],"max_steps":1500,"parents":false,"heaps":[],"forests":[]}},{"label":"print(sum_digits(7))","trace":{"source":"def sum_digits(n):\n    if n \u003c 10:\n        return n\n    return sum_digits(n // 10) + n % 10\n\nprint(sum_digits(7))\n","steps":[{"e":"line","line":1,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[]}]},{"e":"line","line":6,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["sum_digits","function sum_digits(n)","function"]]}]},{"e":"call","line":1,"fid":1,"out":0,"label":"sum_digits(7)","of":0,"frames":[{"id":0,"title":"Global frame","vars":[["sum_digits","function sum_digits(n)","function"]]},{"id":1,"title":"sum_digits(7)","vars":[["n","7","value"]]}]},{"e":"line","line":2,"fid":1,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["sum_digits","function sum_digits(n)","function"]]},{"id":1,"title":"sum_digits(7)","vars":[["n","7","value"]]}]},{"e":"line","line":3,"fid":1,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["sum_digits","function sum_digits(n)","function"]]},{"id":1,"title":"sum_digits(7)","vars":[["n","7","value"]]}]},{"e":"return","line":3,"fid":1,"out":0,"ret":"7","frames":[{"id":0,"title":"Global frame","vars":[["sum_digits","function sum_digits(n)","function"]]},{"id":1,"title":"sum_digits(7)","vars":[["n","7","value"]]}]},{"e":"end","line":null,"fid":null,"out":2,"frames":[{"id":0,"title":"Global frame","vars":[["sum_digits","function sum_digits(n)","function"]]}]}],"stdout":"7\n","error":null,"truncated":false,"loops":[],"calls":[{"id":0,"parent":null,"label":"sum_digits(7)","key":"0 sum_digits(7)","start":2,"end":5,"ret":"7","raised":false}],"max_steps":1500,"parents":false,"heaps":[],"forests":[]}}],"start":0},"w3":{"key":"try1-1","hint":"The checks are the examples of the solution.","starter":"# Define sum_to and power here.\n","context":7,"session":"Return the sum 1 + 2 + ... + n.\n\n>>> sum_to(4)\n10\n>>> sum_to(100)\n5050\n>>> sum_to(0)\n0\n\nReturn b to the power n, for a non-negative integer n.\n\n>>> power(2, 10)\n1024\n>>> power(5, 1)\n5\n>>> power(7, 0)\n1\n","examples":[{"source":"sum_to(4)","want":"10"},{"source":"sum_to(100)","want":"5050"},{"source":"sum_to(0)","want":"0"},{"source":"power(2, 10)","want":"1024"},{"source":"power(5, 1)","want":"5"},{"source":"power(7, 0)","want":"1"}],"example":"sum_to(4)"},"w4":{"key":"try2-1","hint":"The checks are the examples of the solution.","starter":"# Define count_digits here.\n","context":12,"session":"Return the number of decimal digits of the non-negative integer n.\n\n>>> count_digits(2027)\n4\n>>> count_digits(7)\n1\n>>> count_digits(0)\n1\n>>> count_digits(1000000)\n7\n","examples":[{"source":"count_digits(2027)","want":"4"},{"source":"count_digits(7)","want":"1"},{"source":"count_digits(0)","want":"1"},{"source":"count_digits(1000000)","want":"7"}],"example":"count_digits(2027)"},"w5":{"key":"try3-1","hint":"The checks are the examples of the solution.","starter":"def count_odd_digits(n):\n    \"\"\"Return how many digits of the non-negative integer n are odd.\"\"\"\n    if n == 0:\n        return 0\n    if n % 2 == 1:\n        return 1 + count_odd_digits(n // 10)\n    return count_odd_digits(n)\n","context":22,"session":"Return how many digits of the non-negative integer n are odd.\n\n>>> count_odd_digits(135)\n3\n>>> count_odd_digits(12)\n1\n>>> count_odd_digits(2468)\n0\n>>> count_odd_digits(0)\n0\n","examples":[{"source":"count_odd_digits(135)","want":"3"},{"source":"count_odd_digits(12)","want":"1"},{"source":"count_odd_digits(2468)","want":"0"},{"source":"count_odd_digits(0)","want":"0"}],"example":"count_odd_digits(135)"},"w6":{"key":"fig3","setup":"def factorial(n):\n    if n == 0:\n        return 1\n    return n * factorial(n - 1)\n","expand":true,"presets":[{"label":"factorial(4)","run":{"setup":"def factorial(n):\n    if n == 0:\n        return 1\n    return n * factorial(n - 1)\n","expression":"factorial(4)","expand":true,"steps":[{"text":"factorial(4)","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"This is the expression to evaluate."},{"text":"4 * factorial(4 - 1)","was":[0,12],"now":[0,20],"note":"Apply `factorial` to `4`. Here `n == 0` is false, so the call returns `n * factorial(n - 1)`: replace the call by that expression, with `4` in place of `n`.","out":0,"marks":[],"skip":[]},{"text":"4 * factorial(3)","was":[14,19],"now":[14,15],"note":"`4 - 1` is `3`.","out":0,"marks":[],"skip":[]},{"text":"4 * (3 * factorial(3 - 1))","was":[4,16],"now":[4,26],"note":"Apply `factorial` to `3`. Here `n == 0` is false, so the call returns `n * factorial(n - 1)`: replace the call by that expression, with `3` in place of `n`.","out":0,"marks":[],"skip":[]},{"text":"4 * (3 * factorial(2))","was":[19,24],"now":[19,20],"note":"`3 - 1` is `2`.","out":0,"marks":[],"skip":[]},{"text":"4 * (3 * (2 * factorial(2 - 1)))","was":[9,21],"now":[9,31],"note":"Apply `factorial` to `2`. Here `n == 0` is false, so the call returns `n * factorial(n - 1)`: replace the call by that expression, with `2` in place of `n`.","out":0,"marks":[],"skip":[]},{"text":"4 * (3 * (2 * factorial(1)))","was":[24,29],"now":[24,25],"note":"`2 - 1` is `1`.","out":0,"marks":[],"skip":[]},{"text":"4 * (3 * (2 * (1 * factorial(1 - 1))))","was":[14,26],"now":[14,36],"note":"Apply `factorial` to `1`. Here `n == 0` is false, so the call returns `n * factorial(n - 1)`: replace the call by that expression, with `1` in place of `n`.","out":0,"marks":[],"skip":[]},{"text":"4 * (3 * (2 * (1 * factorial(0))))","was":[29,34],"now":[29,30],"note":"`1 - 1` is `0`.","out":0,"marks":[],"skip":[]},{"text":"4 * (3 * (2 * (1 * 1)))","was":[19,31],"now":[19,20],"note":"Apply `factorial` to `0`. Here `n == 0` is true, so the call returns `1`: replace the call by that expression, with `0` in place of `n`.","out":0,"marks":[],"skip":[]},{"text":"4 * (3 * (2 * 1))","was":[14,21],"now":[14,15],"note":"`1 * 1` is `1`.","out":0,"marks":[],"skip":[]},{"text":"4 * (3 * 2)","was":[9,16],"now":[9,10],"note":"`2 * 1` is `2`.","out":0,"marks":[],"skip":[]},{"text":"4 * 6","was":[4,11],"now":[4,5],"note":"`3 * 2` is `6`.","out":0,"marks":[],"skip":[]},{"text":"24","was":[0,5],"now":[0,2],"note":"`4 * 6` is `24`.","out":0,"marks":[],"skip":[]},{"text":"24","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"The value of the expression is `24`.","end":true}],"nodes":[],"stdout":"","error":null,"truncated":false,"max_steps":150}},{"label":"factorial(6)","run":{"setup":"def factorial(n):\n    if n == 0:\n        return 1\n    return n * factorial(n - 1)\n","expression":"factorial(6)","expand":true,"steps":[{"text":"factorial(6)","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"This is the expression to evaluate."},{"text":"6 * factorial(6 - 1)","was":[0,12],"now":[0,20],"note":"Apply `factorial` to `6`. Here `n == 0` is false, so the call returns `n * factorial(n - 1)`: replace the call by that expression, with `6` in place of `n`.","out":0,"marks":[],"skip":[]},{"text":"6 * factorial(5)","was":[14,19],"now":[14,15],"note":"`6 - 1` is `5`.","out":0,"marks":[],"skip":[]},{"text":"6 * (5 * factorial(5 - 1))","was":[4,16],"now":[4,26],"note":"Apply `factorial` to `5`. Here `n == 0` is false, so the call returns `n * factorial(n - 1)`: replace the call by that expression, with `5` in place of `n`.","out":0,"marks":[],"skip":[]},{"text":"6 * (5 * factorial(4))","was":[19,24],"now":[19,20],"note":"`5 - 1` is `4`.","out":0,"marks":[],"skip":[]},{"text":"6 * (5 * (4 * factorial(4 - 1)))","was":[9,21],"now":[9,31],"note":"Apply `factorial` to `4`. Here `n == 0` is false, so the call returns `n * factorial(n - 1)`: replace the call by that expression, with `4` in place of `n`.","out":0,"marks":[],"skip":[]},{"text":"6 * (5 * (4 * factorial(3)))","was":[24,29],"now":[24,25],"note":"`4 - 1` is `3`.","out":0,"marks":[],"skip":[]},{"text":"6 * (5 * (4 * (3 * factorial(3 - 1))))","was":[14,26],"now":[14,36],"note":"Apply `factorial` to `3`. Here `n == 0` is false, so the call returns `n * factorial(n - 1)`: replace the call by that expression, with `3` in place of `n`.","out":0,"marks":[],"skip":[]},{"text":"6 * (5 * (4 * (3 * factorial(2))))","was":[29,34],"now":[29,30],"note":"`3 - 1` is `2`.","out":0,"marks":[],"skip":[]},{"text":"6 * (5 * (4 * (3 * (2 * factorial(2 - 1)))))","was":[19,31],"now":[19,41],"note":"Apply `factorial` to `2`. Here `n == 0` is false, so the call returns `n * factorial(n - 1)`: replace the call by that expression, with `2` in place of `n`.","out":0,"marks":[],"skip":[]},{"text":"6 * (5 * (4 * (3 * (2 * factorial(1)))))","was":[34,39],"now":[34,35],"note":"`2 - 1` is `1`.","out":0,"marks":[],"skip":[]},{"text":"6 * (5 * (4 * (3 * (2 * (1 * factorial(1 - 1))))))","was":[24,36],"now":[24,46],"note":"Apply `factorial` to `1`. Here `n == 0` is false, so the call returns `n * factorial(n - 1)`: replace the call by that expression, with `1` in place of `n`.","out":0,"marks":[],"skip":[]},{"text":"6 * (5 * (4 * (3 * (2 * (1 * factorial(0))))))","was":[39,44],"now":[39,40],"note":"`1 - 1` is `0`.","out":0,"marks":[],"skip":[]},{"text":"6 * (5 * (4 * (3 * (2 * (1 * 1)))))","was":[29,41],"now":[29,30],"note":"Apply `factorial` to `0`. Here `n == 0` is true, so the call returns `1`: replace the call by that expression, with `0` in place of `n`.","out":0,"marks":[],"skip":[]},{"text":"6 * (5 * (4 * (3 * (2 * 1))))","was":[24,31],"now":[24,25],"note":"`1 * 1` is `1`.","out":0,"marks":[],"skip":[]},{"text":"6 * (5 * (4 * (3 * 2)))","was":[19,26],"now":[19,20],"note":"`2 * 1` is `2`.","out":0,"marks":[],"skip":[]},{"text":"6 * (5 * (4 * 6))","was":[14,21],"now":[14,15],"note":"`3 * 2` is `6`.","out":0,"marks":[],"skip":[]},{"text":"6 * (5 * 24)","was":[9,16],"now":[9,11],"note":"`4 * 6` is `24`.","out":0,"marks":[],"skip":[]},{"text":"6 * 120","was":[4,12],"now":[4,7],"note":"`5 * 24` is `120`.","out":0,"marks":[],"skip":[]},{"text":"720","was":[0,7],"now":[0,3],"note":"`6 * 120` is `720`.","out":0,"marks":[],"skip":[]},{"text":"720","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"The value of the expression is `720`.","end":true}],"nodes":[],"stdout":"","error":null,"truncated":false,"max_steps":150}}],"start":0},"w7":{"key":"fig4","setup":"def fact_iter(product, counter, max_count):\n    if counter > max_count:\n        return product\n    return fact_iter(counter * product, counter + 1, max_count)\n","expand":true,"presets":[{"label":"fact_iter(1, 1, 4)","run":{"setup":"def fact_iter(product, counter, max_count):\n    if counter > max_count:\n        return product\n    return fact_iter(counter * product, counter + 1, max_count)\n","expression":"fact_iter(1, 1, 4)","expand":true,"steps":[{"text":"fact_iter(1, 1, 4)","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"This is the expression to evaluate."},{"text":"fact_iter(1 * 1, 1 + 1, 4)","was":[0,18],"now":[0,26],"note":"Apply `fact_iter` to `1`, `1` and `4`. Here `counter > max_count` is false, so the call returns `fact_iter(counter * product, counter + 1, max_count)`: replace the call by that expression, with `1` in place of `product`, `1` in place of `counter`, `4` in place of `max_count`.","out":0,"marks":[],"skip":[]},{"text":"fact_iter(1, 1 + 1, 4)","was":[10,15],"now":[10,11],"note":"`1 * 1` is `1`.","out":0,"marks":[],"skip":[]},{"text":"fact_iter(1, 2, 4)","was":[13,18],"now":[13,14],"note":"`1 + 1` is `2`.","out":0,"marks":[],"skip":[]},{"text":"fact_iter(2 * 1, 2 + 1, 4)","was":[0,18],"now":[0,26],"note":"Apply `fact_iter` to `1`, `2` and `4`. Here `counter > max_count` is false, so the call returns `fact_iter(counter * product, counter + 1, max_count)`: replace the call by that expression, with `1` in place of `product`, `2` in place of `counter`, `4` in place of `max_count`.","out":0,"marks":[],"skip":[]},{"text":"fact_iter(2, 2 + 1, 4)","was":[10,15],"now":[10,11],"note":"`2 * 1` is `2`.","out":0,"marks":[],"skip":[]},{"text":"fact_iter(2, 3, 4)","was":[13,18],"now":[13,14],"note":"`2 + 1` is `3`.","out":0,"marks":[],"skip":[]},{"text":"fact_iter(3 * 2, 3 + 1, 4)","was":[0,18],"now":[0,26],"note":"Apply `fact_iter` to `2`, `3` and `4`. Here `counter > max_count` is false, so the call returns `fact_iter(counter * product, counter + 1, max_count)`: replace the call by that expression, with `2` in place of `product`, `3` in place of `counter`, `4` in place of `max_count`.","out":0,"marks":[],"skip":[]},{"text":"fact_iter(6, 3 + 1, 4)","was":[10,15],"now":[10,11],"note":"`3 * 2` is `6`.","out":0,"marks":[],"skip":[]},{"text":"fact_iter(6, 4, 4)","was":[13,18],"now":[13,14],"note":"`3 + 1` is `4`.","out":0,"marks":[],"skip":[]},{"text":"fact_iter(4 * 6, 4 + 1, 4)","was":[0,18],"now":[0,26],"note":"Apply `fact_iter` to `6`, `4` and `4`. Here `counter > max_count` is false, so the call returns `fact_iter(counter * product, counter + 1, max_count)`: replace the call by that expression, with `6` in place of `product`, `4` in place of `counter`, `4` in place of `max_count`.","out":0,"marks":[],"skip":[]},{"text":"fact_iter(24, 4 + 1, 4)","was":[10,15],"now":[10,12],"note":"`4 * 6` is `24`.","out":0,"marks":[],"skip":[]},{"text":"fact_iter(24, 5, 4)","was":[14,19],"now":[14,15],"note":"`4 + 1` is `5`.","out":0,"marks":[],"skip":[]},{"text":"24","was":[0,19],"now":[0,2],"note":"Apply `fact_iter` to `24`, `5` and `4`. Here `counter > max_count` is true, so the call returns `product`: replace the call by that expression, with `24` in place of `product`, `5` in place of `counter`, `4` in place of `max_count`.","out":0,"marks":[],"skip":[]},{"text":"24","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"The value of the expression is `24`.","end":true}],"nodes":[],"stdout":"","error":null,"truncated":false,"max_steps":150}},{"label":"fact_iter(1, 1, 6)","run":{"setup":"def fact_iter(product, counter, max_count):\n    if counter > max_count:\n        return product\n    return fact_iter(counter * product, counter + 1, max_count)\n","expression":"fact_iter(1, 1, 6)","expand":true,"steps":[{"text":"fact_iter(1, 1, 6)","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"This is the expression to evaluate."},{"text":"fact_iter(1 * 1, 1 + 1, 6)","was":[0,18],"now":[0,26],"note":"Apply `fact_iter` to `1`, `1` and `6`. Here `counter > max_count` is false, so the call returns `fact_iter(counter * product, counter + 1, max_count)`: replace the call by that expression, with `1` in place of `product`, `1` in place of `counter`, `6` in place of `max_count`.","out":0,"marks":[],"skip":[]},{"text":"fact_iter(1, 1 + 1, 6)","was":[10,15],"now":[10,11],"note":"`1 * 1` is `1`.","out":0,"marks":[],"skip":[]},{"text":"fact_iter(1, 2, 6)","was":[13,18],"now":[13,14],"note":"`1 + 1` is `2`.","out":0,"marks":[],"skip":[]},{"text":"fact_iter(2 * 1, 2 + 1, 6)","was":[0,18],"now":[0,26],"note":"Apply `fact_iter` to `1`, `2` and `6`. Here `counter > max_count` is false, so the call returns `fact_iter(counter * product, counter + 1, max_count)`: replace the call by that expression, with `1` in place of `product`, `2` in place of `counter`, `6` in place of `max_count`.","out":0,"marks":[],"skip":[]},{"text":"fact_iter(2, 2 + 1, 6)","was":[10,15],"now":[10,11],"note":"`2 * 1` is `2`.","out":0,"marks":[],"skip":[]},{"text":"fact_iter(2, 3, 6)","was":[13,18],"now":[13,14],"note":"`2 + 1` is `3`.","out":0,"marks":[],"skip":[]},{"text":"fact_iter(3 * 2, 3 + 1, 6)","was":[0,18],"now":[0,26],"note":"Apply `fact_iter` to `2`, `3` and `6`. Here `counter > max_count` is false, so the call returns `fact_iter(counter * product, counter + 1, max_count)`: replace the call by that expression, with `2` in place of `product`, `3` in place of `counter`, `6` in place of `max_count`.","out":0,"marks":[],"skip":[]},{"text":"fact_iter(6, 3 + 1, 6)","was":[10,15],"now":[10,11],"note":"`3 * 2` is `6`.","out":0,"marks":[],"skip":[]},{"text":"fact_iter(6, 4, 6)","was":[13,18],"now":[13,14],"note":"`3 + 1` is `4`.","out":0,"marks":[],"skip":[]},{"text":"fact_iter(4 * 6, 4 + 1, 6)","was":[0,18],"now":[0,26],"note":"Apply `fact_iter` to `6`, `4` and `6`. Here `counter > max_count` is false, so the call returns `fact_iter(counter * product, counter + 1, max_count)`: replace the call by that expression, with `6` in place of `product`, `4` in place of `counter`, `6` in place of `max_count`.","out":0,"marks":[],"skip":[]},{"text":"fact_iter(24, 4 + 1, 6)","was":[10,15],"now":[10,12],"note":"`4 * 6` is `24`.","out":0,"marks":[],"skip":[]},{"text":"fact_iter(24, 5, 6)","was":[14,19],"now":[14,15],"note":"`4 + 1` is `5`.","out":0,"marks":[],"skip":[]},{"text":"fact_iter(5 * 24, 5 + 1, 6)","was":[0,19],"now":[0,27],"note":"Apply `fact_iter` to `24`, `5` and `6`. Here `counter > max_count` is false, so the call returns `fact_iter(counter * product, counter + 1, max_count)`: replace the call by that expression, with `24` in place of `product`, `5` in place of `counter`, `6` in place of `max_count`.","out":0,"marks":[],"skip":[]},{"text":"fact_iter(120, 5 + 1, 6)","was":[10,16],"now":[10,13],"note":"`5 * 24` is `120`.","out":0,"marks":[],"skip":[]},{"text":"fact_iter(120, 6, 6)","was":[15,20],"now":[15,16],"note":"`5 + 1` is `6`.","out":0,"marks":[],"skip":[]},{"text":"fact_iter(6 * 120, 6 + 1, 6)","was":[0,20],"now":[0,28],"note":"Apply `fact_iter` to `120`, `6` and `6`. Here `counter > max_count` is false, so the call returns `fact_iter(counter * product, counter + 1, max_count)`: replace the call by that expression, with `120` in place of `product`, `6` in place of `counter`, `6` in place of `max_count`.","out":0,"marks":[],"skip":[]},{"text":"fact_iter(720, 6 + 1, 6)","was":[10,17],"now":[10,13],"note":"`6 * 120` is `720`.","out":0,"marks":[],"skip":[]},{"text":"fact_iter(720, 7, 6)","was":[15,20],"now":[15,16],"note":"`6 + 1` is `7`.","out":0,"marks":[],"skip":[]},{"text":"720","was":[0,20],"now":[0,3],"note":"Apply `fact_iter` to `720`, `7` and `6`. Here `counter > max_count` is true, so the call returns `product`: replace the call by that expression, with `720` in place of `product`, `7` in place of `counter`, `6` in place of `max_count`.","out":0,"marks":[],"skip":[]},{"text":"720","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"The value of the expression is `720`.","end":true}],"nodes":[],"stdout":"","error":null,"truncated":false,"max_steps":150}}],"start":0},"w8":{"key":"fig5","setup":"def gcd(a, b):\n    if b == 0:\n        return a\n    return gcd(b, a % b)\n","expand":true,"presets":[{"label":"gcd(206, 40)","run":{"setup":"def gcd(a, b):\n    if b == 0:\n        return a\n    return gcd(b, a % b)\n","expression":"gcd(206, 40)","expand":true,"steps":[{"text":"gcd(206, 40)","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"This is the expression to evaluate."},{"text":"gcd(40, 206 % 40)","was":[0,12],"now":[0,17],"note":"Apply `gcd` to `206` and `40`. Here `b == 0` is false, so the call returns `gcd(b, a % b)`: replace the call by that expression, with `206` in place of `a`, `40` in place of `b`.","out":0,"marks":[],"skip":[]},{"text":"gcd(40, 6)","was":[8,16],"now":[8,9],"note":"`206 % 40` is `6`.","out":0,"marks":[],"skip":[]},{"text":"gcd(6, 40 % 6)","was":[0,10],"now":[0,14],"note":"Apply `gcd` to `40` and `6`. Here `b == 0` is false, so the call returns `gcd(b, a % b)`: replace the call by that expression, with `40` in place of `a`, `6` in place of `b`.","out":0,"marks":[],"skip":[]},{"text":"gcd(6, 4)","was":[7,13],"now":[7,8],"note":"`40 % 6` is `4`.","out":0,"marks":[],"skip":[]},{"text":"gcd(4, 6 % 4)","was":[0,9],"now":[0,13],"note":"Apply `gcd` to `6` and `4`. Here `b == 0` is false, so the call returns `gcd(b, a % b)`: replace the call by that expression, with `6` in place of `a`, `4` in place of `b`.","out":0,"marks":[],"skip":[]},{"text":"gcd(4, 2)","was":[7,12],"now":[7,8],"note":"`6 % 4` is `2`.","out":0,"marks":[],"skip":[]},{"text":"gcd(2, 4 % 2)","was":[0,9],"now":[0,13],"note":"Apply `gcd` to `4` and `2`. Here `b == 0` is false, so the call returns `gcd(b, a % b)`: replace the call by that expression, with `4` in place of `a`, `2` in place of `b`.","out":0,"marks":[],"skip":[]},{"text":"gcd(2, 0)","was":[7,12],"now":[7,8],"note":"`4 % 2` is `0`.","out":0,"marks":[],"skip":[]},{"text":"2","was":[0,9],"now":[0,1],"note":"Apply `gcd` to `2` and `0`. Here `b == 0` is true, so the call returns `a`: replace the call by that expression, with `2` in place of `a`, `0` in place of `b`.","out":0,"marks":[],"skip":[]},{"text":"2","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"The value of the expression is `2`.","end":true}],"nodes":[],"stdout":"","error":null,"truncated":false,"max_steps":150}},{"label":"gcd(40, 206)","run":{"setup":"def gcd(a, b):\n    if b == 0:\n        return a\n    return gcd(b, a % b)\n","expression":"gcd(40, 206)","expand":true,"steps":[{"text":"gcd(40, 206)","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"This is the expression to evaluate."},{"text":"gcd(206, 40 % 206)","was":[0,12],"now":[0,18],"note":"Apply `gcd` to `40` and `206`. Here `b == 0` is false, so the call returns `gcd(b, a % b)`: replace the call by that expression, with `40` in place of `a`, `206` in place of `b`.","out":0,"marks":[],"skip":[]},{"text":"gcd(206, 40)","was":[9,17],"now":[9,11],"note":"`40 % 206` is `40`.","out":0,"marks":[],"skip":[]},{"text":"gcd(40, 206 % 40)","was":[0,12],"now":[0,17],"note":"Apply `gcd` to `206` and `40`. Here `b == 0` is false, so the call returns `gcd(b, a % b)`: replace the call by that expression, with `206` in place of `a`, `40` in place of `b`.","out":0,"marks":[],"skip":[]},{"text":"gcd(40, 6)","was":[8,16],"now":[8,9],"note":"`206 % 40` is `6`.","out":0,"marks":[],"skip":[]},{"text":"gcd(6, 40 % 6)","was":[0,10],"now":[0,14],"note":"Apply `gcd` to `40` and `6`. Here `b == 0` is false, so the call returns `gcd(b, a % b)`: replace the call by that expression, with `40` in place of `a`, `6` in place of `b`.","out":0,"marks":[],"skip":[]},{"text":"gcd(6, 4)","was":[7,13],"now":[7,8],"note":"`40 % 6` is `4`.","out":0,"marks":[],"skip":[]},{"text":"gcd(4, 6 % 4)","was":[0,9],"now":[0,13],"note":"Apply `gcd` to `6` and `4`. Here `b == 0` is false, so the call returns `gcd(b, a % b)`: replace the call by that expression, with `6` in place of `a`, `4` in place of `b`.","out":0,"marks":[],"skip":[]},{"text":"gcd(4, 2)","was":[7,12],"now":[7,8],"note":"`6 % 4` is `2`.","out":0,"marks":[],"skip":[]},{"text":"gcd(2, 4 % 2)","was":[0,9],"now":[0,13],"note":"Apply `gcd` to `4` and `2`. Here `b == 0` is false, so the call returns `gcd(b, a % b)`: replace the call by that expression, with `4` in place of `a`, `2` in place of `b`.","out":0,"marks":[],"skip":[]},{"text":"gcd(2, 0)","was":[7,12],"now":[7,8],"note":"`4 % 2` is `0`.","out":0,"marks":[],"skip":[]},{"text":"2","was":[0,9],"now":[0,1],"note":"Apply `gcd` to `2` and `0`. Here `b == 0` is true, so the call returns `a`: replace the call by that expression, with `2` in place of `a`, `0` in place of `b`.","out":0,"marks":[],"skip":[]},{"text":"2","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"The value of the expression is `2`.","end":true}],"nodes":[],"stdout":"","error":null,"truncated":false,"max_steps":150}},{"label":"gcd(16, 28)","run":{"setup":"def gcd(a, b):\n    if b == 0:\n        return a\n    return gcd(b, a % b)\n","expression":"gcd(16, 28)","expand":true,"steps":[{"text":"gcd(16, 28)","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"This is the expression to evaluate."},{"text":"gcd(28, 16 % 28)","was":[0,11],"now":[0,16],"note":"Apply `gcd` to `16` and `28`. Here `b == 0` is false, so the call returns `gcd(b, a % b)`: replace the call by that expression, with `16` in place of `a`, `28` in place of `b`.","out":0,"marks":[],"skip":[]},{"text":"gcd(28, 16)","was":[8,15],"now":[8,10],"note":"`16 % 28` is `16`.","out":0,"marks":[],"skip":[]},{"text":"gcd(16, 28 % 16)","was":[0,11],"now":[0,16],"note":"Apply `gcd` to `28` and `16`. Here `b == 0` is false, so the call returns `gcd(b, a % b)`: replace the call by that expression, with `28` in place of `a`, `16` in place of `b`.","out":0,"marks":[],"skip":[]},{"text":"gcd(16, 12)","was":[8,15],"now":[8,10],"note":"`28 % 16` is `12`.","out":0,"marks":[],"skip":[]},{"text":"gcd(12, 16 % 12)","was":[0,11],"now":[0,16],"note":"Apply `gcd` to `16` and `12`. Here `b == 0` is false, so the call returns `gcd(b, a % b)`: replace the call by that expression, with `16` in place of `a`, `12` in place of `b`.","out":0,"marks":[],"skip":[]},{"text":"gcd(12, 4)","was":[8,15],"now":[8,9],"note":"`16 % 12` is `4`.","out":0,"marks":[],"skip":[]},{"text":"gcd(4, 12 % 4)","was":[0,10],"now":[0,14],"note":"Apply `gcd` to `12` and `4`. Here `b == 0` is false, so the call returns `gcd(b, a % b)`: replace the call by that expression, with `12` in place of `a`, `4` in place of `b`.","out":0,"marks":[],"skip":[]},{"text":"gcd(4, 0)","was":[7,13],"now":[7,8],"note":"`12 % 4` is `0`.","out":0,"marks":[],"skip":[]},{"text":"4","was":[0,9],"now":[0,1],"note":"Apply `gcd` to `4` and `0`. Here `b == 0` is true, so the call returns `a`: replace the call by that expression, with `4` in place of `a`, `0` in place of `b`.","out":0,"marks":[],"skip":[]},{"text":"4","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"The value of the expression is `4`.","end":true}],"nodes":[],"stdout":"","error":null,"truncated":false,"max_steps":150}}],"start":0},"w9":{"key":"try4-1","hint":"The checks are the examples of the solution.","starter":"# Define power_iter here.\n","context":32,"session":"Return result times b to the power n.\n\n>>> power_iter(2, 10, 1)\n1024\n>>> power_iter(3, 0, 1)\n1\n>>> power_iter(5, 2, 4)\n100\n","examples":[{"source":"power_iter(2, 10, 1)","want":"1024"},{"source":"power_iter(3, 0, 1)","want":"1"},{"source":"power_iter(5, 2, 4)","want":"100"}],"example":"power_iter(2, 10, 1)"},"w10":{"view":"frames","key":"fig6","presets":[{"label":"cascade(2027)","trace":{"source":"def cascade(n):\n    if n \u003c 10:\n        print(n)\n    else:\n        print(n)\n        cascade(n // 10)\n        print(n)\n\ncascade(2027)\n","steps":[{"e":"line","line":1,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[]}]},{"e":"line","line":9,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["cascade","function cascade(n)","function"]]}]},{"e":"call","line":1,"fid":1,"out":0,"label":"cascade(2027)","of":0,"frames":[{"id":0,"title":"Global frame","vars":[["cascade","function cascade(n)","function"]]},{"id":1,"title":"cascade(2027)","vars":[["n","2027","value"]]}]},{"e":"line","line":2,"fid":1,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["cascade","function cascade(n)","function"]]},{"id":1,"title":"cascade(2027)","vars":[["n","2027","value"]]}]},{"e":"line","line":5,"fid":1,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["cascade","function cascade(n)","function"]]},{"id":1,"title":"cascade(2027)","vars":[["n","2027","value"]]}]},{"e":"line","line":6,"fid":1,"out":5,"frames":[{"id":0,"title":"Global frame","vars":[["cascade","function cascade(n)","function"]]},{"id":1,"title":"cascade(2027)","vars":[["n","2027","value"]]}]},{"e":"call","line":1,"fid":2,"out":5,"label":"cascade(202)","of":0,"frames":[{"id":0,"title":"Global frame","vars":[["cascade","function cascade(n)","function"]]},{"id":1,"title":"cascade(2027)","vars":[["n","2027","value"]]},{"id":2,"title":"cascade(202)","vars":[["n","202","value"]]}]},{"e":"line","line":2,"fid":2,"out":5,"frames":[{"id":0,"title":"Global frame","vars":[["cascade","function cascade(n)","function"]]},{"id":1,"title":"cascade(2027)","vars":[["n","2027","value"]]},{"id":2,"title":"cascade(202)","vars":[["n","202","value"]]}]},{"e":"line","line":5,"fid":2,"out":5,"frames":[{"id":0,"title":"Global frame","vars":[["cascade","function cascade(n)","function"]]},{"id":1,"title":"cascade(2027)","vars":[["n","2027","value"]]},{"id":2,"title":"cascade(202)","vars":[["n","202","value"]]}]},{"e":"line","line":6,"fid":2,"out":9,"frames":[{"id":0,"title":"Global frame","vars":[["cascade","function cascade(n)","function"]]},{"id":1,"title":"cascade(2027)","vars":[["n","2027","value"]]},{"id":2,"title":"cascade(202)","vars":[["n","202","value"]]}]},{"e":"call","line":1,"fid":3,"out":9,"label":"cascade(20)","of":0,"frames":[{"id":0,"title":"Global frame","vars":[["cascade","function cascade(n)","function"]]},{"id":1,"title":"cascade(2027)","vars":[["n","2027","value"]]},{"id":2,"title":"cascade(202)","vars":[["n","202","value"]]},{"id":3,"title":"cascade(20)","vars":[["n","20","value"]]}]},{"e":"line","line":2,"fid":3,"out":9,"frames":[{"id":0,"title":"Global frame","vars":[["cascade","function cascade(n)","function"]]},{"id":1,"title":"cascade(2027)","vars":[["n","2027","value"]]},{"id":2,"title":"cascade(202)","vars":[["n","202","value"]]},{"id":3,"title":"cascade(20)","vars":[["n","20","value"]]}]},{"e":"line","line":5,"fid":3,"out":9,"frames":[{"id":0,"title":"Global frame","vars":[["cascade","function cascade(n)","function"]]},{"id":1,"title":"cascade(2027)","vars":[["n","2027","value"]]},{"id":2,"title":"cascade(202)","vars":[["n","202","value"]]},{"id":3,"title":"cascade(20)","vars":[["n","20","value"]]}]},{"e":"line","line":6,"fid":3,"out":12,"frames":[{"id":0,"title":"Global frame","vars":[["cascade","function cascade(n)","function"]]},{"id":1,"title":"cascade(2027)","vars":[["n","2027","value"]]},{"id":2,"title":"cascade(202)","vars":[["n","202","value"]]},{"id":3,"title":"cascade(20)","vars":[["n","20","value"]]}]},{"e":"call","line":1,"fid":4,"out":12,"label":"cascade(2)","of":0,"frames":[{"id":0,"title":"Global frame","vars":[["cascade","function cascade(n)","function"]]},{"id":1,"title":"cascade(2027)","vars":[["n","2027","value"]]},{"id":2,"title":"cascade(202)","vars":[["n","202","value"]]},{"id":3,"title":"cascade(20)","vars":[["n","20","value"]]},{"id":4,"title":"cascade(2)","vars":[["n","2","value"]]}]},{"e":"line","line":2,"fid":4,"out":12,"frames":[{"id":0,"title":"Global frame","vars":[["cascade","function cascade(n)","function"]]},{"id":1,"title":"cascade(2027)","vars":[["n","2027","value"]]},{"id":2,"title":"cascade(202)","vars":[["n","202","value"]]},{"id":3,"title":"cascade(20)","vars":[["n","20","value"]]},{"id":4,"title":"cascade(2)","vars":[["n","2","value"]]}]},{"e":"line","line":3,"fid":4,"out":12,"frames":[{"id":0,"title":"Global frame","vars":[["cascade","function cascade(n)","function"]]},{"id":1,"title":"cascade(2027)","vars":[["n","2027","value"]]},{"id":2,"title":"cascade(202)","vars":[["n","202","value"]]},{"id":3,"title":"cascade(20)","vars":[["n","20","value"]]},{"id":4,"title":"cascade(2)","vars":[["n","2","value"]]}]},{"e":"return","line":3,"fid":4,"out":14,"ret":"None","frames":[{"id":0,"title":"Global frame","vars":[["cascade","function cascade(n)","function"]]},{"id":1,"title":"cascade(2027)","vars":[["n","2027","value"]]},{"id":2,"title":"cascade(202)","vars":[["n","202","value"]]},{"id":3,"title":"cascade(20)","vars":[["n","20","value"]]},{"id":4,"title":"cascade(2)","vars":[["n","2","value"]]}]},{"e":"line","line":7,"fid":3,"out":14,"frames":[{"id":0,"title":"Global frame","vars":[["cascade","function cascade(n)","function"]]},{"id":1,"title":"cascade(2027)","vars":[["n","2027","value"]]},{"id":2,"title":"cascade(202)","vars":[["n","202","value"]]},{"id":3,"title":"cascade(20)","vars":[["n","20","value"]]}]},{"e":"return","line":7,"fid":3,"out":17,"ret":"None","frames":[{"id":0,"title":"Global frame","vars":[["cascade","function cascade(n)","function"]]},{"id":1,"title":"cascade(2027)","vars":[["n","2027","value"]]},{"id":2,"title":"cascade(202)","vars":[["n","202","value"]]},{"id":3,"title":"cascade(20)","vars":[["n","20","value"]]}]},{"e":"line","line":7,"fid":2,"out":17,"frames":[{"id":0,"title":"Global frame","vars":[["cascade","function cascade(n)","function"]]},{"id":1,"title":"cascade(2027)","vars":[["n","2027","value"]]},{"id":2,"title":"cascade(202)","vars":[["n","202","value"]]}]},{"e":"return","line":7,"fid":2,"out":21,"ret":"None","frames":[{"id":0,"title":"Global frame","vars":[["cascade","function cascade(n)","function"]]},{"id":1,"title":"cascade(2027)","vars":[["n","2027","value"]]},{"id":2,"title":"cascade(202)","vars":[["n","202","value"]]}]},{"e":"line","line":7,"fid":1,"out":21,"frames":[{"id":0,"title":"Global frame","vars":[["cascade","function cascade(n)","function"]]},{"id":1,"title":"cascade(2027)","vars":[["n","2027","value"]]}]},{"e":"return","line":7,"fid":1,"out":26,"ret":"None","frames":[{"id":0,"title":"Global frame","vars":[["cascade","function cascade(n)","function"]]},{"id":1,"title":"cascade(2027)","vars":[["n","2027","value"]]}]},{"e":"end","line":null,"fid":null,"out":26,"frames":[{"id":0,"title":"Global frame","vars":[["cascade","function cascade(n)","function"]]}]}],"stdout":"2027\n202\n20\n2\n20\n202\n2027\n","error":null,"truncated":false,"loops":[],"calls":[{"id":0,"parent":null,"label":"cascade(2027)","key":"0 cascade(2027)","start":2,"end":23,"ret":"None","raised":false},{"id":1,"parent":0,"label":"cascade(202)","key":"0 cascade(202)","start":6,"end":21,"ret":"None","raised":false},{"id":2,"parent":1,"label":"cascade(20)","key":"0 cascade(20)","start":10,"end":19,"ret":"None","raised":false},{"id":3,"parent":2,"label":"cascade(2)","key":"0 cascade(2)","start":14,"end":17,"ret":"None","raised":false}],"max_steps":1500,"parents":false,"heaps":[],"forests":[]}},{"label":"cascade(31)","trace":{"source":"def cascade(n):\n    if n \u003c 10:\n        print(n)\n    else:\n        print(n)\n        cascade(n // 10)\n        print(n)\n\ncascade(31)\n","steps":[{"e":"line","line":1,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[]}]},{"e":"line","line":9,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["cascade","function cascade(n)","function"]]}]},{"e":"call","line":1,"fid":1,"out":0,"label":"cascade(31)","of":0,"frames":[{"id":0,"title":"Global frame","vars":[["cascade","function cascade(n)","function"]]},{"id":1,"title":"cascade(31)","vars":[["n","31","value"]]}]},{"e":"line","line":2,"fid":1,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["cascade","function cascade(n)","function"]]},{"id":1,"title":"cascade(31)","vars":[["n","31","value"]]}]},{"e":"line","line":5,"fid":1,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["cascade","function cascade(n)","function"]]},{"id":1,"title":"cascade(31)","vars":[["n","31","value"]]}]},{"e":"line","line":6,"fid":1,"out":3,"frames":[{"id":0,"title":"Global frame","vars":[["cascade","function cascade(n)","function"]]},{"id":1,"title":"cascade(31)","vars":[["n","31","value"]]}]},{"e":"call","line":1,"fid":2,"out":3,"label":"cascade(3)","of":0,"frames":[{"id":0,"title":"Global frame","vars":[["cascade","function cascade(n)","function"]]},{"id":1,"title":"cascade(31)","vars":[["n","31","value"]]},{"id":2,"title":"cascade(3)","vars":[["n","3","value"]]}]},{"e":"line","line":2,"fid":2,"out":3,"frames":[{"id":0,"title":"Global frame","vars":[["cascade","function cascade(n)","function"]]},{"id":1,"title":"cascade(31)","vars":[["n","31","value"]]},{"id":2,"title":"cascade(3)","vars":[["n","3","value"]]}]},{"e":"line","line":3,"fid":2,"out":3,"frames":[{"id":0,"title":"Global frame","vars":[["cascade","function cascade(n)","function"]]},{"id":1,"title":"cascade(31)","vars":[["n","31","value"]]},{"id":2,"title":"cascade(3)","vars":[["n","3","value"]]}]},{"e":"return","line":3,"fid":2,"out":5,"ret":"None","frames":[{"id":0,"title":"Global frame","vars":[["cascade","function cascade(n)","function"]]},{"id":1,"title":"cascade(31)","vars":[["n","31","value"]]},{"id":2,"title":"cascade(3)","vars":[["n","3","value"]]}]},{"e":"line","line":7,"fid":1,"out":5,"frames":[{"id":0,"title":"Global frame","vars":[["cascade","function cascade(n)","function"]]},{"id":1,"title":"cascade(31)","vars":[["n","31","value"]]}]},{"e":"return","line":7,"fid":1,"out":8,"ret":"None","frames":[{"id":0,"title":"Global frame","vars":[["cascade","function cascade(n)","function"]]},{"id":1,"title":"cascade(31)","vars":[["n","31","value"]]}]},{"e":"end","line":null,"fid":null,"out":8,"frames":[{"id":0,"title":"Global frame","vars":[["cascade","function cascade(n)","function"]]}]}],"stdout":"31\n3\n31\n","error":null,"truncated":false,"loops":[],"calls":[{"id":0,"parent":null,"label":"cascade(31)","key":"0 cascade(31)","start":2,"end":11,"ret":"None","raised":false},{"id":1,"parent":0,"label":"cascade(3)","key":"0 cascade(3)","start":6,"end":9,"ret":"None","raised":false}],"max_steps":1500,"parents":false,"heaps":[],"forests":[]}}],"start":0},"w11":{"key":"try5-1","hint":"Write down what Python displays, then check.","items":[{"label":"","code":">>> down_up(2)","display":"down 2\ndown 1\nturn\nup 1\nup 2","error":null,"note":""}]},"w12":{"view":"tree","key":"fig7","presets":[{"label":"print(is_even(3))","trace":{"source":"def is_even(n):\n    if n == 0:\n        return True\n    return is_odd(n - 1)\n\ndef is_odd(n):\n    if n == 0:\n        return False\n    return is_even(n - 1)\n\nprint(is_even(3))\n","steps":[{"e":"line","line":1,"fid":0,"out":0},{"e":"line","line":6,"fid":0,"out":0},{"e":"line","line":11,"fid":0,"out":0},{"e":"call","line":1,"fid":1,"out":0,"label":"is_even(3)","of":0},{"e":"line","line":2,"fid":1,"out":0},{"e":"line","line":4,"fid":1,"out":0},{"e":"call","line":6,"fid":2,"out":0,"label":"is_odd(2)","of":1},{"e":"line","line":7,"fid":2,"out":0},{"e":"line","line":9,"fid":2,"out":0},{"e":"call","line":1,"fid":3,"out":0,"label":"is_even(1)","of":0},{"e":"line","line":2,"fid":3,"out":0},{"e":"line","line":4,"fid":3,"out":0},{"e":"call","line":6,"fid":4,"out":0,"label":"is_odd(0)","of":1},{"e":"line","line":7,"fid":4,"out":0},{"e":"line","line":8,"fid":4,"out":0},{"e":"return","line":8,"fid":4,"out":0,"ret":"False"},{"e":"return","line":4,"fid":3,"out":0,"ret":"False"},{"e":"return","line":9,"fid":2,"out":0,"ret":"False"},{"e":"return","line":4,"fid":1,"out":0,"ret":"False"},{"e":"end","line":null,"fid":null,"out":6}],"stdout":"False\n","error":null,"truncated":false,"loops":[],"calls":[{"id":0,"parent":null,"label":"is_even(3)","key":"0 is_even(3)","start":3,"end":18,"ret":"False","raised":false},{"id":1,"parent":0,"label":"is_odd(2)","key":"1 is_odd(2)","start":6,"end":17,"ret":"False","raised":false},{"id":2,"parent":1,"label":"is_even(1)","key":"0 is_even(1)","start":9,"end":16,"ret":"False","raised":false},{"id":3,"parent":2,"label":"is_odd(0)","key":"1 is_odd(0)","start":12,"end":15,"ret":"False","raised":false}],"max_steps":1500,"parents":false,"heaps":[],"forests":[]}},{"label":"print(is_odd(3))","trace":{"source":"def is_even(n):\n    if n == 0:\n        return True\n    return is_odd(n - 1)\n\ndef is_odd(n):\n    if n == 0:\n        return False\n    return is_even(n - 1)\n\nprint(is_odd(3))\n","steps":[{"e":"line","line":1,"fid":0,"out":0},{"e":"line","line":6,"fid":0,"out":0},{"e":"line","line":11,"fid":0,"out":0},{"e":"call","line":6,"fid":1,"out":0,"label":"is_odd(3)","of":0},{"e":"line","line":7,"fid":1,"out":0},{"e":"line","line":9,"fid":1,"out":0},{"e":"call","line":1,"fid":2,"out":0,"label":"is_even(2)","of":1},{"e":"line","line":2,"fid":2,"out":0},{"e":"line","line":4,"fid":2,"out":0},{"e":"call","line":6,"fid":3,"out":0,"label":"is_odd(1)","of":0},{"e":"line","line":7,"fid":3,"out":0},{"e":"line","line":9,"fid":3,"out":0},{"e":"call","line":1,"fid":4,"out":0,"label":"is_even(0)","of":1},{"e":"line","line":2,"fid":4,"out":0},{"e":"line","line":3,"fid":4,"out":0},{"e":"return","line":3,"fid":4,"out":0,"ret":"True"},{"e":"return","line":9,"fid":3,"out":0,"ret":"True"},{"e":"return","line":4,"fid":2,"out":0,"ret":"True"},{"e":"return","line":9,"fid":1,"out":0,"ret":"True"},{"e":"end","line":null,"fid":null,"out":5}],"stdout":"True\n","error":null,"truncated":false,"loops":[],"calls":[{"id":0,"parent":null,"label":"is_odd(3)","key":"0 is_odd(3)","start":3,"end":18,"ret":"True","raised":false},{"id":1,"parent":0,"label":"is_even(2)","key":"1 is_even(2)","start":6,"end":17,"ret":"True","raised":false},{"id":2,"parent":1,"label":"is_odd(1)","key":"0 is_odd(1)","start":9,"end":16,"ret":"True","raised":false},{"id":3,"parent":2,"label":"is_even(0)","key":"1 is_even(0)","start":12,"end":15,"ret":"True","raised":false}],"max_steps":1500,"parents":false,"heaps":[],"forests":[]}}],"start":0},"w13":{"key":"fig8","setup":"def square(x):\n    return x * x\n\ndef expt(b, n):\n    if n == 0:\n        return 1\n    return b * expt(b, n - 1)\n\ndef fast_expt(b, n):\n    if n == 0:\n        return 1\n    if n % 2 == 0:\n        return square(fast_expt(b, n // 2))\n    return b * fast_expt(b, n - 1)\n","expand":true,"presets":[{"label":"fast_expt(2, 10)","run":{"setup":"def square(x):\n    return x * x\n\ndef expt(b, n):\n    if n == 0:\n        return 1\n    return b * expt(b, n - 1)\n\ndef fast_expt(b, n):\n    if n == 0:\n        return 1\n    if n % 2 == 0:\n        return square(fast_expt(b, n // 2))\n    return b * fast_expt(b, n - 1)\n","expression":"fast_expt(2, 10)","expand":true,"steps":[{"text":"fast_expt(2, 10)","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"This is the expression to evaluate."},{"text":"square(fast_expt(2, 10 // 2))","was":[0,16],"now":[0,29],"note":"Apply `fast_expt` to `2` and `10`. Here `n == 0` is false and `n % 2 == 0` is true, so the call returns `square(fast_expt(b, n // 2))`: replace the call by that expression, with `2` in place of `b`, `10` in place of `n`.","out":0,"marks":[],"skip":[]},{"text":"square(fast_expt(2, 5))","was":[20,27],"now":[20,21],"note":"`10 // 2` is `5`.","out":0,"marks":[],"skip":[]},{"text":"square(2 * fast_expt(2, 5 - 1))","was":[7,22],"now":[7,30],"note":"Apply `fast_expt` to `2` and `5`. Here `n == 0` is false and `n % 2 == 0` is false, so the call returns `b * fast_expt(b, n - 1)`: replace the call by that expression, with `2` in place of `b`, `5` in place of `n`.","out":0,"marks":[],"skip":[]},{"text":"square(2 * fast_expt(2, 4))","was":[24,29],"now":[24,25],"note":"`5 - 1` is `4`.","out":0,"marks":[],"skip":[]},{"text":"square(2 * square(fast_expt(2, 4 // 2)))","was":[11,26],"now":[11,39],"note":"Apply `fast_expt` to `2` and `4`. Here `n == 0` is false and `n % 2 == 0` is true, so the call returns `square(fast_expt(b, n // 2))`: replace the call by that expression, with `2` in place of `b`, `4` in place of `n`.","out":0,"marks":[],"skip":[]},{"text":"square(2 * square(fast_expt(2, 2)))","was":[31,37],"now":[31,32],"note":"`4 // 2` is `2`.","out":0,"marks":[],"skip":[]},{"text":"square(2 * square(square(fast_expt(2, 2 // 2))))","was":[18,33],"now":[18,46],"note":"Apply `fast_expt` to `2` and `2`. Here `n == 0` is false and `n % 2 == 0` is true, so the call returns `square(fast_expt(b, n // 2))`: replace the call by that expression, with `2` in place of `b`, `2` in place of `n`.","out":0,"marks":[],"skip":[]},{"text":"square(2 * square(square(fast_expt(2, 1))))","was":[38,44],"now":[38,39],"note":"`2 // 2` is `1`.","out":0,"marks":[],"skip":[]},{"text":"square(2 * square(square(2 * fast_expt(2, 1 - 1))))","was":[25,40],"now":[25,48],"note":"Apply `fast_expt` to `2` and `1`. Here `n == 0` is false and `n % 2 == 0` is false, so the call returns `b * fast_expt(b, n - 1)`: replace the call by that expression, with `2` in place of `b`, `1` in place of `n`.","out":0,"marks":[],"skip":[]},{"text":"square(2 * square(square(2 * fast_expt(2, 0))))","was":[42,47],"now":[42,43],"note":"`1 - 1` is `0`.","out":0,"marks":[],"skip":[]},{"text":"square(2 * square(square(2 * 1)))","was":[29,44],"now":[29,30],"note":"Apply `fast_expt` to `2` and `0`. Here `n == 0` is true, so the call returns `1`: replace the call by that expression, with `2` in place of `b`, `0` in place of `n`.","out":0,"marks":[],"skip":[]},{"text":"square(2 * square(square(2)))","was":[25,30],"now":[25,26],"note":"`2 * 1` is `2`.","out":0,"marks":[],"skip":[]},{"text":"square(2 * square(2 * 2))","was":[18,27],"now":[18,23],"note":"Apply `square` to `2`: replace the call by the body of `square`, with `2` in place of `x`.","out":0,"marks":[],"skip":[]},{"text":"square(2 * square(4))","was":[18,23],"now":[18,19],"note":"`2 * 2` is `4`.","out":0,"marks":[],"skip":[]},{"text":"square(2 * (4 * 4))","was":[11,20],"now":[11,18],"note":"Apply `square` to `4`: replace the call by the body of `square`, with `4` in place of `x`.","out":0,"marks":[],"skip":[]},{"text":"square(2 * 16)","was":[11,18],"now":[11,13],"note":"`4 * 4` is `16`.","out":0,"marks":[],"skip":[]},{"text":"square(32)","was":[7,13],"now":[7,9],"note":"`2 * 16` is `32`.","out":0,"marks":[],"skip":[]},{"text":"32 * 32","was":[0,10],"now":[0,7],"note":"Apply `square` to `32`: replace the call by the body of `square`, with `32` in place of `x`.","out":0,"marks":[],"skip":[]},{"text":"1024","was":[0,7],"now":[0,4],"note":"`32 * 32` is `1024`.","out":0,"marks":[],"skip":[]},{"text":"1024","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"The value of the expression is `1024`.","end":true}],"nodes":[],"stdout":"","error":null,"truncated":false,"max_steps":150}},{"label":"expt(2, 5)","run":{"setup":"def square(x):\n    return x * x\n\ndef expt(b, n):\n    if n == 0:\n        return 1\n    return b * expt(b, n - 1)\n\ndef fast_expt(b, n):\n    if n == 0:\n        return 1\n    if n % 2 == 0:\n        return square(fast_expt(b, n // 2))\n    return b * fast_expt(b, n - 1)\n","expression":"expt(2, 5)","expand":true,"steps":[{"text":"expt(2, 5)","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"This is the expression to evaluate."},{"text":"2 * expt(2, 5 - 1)","was":[0,10],"now":[0,18],"note":"Apply `expt` to `2` and `5`. Here `n == 0` is false, so the call returns `b * expt(b, n - 1)`: replace the call by that expression, with `2` in place of `b`, `5` in place of `n`.","out":0,"marks":[],"skip":[]},{"text":"2 * expt(2, 4)","was":[12,17],"now":[12,13],"note":"`5 - 1` is `4`.","out":0,"marks":[],"skip":[]},{"text":"2 * (2 * expt(2, 4 - 1))","was":[4,14],"now":[4,24],"note":"Apply `expt` to `2` and `4`. Here `n == 0` is false, so the call returns `b * expt(b, n - 1)`: replace the call by that expression, with `2` in place of `b`, `4` in place of `n`.","out":0,"marks":[],"skip":[]},{"text":"2 * (2 * expt(2, 3))","was":[17,22],"now":[17,18],"note":"`4 - 1` is `3`.","out":0,"marks":[],"skip":[]},{"text":"2 * (2 * (2 * expt(2, 3 - 1)))","was":[9,19],"now":[9,29],"note":"Apply `expt` to `2` and `3`. Here `n == 0` is false, so the call returns `b * expt(b, n - 1)`: replace the call by that expression, with `2` in place of `b`, `3` in place of `n`.","out":0,"marks":[],"skip":[]},{"text":"2 * (2 * (2 * expt(2, 2)))","was":[22,27],"now":[22,23],"note":"`3 - 1` is `2`.","out":0,"marks":[],"skip":[]},{"text":"2 * (2 * (2 * (2 * expt(2, 2 - 1))))","was":[14,24],"now":[14,34],"note":"Apply `expt` to `2` and `2`. Here `n == 0` is false, so the call returns `b * expt(b, n - 1)`: replace the call by that expression, with `2` in place of `b`, `2` in place of `n`.","out":0,"marks":[],"skip":[]},{"text":"2 * (2 * (2 * (2 * expt(2, 1))))","was":[27,32],"now":[27,28],"note":"`2 - 1` is `1`.","out":0,"marks":[],"skip":[]},{"text":"2 * (2 * (2 * (2 * (2 * expt(2, 1 - 1)))))","was":[19,29],"now":[19,39],"note":"Apply `expt` to `2` and `1`. Here `n == 0` is false, so the call returns `b * expt(b, n - 1)`: replace the call by that expression, with `2` in place of `b`, `1` in place of `n`.","out":0,"marks":[],"skip":[]},{"text":"2 * (2 * (2 * (2 * (2 * expt(2, 0)))))","was":[32,37],"now":[32,33],"note":"`1 - 1` is `0`.","out":0,"marks":[],"skip":[]},{"text":"2 * (2 * (2 * (2 * (2 * 1))))","was":[24,34],"now":[24,25],"note":"Apply `expt` to `2` and `0`. Here `n == 0` is true, so the call returns `1`: replace the call by that expression, with `2` in place of `b`, `0` in place of `n`.","out":0,"marks":[],"skip":[]},{"text":"2 * (2 * (2 * (2 * 2)))","was":[19,26],"now":[19,20],"note":"`2 * 1` is `2`.","out":0,"marks":[],"skip":[]},{"text":"2 * (2 * (2 * 4))","was":[14,21],"now":[14,15],"note":"`2 * 2` is `4`.","out":0,"marks":[],"skip":[]},{"text":"2 * (2 * 8)","was":[9,16],"now":[9,10],"note":"`2 * 4` is `8`.","out":0,"marks":[],"skip":[]},{"text":"2 * 16","was":[4,11],"now":[4,6],"note":"`2 * 8` is `16`.","out":0,"marks":[],"skip":[]},{"text":"32","was":[0,6],"now":[0,2],"note":"`2 * 16` is `32`.","out":0,"marks":[],"skip":[]},{"text":"32","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"The value of the expression is `32`.","end":true}],"nodes":[],"stdout":"","error":null,"truncated":false,"max_steps":150}},{"label":"fast_expt(3, 5)","run":{"setup":"def square(x):\n    return x * x\n\ndef expt(b, n):\n    if n == 0:\n        return 1\n    return b * expt(b, n - 1)\n\ndef fast_expt(b, n):\n    if n == 0:\n        return 1\n    if n % 2 == 0:\n        return square(fast_expt(b, n // 2))\n    return b * fast_expt(b, n - 1)\n","expression":"fast_expt(3, 5)","expand":true,"steps":[{"text":"fast_expt(3, 5)","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"This is the expression to evaluate."},{"text":"3 * fast_expt(3, 5 - 1)","was":[0,15],"now":[0,23],"note":"Apply `fast_expt` to `3` and `5`. Here `n == 0` is false and `n % 2 == 0` is false, so the call returns `b * fast_expt(b, n - 1)`: replace the call by that expression, with `3` in place of `b`, `5` in place of `n`.","out":0,"marks":[],"skip":[]},{"text":"3 * fast_expt(3, 4)","was":[17,22],"now":[17,18],"note":"`5 - 1` is `4`.","out":0,"marks":[],"skip":[]},{"text":"3 * square(fast_expt(3, 4 // 2))","was":[4,19],"now":[4,32],"note":"Apply `fast_expt` to `3` and `4`. Here `n == 0` is false and `n % 2 == 0` is true, so the call returns `square(fast_expt(b, n // 2))`: replace the call by that expression, with `3` in place of `b`, `4` in place of `n`.","out":0,"marks":[],"skip":[]},{"text":"3 * square(fast_expt(3, 2))","was":[24,30],"now":[24,25],"note":"`4 // 2` is `2`.","out":0,"marks":[],"skip":[]},{"text":"3 * square(square(fast_expt(3, 2 // 2)))","was":[11,26],"now":[11,39],"note":"Apply `fast_expt` to `3` and `2`. Here `n == 0` is false and `n % 2 == 0` is true, so the call returns `square(fast_expt(b, n // 2))`: replace the call by that expression, with `3` in place of `b`, `2` in place of `n`.","out":0,"marks":[],"skip":[]},{"text":"3 * square(square(fast_expt(3, 1)))","was":[31,37],"now":[31,32],"note":"`2 // 2` is `1`.","out":0,"marks":[],"skip":[]},{"text":"3 * square(square(3 * fast_expt(3, 1 - 1)))","was":[18,33],"now":[18,41],"note":"Apply `fast_expt` to `3` and `1`. Here `n == 0` is false and `n % 2 == 0` is false, so the call returns `b * fast_expt(b, n - 1)`: replace the call by that expression, with `3` in place of `b`, `1` in place of `n`.","out":0,"marks":[],"skip":[]},{"text":"3 * square(square(3 * fast_expt(3, 0)))","was":[35,40],"now":[35,36],"note":"`1 - 1` is `0`.","out":0,"marks":[],"skip":[]},{"text":"3 * square(square(3 * 1))","was":[22,37],"now":[22,23],"note":"Apply `fast_expt` to `3` and `0`. Here `n == 0` is true, so the call returns `1`: replace the call by that expression, with `3` in place of `b`, `0` in place of `n`.","out":0,"marks":[],"skip":[]},{"text":"3 * square(square(3))","was":[18,23],"now":[18,19],"note":"`3 * 1` is `3`.","out":0,"marks":[],"skip":[]},{"text":"3 * square(3 * 3)","was":[11,20],"now":[11,16],"note":"Apply `square` to `3`: replace the call by the body of `square`, with `3` in place of `x`.","out":0,"marks":[],"skip":[]},{"text":"3 * square(9)","was":[11,16],"now":[11,12],"note":"`3 * 3` is `9`.","out":0,"marks":[],"skip":[]},{"text":"3 * (9 * 9)","was":[4,13],"now":[4,11],"note":"Apply `square` to `9`: replace the call by the body of `square`, with `9` in place of `x`.","out":0,"marks":[],"skip":[]},{"text":"3 * 81","was":[4,11],"now":[4,6],"note":"`9 * 9` is `81`.","out":0,"marks":[],"skip":[]},{"text":"243","was":[0,6],"now":[0,3],"note":"`3 * 81` is `243`.","out":0,"marks":[],"skip":[]},{"text":"243","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"The value of the expression is `243`.","end":true}],"nodes":[],"stdout":"","error":null,"truncated":false,"max_steps":150}}],"start":0},"w14":{"key":"try6-1","hint":"The checks are the examples of the solution.","starter":"# Define count_halvings here.\n","context":57,"session":"Return how many times the positive integer n can be halved to reach 1.\n\n>>> count_halvings(8)\n3\n>>> count_halvings(1)\n0\n>>> count_halvings(1000)\n9\n>>> count_halvings(1000000)\n19\n","examples":[{"source":"count_halvings(8)","want":"3"},{"source":"count_halvings(1)","want":"0"},{"source":"count_halvings(1000)","want":"9"},{"source":"count_halvings(1000000)","want":"19"}],"example":"count_halvings(8)"},"w15":{"key":"try7-1","hint":"Write down what Python displays, then check.","items":[{"label":"","code":">>> fast_expt_steps(100)","display":"9","error":null,"note":""}]},"w16":{"key":"self-check","hint":"Predict the display of each item, then check.","items":[{"label":"Item 1","code":"def f(n):\n    if n == 0:\n        return 0\n    return n + f(n - 1)\n\nprint(f(4))","display":"10","error":null,"note":"\u003ccode>f(4)\u003c/code> is 4 + 3 + 2 + 1 + 0."},{"label":"Item 2","code":"def g(n):\n    if n \u003c 10:\n        return 1\n    return 1 + g(n // 100)\n\nprint(g(2027), g(5), g(123456))","display":"3 1 4","error":null,"note":"\u003ccode>g\u003c/code> removes \u003cem>two\u003c/em> digits in each call, so it counts pairs of digits: 2027 gives 20 and then 0, which is three calls."},{"label":"Item 3","code":"def k(n, acc):\n    if n == 0:\n        return acc\n    return k(n // 10, acc * 10 + n % 10)\n\nprint(k(123, 0), k(40, 7))","display":"321 704","error":null,"note":"The accumulator collects the digits of \u003ccode>n\u003c/code> from the right, so \u003ccode>k(n, 0)\u003c/code> reverses \u003ccode>n\u003c/code>. In \u003ccode>k(40, 7)\u003c/code> the digits 0 and 4 are appended to 7."},{"label":"Item 4","code":"def m(n):\n    if n == 0:\n        return 0\n    m(n - 1)\n\nprint(m(0), m(3))","display":"0 None","error":null,"note":"The recursive case has no \u003ccode>return\u003c/code>, so every call except \u003ccode>m(0)\u003c/code> returns \u003ccode>None\u003c/code>. No error occurs, because nothing is done with the \u003ccode>None\u003c/code>."},{"label":"Item 5","code":"def p(b, n):\n    if n == 0:\n        return 1\n    if n % 2 == 0:\n        return p(b * b, n // 2)\n    return b * p(b, n - 1)\n\nprint(p(2, 5), p(3, 4))","display":"32 81","error":null,"note":"\u003ccode>p\u003c/code> is successive squaring written with an accumulating base: 2⁵ = 2 × 4², and 3⁴ = 9² = 81¹."},{"label":"Item 6","code":"def h(n):\n    if n > 0:\n        h(n - 1)\n        print(n)\n\nh(3)","display":"1\n2\n3","error":null,"note":"\u003ccode>print(n)\u003c/code> comes after the recursive call, so the numbers are printed on the way back, the smallest first. The base case is \u003ccode>n == 0\u003c/code>, where the function does nothing."},{"label":"Item 7","code":"def q(a, b):\n    if b == 0:\n        return a\n    print(a, b)\n    return q(b, a % b)\n\nprint(q(48, 18))","display":"48 18\n18 12\n12 6\n6","error":null,"note":"\u003ccode>q\u003c/code> is Euclid's algorithm, and it prints its arguments on the way down. The outer \u003ccode>print\u003c/code> displays the value 6 last, after every call has returned."}]}},"runtime":{"base":"../assets/pyodide/"},"chunks":["def factorial(n):\n    \"\"\"Return n!, the product of the integers from 1 to n.\n\n    >>> factorial(4)\n    24\n    >>> factorial(0)\n    1\n    \"\"\"\n    if n == 0:\n        return 1\n    return n * factorial(n - 1)\n","factorial(4)\n","factorial(1)\n","factorial(20)\n","def sum_digits(n):\n    \"\"\"Return the sum of the decimal digits of the non-negative integer n.\n\n    >>> sum_digits(2027)\n    11\n    >>> sum_digits(7)\n    7\n    \"\"\"\n    if n \u003c 10:\n        return n\n    return sum_digits(n // 10) + n % 10\n","sum_digits(2027)\n","sum_digits(9999)\n","def sum_to(n):\n    \"\"\"Return the sum 1 + 2 + ... + n.\n\n    >>> sum_to(4)\n    10\n    >>> sum_to(100)\n    5050\n    >>> sum_to(0)\n    0\n    \"\"\"\n    if n == 0:\n        return 0\n    return n + sum_to(n - 1)\n\ndef power(b, n):\n    \"\"\"Return b to the power n, for a non-negative integer n.\n\n    >>> power(2, 10)\n    1024\n    >>> power(5, 1)\n    5\n    >>> power(7, 0)\n    1\n    \"\"\"\n    if n == 0:\n        return 1\n    return b * power(b, n - 1)\n","def has_digit(n, d):\n    \"\"\"Return whether the digit d occurs in the non-negative integer n.\n\n    >>> has_digit(2027, 7)\n    True\n    >>> has_digit(2027, 5)\n    False\n    \"\"\"\n    if n % 10 == d:\n        return True\n    if n \u003c 10:\n        return False\n    return has_digit(n // 10, d)\n","has_digit(2027, 0)\n","has_digit(0, 0)\n","has_digit(5, 0)\n","def count_digits(n):\n    \"\"\"Return the number of decimal digits of the non-negative integer n.\n\n    >>> count_digits(2027)\n    4\n    >>> count_digits(7)\n    1\n    >>> count_digits(0)\n    1\n    >>> count_digits(1000000)\n    7\n    \"\"\"\n    if n \u003c 10:\n        return 1\n    return 1 + count_digits(n // 10)\n","def bad_factorial(n):\n    return n * bad_factorial(n - 1)\n","bad_factorial(3)\n","factorial(-1)\n","def forgetful_factorial(n):\n    if n == 0:\n        return 1\n    n * forgetful_factorial(n - 1)\n","forgetful_factorial(1)\n","forgetful_factorial(3)\n","factorial(500) > 0\n","factorial(2000)\n","def count_odd_digits(n):\n    \"\"\"Return how many digits of the non-negative integer n are odd.\"\"\"\n    if n == 0:\n        return 0\n    if n % 2 == 1:\n        return 1 + count_odd_digits(n // 10)\n    return count_odd_digits(n)\n","def count_odd_digits(n):\n    \"\"\"Return how many digits of the non-negative integer n are odd.\n\n    >>> count_odd_digits(135)\n    3\n    >>> count_odd_digits(12)\n    1\n    >>> count_odd_digits(2468)\n    0\n    >>> count_odd_digits(0)\n    0\n    \"\"\"\n    if n == 0:\n        return 0\n    if n % 2 == 1:\n        return 1 + count_odd_digits(n // 10)\n    return count_odd_digits(n // 10)\n","def fact_iter(product, counter, max_count):\n    \"\"\"Return product times counter times (counter + 1) ... times max_count.\"\"\"\n    if counter > max_count:\n        return product\n    return fact_iter(counter * product, counter + 1, max_count)\n","fact_iter(1, 1, 4)\n","fact_iter(1, 1, 6)\n","def sum_digits_loop(n):\n    total = 0\n    while n > 0:\n        total += n % 10\n        n //= 10\n    return total\n","def sum_digits_iter(n, total):\n    \"\"\"Return total plus the sum of the digits of n.\"\"\"\n    if n == 0:\n        return total\n    return sum_digits_iter(n // 10, total + n % 10)\n","sum_digits_iter(2027, 0)\n","sum_digits_loop(2027)\n","def gcd(a, b):\n    \"\"\"Return the greatest common divisor of the non-negative integers a and b.\n\n    >>> gcd(206, 40)\n    2\n    >>> gcd(16, 28)\n    4\n    \"\"\"\n    if b == 0:\n        return a\n    return gcd(b, a % b)\n","def power_loop(b, n):\n    result = 1\n    while n > 0:\n        result = result * b\n        n = n - 1\n    return result\n","def power_iter(b, n, result):\n    \"\"\"Return result times b to the power n.\n\n    >>> power_iter(2, 10, 1)\n    1024\n    >>> power_iter(3, 0, 1)\n    1\n    >>> power_iter(5, 2, 4)\n    100\n    \"\"\"\n    if n == 0:\n        return result\n    return power_iter(b, n - 1, result * b)\n","fact_iter(1, 1, 2000)\n","def fact_loop(n):\n    product, counter = 1, 1\n    while counter \u003c= n:\n        product, counter = counter * product, counter + 1\n    return product\n","fact_loop(2000) > 0\n","def cascade(n):\n    \"\"\"Print n with fewer and fewer digits, and then with more and more.\"\"\"\n    if n \u003c 10:\n        print(n)\n    else:\n        print(n)\n        cascade(n // 10)\n        print(n)\n","cascade(2027)\n","def down_up(n):\n    if n == 0:\n        print(\"turn\")\n    else:\n        print(\"down\", n)\n        down_up(n - 1)\n        print(\"up\", n)\n","down_up(2)\n","def is_even(n):\n    \"\"\"Return whether the non-negative integer n is even.\"\"\"\n    if n == 0:\n        return True\n    return is_odd(n - 1)\n\ndef is_odd(n):\n    \"\"\"Return whether the non-negative integer n is odd.\"\"\"\n    if n == 0:\n        return False\n    return is_even(n - 1)\n","is_even(4)\n","is_odd(4)\n","is_odd(7)\n","def factorial_steps(n):\n    \"\"\"Return the number of multiplications that factorial(n) performs.\"\"\"\n    if n == 0:\n        return 0\n    return 1 + factorial_steps(n - 1)\n","factorial_steps(4)\n","factorial_steps(500)\n","def expt(b, n):\n    \"\"\"Return b to the power n, for a non-negative integer n.\"\"\"\n    if n == 0:\n        return 1\n    return b * expt(b, n - 1)\n","expt(2, 10)\n","def square(x):\n    return x * x\n\ndef fast_expt(b, n):\n    \"\"\"Return b to the power n, for a non-negative integer n.\n\n    >>> fast_expt(2, 10)\n    1024\n    >>> fast_expt(3, 13)\n    1594323\n    \"\"\"\n    if n == 0:\n        return 1\n    if n % 2 == 0:\n        return square(fast_expt(b, n // 2))\n    return b * fast_expt(b, n - 1)\n","fast_expt(2, 10)\n","expt(2, 500) == fast_expt(2, 500)\n","fast_expt(2, 100000) % 1000000\n","def fast_expt_steps(n):\n    \"\"\"Return the number of multiplications that fast_expt(b, n) performs.\"\"\"\n    if n == 0:\n        return 0\n    if n % 2 == 0:\n        return 1 + fast_expt_steps(n // 2)\n    return 1 + fast_expt_steps(n - 1)\n","fast_expt_steps(10)\n","fast_expt_steps(1000)\n","fast_expt_steps(1000000)\n","def count_halvings(n):\n    \"\"\"Return how many times the positive integer n can be halved to reach 1.\n\n    >>> count_halvings(8)\n    3\n    >>> count_halvings(1)\n    0\n    >>> count_halvings(1000)\n    9\n    >>> count_halvings(1000000)\n    19\n    \"\"\"\n    if n == 1:\n        return 0\n    return 1 + count_halvings(n // 2)\n","fast_expt_steps(100)\n","def gcd_steps(a, b):\n    \"\"\"Return the number of remainders that gcd(a, b) computes.\"\"\"\n    if b == 0:\n        return 0\n    return 1 + gcd_steps(b, a % b)\n","gcd_steps(206, 40)\n","gcd_steps(1000000, 999999)\n","gcd_steps(832040, 514229)\n","def slow_max_digit(n):\n    \"\"\"Return the largest digit of the non-negative integer n.\"\"\"\n    if n \u003c 10:\n        return n\n    if n % 10 > slow_max_digit(n // 10):\n        return n % 10\n    return slow_max_digit(n // 10)\n","slow_max_digit(2027)\n","slow_max_digit(9081)\n","def slow_calls(d):\n    \"\"\"Return the number of calls that slow_max_digit makes for d nines.\"\"\"\n    if d == 1:\n        return 1\n    return 1 + 2 * slow_calls(d - 1)\n","slow_calls(3)\n","slow_calls(10)\n","slow_calls(20)\n","slow_calls(40)\n","def max_digit(n):\n    \"\"\"Return the largest digit of the non-negative integer n.\n\n    >>> max_digit(2027)\n    7\n    >>> max_digit(9081)\n    9\n    \"\"\"\n    if n \u003c 10:\n        return n\n    rest = max_digit(n // 10)\n    if n % 10 > rest:\n        return n % 10\n    return rest\n","max_digit(10 ** 40 - 1)\n","def f(n):\n    if n == 0:\n        return 0\n    return n + f(n - 1)\n\nprint(f(4))\n","def g(n):\n    if n \u003c 10:\n        return 1\n    return 1 + g(n // 100)\n\nprint(g(2027), g(5), g(123456))\n","def k(n, acc):\n    if n == 0:\n        return acc\n    return k(n // 10, acc * 10 + n % 10)\n\nprint(k(123, 0), k(40, 7))\n","def m(n):\n    if n == 0:\n        return 0\n    m(n - 1)\n\nprint(m(0), m(3))\n","def p(b, n):\n    if n == 0:\n        return 1\n    if n % 2 == 0:\n        return p(b * b, n // 2)\n    return b * p(b, n - 1)\n\nprint(p(2, 5), p(3, 4))\n","def h(n):\n    if n > 0:\n        h(n - 1)\n        print(n)\n\nh(3)\n","def q(a, b):\n    if b == 0:\n        return a\n    print(a, b)\n    return q(b, a % b)\n\nprint(q(48, 18))\n","print(f(4))\n","print(g(2027), g(5), g(123456))\n","print(k(123, 0), k(40, 7))\n","print(m(0), m(3))\n","print(p(2, 5), p(3, 4))\n","h(3)\n","print(q(48, 18))\n"]}</script>
+<script src="../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

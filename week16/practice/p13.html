@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 16, problem 13: From an Outline to a Tree</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 16 lecture</a>
+<a href="index.html">Week 16 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 16 · Practice · Problem 13 of 16</p>
+<h1>From an Outline to a Tree</h1>
+<ul class="facts"><li>Intermediate</li><li>3 points</li><li>about 25 minutes</li></ul>
+</header>
+<div class="statement">
+<p><code>outline</code> of the lecture turns a tree into a picture: every label on a
+row of its own, and every branch two columns further to the right than
+its tree.</p>
+<pre class="code" data-language="text"><code>Ada
+  Ben
+    Dan
+    Eve
+  Cy
+    Fay</code></pre>
+<p>This problem goes the other way. Write <code>tree_from_outline(lines)</code>.
+<code>lines</code> is a list of strings, the rows of such an outline from top to
+bottom, without the spaces at their ends. The function returns the tree,
+made with <code>tree</code> of the module <code>sicp</code>. Every label of the tree is a
+string.</p>
+<ul>
+<li>The first row holds the label of the root and does not begin with a
+space.</li>
+<li>A row that begins with two spaces more than the row of a tree is a
+branch of that tree, if no row between them begins with as few spaces
+as the tree, or with fewer.</li>
+<li>A label is not empty, and it has no space at its beginning or at its
+end. It may have spaces inside.</li>
+</ul>
+<p>Every list of the tests is a correct outline of one tree. A tree may
+have a few thousand branches, and its labels may be up to 150 levels
+deep.</p>
+<p>Turning a text that shows a structure into the structure itself is what
+<code>read_from</code> did in Week 14. There the parentheses said where a part
+begins and ends. Here the spaces at the beginning of a row say it, as
+they do in a Python program.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p12.html">← Problem 12</a>
+<a href="index.html">All Week 16 problems</a>
+<a href="p14.html">Problem 14 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week16/practice/p13.html","widgets":{"w1":{"id":"16-from-an-outline-to-a-tree","points":3,"constraints":[],"entry":["tree_from_outline"],"provided":[],"starter":"from sicp import tree, label, branches, is_leaf\n\n\ndef tree_from_outline(lines):\n    \"\"\"Return the tree that the rows of the outline describe.\n\n    >>> tree_from_outline([\"Ada\", \"  Ben\", \"  Cy\"])\n    tree('Ada', [tree('Ben'), tree('Cy')])\n    >>> lines = [\"Ada\", \"  Ben\", \"    Dan\", \"    Eve\", \"  Cy\", \"    Fay\"]\n    >>> staff = tree_from_outline(lines)\n    >>> staff\n    tree('Ada', [tree('Ben', [tree('Dan'), tree('Eve')]), tree('Cy', [tree('Fay')])])\n    >>> [label(b) for b in branches(staff)]\n    ['Ben', 'Cy']\n    >>> tree_from_outline([\"alone\"])\n    tree('alone')\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _rows_of(t, depth=0):\n    \"\"\"The rows of the outline of a tree.\"\"\"\n    rows = [\"  \" * depth + str(label(t))]\n    for b in branches(t):\n        rows.extend(_rows_of(b, depth + 1))\n    return rows\n\ndef _full(depth, name=\"n\"):\n    \"\"\"A tree in which every tree has two branches, down to the given depth.\"\"\"\n    if depth == 0:\n        return tree(name)\n    return tree(name, [_full(depth - 1, name + \"0\"), _full(depth - 1, name + \"1\")])\n\ndef _chain(n):\n    \"\"\"A tree of n labels, each the only branch of the one before.\"\"\"\n    t = tree(\"c%d\" % (n - 1))\n    for k in range(n - 2, -1, -1):\n        t = tree(\"c%d\" % k, [t])\n    return t\n\ndef _comb(n):\n    \"\"\"A tree whose every tree has a leaf and a deeper tree as branches.\"\"\"\n    t = tree(\"end\")\n    for k in range(n - 1, -1, -1):\n        t = tree(\"t%d\" % k, [tree(\"leaf%d\" % k), t])\n    return t\n\ndef _back(t):\n    \"\"\"True if the outline of the tree is read back into an equal tree, whose labels\n    are strings, and the list of rows is not changed.\"\"\"\n    rows = _rows_of(t)\n    given = list(rows)\n    result = tree_from_outline(given)\n    return result == t and given == rows and _rows_of(result) == rows\n\ndef _shape(lines):\n    \"\"\"The tree as nested lists [label, branch, ...], to see the kind of every part.\"\"\"\n    def nested(t):\n        return [label(t)] + [nested(b) for b in branches(t)]\n    return nested(tree_from_outline(lines))\n\n_STAFF = [\"Ada\", \"  Ben\", \"    Dan\", \"    Eve\", \"  Cy\", \"    Fay\"]\n","tests":{"basic":[["repr(tree_from_outline(['Ada', '  Ben', '  Cy']))","\"tree('Ada', [tree('Ben'), tree('Cy')])\""],["repr(tree_from_outline(_STAFF))","\"tree('Ada', [tree('Ben', [tree('Dan'), tree('Eve')]), tree('Cy', [tree('Fay')])])\""],["[label(b) for b in branches(tree_from_outline(_STAFF))]","['Ben', 'Cy']"],["repr(tree_from_outline(['alone']))","\"tree('alone')\""]],"general":[["_shape(['a', '  b', '    c', '      d'])","['a', ['b', ['c', ['d']]]]"],["_shape(['a', '  b', '  c', '  d'])","['a', ['b'], ['c'], ['d']]"],["_shape(['a', '  b', '    c', '  d'])","['a', ['b', ['c']], ['d']]"],["_shape(['a', '  b', '  c', '    d'])","['a', ['b'], ['c', ['d']]]"],["_shape(['a', '  b', '    c', '    d', '  e', '    f', '    g'])","['a', ['b', ['c'], ['d']], ['e', ['f'], ['g']]]"],["_shape(['+', '  1', '  *', '    2', '    3'])","['+', ['1'], ['*', ['2'], ['3']]]"],["_shape(['a', '  b', '    c', '      d', '  e'])","['a', ['b', ['c', ['d']]], ['e']]"],["_shape(['a', '  b', '    c', '      d', '    e', '  f'])","['a', ['b', ['c', ['d']], ['e']], ['f']]"],["_back(_full(3))","True"]],"edge":[["_shape(['x'])","['x']"],["is_leaf(tree_from_outline(['x']))","True"],["_shape(['New York', '  Long Island City', '    a b  c'])","['New York', ['Long Island City', ['a b  c']]]"],["_shape(['7', '  8', '  9'])","['7', ['8'], ['9']]"],["_shape(['a', '  a', '    a', '  a'])","['a', ['a', ['a']], ['a']]"],["_shape(['-', '  -', '  --'])","['-', ['-'], ['--']]"],["_shape(['a', '  b', '    c', '      d', '        e', '  f'])","['a', ['b', ['c', ['d', ['e']]]], ['f']]"],["_back(tree('root', [tree('only')]))","True"],["repr(result_and_output(tree_from_outline, ['a', '  b']))","\"(tree('a', [tree('b')]), '')\""]],"advanced":[["_back(_full(9))","True"],["_back(_chain(150))","True"],["_back(_comb(120))","True"],["_back(tree('wide', [tree('b%d' % k) for k in range(3000)]))","True"],["_back(tree('r', [tree('b%d' % k, [tree('x'), tree('y z')]) for k in range(800)]))","True"],["_back(tree('r', [_chain(40), _full(5), _comb(30), tree('last')]))","True"],["len(branches(tree_from_outline(['r'] + ['  b', '    c'] * 1500)))","1500"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"tree_from_outline([\"Ada\", \"  Ben\", \"  Cy\"])"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

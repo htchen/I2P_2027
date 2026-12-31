@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <title>Week 3, problem 5: Fix the Loop</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="../../assets/site.css?v=de119d71b4">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
 </head>
 <body data-python="eager">
 <header class="topbar"><nav class="topbar__inner" aria-label="Site">
@@ -42,7 +42,7 @@ before you change anything.</p>
 </footer>
 </div>
 <script type="application/json" id="page-data">{"page":"week03/practice/p05.html","widgets":{"w1":{"id":"03-fix-the-loop","points":2,"constraints":["uses-while","no-recursion"],"entry":["count_multiples"],"provided":[],"starter":"def count_multiples(n, d):\n    \"\"\"Return how many of the integers 1, 2, ..., n are multiples of d.\n\n    >>> count_multiples(10, 3)\n    3\n    >>> count_multiples(12, 3)\n    4\n    \"\"\"\n    count = 0\n    k = 1\n    while k \u003c n:\n        if k % d == 0:\n            count = count + 1\n        k = k + 1\n    return count\n","support":"","tests":{"basic":[["count_multiples(10, 3)","3"],["count_multiples(12, 3)","4"],["count_multiples(10, 5)","2"]],"general":[["count_multiples(20, 4)","5"],["count_multiples(17, 4)","4"],["count_multiples(30, 6)","5"],["count_multiples(64, 8)","8"],["count_multiples(100, 10)","10"]],"edge":[["count_multiples(1, 1)","1"],["count_multiples(2, 2)","1"],["count_multiples(4, 5)","0"],["count_multiples(5, 5)","1"],["count_multiples(6, 5)","1"],["count_multiples(7, 1)","7"],["count_multiples(9, 3)","3"],["count_multiples(1, 2)","0"],["result_and_output(count_multiples, 12, 3)","(4, '')"]],"advanced":[["count_multiples(100000, 7)","14285"],["count_multiples(100000, 10)","10000"],["count_multiples(99999, 3)","33333"],["count_multiples(65536, 2)","32768"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"count_multiples(10, 3)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
-<script src="../../assets/python.js?v=de119d71b4"></script>
-<script src="../../assets/site.js?v=de119d71b4"></script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
 </body>
 </html>

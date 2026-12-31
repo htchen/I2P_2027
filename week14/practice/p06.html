@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 14, problem 6: The Usual Notation</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 14 lecture</a>
+<a href="index.html">Week 14 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 14 · Practice · Problem 6 of 16</p>
+<h1>The Usual Notation</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 14 minutes</li></ul>
+</header>
+<div class="statement">
+<p>An expression of this problem is a number, or a tuple <code>(op, left, right)</code>
+of an operator, which is one of the strings <code>"+"</code>, <code>"-"</code>, <code>"*"</code>, <code>"/"</code>,
+and two operands, which are expressions.</p>
+<p>Write <code>to_infix(e)</code>, which returns the expression <code>e</code> as a string in the
+usual notation of arithmetic, with each operator between its operands. A
+number is written as <code>str</code> writes it. A combination is written as its
+left operand, a space, the operator, a space, and its right operand.</p>
+<p>Parentheses are written only where the usual rules need them. An operand
+gets parentheses around it if it is a combination, and one of these two
+things is true:</p>
+<ul>
+<li>its operator is <code>+</code> or <code>-</code>, and the operator of the combination around
+it is <code>*</code> or <code>/</code>;</li>
+<li>it is the right operand, and its operator and the operator of the
+combination around it are both of <code>+</code> and <code>-</code>, or both of <code>*</code> and <code>/</code>.</li>
+</ul>
+<p>Every other operand is written without parentheses. With these rules the
+string means the same computation as the tuple: <code>10 - (4 - 1)</code> keeps its
+parentheses, and <code>(10 - 4) - 1</code> is written as <code>10 - 4 - 1</code>.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p05.html">← Problem 5</a>
+<a href="index.html">All Week 14 problems</a>
+<a href="p07.html">Problem 7 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week14/practice/p06.html","widgets":{"w1":{"id":"14-the-usual-notation","points":2,"constraints":[],"entry":["to_infix"],"provided":[],"starter":"# Define your helper functions here.\n\n\ndef to_infix(e):\n    \"\"\"Return the expression e as a string in the usual notation.\n\n    >>> to_infix((\"+\", 1, (\"*\", 2, 3)))\n    '1 + 2 * 3'\n    >>> to_infix((\"*\", (\"+\", 1, 2), 3))\n    '(1 + 2) * 3'\n    >>> to_infix((\"-\", 10, (\"-\", 4, 1)))\n    '10 - (4 - 1)'\n    >>> to_infix((\"-\", (\"-\", 10, 4), 1))\n    '10 - 4 - 1'\n    >>> to_infix(7)\n    '7'\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"import ast as _ast\n\ndef _tree(seed, size):\n    \"\"\"An expression with `size` numbers, made from the seed with a fixed rule.\"\"\"\n    state = [seed]\n\n    def draw(limit):\n        state[0] = (state[0] * 1103515245 + 12345) % 2 ** 31\n        return state[0] // 65536 % limit\n\n    def build(count):\n        if count == 1:\n            return draw(9) + 1\n        left = draw(count - 1) + 1\n        return (\"+-*/\"[draw(4)], build(left), build(count - left))\n\n    return build(size)\n\ndef _read_by_python(text):\n    \"\"\"The tree that Python reads from a text, in a form that can be compared. A text\n    with very many parentheses or operators is not given to Python: its parser calls\n    itself for every level, and in a browser it has little room for that.\"\"\"\n    assert len(text) \u003c 2000 and text.count(\"(\") \u003c 40, \"the text is too long to be checked\"\n    return _ast.dump(_ast.parse(text, mode=\"eval\"))\n\ndef _every_pair(e):\n    \"\"\"The expression with parentheses around every combination: more than are needed,\n    and so a text that Python reads as the tree of the tuples.\"\"\"\n    if not isinstance(e, tuple):\n        return str(e)\n    return \"(\" + _every_pair(e[1]) + \" \" + e[0] + \" \" + _every_pair(e[2]) + \")\"\n\ndef _spare(text):\n    \"\"\"How many pairs of parentheses of the text can be left out: without the pair,\n    Python reads the same tree.\"\"\"\n    wanted = _read_by_python(text)\n    spare, open_at = 0, []\n    for place, c in enumerate(text):\n        if c == \"(\":\n            open_at.append(place)\n        elif c == \")\":\n            start = open_at.pop()\n            shorter = text[:start] + text[start + 1:place] + text[place + 1:]\n            spare += _read_by_python(shorter) == wanted\n    return spare\n\ndef _faithful(seeds, size):\n    \"\"\"For how many of the trees Python reads the string as the tree, and how many pairs\n    of parentheses in all the strings could be left out.\"\"\"\n    same, spare = 0, 0\n    for seed in seeds:\n        tree = _tree(seed, size)\n        text = to_infix(tree)\n        same += _read_by_python(text) == _read_by_python(_every_pair(tree))\n        spare += _spare(text)\n    return same, spare\n\ndef _chain(op, count, to_the_left):\n    \"\"\"1 op 2 op 3 ... as a tree that leans to the left or to the right.\"\"\"\n    e = 1\n    for k in range(2, count + 1):\n        e = (op, e, k) if to_the_left else (op, k, e)\n    return e\n","tests":{"basic":[["to_infix(('+', 1, ('*', 2, 3)))","'1 + 2 * 3'"],["to_infix(('*', ('+', 1, 2), 3))","'(1 + 2) * 3'"],["to_infix(('-', 10, ('-', 4, 1)))","'10 - (4 - 1)'"],["to_infix(('-', ('-', 10, 4), 1))","'10 - 4 - 1'"],["to_infix(7)","'7'"]],"general":[["to_infix(('/', 8, ('*', 2, 2)))","'8 / (2 * 2)'"],["to_infix(('/', ('*', 8, 2), 2))","'8 * 2 / 2'"],["to_infix(('+', ('+', 1, 2), ('+', 3, 4)))","'1 + 2 + (3 + 4)'"],["to_infix(('*', ('+', 1, 2), ('-', 3, 4)))","'(1 + 2) * (3 - 4)'"],["to_infix(('+', ('*', 1, 2), ('/', 3, 4)))","'1 * 2 + 3 / 4'"],["to_infix(('-', ('*', 2, 3), ('+', 4, 5)))","'2 * 3 - (4 + 5)'"],["to_infix(('/', ('-', 9, 1), ('+', 1, ('*', 1, 3))))","'(9 - 1) / (1 + 1 * 3)'"]],"edge":[["to_infix(-3)","'-3'"],["to_infix(2.5)","'2.5'"],["to_infix(('-', 1, -2))","'1 - -2'"],["to_infix(('*', -2, ('+', -1, 0.5)))","'-2 * (-1 + 0.5)'"],["to_infix(('+', 1, ('+', 2, 3)))","'1 + (2 + 3)'"],["to_infix(('*', 2, ('/', 6, 3)))","'2 * (6 / 3)'"],["to_infix(('/', ('/', 8, 2), 2))","'8 / 2 / 2'"],["to_infix(('+', ('-', 5, 3), 1))","'5 - 3 + 1'"],["to_infix(('+', 1, ('-', 5, 3)))","'1 + (5 - 3)'"],["result_and_output(to_infix, ('+', 1, 2))","('1 + 2', '')"]],"advanced":[["to_infix(('*', ('*', ('+', 1, 2), ('+', 3, 4)), ('-', ('/', 8, 4), ('*', 1, ('-', 2, 3)))))","'(1 + 2) * (3 + 4) * (8 / 4 - 1 * (2 - 3))'"],["_faithful(range(1, 41), 9)","(40, 0)"],["_faithful(range(500, 530), 16)","(30, 0)"],["to_infix(_chain('-', 150, True)) == ' - '.join(str(k) for k in range(1, 151))","True"],["to_infix(_chain('/', 5, False))","'5 / (4 / (3 / (2 / 1)))'"],["to_infix(_chain('+', 4, False))","'4 + (3 + (2 + 1))'"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"to_infix((\"+\", 1, (\"*\", 2, 3)))"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

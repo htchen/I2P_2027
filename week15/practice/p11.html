@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 15, problem 11: Which Names Are Free?</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 15 lecture</a>
+<a href="index.html">Week 15 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 15 · Practice · Problem 11 of 16</p>
+<h1>Which Names Are Free?</h1>
+<ul class="facts"><li>Intermediate</li><li>3 points</li><li>about 20 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Under lexical scope the names in the body of a function are of two
+kinds. A parameter gets its value from the call. Every other name is
+<em>free</em> in the function: its value comes from the environment in which
+the function was made. Which names are free can be read from the text of
+a program, without running it, and that is why a program with lexical
+scope can be understood by reading it.</p>
+<p>Write <code>free_names(e)</code>, which returns the sorted list of the names that
+occur free in the expression <code>e</code> of the small Lisp, each name once.
+Expressions are nested tuples, and these are the rules.</p>
+<ul>
+<li>A number has no names.</li>
+<li>A symbol, which is a string, is a name, and it occurs free.</li>
+<li><code>("quote", x)</code> has no names: <code>x</code> is data.</li>
+<li><code>("lambda", parameters, body)</code> has the names that occur free in the
+body, without the parameters.</li>
+<li><code>("if", test, yes, no)</code> has the names that occur free in one of its
+three parts. The word <code>if</code> is not a name.</li>
+<li>Every other tuple is a call. It has the names that occur free in one
+of its parts. The operator is a part like the others, so <code>+</code> and <code>car</code>
+are names. The empty tuple has no names.</li>
+</ul>
+<p>A name can be a parameter in one place of an expression and free in
+another: in <code>((lambda (x) x) x)</code> the last <code>x</code> occurs free.</p>
+<p>Plan before you write: a helper function that returns a set makes the
+rules short.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p10.html">← Problem 10</a>
+<a href="index.html">All Week 15 problems</a>
+<a href="p12.html">Problem 12 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week15/practice/p11.html","widgets":{"w1":{"id":"15-which-names-are-free","points":3,"constraints":[],"entry":["free_names"],"provided":[],"starter":"# Define your helper functions here.\n\n\ndef free_names(e):\n    \"\"\"Return the sorted list of the names that occur free in the expression e.\n\n    >>> free_names((\"+\", \"x\", (\"*\", \"y\", 2)))\n    ['*', '+', 'x', 'y']\n    >>> free_names((\"lambda\", (\"x\",), (\"+\", \"x\", \"y\")))\n    ['+', 'y']\n    >>> free_names((\"lambda\", (\"n\",), (\"lambda\", (\"k\",), (\"+\", \"n\", \"k\"))))\n    ['+']\n    >>> free_names(((\"lambda\", (\"x\",), \"x\"), \"x\"))\n    ['x']\n    >>> free_names((\"if\", (\"null?\", \"s\"), (\"quote\", (\"a\", \"b\")), (\"car\", \"s\")))\n    ['car', 'null?', 's']\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _nest(depth, inside):\n    \"\"\"(lambda (p0) (lambda (p1) ... inside))\"\"\"\n    e = inside\n    for k in range(depth - 1, -1, -1):\n        e = (\"lambda\", (\"p%d\" % k,), e)\n    return e\n\ndef _wide(count):\n    \"\"\"(f v0 v1 ... (lambda (v0 v2 v4 ...) (g v0 v1 ...)))\"\"\"\n    names = tuple([\"v%02d\" % k for k in range(count)])\n    return (\"f\",) + names + ((\"lambda\", names[::2], (\"g\",) + names),)\n\n_FACT = (\"lambda\", (\"n\",), (\"if\", (\"=\", \"n\", 0), 1, (\"*\", \"n\", (\"fact\", (\"-\", \"n\", 1)))))\n\n_MAP = (\"lambda\", (\"f\", \"s\"),\n        (\"if\", (\"null?\", \"s\"), \"nil\", (\"cons\", (\"f\", (\"car\", \"s\")), (\"map\", \"f\", (\"cdr\", \"s\")))))\n","tests":{"basic":[["free_names(('+', 'x', ('*', 'y', 2)))","['*', '+', 'x', 'y']"],["free_names(('lambda', ('x',), ('+', 'x', 'y')))","['+', 'y']"],["free_names(('lambda', ('n',), ('lambda', ('k',), ('+', 'n', 'k'))))","['+']"],["free_names((('lambda', ('x',), 'x'), 'x'))","['x']"],["free_names(('if', ('null?', 's'), ('quote', ('a', 'b')), ('car', 's')))","['car', 'null?', 's']"]],"general":[["free_names(_FACT)","['*', '-', '=', 'fact']"],["free_names(_MAP)","['car', 'cdr', 'cons', 'map', 'nil', 'null?']"],["free_names(('lambda', ('a', 'b'), ('f', 'a', ('g', 'b', 'c'))))","['c', 'f', 'g']"],["free_names(('f', ('lambda', ('x',), ('g', 'x')), ('lambda', ('y',), ('h', 'x', 'y'))))","['f', 'g', 'h', 'x']"],["free_names((('lambda', ('f',), ('f', 'f')), ('lambda', ('f',), ('f', 'g'))))","['g']"],["free_names(('if', 'a', ('lambda', ('a',), 'b'), ('lambda', ('b',), 'a')))","['a', 'b']"],["free_names(('lambda', ('x',), ('if', 'x', ('quote', 'x'), ('y', ('quote', ('z',))))))","['y']"],["free_names(('+', 'x', 'x', ('+', 'x', 'y'), 'y'))","['+', 'x', 'y']"]],"edge":[["[free_names(5), free_names(2.5), free_names(())]","[[], [], []]"],["free_names('x')","['x']"],["free_names(('quote', 'x'))","[]"],["free_names(('quote', ('lambda', ('x',), 'y')))","[]"],["free_names(('lambda', (), 'x'))","['x']"],["free_names(('lambda', ('x',), 5))","[]"],["free_names(('lambda', ('x', 'y'), ('quote', ('x', 'y', 'z'))))","[]"],["free_names(('f',))","['f']"],["free_names(('if', 1, 2, 3))","[]"],["free_names(('lambda', ('x',), ('lambda', ('x',), 'x')))","[]"],["free_names((('lambda', ('x',), ('lambda', ('y',), 'x')), 'y'))","['y']"],["result_and_output(free_names, ('f', 'x'))","(['f', 'x'], '')"]],"advanced":[["free_names(_nest(40, ('+',) + tuple(['p%d' % k for k in range(0, 60, 3)])))","['+', 'p42', 'p45', 'p48', 'p51', 'p54', 'p57']"],["free_names(_wide(30))","['f', 'g', 'v00', 'v01', 'v02', 'v03', 'v04', 'v05', 'v06', 'v07', 'v08', 'v09', 'v10', 'v11', 'v12', 'v13', 'v14', 'v15', 'v16', 'v17', 'v18', 'v19', 'v20', 'v21', 'v22', 'v23', 'v24', 'v25', 'v26', 'v27', 'v28', 'v29']"],["free_names(('lambda', ('v01',), _wide(4)))","['f', 'g', 'v00', 'v02', 'v03']"],["free_names(('lambda', ('x',), (('lambda', ('y',), ('x', 'y', 'z')), ('lambda', ('z',), ('x', 'y', 'z')))))","['y', 'z']"],["free_names(('if', ('lambda', ('p',), ('if', 'p', 'q', ('quote', 'r'))), (('lambda', ('q',), 'q'), 'p'), ('lambda', ('q', 'r'), ('s', 'q', 'r'))))","['p', 'q', 's']"],["type(free_names(('f', 'x'))).__name__","'list'"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"free_names((\"+\", \"x\", (\"*\", \"y\", 2)))"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

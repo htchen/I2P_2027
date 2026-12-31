@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 5, problem 10: Find and Fix: The Largest Value</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 5 lecture</a>
+<a href="index.html">Week 5 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 5 · Practice · Problem 10 of 16</p>
+<h1>Find and Fix: The Largest Value</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 12 minutes</li><li>Find and fix</li></ul>
+</header>
+<div class="statement">
+<p>This function is supposed to return the largest of the values <code>f(a)</code>,
+<code>f(a + 1)</code>, ..., <code>f(b)</code>, for a function <code>f</code> and integers <code>a</code> and <code>b</code> with
+<code>a</code> not greater than <code>b</code>. It has a bug:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> largest_value(f, a, b):
+    best = 0
+    k = a
+    <span class="tok-kw">while</span> k &lt;= b:
+        <span class="tok-kw">if</span> f(k) &gt; best:
+            best = f(k)
+        k = k + 1
+    <span class="tok-kw">return</span> best</code></pre>
+<p>Do two things.</p>
+<ol>
+<li>Bind the name <code>counter_f</code> to a function of one argument for which
+<code>largest_value(counter_f, 1, 5)</code> returns the wrong answer. Your function
+must return an integer for each of the arguments 1, 2, 3, 4, and 5. For
+many functions the buggy code is right, so choose with care.</li>
+<li>Write <code>fixed_largest_value(f, a, b)</code>, which returns the correct answer
+for every function <code>f</code> and all integers <code>a</code> and <code>b</code> with <code>a</code> not greater
+than <code>b</code>. The range may contain 100000 integers.</li>
+</ol>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p09.html">← Problem 9</a>
+<a href="index.html">All Week 5 problems</a>
+<a href="p11.html">Problem 11 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week05/practice/p10.html","widgets":{"w1":{"id":"05-find-and-fix-largest-value","points":2,"constraints":[],"entry":["counter_f","fixed_largest_value"],"provided":[],"starter":"counter_f = lambda x: x\n\n\ndef fixed_largest_value(f, a, b):\n    \"\"\"Return the largest of f(a), f(a + 1), ..., f(b), for integers a \u003c= b.\n\n    >>> fixed_largest_value(lambda x: x * (10 - x), 0, 10)\n    25\n    >>> fixed_largest_value(lambda x: x - 20, 3, 7)\n    -13\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _buggy_largest_value(f, a, b):\n    best = 0\n    k = a\n    while k \u003c= b:\n        if f(k) > best:\n            best = f(k)\n        k = k + 1\n    return best\n\ndef _exposes_bug(function):\n    if not callable(function):\n        return False\n    values = [function(k) for k in range(1, 6)]\n    if any(type(value) is not int for value in values):\n        return False\n    return _buggy_largest_value(function, 1, 5) != max(values)\n","tests":{"basic":[["_exposes_bug(counter_f)","True"],["fixed_largest_value(lambda x: x * (10 - x), 0, 10)","25"],["fixed_largest_value(lambda x: x - 20, 3, 7)","-13"],["fixed_largest_value(lambda x: x * x, -3, 2)","9"]],"general":[["_exposes_bug(counter_f)","True"],["fixed_largest_value(lambda x: -x, 3, 7)","-3"],["fixed_largest_value(lambda x: -(x - 4) * (x - 4) - 1, 0, 9)","-1"],["fixed_largest_value(lambda x: x % 7, 1, 20)","6"],["fixed_largest_value(lambda x: 100 - x * x, -5, 5)","100"],["fixed_largest_value(lambda x: x * 0.5 - 10, 1, 4)","-8.0"],["fixed_largest_value(abs, -8, 3)","8"],["fixed_largest_value(lambda x: -x * x - 5000, -10, 10)","-5000"],["fixed_largest_value(lambda x: x - 10 ** 7, 1, 50)","-9999950"]],"edge":[["_exposes_bug(counter_f)","True"],["fixed_largest_value(lambda x: x, 5, 5)","5"],["fixed_largest_value(lambda x: -5, 1, 10)","-5"],["fixed_largest_value(lambda x: -x * x, -2, 2)","0"],["fixed_largest_value(lambda x: -x, 1, 5)","-1"],["fixed_largest_value(lambda x: x, -5, -1)","-1"],["fixed_largest_value(lambda x: -10 ** 9 - x, 0, 3)","-1000000000"],["fixed_largest_value(lambda x: -(10 ** 200) - x, 1, 3)","-100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001"],["result_and_output(fixed_largest_value, lambda x: -x, 1, 5)","(-1, '')"]],"advanced":[["fixed_largest_value(lambda x: -abs(x - 77777) - 5, 1, 100000)","-5"],["fixed_largest_value(lambda x: x * (100000 - x), 1, 100000)","2500000000"],["fixed_largest_value(lambda x: (x * 7919) % 100003 - 200000, 1, 50000)","-99999"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"fixed_largest_value(lambda x: x * (10 - x), 0, 10)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

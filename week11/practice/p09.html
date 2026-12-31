@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 11, problem 9: Reversing a Linked List in Place</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 11 lecture</a>
+<a href="index.html">Week 11 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 11 · Practice · Problem 9 of 16</p>
+<h1>Reversing a Linked List in Place</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 15 minutes</li></ul>
+</header>
+<div class="statement">
+<p>The class <code>Link</code> below is the linked list of the lecture: a link has a
+first item and the rest of the list, and the empty list is <code>Link.empty</code>.</p>
+<p>Write <code>reverse_in_place(s)</code>. It reverses the linked list <code>s</code> by changing
+the <code>rest</code> of its links, and it returns the reversed list: the link that
+was the last one is the first one now. For the empty list it returns
+<code>Link.empty</code>.</p>
+<p>The function makes no new link, and it leaves the <code>first</code> of every link
+as it is. After the call the same links hold the same items, and only
+the order of the links has changed.</p>
+<p>A list can have thousands of links. So the function uses a loop and no
+recursion, and it does not put the links or the items into a Python
+list: a few names are enough.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not use recursion; no function may call itself.</li><li>Do not use a list, a tuple, a dictionary, or a set, nor a function that makes one: build the structure from objects of your own classes. An assignment to several names at once, such as <code>a, b = b, a</code>, is allowed.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p08.html">← Problem 8</a>
+<a href="index.html">All Week 11 problems</a>
+<a href="p10.html">Problem 10 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week11/practice/p09.html","widgets":{"w1":{"id":"11-reversing-a-linked-list-in-place","points":2,"constraints":["no-recursion","no-containers"],"entry":["reverse_in_place"],"provided":["Link"],"starter":"class Link:\n    \"\"\"A linked list: a first item and the rest of the list.\"\"\"\n    empty = ()\n\n    def __init__(self, first, rest=empty):\n        self.first = first\n        self.rest = rest\n\n    def __repr__(self):\n        if self.rest is Link.empty:\n            return f\"Link({repr(self.first)})\"\n        return f\"Link({repr(self.first)}, {repr(self.rest)})\"\n\n\ndef reverse_in_place(s):\n    \"\"\"Reverse the linked list s by changing its links. Return the new first link.\n\n    >>> s = Link(1, Link(2, Link(3)))\n    >>> last = s.rest.rest\n    >>> t = reverse_in_place(s)\n    >>> t\n    Link(3, Link(2, Link(1)))\n    >>> t is last\n    True\n    >>> s\n    Link(1)\n    >>> reverse_in_place(Link.empty) is Link.empty\n    True\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _chain(items):\n    \"\"\"A linked list of the items, and a Python list of its links.\"\"\"\n    links = [Link(item) for item in items]\n    for k in range(len(links) - 1):\n        links[k].rest = links[k + 1]\n    return (links[0] if links else Link.empty), links\n\ndef _reverse(items, times=1):\n    \"\"\"Reverse a linked list of the items, once or several times. The result has four\n    parts: the items of the list afterwards; for each of its links, the place that the link\n    had in the list at the start (-1 for a link that was not there); the number of links\n    that were made by the calls; and the first of each old link, in the old order.\"\"\"\n    s, links = _chain(items)\n    place = {id(link): k for k, link in enumerate(links)}\n    made = []\n    init = Link.__init__\n\n    def counting(self, first, rest=Link.empty):\n        made.append(1)\n        init(self, first, rest)\n\n    Link.__init__ = counting\n    try:\n        for _ in range(times):\n            s = reverse_in_place(s)\n    finally:\n        Link.__init__ = init\n    seen, places, steps = [], [], 0\n    while s is not Link.empty and steps \u003c= len(items):\n        seen.append(s.first)\n        places.append(place.get(id(s), -1))\n        s = s.rest\n        steps += 1\n    return seen, places, len(made), [link.first for link in links]\n\ndef _brief(n, times=1):\n    \"\"\"For a long list of the numbers 0 to n - 1: the ends of the first two parts of\n    _reverse, whether both parts are what they must be, and the number of new links.\"\"\"\n    seen, places, made, firsts = _reverse(list(range(n)), times)\n    wanted = list(range(n - 1, -1, -1)) if times % 2 == 1 else list(range(n))\n    return (seen[:3], seen[-2:], seen == wanted, places == wanted, made,\n            firsts == list(range(n)))\n","tests":{"basic":[["_reverse([1, 2, 3])","([3, 2, 1], [2, 1, 0], 0, [1, 2, 3])"],["_reverse([4, 5])","([5, 4], [1, 0], 0, [4, 5])"],["_reverse(['a', 'b', 'c', 'd'])","(['d', 'c', 'b', 'a'], [3, 2, 1, 0], 0, ['a', 'b', 'c', 'd'])"],["repr(reverse_in_place(Link(1, Link(2, Link(3)))))","'Link(3, Link(2, Link(1)))'"],["_reverse([7, 7, 8])","([8, 7, 7], [2, 1, 0], 0, [7, 7, 8])"]],"general":[["_reverse([5, 4, 3, 2, 1])","([1, 2, 3, 4, 5], [4, 3, 2, 1, 0], 0, [5, 4, 3, 2, 1])"],["_reverse([1, 2, 1])","([1, 2, 1], [2, 1, 0], 0, [1, 2, 1])"],["_reverse([0, 0, 0, 0])","([0, 0, 0, 0], [3, 2, 1, 0], 0, [0, 0, 0, 0])"],["_reverse([1, 2, 3, 4, 5, 6])","([6, 5, 4, 3, 2, 1], [5, 4, 3, 2, 1, 0], 0, [1, 2, 3, 4, 5, 6])"],["_reverse([1, 2, 3], 2)","([1, 2, 3], [0, 1, 2], 0, [1, 2, 3])"],["_reverse([1, 2, 3, 4], 3)","([4, 3, 2, 1], [3, 2, 1, 0], 0, [1, 2, 3, 4])"],["_reverse([[1], [2, 3], []])","([[], [2, 3], [1]], [2, 1, 0], 0, [[1], [2, 3], []])"],["_reverse([None, True, 2.5])","([2.5, True, None], [2, 1, 0], 0, [None, True, 2.5])"],["repr(reverse_in_place(Link('x', Link('y'))))","\"Link('y', Link('x'))\""]],"edge":[["_reverse([])","([], [], 0, [])"],["_reverse([7])","([7], [0], 0, [7])"],["_reverse([7], 2)","([7], [0], 0, [7])"],["_reverse([], 3)","([], [], 0, [])"],["_reverse([1, 2])","([2, 1], [1, 0], 0, [1, 2])"],["_reverse([1, 2], 2)","([1, 2], [0, 1], 0, [1, 2])"],["(reverse_in_place(Link.empty) is Link.empty, _reverse([3, 4])[0])","(True, [4, 3])"],["_reverse([(), ()])","([(), ()], [1, 0], 0, [(), ()])"],["result_and_output(repr, reverse_in_place(Link(1, Link(2))))","('Link(2, Link(1))', '')"],["_reverse([Link.empty, 1])","([1, ()], [1, 0], 0, [(), 1])"]],"advanced":[["_brief(3000)","([2999, 2998, 2997], [1, 0], True, True, 0, True)"],["_brief(3000, 2)","([0, 1, 2], [2998, 2999], True, True, 0, True)"],["_brief(5000)","([4999, 4998, 4997], [1, 0], True, True, 0, True)"],["_brief(1001, 5)","([1000, 999, 998], [1, 0], True, True, 0, True)"],["_reverse(list(range(40)))[1]","[39, 38, 37, 36, 35, 34, 33, 32, 31, 30, 29, 28, 27, 26, 25, 24, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]"],["_reverse([k % 3 for k in range(12)])[:2]","([2, 1, 0, 2, 1, 0, 2, 1, 0, 2, 1, 0], [11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0])"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"s = Link(1, Link(2, Link(3)))"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

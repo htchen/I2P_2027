@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 6, problem 7: Triangles</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 6 lecture</a>
+<a href="index.html">Week 6 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 6 · Practice · Problem 7 of 16</p>
+<h1>Triangles</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 15 minutes</li></ul>
+</header>
+<div class="statement">
+<p>A triangle has three corners, and each corner is a point. Points are given
+below, as in the lecture: <code>make_point</code>, <code>x_point</code>, <code>y_point</code>, and the
+function <code>distance</code>. Define a data type for triangles on top of them.</p>
+<ul>
+<li><code>make_triangle(a, b, c)</code> returns the triangle with the corner points <code>a</code>,
+<code>b</code>, and <code>c</code>.</li>
+<li><code>corner_a(t)</code>, <code>corner_b(t)</code>, and <code>corner_c(t)</code> return the three corners
+of the triangle <code>t</code>, in the order in which they were given.</li>
+<li><code>perimeter(t)</code> returns the sum of the lengths of the three sides.</li>
+<li><code>area(t)</code> returns the area of the triangle. For the corners (x1, y1),
+(x2, y2), and (x3, y3), the area is half of the absolute value of
+<code>x1 * (y2 - y3) + x2 * (y3 - y1) + x3 * (y1 - y2)</code>. Use this formula, and
+divide with <code>/</code>.</li>
+</ul>
+<p>A pair has two parts and a triangle has three corners, so the constructor
+needs more than one pair. <code>perimeter</code> and <code>area</code> must work above both
+abstraction barriers: they use the functions for triangles and for points,
+and they do not use <code>pair</code>, <code>first</code>, or <code>rest</code>. Some of the hidden tests
+replace the constructors and selectors of both types by functions that
+store the data in another way.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Respect the abstraction barrier: only <code>make_point</code>, <code>x_point</code>, <code>y_point</code>, <code>make_triangle</code>, <code>corner_a</code>, <code>corner_b</code>, and <code>corner_c</code> may use <code>pair</code>, <code>first</code>, or <code>rest</code>.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p06.html">← Problem 6</a>
+<a href="index.html">All Week 6 problems</a>
+<a href="p08.html">Problem 8 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week06/practice/p07.html","widgets":{"w1":{"id":"06-triangles","points":2,"constraints":["barrier:pair,first,rest:make_point,x_point,y_point,make_triangle,corner_a,corner_b,corner_c"],"entry":["make_triangle","corner_a","corner_b","corner_c","perimeter","area"],"provided":["make_point","x_point","y_point","distance"],"starter":"from math import sqrt\n\nfrom sicp import pair, first, rest\n\n\ndef make_point(x, y):\n    \"\"\"Return the point with the coordinates x and y.\"\"\"\n    return pair(x, y)\n\n\ndef x_point(p):\n    \"\"\"Return the x coordinate of the point p.\"\"\"\n    return first(p)\n\n\ndef y_point(p):\n    \"\"\"Return the y coordinate of the point p.\"\"\"\n    return rest(p)\n\n\ndef distance(p, q):\n    \"\"\"Return the distance between the points p and q.\"\"\"\n    dx = x_point(p) - x_point(q)\n    dy = y_point(p) - y_point(q)\n    return sqrt(dx * dx + dy * dy)\n\n\ndef make_triangle(a, b, c):\n    \"\"\"Return the triangle with the corner points a, b, and c.\n\n    >>> t = make_triangle(make_point(0, 0), make_point(4, 0), make_point(4, 3))\n    >>> x_point(corner_b(t))\n    4\n    >>> y_point(corner_c(t))\n    3\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef corner_a(t):\n    \"\"\"Return the first corner of the triangle t.\"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef corner_b(t):\n    \"\"\"Return the second corner of the triangle t.\"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef corner_c(t):\n    \"\"\"Return the third corner of the triangle t.\"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef perimeter(t):\n    \"\"\"Return the sum of the lengths of the three sides of the triangle t.\n\n    >>> perimeter(make_triangle(make_point(0, 0), make_point(4, 0), make_point(4, 3)))\n    12.0\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef area(t):\n    \"\"\"Return the area of the triangle t.\n\n    >>> area(make_triangle(make_point(0, 0), make_point(4, 0), make_point(4, 3)))\n    6.0\n    >>> area(make_triangle(make_point(1, 1), make_point(2, 5), make_point(6, 2)))\n    9.5\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _t(x1, y1, x2, y2, x3, y3):\n    \"\"\"A triangle built with the constructors that are in use.\"\"\"\n    return make_triangle(make_point(x1, y1), make_point(x2, y2), make_point(x3, y3))\n\ndef _corners(t):\n    \"\"\"The six coordinates of a triangle, read with the selectors that are in use.\"\"\"\n    return tuple(part(corner(t)) for corner in (corner_a, corner_b, corner_c)\n                 for part in (x_point, y_point))\n\ndef _other():\n    \"\"\"Replace the functions below both barriers by other representations: a point is a\n    function that answers a request, and a triangle is a function of a corner number.\"\"\"\n    globals().update(\n        make_point=lambda x, y: lambda request: x if request == \"x\" else y,\n        x_point=lambda p: p(\"x\"),\n        y_point=lambda p: p(\"y\"),\n        make_triangle=lambda a, b, c: lambda k: a if k == 1 else (b if k == 2 else c),\n        corner_a=lambda t: t(1),\n        corner_b=lambda t: t(2),\n        corner_c=lambda t: t(3),\n    )\n    return True\n","tests":{"basic":[["_corners(_t(0, 0, 4, 0, 4, 3))","(0, 0, 4, 0, 4, 3)"],["perimeter(_t(0, 0, 4, 0, 4, 3))","12.0"],["area(_t(0, 0, 4, 0, 4, 3))","6.0"],["area(_t(1, 1, 2, 5, 6, 2))","9.5"]],"general":[["_corners(_t(1, 2, 3, 4, 5, 6))","(1, 2, 3, 4, 5, 6)"],["x_point(corner_a(_t(7, 8, 9, 10, 11, 12)))","7"],["y_point(corner_b(_t(7, 8, 9, 10, 11, 12)))","10"],["x_point(corner_c(_t(7, 8, 9, 10, 11, 12)))","11"],["perimeter(_t(0, 0, 3, 4, 3, 0))","12.0"],["perimeter(_t(1, 1, 6, 13, 1, 13))","30.0"],["perimeter(_t(-3, 0, 3, 0, 0, 4))","16.0"],["area(_t(-3, 0, 3, 0, 0, 4))","12.0"],["area(_t(0, 0, 5, 0, 0, 5))","12.5"],["area(_t(2, 3, 8, 3, 5, 10))","21.0"]],"edge":[["area(_t(0, 0, 4, 3, 4, 0))","6.0"],["area(_t(4, 3, 4, 0, 0, 0))","6.0"],["area(_t(0, 0, 1, 1, 2, 2))","0.0"],["area(_t(5, 5, 5, 5, 5, 5))","0.0"],["perimeter(_t(5, 5, 5, 5, 5, 5))","0.0"],["perimeter(_t(0, 0, 3, 4, 0, 0))","10.0"],["area(_t(0, 0, 1, 0, 0, 1))","0.5"],["area(_t(-1, -1, -4, -1, -1, -5))","6.0"],["_corners(_t(1, 1, 1, 1, 2, 2))","(1, 1, 1, 1, 2, 2)"],["result_and_output(area, _t(0, 0, 4, 0, 4, 3))","(6.0, '')"]],"advanced":[["_other() and perimeter(_t(0, 0, 4, 0, 4, 3))","12.0"],["_other() and area(_t(1, 1, 2, 5, 6, 2))","9.5"],["_other() and area(_t(4, 3, 4, 0, 0, 0))","6.0"],["_other() and perimeter(_t(1, 1, 6, 13, 1, 13))","30.0"],["area(_t(0, 0, 10 ** 9, 0, 0, 10 ** 9))","5e+17"],["perimeter(_t(0.5, 0.5, 3.5, 4.5, 3.5, 0.5))","12.0"],["area(_t(0.5, 0.5, 3.5, 4.5, 3.5, 0.5))","6.0"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"t = make_triangle(make_point(0, 0), make_point(4, 0), make_point(4, 3))"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

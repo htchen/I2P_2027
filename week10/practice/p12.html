@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 10, problem 12: Two Numbers with a Given Sum</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 10 lecture</a>
+<a href="index.html">Week 10 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 10 · Practice · Problem 12 of 16</p>
+<h1>Two Numbers with a Given Sum</h1>
+<ul class="facts"><li>Intermediate</li><li>3 points</li><li>about 18 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Write <code>pair_with_sum(numbers, total)</code>. It looks in the list of integers
+<code>numbers</code> for two items at different positions whose sum is <code>total</code>, and
+returns the two positions as a tuple <code>(i, j)</code> with <code>i &lt; j</code>. If there is no
+such pair, it returns <code>None</code>. The list stays as it is.</p>
+<p>If there are several pairs, the result is the pair with the smallest <code>j</code>,
+and if several pairs have that <code>j</code>, the one with the smallest <code>i</code>. For
+<code>[4, 7, 3, 6]</code> and the total 10 the pairs are <code>(0, 3)</code> and <code>(1, 2)</code>, and
+the result is <code>(1, 2)</code>.</p>
+<p>The obvious way tries every pair of positions: about n²/2 pairs for a list
+of n numbers. A dictionary does much better. Walk along the list once, and
+keep the numbers that you have passed in a dictionary, each with its
+position. For each new number, one lookup says whether its partner was
+passed already.</p>
+<p>Some hidden tests use lists of 2000 numbers and count how often your
+function compares numbers with <code>==</code>, <code>&lt;</code>, and the other comparison
+operators. They allow 40 comparisons for each number of the list. A lookup
+in a dictionary or a set costs about one comparison, but <code>x in s</code> for a
+list <code>s</code> may cost one for every item of <code>s</code>. A function that tries every
+pair is stopped.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not import anything.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p11.html">← Problem 11</a>
+<a href="index.html">All Week 10 problems</a>
+<a href="p13.html">Problem 13 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week10/practice/p12.html","widgets":{"w1":{"id":"10-two-numbers-with-a-given-sum","points":3,"constraints":["no-imports"],"entry":["pair_with_sum"],"provided":[],"starter":"def pair_with_sum(numbers, total):\n    \"\"\"Return the positions (i, j), i \u003c j, of two items of the list numbers\n    whose sum is total, or None if there are none. Of several pairs, the\n    one with the smallest j is returned, and then the smallest i.\n\n    >>> pair_with_sum([4, 7, 3, 6], 10)\n    (1, 2)\n    >>> pair_with_sum([5, 1, 5], 10)\n    (0, 2)\n    >>> print(pair_with_sum([5, 1, 6], 10))\n    None\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"_compared = [0, 0]     # the comparisons made, and the most that a test allows\n\nclass _TooMany(Exception):\n    \"\"\"A call has compared more often than its test allows.\"\"\"\n\ndef _count(method):\n    def counting(self, other):\n        _compared[0] += 1\n        if _compared[0] > _compared[1]:\n            raise _TooMany\n        return method(self, other)\n    return counting\n\ndef _keep(method):\n    def computing(self, other):\n        result = method(self, other)\n        return result if result is NotImplemented else _Number(result)\n    return computing\n\nclass _Number(int):\n    \"\"\"A whole number that counts how often it is compared with another value. A sum, a\n    difference, or a product with such a number is such a number again.\"\"\"\n\n    __slots__ = ()\n    __lt__, __le__ = _count(int.__lt__), _count(int.__le__)\n    __gt__, __ge__ = _count(int.__gt__), _count(int.__ge__)\n    __eq__, __ne__ = _count(int.__eq__), _count(int.__ne__)\n    __hash__ = int.__hash__\n    __add__, __radd__ = _keep(int.__add__), _keep(int.__radd__)\n    __sub__, __rsub__ = _keep(int.__sub__), _keep(int.__rsub__)\n    __mul__, __rmul__ = _keep(int.__mul__), _keep(int.__rmul__)\n\n    def __neg__(self):\n        return _Number(int.__neg__(self))\n\ndef _frugal(numbers, total):\n    \"\"\"Call pair_with_sum on numbers that count how often they are compared. The result\n    is the value of the call, and whether at most 40 comparisons were made for each\n    number of the list. A call that needs more is stopped.\"\"\"\n    counted = [_Number(x) for x in numbers]\n    _compared[0], _compared[1] = 0, 40 * len(numbers)\n    try:\n        result = pair_with_sum(counted, _Number(total))\n    except _TooMany:\n        return \"stopped\", False\n    if type(result) is tuple:\n        result = tuple([int(v) if type(v) is _Number else v for v in result])\n    return result, True\n\ndef _kept(numbers, total):\n    \"\"\"The value of pair_with_sum(numbers, total), and the list numbers after the call.\"\"\"\n    return pair_with_sum(numbers, total), numbers\n","tests":{"basic":[["pair_with_sum([4, 7, 3, 6], 10)","(1, 2)"],["pair_with_sum([5, 1, 5], 10)","(0, 2)"],["(pair_with_sum([5, 1, 6], 10), pair_with_sum([5, 1, 6], 11))","(None, (0, 2))"],["pair_with_sum([1, 2, 3, 4], 7)","(2, 3)"],["pair_with_sum([1, 2, 3, 4], 3)","(0, 1)"],["pair_with_sum([10, 20, 30], 40)","(0, 2)"],["pair_with_sum([2, 2, 8], 10)","(0, 2)"]],"general":[["pair_with_sum([8, 1, 5, 3, 9], 8)","(2, 3)"],["pair_with_sum([8, 1, 5, 3, 9], 17)","(0, 4)"],["(pair_with_sum([8, 1, 5, 3, 9], 20), pair_with_sum([8, 1, 5, 3, 9], 12))","(None, (3, 4))"],["pair_with_sum([1, 9, 9, 1], 10)","(0, 1)"],["pair_with_sum([3, 3, 7], 10)","(0, 2)"],["pair_with_sum([7, 1, 7, 1, 3], 10)","(0, 4)"],["pair_with_sum([7, 3, 3], 10)","(0, 1)"],["pair_with_sum([6, 4, 1, 9, 5, 5], 10)","(0, 1)"],["pair_with_sum([1, 6, 4, 9, 5, 5], 10)","(1, 2)"],["pair_with_sum([2, 9, 4, 8, 6, 1], 10)","(0, 3)"],["pair_with_sum([-3, 5, 8, -5], 0)","(1, 3)"],["pair_with_sum([-3, 5, 8, -5], 5)","(0, 2)"],["pair_with_sum([-1, -2, -3], -5)","(1, 2)"],["pair_with_sum([100, 1, 2, 3, 4, 96], 100)","(4, 5)"],["_kept([4, 7, 3, 6], 10)","((1, 2), [4, 7, 3, 6])"]],"edge":[["(pair_with_sum([], 0), pair_with_sum([1, 2], 3))","(None, (0, 1))"],["(pair_with_sum([5], 10), pair_with_sum([5, 5], 10))","(None, (0, 1))"],["(pair_with_sum([5], 5), pair_with_sum([5, 0], 5))","(None, (0, 1))"],["pair_with_sum([0, 0], 0)","(0, 1)"],["(pair_with_sum([0, 1], 0), pair_with_sum([0, 3, 0], 0))","(None, (0, 2))"],["pair_with_sum([5, 5, 5, 5], 10)","(0, 1)"],["pair_with_sum([2, 5, 5, 8], 10)","(1, 2)"],["pair_with_sum([5, 2, 8, 5], 10)","(1, 2)"],["pair_with_sum([1, 1, 1, 9], 10)","(0, 3)"],["pair_with_sum([9, 1, 1, 1], 10)","(0, 1)"],["pair_with_sum([10 ** 20, 1, -10 ** 20], 0)","(0, 2)"],["(pair_with_sum([1, 2, 3], 6), pair_with_sum([1, 2, 3, 3], 6))","(None, (2, 3))"],["(pair_with_sum([1, 2], 2), pair_with_sum([1, 2], 4), pair_with_sum([1, 1], 2))","(None, None, (0, 1))"],["result_and_output(pair_with_sum, [1, 2], 3)","((0, 1), '')"]],"advanced":[["(_frugal(list(range(2000)), 5000), _frugal([1, 2], 3))","((None, True), ((0, 1), True))"],["_frugal(list(range(2000)), 3997)","((1998, 1999), True)"],["(_frugal([1] * 2000, 3), _frugal([1, 1], 2))","((None, True), ((0, 1), True))"],["(_frugal([2 * k for k in range(2000)], 4001), _frugal([2, 4], 6))","((None, True), ((0, 1), True))"],["_frugal(list(range(1000, 0, -1)) + list(range(1001, 2001)), 3999)","((1998, 1999), True)"],["_frugal([7 * k % 2003 for k in range(2000)], 2500)","((1036, 1038), True)"],["_frugal([1] * 1999 + [2], 3)","((0, 1999), True)"],["_frugal([3, 1, 4, 1, 5, 9, 2, 6], 11)","((5, 6), True)"],["_frugal(list(range(0, 4000, 2)), 7994)","((1998, 1999), True)"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"pair_with_sum([4, 7, 3, 6], 10)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

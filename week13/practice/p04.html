@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 13, problem 4: Apply Again and Again</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 13 lecture</a>
+<a href="index.html">Week 13 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 13 · Practice · Problem 4 of 16</p>
+<h1>Apply Again and Again</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 6 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Write <code>iterate(f, x)</code>. It returns the stream without end</p>
+<pre class="code" data-language="text"><code>x,  f(x),  f(f(x)),  f(f(f(x))),  ...</code></pre>
+<p>Its first item is <code>x</code>, and every later item is <code>f</code> applied to the item
+before it.</p>
+<p>Making the stream does not call <code>f</code>. Each further item costs one call of
+<code>f</code>: when <code>m</code> items of the stream have been computed, <code>f</code> has been called
+<code>m - 1</code> times.</p>
+<p>The file gives you <code>take</code>, to look at the beginning of a stream.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p03.html">← Problem 3</a>
+<a href="index.html">All Week 13 problems</a>
+<a href="p05.html">Problem 5 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week13/practice/p04.html","widgets":{"w1":{"id":"13-apply-again-and-again","points":2,"constraints":[],"entry":["iterate"],"provided":["take"],"starter":"from sicp import stream, stream_first, stream_rest, empty_stream\n\n\ndef take(s, n):\n    \"\"\"Return the list of the first n items of the stream s, or of all its\n    items if it has fewer than n. (Given.)\"\"\"\n    items = []\n    while n > 0 and s is not empty_stream:\n        items.append(stream_first(s))\n        n = n - 1\n        if n > 0:\n            s = stream_rest(s)\n    return items\n\n\ndef iterate(f, x):\n    \"\"\"Return the stream x, f(x), f(f(x)), ...\n\n    >>> take(iterate(lambda x: 2 * x, 1), 8)\n    [1, 2, 4, 8, 16, 32, 64, 128]\n    >>> take(iterate(lambda word: word + \"!\", \"hey\"), 3)\n    ['hey', 'hey!', 'hey!!']\n    >>> iterate(lambda x: 1 / 0, 5)\n    stream(5, \u003cpromise>)\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _first(count, s):\n    \"\"\"The first count items of a stream in a list, or all of them if it has fewer.\"\"\"\n    found = []\n    while count > 0 and s is not empty_stream:\n        found.append(stream_first(s))\n        count -= 1\n        if count > 0:\n            s = stream_rest(s)\n    return found\n\ndef _item(s, position):\n    \"\"\"The item at a position of a stream.\"\"\"\n    while position > 0:\n        s = stream_rest(s)\n        position -= 1\n    return stream_first(s)\n\ndef _counting(f, limit):\n    \"\"\"f with a list of the arguments of its calls. A call beyond `limit` calls is stopped.\"\"\"\n    log = []\n\n    def counted(x):\n        assert len(log) \u003c limit, \"f was called more than %d times\" % limit\n        log.append(x)\n        return f(x)\n    return counted, log\n\ndef _calls(m):\n    \"\"\"The first m items of 1, 2, 4, 8, ..., and how often f had been called when the\n    stream was made and when the items had been read.\"\"\"\n    doubled, log = _counting(lambda x: 2 * x, m)\n    s = iterate(doubled, 1)\n    at_start = len(log)\n    return _first(m, s), at_start, len(log)\n\ndef _again():\n    \"\"\"A stream that is read twice computes nothing twice.\"\"\"\n    counted, log = _counting(lambda x: x + 1, 4)\n    s = iterate(counted, 0)\n    return _first(5, s), _first(5, s), len(log)\n","tests":{"basic":[["_first(8, iterate(lambda x: 2 * x, 1))","[1, 2, 4, 8, 16, 32, 64, 128]"],["_first(3, iterate(lambda word: word + '!', 'hey'))","['hey', 'hey!', 'hey!!']"],["repr(iterate(lambda x: 1 / 0, 5))","'stream(5, \u003cpromise>)'"],["_calls(6)","([1, 2, 4, 8, 16, 32], 0, 5)"]],"general":[["_first(6, iterate(lambda x: x - 3, 10))","[10, 7, 4, 1, -2, -5]"],["_first(7, iterate(lambda n: n // 2 if n % 2 == 0 else 3 * n + 1, 6))","[6, 3, 10, 5, 16, 8, 4]"],["_first(4, iterate(lambda t: t + [len(t)], []))","[[], [0], [0, 1], [0, 1, 2]]"],["_first(5, iterate(lambda x: (x * x) % 1000, 2))","[2, 4, 16, 256, 536]"],["_calls(2)","([1, 2], 0, 1)"],["_calls(9)[1:]","(0, 8)"]],"edge":[["_first(4, iterate(lambda x: x, None))","[None, None, None, None]"],["_first(1, iterate(lambda x: 1 / 0, 5))","[5]"],["_calls(1)","([1], 0, 0)"],["_again()","([0, 1, 2, 3, 4], [0, 1, 2, 3, 4], 4)"],["_first(3, iterate(lambda x: x / 2, 1))","[1, 0.5, 0.25]"],["result_and_output(_first, 3, iterate(abs, -4))","([-4, 4, 4], '')"]],"advanced":[["_calls(300)[1:]","(0, 299)"],["_item(iterate(lambda p: (p[1], p[0] + p[1]), (0, 1)), 90)","(2880067194370816120, 4660046610375530309)"],["_item(iterate(lambda x: x + 2, 0), 5000)","10000"],["_item(iterate(lambda x: (7 * x + 1) % 1000003, 1), 20000)","440652"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"take(iterate(lambda x: 2 * x, 1), 8)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

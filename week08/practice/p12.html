@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 8, problem 12: Packing a Bag</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 8 lecture</a>
+<a href="index.html">Week 8 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 8 · Practice · Problem 12 of 16</p>
+<h1>Packing a Bag</h1>
+<ul class="facts"><li>Intermediate</li><li>3 points</li><li>about 18 minutes</li></ul>
+</header>
+<div class="statement">
+<p>A bag carries a total weight of at most <code>limit</code>. The things that may go
+into it are in the tuple <code>items</code>: an item is a tuple <code>(weight, value)</code> of
+two positive integers. Every item is there once, so it is either packed or
+left behind.</p>
+<p>Write <code>best_value(limit, items)</code>, which returns the largest total value
+that a bag with the given limit can hold. <code>limit</code> is a non-negative
+integer. A bag that holds nothing has the value 0.</p>
+<p>No simple rule finds the answer: not "the most valuable items first", and
+not "the lightest items first". Look at every possibility with a tree
+recursion: the first item is packed, or it is left behind. A recursion
+that counts adds the results of its cases; this one takes the larger of
+them.</p>
+<p>The hidden tests have at most 12 items.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Your solution must be recursive.</li><li>Do not import anything.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p11.html">← Problem 11</a>
+<a href="index.html">All Week 8 problems</a>
+<a href="p13.html">Problem 13 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week08/practice/p12.html","widgets":{"w1":{"id":"08-packing-a-bag","points":3,"constraints":["recursive","no-imports"],"entry":["best_value"],"provided":[],"starter":"def best_value(limit, items):\n    \"\"\"Return the largest total value of items whose total weight is at most limit.\n\n    >>> best_value(10, ((6, 30), (5, 20), (5, 20)))\n    40\n    >>> best_value(7, ((1, 1), (3, 4), (4, 5), (5, 7)))\n    9\n    >>> best_value(4, ((5, 10),))\n    0\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"from itertools import combinations as _combinations\n\ndef _best(limit, items):\n    \"\"\"The answer, from a look at every selection.\"\"\"\n    top = 0\n    for size in range(len(items) + 1):\n        for chosen in _combinations(items, size):\n            if sum([weight for weight, value in chosen]) \u003c= limit:\n                top = max(top, sum([value for weight, value in chosen]))\n    return top\n\ndef _squares():\n    return tuple([(w, w * w % 17 + 1) for w in range(1, 13)])\n\ndef _steps():\n    return tuple([(w + 3, 3 * w + w % 4) for w in range(1, 13)])\n\ndef _odd():\n    return tuple([(2 * k + 1, 30 - k * k % 11) for k in range(12)])\n","tests":{"basic":[["best_value(10, ((6, 30), (5, 20), (5, 20)))","40"],["best_value(7, ((1, 1), (3, 4), (4, 5), (5, 7)))","9"],["best_value(4, ((5, 10),))","0"],["best_value(6, ((1, 10), (2, 15), (3, 40)))","65"]],"general":[["best_value(10, ((5, 10), (4, 40), (6, 30), (3, 50)))","90"],["best_value(5, ((2, 3), (3, 4), (4, 5), (5, 6)))","7"],["best_value(10, ((1, 1), (10, 100)))","100"],["best_value(8, ((3, 30), (4, 50), (5, 60)))","90"],["best_value(50, ((10, 60), (20, 100), (30, 120)))","220"],["best_value(7, ((3, 4), (4, 4), (5, 9)))","9"],["best_value(16, ((10, 30), (8, 22), (8, 22)))","44"],["best_value(9, ((4, 5), (5, 6), (9, 10)))","11"],["best_value(9, ((9, 10), (4, 5), (5, 6)))","11"],["best_value(9, ((4, 5), (5, 6), (9, 12)))","12"],["best_value(15, ((12, 4), (2, 2), (1, 1), (1, 2), (4, 10)))","15"],["best_value(20, ((2, 3), (3, 4), (4, 5), (5, 8), (9, 10)))","26"]],"edge":[["best_value(3, ())","0"],["best_value(0, ())","0"],["best_value(0, ((1, 5), (2, 6)))","0"],["best_value(5, ((5, 10),))","10"],["best_value(6, ((5, 10),))","10"],["best_value(9, ((5, 10), (5, 12)))","12"],["best_value(10, ((5, 10), (5, 12)))","22"],["best_value(1, ((1, 1), (1, 2), (1, 3)))","3"],["best_value(2, ((1, 1), (1, 2), (1, 3)))","5"],["best_value(3, ((1, 1), (1, 2), (1, 3)))","6"],["best_value(100, ((1, 1), (2, 2), (3, 3)))","6"],["best_value(10, ((4, 7), (4, 7), (4, 7)))","14"],["result_and_output(best_value, 10, ((6, 30), (5, 20), (5, 20)))","(40, '')"]],"advanced":[["best_value(26, ((12, 24), (7, 13), (11, 23), (8, 15), (9, 16)))","51"],["best_value(11, ((1, 1), (2, 6), (5, 18), (6, 22), (7, 28)))","40"],["best_value(17, ((3, 7), (4, 9), (5, 11), (6, 14), (7, 15), (8, 19), (9, 20), (2, 3)))","40"],["best_value(30, _squares())","73"],["best_value(40, _steps())","96"],["best_value(25, _odd())","131"],["best_value(12, tuple([(1, k) for k in range(1, 13)]))","78"],["best_value(6, tuple([(1, k) for k in range(1, 13)]))","57"],["best_value(33, _steps()) == _best(33, _steps())","True"],["best_value(45, _squares()) == _best(45, _squares())","True"],["best_value(19, _odd()) == _best(19, _odd())","True"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"best_value(10, ((6, 30), (5, 20), (5, 20)))"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

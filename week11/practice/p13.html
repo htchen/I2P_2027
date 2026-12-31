@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 11, problem 13: Expressions as Objects</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 11 lecture</a>
+<a href="index.html">Week 11 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 11 · Practice · Problem 13 of 16</p>
+<h1>Expressions as Objects</h1>
+<ul class="facts"><li>Intermediate</li><li>3 points</li><li>about 20 minutes</li></ul>
+</header>
+<div class="statement">
+<p>In Week 9 an expression was a tuple, and one function, <code>deriv</code>, asked
+every expression what kind it was. With objects it is the other way
+round: every kind of expression is a class, and each class knows how to
+do every operation for itself.</p>
+<p>The classes <code>Expression</code> and <code>Number</code> below are complete. Write three
+more classes in the same way.</p>
+<ul>
+<li><code>Variable(name)</code> is a variable. Its name is a string.</li>
+<li><code>Sum(left, right)</code> is the sum of two expressions.</li>
+<li><code>Product(left, right)</code> is the product of two expressions.</li>
+</ul>
+<p>Every class has these methods.</p>
+<ul>
+<li><p>The display of an expression is the Python expression that makes it,
+as in <code>Sum(Variable('x'), Number(3))</code>.</p></li>
+<li><p><code>e.evaluate(env)</code> returns the value of the expression, a number. The
+dictionary <code>env</code> gives the value of every variable by its name.</p></li>
+<li><p><code>e.deriv(var)</code> returns the derivative of the expression with respect to
+the variable whose name is <code>var</code>. The result is a new expression,
+built by these rules and not simplified:</p>
+<ul>
+<li>the derivative of a number is <code>Number(0)</code>;</li>
+<li>the derivative of a variable is <code>Number(1)</code> if its name is <code>var</code>,
+and <code>Number(0)</code> if it is not;</li>
+<li>the derivative of <code>Sum(u, v)</code> is <code>Sum(du, dv)</code>;</li>
+<li>the derivative of <code>Product(u, v)</code> is
+<code>Sum(Product(u, dv), Product(du, v))</code>.</li>
+</ul>
+<p>Here <code>du</code> and <code>dv</code> are the derivatives of <code>u</code> and <code>v</code>.</p></li>
+</ul>
+<p>No method may ask what kind of expression it has in its hands: do not
+use <code>isinstance</code> or <code>type</code>. A sum does not need to know what its two
+parts are. It asks each of them for its value or for its derivative.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not use <code>isinstance</code>.</li><li>Do not use <code>type</code>.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p12.html">← Problem 12</a>
+<a href="index.html">All Week 11 problems</a>
+<a href="p14.html">Problem 14 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week11/practice/p13.html","widgets":{"w1":{"id":"11-expressions-as-objects","points":3,"constraints":["banned:isinstance","banned:type"],"entry":["Variable","Sum","Product"],"provided":["Expression","Number"],"starter":"class Expression:\n    \"\"\"What all expressions share: the operators + and * build new expressions.\"\"\"\n\n    def __add__(self, other):\n        return Sum(self, other)\n\n    def __mul__(self, other):\n        return Product(self, other)\n\n\nclass Number(Expression):\n    \"\"\"A number.\n\n    >>> Number(3)\n    Number(3)\n    >>> Number(3).evaluate({\"x\": 5})\n    3\n    >>> Number(3).deriv(\"x\")\n    Number(0)\n    \"\"\"\n\n    def __init__(self, value):\n        self.value = value\n\n    def __repr__(self):\n        return f\"Number({repr(self.value)})\"\n\n    def evaluate(self, env):\n        return self.value\n\n    def deriv(self, var):\n        return Number(0)\n\n\nclass Variable(Expression):\n    \"\"\"A variable with a name.\n\n    >>> x = Variable(\"x\")\n    >>> x\n    Variable('x')\n    >>> x.evaluate({\"x\": 5, \"y\": 7})\n    5\n    >>> x.deriv(\"x\"), x.deriv(\"y\")\n    (Number(1), Number(0))\n    \"\"\"\n\n    def __init__(self, name):\n        \"*** YOUR CODE HERE ***\"\n\n    def __repr__(self):\n        \"*** YOUR CODE HERE ***\"\n\n    def evaluate(self, env):\n        \"*** YOUR CODE HERE ***\"\n\n    def deriv(self, var):\n        \"*** YOUR CODE HERE ***\"\n\n\nclass Sum(Expression):\n    \"\"\"The sum of two expressions.\n\n    >>> e = Sum(Variable(\"x\"), Number(3))\n    >>> e\n    Sum(Variable('x'), Number(3))\n    >>> e.evaluate({\"x\": 5})\n    8\n    >>> e.deriv(\"x\")\n    Sum(Number(1), Number(0))\n    \"\"\"\n\n    def __init__(self, left, right):\n        \"*** YOUR CODE HERE ***\"\n\n    def __repr__(self):\n        \"*** YOUR CODE HERE ***\"\n\n    def evaluate(self, env):\n        \"*** YOUR CODE HERE ***\"\n\n    def deriv(self, var):\n        \"*** YOUR CODE HERE ***\"\n\n\nclass Product(Expression):\n    \"\"\"The product of two expressions.\n\n    >>> e = Product(Number(2), Variable(\"x\"))\n    >>> e.evaluate({\"x\": 5})\n    10\n    >>> e.deriv(\"x\")\n    Sum(Product(Number(2), Number(1)), Product(Number(0), Variable('x')))\n    >>> square = Variable(\"x\") * Variable(\"x\") + Number(1)\n    >>> square\n    Sum(Product(Variable('x'), Variable('x')), Number(1))\n    >>> square.deriv(\"x\").evaluate({\"x\": 3})\n    6\n    \"\"\"\n\n    def __init__(self, left, right):\n        \"*** YOUR CODE HERE ***\"\n\n    def __repr__(self):\n        \"*** YOUR CODE HERE ***\"\n\n    def evaluate(self, env):\n        \"*** YOUR CODE HERE ***\"\n\n    def deriv(self, var):\n        \"*** YOUR CODE HERE ***\"\n","support":"X, Y = \"x\", \"y\"\n\ndef _x():\n    return Variable(\"x\")\n\ndef _poly():\n    \"\"\"3 * x * x + 2 * x + 1, built with the operators of Expression.\"\"\"\n    x = Variable(\"x\")\n    return Number(3) * x * x + Number(2) * x + Number(1)\n\ndef _power(n):\n    \"\"\"x to the n-th power as a product of n factors (n is at least 1).\"\"\"\n    e = Variable(\"x\")\n    for _ in range(n - 1):\n        e = Product(e, Variable(\"x\"))\n    return e\n\ndef _study(e, var, env):\n    \"\"\"The display of e, its value, the display of its derivative, the value of the\n    derivative, and the display of e after all that.\"\"\"\n    d = e.deriv(var)\n    return [repr(e), e.evaluate(env), repr(d), d.evaluate(env), repr(e)]\n\ndef _values(e, var, points):\n    \"\"\"The pairs (value of e, value of its derivative) at the points for var.\"\"\"\n    d = e.deriv(var)\n    return [(e.evaluate({var: p}), d.evaluate({var: p})) for p in points]\n\ndef _kinds(e):\n    \"\"\"The names of the classes of e and of the parts of e, from left to right.\"\"\"\n    if not hasattr(e, \"left\"):\n        return type(e).__name__\n    return [type(e).__name__, _kinds(e.left), _kinds(e.right)]\n","tests":{"basic":[["_study(Variable('x'), X, {'x': 5, 'y': 7})","[\"Variable('x')\", 5, 'Number(1)', 1, \"Variable('x')\"]"],["_study(Variable('x'), Y, {'x': 5, 'y': 7})","[\"Variable('x')\", 5, 'Number(0)', 0, \"Variable('x')\"]"],["_study(Sum(Variable('x'), Number(3)), X, {'x': 5})","[\"Sum(Variable('x'), Number(3))\", 8, 'Sum(Number(1), Number(0))', 1, \"Sum(Variable('x'), Number(3))\"]"],["_study(Product(Number(2), Variable('x')), X, {'x': 5})","[\"Product(Number(2), Variable('x'))\", 10, \"Sum(Product(Number(2), Number(1)), Product(Number(0), Variable('x')))\", 2, \"Product(Number(2), Variable('x'))\"]"],["repr(_x() * _x() + Number(1))","\"Sum(Product(Variable('x'), Variable('x')), Number(1))\""],["(_x() * _x() + Number(1)).deriv(X).evaluate({'x': 3})","6"]],"general":[["_study(Product(Variable('x'), Variable('y')), X, {'x': 3, 'y': 4})","[\"Product(Variable('x'), Variable('y'))\", 12, \"Sum(Product(Variable('x'), Number(0)), Product(Number(1), Variable('y')))\", 4, \"Product(Variable('x'), Variable('y'))\"]"],["_study(Product(Variable('x'), Variable('y')), Y, {'x': 3, 'y': 4})","[\"Product(Variable('x'), Variable('y'))\", 12, \"Sum(Product(Variable('x'), Number(1)), Product(Number(0), Variable('y')))\", 3, \"Product(Variable('x'), Variable('y'))\"]"],["_study(Sum(Variable('x'), Variable('x')), X, {'x': 9})","[\"Sum(Variable('x'), Variable('x'))\", 18, 'Sum(Number(1), Number(1))', 2, \"Sum(Variable('x'), Variable('x'))\"]"],["_study(Sum(Product(Variable('x'), Variable('x')), Variable('y')), X, {'x': 3, 'y': 10})","[\"Sum(Product(Variable('x'), Variable('x')), Variable('y'))\", 19, \"Sum(Sum(Product(Variable('x'), Number(1)), Product(Number(1), Variable('x'))), Number(0))\", 6, \"Sum(Product(Variable('x'), Variable('x')), Variable('y'))\"]"],["repr(Product(Sum(Number(1), Variable('a')), Sum(Variable('b'), Number(2))))","\"Product(Sum(Number(1), Variable('a')), Sum(Variable('b'), Number(2)))\""],["Product(Sum(Number(1), Variable('a')), Sum(Variable('b'), Number(2))).evaluate({'a': 4, 'b': 5})","35"],["_values(_poly(), X, [0, 1, 2, -1])","[(1, 2), (6, 8), (17, 14), (2, -4)]"],["_kinds(_poly().deriv(X))","['Sum', ['Sum', ['Sum', ['Product', ['Product', 'Number', 'Variable'], 'Number'], ['Product', ['Sum', ['Product', 'Number', 'Number'], ['Product', 'Number', 'Variable']], 'Variable']], ['Sum', ['Product', 'Number', 'Number'], ['Product', 'Number', 'Variable']]], 'Number']"],["repr(Variable('rate').deriv('rate')) + repr(Variable('rate').deriv('r'))","'Number(1)Number(0)'"],["_values(Product(Variable('t'), Sum(Variable('t'), Number(1))), 't', [0, 1, 5])","[(0, 1), (2, 3), (30, 11)]"]],"edge":[["repr(Variable('x').deriv('xy')) + repr(Variable('xy').deriv('x'))","'Number(0)Number(0)'"],["repr(Variable(''))","\"Variable('')\""],["_study(Sum(Number(0), Number(0)), X, {})","['Sum(Number(0), Number(0))', 0, 'Sum(Number(0), Number(0))', 0, 'Sum(Number(0), Number(0))']"],["_study(Product(Number(2.5), Number(4)), X, {})","['Product(Number(2.5), Number(4))', 10.0, 'Sum(Product(Number(2.5), Number(0)), Product(Number(0), Number(4)))', 0.0, 'Product(Number(2.5), Number(4))']"],["Variable('x').evaluate({'x': -2.5})","-2.5"],["Sum(Variable('x'), Variable('y')).evaluate({'y': 1, 'x': 2, 'z': 3})","3"],["[type(Variable('x').deriv(X)).__name__, type(Sum(_x(), _x()).deriv(X)).__name__, type(Product(_x(), _x()).deriv(X)).__name__]","['Number', 'Sum', 'Sum']"],["[repr(Variable('x') + Number(1)), repr(Number(1) * Variable('x'))]","[\"Sum(Variable('x'), Number(1))\", \"Product(Number(1), Variable('x'))\"]"],["result_and_output(repr, Sum(_x(), _x()).deriv(X))","('Sum(Number(1), Number(1))', '')"],["repr(Sum(Variable('x'), Number(1)).deriv(X).deriv(X))","'Sum(Number(0), Number(0))'"],["repr(Variable(\"it's\"))","'Variable(\"it\\'s\")'"]],"advanced":[["[_power(n).deriv(X).evaluate({'x': 2}) for n in range(1, 9)]","[1, 4, 12, 32, 80, 192, 448, 1024]"],["[_power(n).evaluate({'x': 3}) for n in range(1, 7)]","[3, 9, 27, 81, 243, 729]"],["_power(12).deriv(X).deriv(X).evaluate({'x': 1})","132"],["repr(_power(3).deriv(X))","\"Sum(Product(Product(Variable('x'), Variable('x')), Number(1)), Product(Sum(Product(Variable('x'), Number(1)), Product(Number(1), Variable('x'))), Variable('x')))\""],["_values(_poly() * _poly(), X, [0, 1, 2])","[(1, 4), (36, 96), (289, 476)]"],["(_poly() * Variable('y')).deriv(Y).evaluate({'x': 2, 'y': 100})","17"],["len(repr(_power(40).deriv(X)))","20289"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":""}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

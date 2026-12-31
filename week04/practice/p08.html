@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 4, problem 8: Digital Root</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 4 lecture</a>
+<a href="index.html">Week 4 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 4 · Practice · Problem 8 of 16</p>
+<h1>Digital Root</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 12 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Add the decimal digits of a number. If the result has more than one digit,
+add the digits of the result, and go on until one digit is left. This digit
+is the digital root of the number. For 9875 the sums are 29, then 11, then
+2, so the digital root of 9875 is 2.</p>
+<p>Last week these two functions were written with loops (Week 3, Problem 6).
+Write them again as recursive functions, without a loop.</p>
+<ul>
+<li><code>sum_digits(n)</code> returns the sum of the decimal digits of <code>n</code>.</li>
+<li><code>digital_root(n)</code> returns the digital root of <code>n</code>. It must use
+<code>sum_digits</code>.</li>
+</ul>
+<p><code>n</code> is a non-negative integer.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Your solution must be recursive.</li><li>Do not use loops or comprehensions.</li><li>Do not use <code>str</code>.</li><li>Your solution must use <code>sum_digits</code>.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p07.html">← Problem 7</a>
+<a href="index.html">All Week 4 problems</a>
+<a href="p09.html">Problem 9 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week04/practice/p08.html","widgets":{"w1":{"id":"04-digital-root","points":2,"constraints":["recursive","no-loops","banned:str","uses:sum_digits"],"entry":["sum_digits","digital_root"],"provided":[],"starter":"def sum_digits(n):\n    \"\"\"Return the sum of the decimal digits of n.\n\n    >>> sum_digits(9875)\n    29\n    >>> sum_digits(7)\n    7\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef digital_root(n):\n    \"\"\"Return the digital root of n.\n\n    >>> digital_root(9875)\n    2\n    >>> digital_root(38)\n    2\n    >>> digital_root(7)\n    7\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _digit_sum(n):\n    return sum(int(c) for c in str(n))\n\ndef _root(n):\n    return 0 if n == 0 else 1 + (n - 1) % 9\n","tests":{"basic":[["sum_digits(9875)","29"],["digital_root(9875)","2"],["digital_root(38)","2"],["digital_root(2027)","2"]],"general":[["sum_digits(2027)","11"],["sum_digits(9999)","36"],["digital_root(123456789)","9"],["digital_root(999)","9"],["digital_root(493193)","2"],["digital_root(65536)","7"],["digital_root(1000)","1"]],"edge":[["digital_root(7)","7"],["digital_root(0)","0"],["digital_root(9)","9"],["digital_root(10)","1"],["digital_root(18)","9"],["digital_root(19)","1"],["sum_digits(7)","7"],["sum_digits(0)","0"],["result_and_output(digital_root, 9875)","(2, '')"]],"advanced":[["digital_root(10 ** 50 - 1)","9"],["digital_root(2 ** 100)","7"],["sum_digits(2 ** 100)","115"],["digital_root(7 * 10 ** 60 + 5)","3"],["digital_root(3 ** 200 + 1)","1"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"sum_digits(9875)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

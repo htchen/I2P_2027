@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 16, problem 12: Three New Rules</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 16 lecture</a>
+<a href="index.html">Week 16 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 16 · Practice · Problem 12 of 16</p>
+<h1>Three New Rules</h1>
+<ul class="facts"><li>Intermediate</li><li>3 points</li><li>about 20 minutes</li></ul>
+</header>
+<div class="statement">
+<p>In the second representation of the lecture a picture is a tuple of
+three things: its width, its height, and a rule. The rule is a function
+of a column <code>x</code> and a row <code>y</code>, counted from 0 from the top left corner,
+and it returns the character that stands there. The file gives you this
+representation. Nothing is computed when such a picture is made, so a
+picture may be far larger than the memory of the computer.</p>
+<p>Add three functions to the data type. Each takes pictures and returns a
+picture, and each makes a new rule that asks the old ones with
+<code>char_at</code>.</p>
+<ul>
+<li><code>scaled(p, k)</code> returns <code>p</code> enlarged <code>k</code> times: every character of <code>p</code>
+becomes a square of <code>k</code> columns and <code>k</code> rows of that character. <code>k</code> is
+a positive integer.</li>
+<li><code>quarter_turn(p)</code> returns <code>p</code> turned by a quarter of a circle to the
+right, as the hand of a clock turns. The left column of <code>p</code>, read from
+the bottom to the top, becomes the top row of the result.</li>
+<li><code>overlay(p, q)</code> returns <code>q</code> laid on top of <code>p</code>, with the top left
+corners together. It shows the character of <code>q</code> wherever <code>q</code> has a
+character that is not a space, and the character of <code>p</code> everywhere
+else. It is as wide as the wider of the two pictures and as high as the
+higher one.</li>
+</ul>
+<pre class="code" data-language="text"><code>p            scaled(p, 2)     quarter_turn(p)     overlay(p, picture(" X", "Y"))
+
+ab           aabb             eca                 aX
+cd           aabb             fdb                 Yd
+ef           ccdd                                 ef
+             ccdd
+             eeff
+             eeff</code></pre>
+<p>Two things to take care of:</p>
+<ul>
+<li>Do not make the rows of a picture in these functions. The pictures of
+the tests have up to two thousand million columns, and a function that
+calls <code>rows</code> for one of them never comes to an end.</li>
+<li>For one character, a new rule asks each of the old pictures at most
+once. A rule that asks twice doubles the work with every layer of
+pictures, as a function does that makes the same recursive call twice.</li>
+</ul>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not import anything.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p11.html">← Problem 11</a>
+<a href="index.html">All Week 16 problems</a>
+<a href="p13.html">Problem 13 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week16/practice/p12.html","widgets":{"w1":{"id":"16-three-new-rules","points":3,"constraints":["no-imports"],"entry":["scaled","quarter_turn","overlay"],"provided":["picture","blank","width","height","char_at","beside","above","window","rows","show"],"starter":"def picture(*lines):\n    \"\"\"Return the picture with these lines, from top to bottom. (Given.)\"\"\"\n    longest = max([len(line) for line in lines])\n\n    def at(x, y):\n        if x \u003c len(lines[y]):\n            return lines[y][x]\n        return \" \"\n    return (longest, len(lines), at)\n\n\ndef blank(w, h):\n    \"\"\"Return a picture of w columns and h rows that shows nothing. (Given.)\"\"\"\n    return (w, h, lambda x, y: \" \")\n\n\ndef width(p):\n    \"\"\"Return the number of columns of the picture p. (Given.)\"\"\"\n    return p[0]\n\n\ndef height(p):\n    \"\"\"Return the number of rows of the picture p. (Given.)\"\"\"\n    return p[1]\n\n\ndef char_at(p, x, y):\n    \"\"\"Return the character of p in column x of row y, and a space outside p.\n    (Given.)\"\"\"\n    if 0 \u003c= x \u003c width(p) and 0 \u003c= y \u003c height(p):\n        return p[2](x, y)\n    return \" \"\n\n\ndef beside(p, q):\n    \"\"\"Return the picture with p on the left and q on the right. (Given.)\"\"\"\n    w = width(p)\n\n    def at(x, y):\n        if x \u003c w:\n            return char_at(p, x, y)\n        return char_at(q, x - w, y)\n    return (w + width(q), max(height(p), height(q)), at)\n\n\ndef above(p, q):\n    \"\"\"Return the picture with p on top of q. (Given.)\"\"\"\n    h = height(p)\n\n    def at(x, y):\n        if y \u003c h:\n            return char_at(p, x, y)\n        return char_at(q, x, y - h)\n    return (max(width(p), width(q)), h + height(q), at)\n\n\ndef window(p, left, top, w, h):\n    \"\"\"Return the part of p that is w columns wide and h rows high and whose top left\n    corner is in column left of row top. (Given.)\"\"\"\n    return (w, h, lambda x, y: char_at(p, left + x, top + y))\n\n\ndef rows(p):\n    \"\"\"Return the rows of the picture p, from top to bottom, as a tuple of strings.\n    (Given.)\"\"\"\n    return tuple([\"\".join([char_at(p, x, y) for x in range(width(p))])\n                  for y in range(height(p))])\n\n\ndef show(p):\n    \"\"\"Print the picture p. (Given.)\"\"\"\n    for row in rows(p):\n        print(row.rstrip())\n\n\ndef scaled(p, k):\n    \"\"\"Return the picture p enlarged k times.\n\n    >>> rows(scaled(picture(\"ab\", \"c\"), 2))\n    ('aabb', 'aabb', 'cc  ', 'cc  ')\n    >>> width(scaled(picture(\"ab\", \"c\"), 3)), height(scaled(picture(\"ab\", \"c\"), 3))\n    (6, 6)\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef quarter_turn(p):\n    \"\"\"Return the picture p turned by a quarter of a circle to the right.\n\n    >>> rows(quarter_turn(picture(\"ab\", \"cd\", \"ef\")))\n    ('eca', 'fdb')\n    >>> rows(quarter_turn(quarter_turn(picture(\"ab\", \"cd\", \"ef\"))))\n    ('fe', 'dc', 'ba')\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef overlay(p, q):\n    \"\"\"Return the picture q laid on top of the picture p.\n\n    >>> rows(overlay(picture(\"ab\", \"cd\", \"ef\"), picture(\" X\", \"Y\")))\n    ('aX', 'Yd', 'ef')\n    >>> rows(overlay(picture(\"ab\"), picture(\"  X\", \" Y\")))\n    ('abX', ' Y ')\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _triangle(n):\n    \"\"\"The triangle of the lecture.\"\"\"\n    star, space = picture(\"*\"), picture(\" \")\n    result = star\n    for _ in range(n):\n        margin = blank((width(result) + 1) // 2, 1)\n        result = above(beside(margin, result), beside(result, beside(space, result)))\n    return result\n\ndef _size(p):\n    return width(p), height(p)\n\ndef _part(p, left, top, w, h):\n    \"\"\"The size of p, and the rows of one part of it.\"\"\"\n    return _size(p), tuple([\"\".join([char_at(p, left + x, top + y) for x in range(w)])\n                            for y in range(h)])\n\ndef _asked(make, w, h):\n    \"\"\"Make a picture from a picture whose rule counts how often it is asked. Return\n    the number of questions when the picture has been made, and the largest number of\n    questions for one character of its part of w columns and h rows.\"\"\"\n    log = []\n\n    def rule(x, y):\n        log.append((x, y))\n        return \"abcdefghij\"[(x + 3 * y) % 10]\n\n    p = make((5, 4, rule))\n    made = len(log)\n    most = 0\n    for y in range(h):\n        for x in range(w):\n            before = len(log)\n            char_at(p, x, y)\n            most = max(most, len(log) - before)\n    return made, most\n\ndef _layers(n):\n    \"\"\"A star under n blank layers, and then under n more layers that lie below it.\n    Return the one character of the picture, and its size.\"\"\"\n    p = picture(\"*\")\n    for _ in range(n):\n        p = overlay(p, blank(1, 1))\n    for _ in range(n):\n        p = overlay(blank(1, 1), p)\n    return char_at(p, 0, 0), _size(p)\n\n_ABC = (\"ab\", \"cd\", \"ef\")\n\n_TOP = (\"       *       \", \"      * *      \", \"     *   *     \", \"    * * * *    \")\n\n_BIG = 2 ** 31 - 1\n","tests":{"basic":[["rows(scaled(picture('ab', 'c'), 2))","('aabb', 'aabb', 'cc  ', 'cc  ')"],["_size(scaled(picture('ab', 'c'), 3))","(6, 6)"],["rows(quarter_turn(picture(*_ABC)))","('eca', 'fdb')"],["rows(quarter_turn(quarter_turn(picture(*_ABC))))","('fe', 'dc', 'ba')"],["rows(overlay(picture(*_ABC), picture(' X', 'Y')))","('aX', 'Yd', 'ef')"],["rows(overlay(picture('ab'), picture('  X', ' Y')))","('abX', ' Y ')"]],"general":[["rows(scaled(picture(*_ABC), 2))","('aabb', 'aabb', 'ccdd', 'ccdd', 'eeff', 'eeff')"],["rows(scaled(picture('xy'), 3))","('xxxyyy', 'xxxyyy', 'xxxyyy')"],["rows(scaled(scaled(picture('ab'), 2), 2)) == rows(scaled(picture('ab'), 4))","True"],["rows(quarter_turn(picture('abc')))","('a', 'b', 'c')"],["rows(quarter_turn(picture('a', 'b', 'c')))","('cba',)"],["_size(quarter_turn(picture('abcd', 'efgh')))","(2, 4)"],["rows(quarter_turn(picture('abcd', 'efgh')))","('ea', 'fb', 'gc', 'hd')"],["rows(overlay(picture('aaa', 'aaa'), picture(' b ')))","('aba', 'aaa')"],["rows(overlay(picture(' b '), picture('aaa', 'aaa')))","('aaa', 'aaa')"],["rows(overlay(picture('abc', 'def'), blank(5, 1)))","('abc  ', 'def  ')"],["rows(beside(scaled(picture('*'), 2), quarter_turn(picture('ab'))))","('**a', '**b')"]],"edge":[["rows(scaled(picture(*_ABC), 1))","('ab', 'cd', 'ef')"],["rows(scaled(picture(' '), 2))","('  ', '  ')"],["rows(quarter_turn(picture('x')))","('x',)"],["rows(quarter_turn(quarter_turn(quarter_turn(quarter_turn(picture(*_ABC))))))","('ab', 'cd', 'ef')"],["rows(quarter_turn(picture('ab', 'c')))","('ca', ' b')"],["rows(overlay(picture('abc'), picture('abc')))","('abc',)"],["rows(overlay(picture('ab'), blank(2, 1)))","('ab',)"],["rows(overlay(blank(1, 1), picture('ab', 'cd')))","('ab', 'cd')"],["_size(overlay(picture('abcd'), picture('a', 'b', 'c')))","(4, 3)"],["rows(overlay(picture('abcd'), picture('x', 'y', 'z')))","('xbcd', 'y   ', 'z   ')"],["_asked(lambda p: scaled(p, 3), 15, 12)","(0, 1)"],["_asked(quarter_turn, 4, 5)","(0, 1)"],["_asked(lambda p: overlay(p, picture('  x')), 5, 4)","(0, 1)"],["_asked(lambda p: overlay(picture('  x'), p), 5, 4)","(0, 1)"]],"advanced":[["_part(scaled(_triangle(30), 1000), 1000 * (_BIG // 2 - 1), 0, 6, 2)","((2147483647000, 1073741824000), ('      ', '      '))"],["_part(scaled(_triangle(30), 5), 5 * (_BIG // 2) - 5, 0, 15, 10)[1][::5]","('     *****     ', '*****     *****')"],["_part(scaled(_triangle(3), 2), 0, 14, 30, 2)[1][0]","'**  **  **  **  **  **  **  **'"],["_part(quarter_turn(_triangle(30)), 2 ** 30 - 4, _BIG // 2 - 7, 4, 15)","((1073741824, 2147483647), ('    ', '    ', '    ', '    ', '*   ', ' *  ', '* * ', '   *', '* * ', ' *  ', '*   ', '    ', '    ', '    ', '    '))"],["_part(quarter_turn(quarter_turn(_triangle(30))), 0, 0, 8, 2)","((2147483647, 1073741824), ('* * * * ', ' *   *  '))"],["_part(overlay(_triangle(30), scaled(picture('#'), 3)), 0, 0, 5, 4)","((2147483647, 1073741824), ('###  ', '###  ', '###  ', '     '))"],["_part(overlay(scaled(picture('#'), 3), _triangle(30)), _BIG // 2 - 7, 0, 15, 4)","((2147483647, 1073741824), ('       *       ', '      * *      ', '     *   *     ', '    * * * *    '))"],["_layers(40)","('*', (1, 1))"],["_part(overlay(_triangle(30), quarter_turn(_triangle(30))), 2 ** 30 - 2, 2 ** 30 - 2, 4, 2)","((2147483647, 2147483647), ('*  *', '*** '))"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"rows(scaled(picture(\"ab\", \"c\"), 2))"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

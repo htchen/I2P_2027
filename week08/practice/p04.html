@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 8, problem 4: Factor Trees</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 8 lecture</a>
+<a href="index.html">Week 8 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 8 · Practice · Problem 4 of 16</p>
+<h1>Factor Trees</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 8 minutes</li></ul>
+</header>
+<div class="statement">
+<p>A <em>factor tree</em> shows how an integer breaks into prime numbers. The factor
+tree of a prime number is a leaf with that number as its label. The factor
+tree of any other integer <code>n</code> has the label <code>n</code> and two branches: the
+factor tree of <code>d</code>, the smallest divisor of <code>n</code> that is greater than 1, and
+then the factor tree of <code>n // d</code>. This is the factor tree of 60, with every
+branch below its tree and two spaces further to the right:</p>
+<pre class="code" data-language="text"><code>60
+  2
+  30
+    2
+    15
+      3
+      5</code></pre>
+<p>Write two functions. <code>n</code> is an integer and at least 2.</p>
+<ul>
+<li><code>factor_tree(n)</code> returns the factor tree of <code>n</code>. Build it with <code>tree</code>
+from the module <code>sicp</code>.</li>
+<li><code>prime_factors(n)</code> returns the list of the labels of the leaves of the
+factor tree of <code>n</code>, from left to right. These are the prime factors of
+<code>n</code>, in increasing order: <code>[2, 2, 3, 5]</code> for 60.</li>
+</ul>
+<p>The function <code>smallest_divisor</code> is given.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Your solution must be recursive.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p03.html">← Problem 3</a>
+<a href="index.html">All Week 8 problems</a>
+<a href="p05.html">Problem 5 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week08/practice/p04.html","widgets":{"w1":{"id":"08-factor-trees","points":2,"constraints":["recursive"],"entry":["factor_tree","prime_factors"],"provided":["smallest_divisor"],"starter":"from sicp import tree, label, branches, is_leaf\n\n\ndef smallest_divisor(n):\n    \"\"\"Return the smallest divisor of n that is greater than 1, for n >= 2.\n\n    >>> smallest_divisor(15)\n    3\n    >>> smallest_divisor(13)\n    13\n    \"\"\"\n    d = 2\n    while d * d \u003c= n:\n        if n % d == 0:\n            return d\n        d = d + 1\n    return n\n\n\ndef factor_tree(n):\n    \"\"\"Return the factor tree of the integer n, which is at least 2.\n\n    >>> factor_tree(7)\n    tree(7)\n    >>> factor_tree(12)\n    tree(12, [tree(2), tree(6, [tree(2), tree(3)])])\n    >>> label(factor_tree(60))\n    60\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef prime_factors(n):\n    \"\"\"Return the list of the prime factors of n, in increasing order.\n\n    >>> prime_factors(60)\n    [2, 2, 3, 5]\n    >>> prime_factors(7)\n    [7]\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\n# Define your helper functions here.\n","support":"from sicp import is_tree\n\ndef _is_tree(value):\n    \"\"\"True if value is a tree of the module.\"\"\"\n    return is_tree(value)\n","tests":{"basic":[["repr(factor_tree(7))","'tree(7)'"],["repr(factor_tree(12))","'tree(12, [tree(2), tree(6, [tree(2), tree(3)])])'"],["label(factor_tree(60))","60"],["prime_factors(60)","[2, 2, 3, 5]"],["prime_factors(7)","[7]"]],"general":[["repr(factor_tree(6))","'tree(6, [tree(2), tree(3)])'"],["repr(factor_tree(15))","'tree(15, [tree(3), tree(5)])'"],["repr(factor_tree(8))","'tree(8, [tree(2), tree(4, [tree(2), tree(2)])])'"],["repr(factor_tree(60))","'tree(60, [tree(2), tree(30, [tree(2), tree(15, [tree(3), tree(5)])])])'"],["repr(factor_tree(45))","'tree(45, [tree(3), tree(15, [tree(3), tree(5)])])'"],["repr(factor_tree(49))","'tree(49, [tree(7), tree(7)])'"],["prime_factors(12)","[2, 2, 3]"],["prime_factors(45)","[3, 3, 5]"],["prime_factors(210)","[2, 3, 5, 7]"],["prime_factors(1001)","[7, 11, 13]"],["prime_factors(360)","[2, 2, 2, 3, 3, 5]"]],"edge":[["repr(factor_tree(2))","'tree(2)'"],["repr(factor_tree(3))","'tree(3)'"],["repr(factor_tree(4))","'tree(4, [tree(2), tree(2)])'"],["repr(factor_tree(9))","'tree(9, [tree(3), tree(3)])'"],["repr(factor_tree(97))","'tree(97)'"],["_is_tree(factor_tree(2))","True"],["_is_tree(factor_tree(30))","True"],["is_leaf(factor_tree(13))","True"],["len(branches(factor_tree(30)))","2"],["[label(b) for b in branches(factor_tree(30))]","[2, 15]"],["prime_factors(2)","[2]"],["prime_factors(4)","[2, 2]"],["prime_factors(97)","[97]"],["result_and_output(prime_factors, 12)","([2, 2, 3], '')"],["repr(result_and_output(factor_tree, 6))","\"(tree(6, [tree(2), tree(3)]), '')\""]],"advanced":[["prime_factors(2 ** 20)","[2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]"],["prime_factors(2 ** 10 * 3 ** 5)","[2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3]"],["prime_factors(9973)","[9973]"],["prime_factors(9973 * 9967)","[9967, 9973]"],["prime_factors(2 * 3 * 5 * 7 * 11 * 13 * 17)","[2, 3, 5, 7, 11, 13, 17]"],["repr(factor_tree(32))","'tree(32, [tree(2), tree(16, [tree(2), tree(8, [tree(2), tree(4, [tree(2), tree(2)])])])])'"],["repr(factor_tree(9973 * 2))","'tree(19946, [tree(2), tree(9973)])'"],["label(branches(branches(factor_tree(1001))[1])[1])","13"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"smallest_divisor(15)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

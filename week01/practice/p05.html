@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <title>Week 1, problem 5: Print Is Not Return</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="../../assets/site.css?v=de119d71b4">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
 </head>
 <body data-python="eager">
 <header class="topbar"><nav class="topbar__inner" aria-label="Site">
@@ -40,7 +40,7 @@ calls <code>double</code> twice. The example for <code>double</code> already pas
 </footer>
 </div>
 <script type="application/json" id="page-data">{"page":"week01/practice/p05.html","widgets":{"w1":{"id":"01-print-is-not-return","points":2,"constraints":["uses:double"],"entry":["double","quadruple"],"provided":[],"starter":"def double(x):\n    \"\"\"Return twice x.\n\n    >>> double(4)\n    8\n    \"\"\"\n    print(x * 2)\n\n\ndef quadruple(x):\n    \"\"\"Return four times x.\n\n    >>> quadruple(3)\n    12\n    \"\"\"\n    return double(double(x))\n","support":"","tests":{"basic":[["double(4)","8"],["quadruple(3)","12"],["quadruple(1)","4"]],"general":[["double(21)","42"],["quadruple(25)","100"],["double(double(double(1)))","8"],["double(3) + 1","7"]],"edge":[["result_and_output(double, 4)","(8, '')"],["result_and_output(quadruple, 3)","(12, '')"],["double(0)","0"],["quadruple(-2)","-8"]],"advanced":[["double(1.5)","3.0"],["quadruple(0.25)","1.0"],["quadruple(10 ** 20)","400000000000000000000"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"double(4)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
-<script src="../../assets/python.js?v=de119d71b4"></script>
-<script src="../../assets/site.js?v=de119d71b4"></script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
 </body>
 </html>

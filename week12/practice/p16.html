@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 12, problem 16: Two Readers of One Iterator</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 12 lecture</a>
+<a href="index.html">Week 12 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 12 · Practice · Problem 16 of 16</p>
+<h1>Two Readers of One Iterator</h1>
+<ul class="facts"><li>Challenging</li><li>3 points</li><li>about 30 minutes</li></ul>
+</header>
+<div class="statement">
+<p>An iterator gives its items once. Sometimes two parts of a program both
+need all the items, and each wants to read at its own speed.</p>
+<p>Write <code>split(iterable)</code>, which returns a tuple of two iterators. Each of
+the two gives all the items of the iterable, in order, and the two are
+read independently: one may be far ahead of the other, and either may be
+read first.</p>
+<p>The iterable may be an iterator, which can be read only once, and it may
+have no end. So <code>split</code> asks it for an item only at the moment when one of
+the two readers needs an item that was not asked for before. An item that
+one reader has had and the other one has not must be kept until the other
+one takes it. When the items come to an end, both readers end.</p>
+<p>Every call of <code>split</code> makes two readers of its own. Plan before you write:
+where do the items wait, and which names do the two readers share?</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not import anything.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p15.html">← Problem 15</a>
+<a href="index.html">All Week 12 problems</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week12/practice/p16.html","widgets":{"w1":{"id":"12-two-readers-of-one-iterator","points":3,"constraints":["no-imports"],"entry":["split"],"provided":[],"starter":"def split(iterable):\n    \"\"\"Return two iterators that each give all the items of the iterable.\n\n    >>> fast, slow = split(iter(\"abcd\"))\n    >>> next(fast), next(fast), next(fast)\n    ('a', 'b', 'c')\n    >>> next(slow)\n    'a'\n    >>> list(fast), list(slow)\n    (['d'], ['b', 'c', 'd'])\n    >>> behind, ahead = split(k * k for k in range(10 ** 9))\n    >>> next(ahead)\n    0\n    >>> [next(ahead) - next(behind) for _ in range(5)]\n    [1, 3, 5, 7, 9]\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _count_up(log, limit):\n    \"\"\"0, 1, 2, ... without end. Each number is written into log when it is handed over.\n    A reader that asks for more than limit numbers is stopped.\"\"\"\n    number = 0\n    while True:\n        assert number \u003c limit, \"split asked for more than %d items\" % limit\n        log.append(number)\n        yield number\n        number += 1\n\ndef _read(one, two, script):\n    \"\"\"Read from two iterators as the script says: \"a\" takes the next item of the first\n    one, \"b\" of the second one. An iterator that is finished gives \"end\".\"\"\"\n    seen = []\n    for letter in script:\n        seen.append(next(one if letter == \"a\" else two, \"end\"))\n    return seen\n\ndef _play(items, script):\n    \"\"\"Split an iterator of the items and read as the script says.\"\"\"\n    one, two = split(iter(items))\n    return _read(one, two, script)\n\ndef _lazy(script):\n    \"\"\"Split 0, 1, 2, ... without end and read as the script says. The result is what was\n    read, and how many numbers split asked for.\"\"\"\n    log = []\n    one, two = split(_count_up(log, len(script) + 1))\n    seen = _read(one, two, script)\n    return seen, len(log)\n\ndef _lists(items):\n    \"\"\"All the items of the first reader, then all the items of the second one, and the\n    other way round with a new split.\"\"\"\n    one, two = split(items)\n    forward = (list(one), list(two))\n    one, two = split(items)\n    backward = (list(two), list(one))\n    return forward, backward\n\ndef _kind(items):\n    \"\"\"What the result is: a tuple of two things that are iterators.\"\"\"\n    made = split(items)\n    return type(made) is tuple, len(made), iter(made[0]) is made[0], iter(made[1]) is made[1]\n\ndef _two_splits():\n    \"\"\"Two calls of split at once: neither takes items of the other.\"\"\"\n    a, b = split([1, 2])\n    c, d = split([7, 8])\n    return [next(a), next(c), next(b), next(d), next(b), next(d), next(a), next(c)]\n\ndef _three(items, script):\n    \"\"\"Three readers, made by splitting a reader again. The script names them a, b, c.\"\"\"\n    a, rest = split(iter(items))\n    b, c = split(rest)\n    readers = {\"a\": a, \"b\": b, \"c\": c}\n    return [next(readers[letter], \"end\") for letter in script]\n\ndef _neighbours(n):\n    \"\"\"Pairs of neighbours of 0 to n - 1, made from two readers of which one is a step\n    ahead.\"\"\"\n    behind, ahead = split(iter(range(n)))\n    next(ahead, None)\n    return list(zip(behind, ahead))\n\ndef _steps(count):\n    \"\"\"Differences of neighbouring squares, from two readers of the squares without end\n    of which one is a step ahead.\"\"\"\n    behind, ahead = split(k * k for k in range(10 ** 9))\n    next(ahead)\n    return [next(ahead) - next(behind) for _ in range(count)]\n\ndef _gap(n):\n    \"\"\"One reader reads all of 0 to n - 1, and then the other one does.\"\"\"\n    one, two = split(iter(range(n)))\n    return sum(one), sum(two)\n","tests":{"basic":[["_play([1, 2, 3], 'ababab')","[1, 1, 2, 2, 3, 3]"],["_play([1, 2, 3], 'aaabbb')","[1, 2, 3, 1, 2, 3]"],["_play('abcd', 'aaab')","['a', 'b', 'c', 'a']"],["_lazy('aab')","([0, 1, 0], 2)"],["_lists([1, 2, 3])","(([1, 2, 3], [1, 2, 3]), ([1, 2, 3], [1, 2, 3]))"],["_steps(5)","[1, 3, 5, 7, 9]"]],"general":[["_play([5, 6, 7, 8], 'bbabaa')","[5, 6, 5, 7, 6, 7]"],["_play([1, 2], 'aaab')","[1, 2, 'end', 1]"],["_play([1, 2], 'aaabbb')","[1, 2, 'end', 1, 2, 'end']"],["_lazy('abababab')","([0, 0, 1, 1, 2, 2, 3, 3], 4)"],["_lazy('bbbaaaab')","([0, 1, 2, 0, 1, 2, 3, 3], 4)"],["_lazy('aaaa')","([0, 1, 2, 3], 4)"],["_neighbours(5)","[(0, 1), (1, 2), (2, 3), (3, 4)]"],["_kind('xy')","(True, 2, True, True)"],["_two_splits()","[1, 7, 1, 7, 2, 8, 2, 8]"],["_three([1, 2, 3], 'aabcbccab')","[1, 2, 1, 1, 2, 2, 3, 3, 3]"]],"edge":[["(_play([], 'ab'), _play([9], 'ab'))","(['end', 'end'], [9, 9])"],["_play([1], 'abab')","[1, 1, 'end', 'end']"],["_play([1], 'aabb')","[1, 'end', 1, 'end']"],["_play([None, 0], 'abab')","[None, None, 0, 0]"],["_play([None, None], 'aaabbb')","[None, None, 'end', None, None, 'end']"],["_play([0, '', False], 'bbbbaaaa')","[0, '', False, 'end', 0, '', False, 'end']"],["_lazy('b')","([0], 1)"],["_lists('')","(([], []), ([], []))"],["_lists((4,))","(([4], [4]), ([4], [4]))"],["_neighbours(1)","[]"],["result_and_output(_play, [1, 2], 'ab')","([1, 1], '')"]],"advanced":[["_three(range(50), 'a' * 50 + 'c' * 50 + 'b' * 51)[-3:]","[48, 49, 'end']"],["_three(range(100), 'abc' * 100)[-6:]","[98, 98, 98, 99, 99, 99]"],["_lazy('a' * 3000 + 'b' * 3000)[0][-3001:-2998] + [_lazy('a' * 3000 + 'b' * 3000)[1]]","[2999, 0, 1, 3000]"],["_neighbours(3000)[-1]","(2998, 2999)"],["_lazy('ab' * 5000)[1]","5000"],["_gap(10000)","(49995000, 49995000)"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"fast, slow = split(iter(\"abcd\"))"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

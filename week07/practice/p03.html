@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 7, problem 3: Running Totals</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 7 lecture</a>
+<a href="index.html">Week 7 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 7 · Practice · Problem 3 of 16</p>
+<h1>Running Totals</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 8 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Write two functions that walk through a list of numbers. A <code>for</code> statement
+is the natural tool for both. Neither function changes <code>s</code>.</p>
+<ul>
+<li><code>running_totals(s)</code> returns the list of the running totals of <code>s</code>: item
+<code>k</code> of the result is the sum of the items of <code>s</code> from position 0 up to and
+including position <code>k</code>. The result has as many items as <code>s</code>.</li>
+<li><code>count_above(s, limit)</code> returns the number of items of <code>s</code> that are larger
+than <code>limit</code>.</li>
+</ul>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p02.html">← Problem 2</a>
+<a href="index.html">All Week 7 problems</a>
+<a href="p04.html">Problem 4 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week07/practice/p03.html","widgets":{"w1":{"id":"07-running-totals","points":2,"constraints":[],"entry":["running_totals","count_above"],"provided":[],"starter":"def running_totals(s):\n    \"\"\"Return the list of the sums of the first 1, 2, 3, ... items of the list s.\n\n    >>> running_totals([3, 1, 4, 1, 5])\n    [3, 4, 8, 9, 14]\n    >>> running_totals([10])\n    [10]\n    >>> running_totals([])\n    []\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef count_above(s, limit):\n    \"\"\"Return the number of items of the list s that are larger than limit.\n\n    >>> count_above([3, 1, 4, 1, 5], 2)\n    3\n    >>> count_above([3, 1, 4, 1, 5], 5)\n    0\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _kept(function, s, *more):\n    \"\"\"Call function on a copy of s. Return the result, and whether the copy still\n    equals s.\"\"\"\n    given = list(s)\n    result = function(given, *more)\n    return result, given == s\n","tests":{"basic":[["running_totals([3, 1, 4, 1, 5])","[3, 4, 8, 9, 14]"],["running_totals([10])","[10]"],["running_totals([])","[]"],["count_above([3, 1, 4, 1, 5], 2)","3"],["count_above([3, 1, 4, 1, 5], 5)","0"]],"general":[["running_totals([1, 1, 1, 1])","[1, 2, 3, 4]"],["running_totals([5, -5, 5, -5])","[5, 0, 5, 0]"],["running_totals([2, 4, 6])","[2, 6, 12]"],["running_totals([-1, -2, -3])","[-1, -3, -6]"],["running_totals([0.5, 0.25, 0.25])","[0.5, 0.75, 1.0]"],["running_totals([100, 200])","[100, 300]"],["count_above([1, 2, 3, 4, 5, 6], 3)","3"],["count_above([1, 2, 3, 4, 5, 6], 0)","6"],["count_above([-3, -2, -1], -2)","1"],["count_above([2.5, 3.5, 4.5], 3)","2"],["count_above([7, 7, 8, 7], 7)","1"]],"edge":[["running_totals([0, 0, 0])","[0, 0, 0]"],["running_totals([0])","[0]"],["running_totals([-4])","[-4]"],["count_above([], 0)","0"],["count_above([5], 5)","0"],["count_above([5], 4)","1"],["count_above([0, 0, 0], -1)","3"],["_kept(running_totals, [3, 1, 4])","([3, 4, 8], True)"],["_kept(count_above, [3, 1, 4], 1)","(2, True)"],["result_and_output(lambda: running_totals([1, 2]))","([1, 3], '')"],["result_and_output(lambda: count_above([1, 2], 1))","(1, '')"]],"advanced":[["running_totals(list(range(1, 301))) == [k * (k + 1) // 2 for k in range(1, 301)]","True"],["running_totals([10 ** 20, 1, -10 ** 20])","[100000000000000000000, 100000000000000000001, 1]"],["running_totals(running_totals([1, 1, 1, 1, 1]))","[1, 3, 6, 10, 15]"],["count_above(running_totals([4, -1, 2, -7, 5]), 3)","2"],["count_above(list(range(1000)), 499)","500"],["[count_above([1, 3, 5, 7], k) for k in range(9)]","[4, 3, 3, 2, 2, 1, 1, 0, 0]"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"running_totals([3, 1, 4, 1, 5])"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

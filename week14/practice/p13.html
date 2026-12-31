@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 14, problem 13: A Choice in the Calculator</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 14 lecture</a>
+<a href="index.html">Week 14 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 14 · Practice · Problem 13 of 16</p>
+<h1>A Choice in the Calculator</h1>
+<ul class="facts"><li>Intermediate</li><li>3 points</li><li>about 20 minutes</li></ul>
+</header>
+<div class="statement">
+<p>The lecture ended with something that no operator of the calculator can
+do: leave one of its operands alone. This problem gives the calculator a
+rule of evaluation for that.</p>
+<p>The file gives you the operators of a calculator: the class <code>CalcError</code>,
+the dictionary <code>OPERATORS</code>, and <code>calc_apply(op, args)</code>. There are <code>+</code> and
+<code>*</code> for any number of operands, <code>-</code> and <code>/</code> for two operands, and the
+comparisons <code>&lt;</code>, <code>&gt;</code>, <code>=</code>, which take two operands and give 1 for true
+and 0 for false.</p>
+<p>Write <code>eval_if(e)</code>, which returns the value of the expression <code>e</code>.
+Expressions are the nested tuples of the lecture. The rules are those of
+<code>calc_eval</code>, and one new rule, the fourth:</p>
+<ol>
+<li>A number is its own value.</li>
+<li>A symbol has no value: a <code>CalcError</code>.</li>
+<li>The empty combination <code>()</code> has no value: a <code>CalcError</code>.</li>
+<li>A combination whose first part is the symbol <code>if</code> is a <em>choice</em>:
+<code>("if", test, yes, no)</code>. If it does not have exactly three parts after
+the <code>if</code>, that is a mistake: a <code>CalcError</code> with the message
+<code>"if needs three parts"</code>, raised before any part is evaluated.
+Otherwise the value of <code>test</code> is computed first. If it is not 0, the
+value of the choice is the value of <code>yes</code>, and <code>no</code> is not evaluated.
+If it is 0, the value of the choice is the value of <code>no</code>, and <code>yes</code> is
+not evaluated.</li>
+<li>For every other combination, the operands are evaluated from left to
+right, and then <code>calc_apply</code> is called with the operator and the list
+of their values.</li>
+</ol>
+<p>The expressions inside an expression are evaluated by <code>eval_if</code> as well,
+so a choice may stand anywhere: as an operand, as the test of another
+choice, or as one of its branches. A part that is not evaluated is not
+looked at: a mistake in it is not found.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p12.html">← Problem 12</a>
+<a href="index.html">All Week 14 problems</a>
+<a href="p14.html">Problem 14 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week14/practice/p13.html","widgets":{"w1":{"id":"14-a-choice-in-the-calculator","points":3,"constraints":[],"entry":["eval_if"],"provided":["CalcError","product","binary","calc_apply"],"starter":"class CalcError(Exception):\n    \"\"\"A mistake of the person who uses the calculator. (Given.)\"\"\"\n\n\ndef product(numbers):\n    \"\"\"Return the product of a list of numbers. (Given.)\"\"\"\n    result = 1\n    for x in numbers:\n        result = result * x\n    return result\n\n\ndef binary(name, function):\n    \"\"\"Return an operator that takes exactly two numbers, in a list. (Given.)\"\"\"\n    def operator_function(numbers):\n        if len(numbers) != 2:\n            raise CalcError(name + \" needs two arguments\")\n        return function(numbers[0], numbers[1])\n    return operator_function\n\n\nOPERATORS = {\n    \"+\": sum,\n    \"*\": product,\n    \"-\": binary(\"-\", lambda a, b: a - b),\n    \"/\": binary(\"/\", lambda a, b: a / b),\n    \"\u003c\": binary(\"\u003c\", lambda a, b: 1 if a \u003c b else 0),\n    \">\": binary(\">\", lambda a, b: 1 if a > b else 0),\n    \"=\": binary(\"=\", lambda a, b: 1 if a == b else 0),\n}\n\n\ndef calc_apply(op, args):\n    \"\"\"Apply the operator op to the list of numbers args, and return the result.\n    (Given.)\"\"\"\n    if not isinstance(op, str) or op not in OPERATORS:\n        raise CalcError(\"unknown operator: \" + str(op))\n    return OPERATORS[op](args)\n\n\ndef eval_if(e):\n    \"\"\"Return the value of the expression e, in which a choice may stand.\n\n    >>> eval_if((\"+\", 1, (\"*\", 2, 3)))\n    7\n    >>> eval_if((\"if\", (\"\u003c\", 2, 3), (\"+\", 1, 1), (\"*\", 5, 5)))\n    2\n    >>> eval_if((\"if\", 0, (\"/\", 1, 0), 5))\n    5\n    >>> eval_if((\"+\", 1, (\"if\", (\">\", 2, 3), 10, 20)))\n    21\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"_LOG = []\n\ndef _note(numbers):\n    _LOG.append(numbers[0])\n    return numbers[0]\n\nOPERATORS[\"note\"] = _note\n\ndef _noted(e):\n    \"\"\"The value of e, and the numbers that the operator `note` has seen on the way.\"\"\"\n    del _LOG[:]\n    value = eval_if(e)\n    return value, list(_LOG)\n\ndef _run(e):\n    \"\"\"The value of e, or the class and the message of the exception.\"\"\"\n    try:\n        return eval_if(e)\n    except Exception as problem:\n        return type(problem).__name__, str(problem)\n\ndef _ladder(steps, wanted):\n    \"\"\"(if (= wanted 0) 0 (if (= wanted 1) 1 (if ... -1)))\"\"\"\n    e = -1\n    for k in range(steps - 1, -1, -1):\n        e = (\"if\", (\"=\", wanted, k), (\"note\", k), e)\n    return e\n\n_PARTS = (\"CalcError\", \"if needs three parts\")\n","tests":{"basic":[["eval_if(('+', 1, ('*', 2, 3)))","7"],["eval_if(('if', ('\u003c', 2, 3), ('+', 1, 1), ('*', 5, 5)))","2"],["eval_if(('if', 0, ('/', 1, 0), 5))","5"],["eval_if(('+', 1, ('if', ('>', 2, 3), 10, 20)))","21"],["eval_if(('if', 1, 10, 20))","10"]],"general":[["eval_if(('if', ('if', 0, 0, 1), 7, 8))","7"],["eval_if(('if', ('=', ('+', 1, 1), 2), ('if', ('\u003c', 5, 1), 1, 2), 3))","2"],["eval_if(('if', 1, 7, ('nothing', 1)))","7"],["eval_if(('if', ('-', 3, 3), 'x', 9))","9"],["eval_if(('*', ('if', 1, 2, 3), ('if', 0, 2, 3)))","6"],["_noted(('if', ('\u003c', 1, 2), ('note', 1), ('note', 2)))","(1, [1])"],["_noted(('+', ('note', 5), ('if', ('note', 0), ('note', 6), ('note', 7))))","(12, [5, 0, 7])"],["_run(('if', 1, 2))","('CalcError', 'if needs three parts')"]],"edge":[["eval_if(7)","7"],["eval_if(('if', 2.5, 1, 2))","1"],["eval_if(('if', -1, 1, 2))","1"],["eval_if(('if', 0.0, 1, 2))","2"],["_run(('if',))","('CalcError', 'if needs three parts')"],["_run(('if', 1, 2, 3, 4))","('CalcError', 'if needs three parts')"],["_run(('if', ('/', 1, 0), 2))","('CalcError', 'if needs three parts')"],["_run(('if', ('/', 1, 0), 2, 3))[0]","'ZeroDivisionError'"],["_run(('if', 1, ('/', 1, 0), 3))[0]","'ZeroDivisionError'"],["_run('x')[0]","'CalcError'"],["_run(())[0]","'CalcError'"],["_run(('if', 'x', 1, 2))[0]","'CalcError'"],["_run(('foo', 1, 2))","('CalcError', 'unknown operator: foo')"],["_run(('\u003c', 1, 2, 3))","('CalcError', '\u003c needs two arguments')"],["result_and_output(eval_if, ('if', 0, 1, 2))","(2, '')"]],"advanced":[["_run(('if', 1, ('if', 0, 1), 5))","('CalcError', 'if needs three parts')"],["eval_if(('if', 0, ('if', 0, 1), 5))","5"],["_noted(_ladder(200, 150))","(150, [150])"],["_noted(_ladder(200, 500))","(-1, [])"],["_noted(('+', ('if', ('note', 1), ('note', 2), ('note', 3)), ('if', ('if', ('note', 0), ('note', 4), ('note', 0)), ('note', 5), ('note', 6))))","(8, [1, 2, 0, 0, 6])"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"eval_if((\"+\", 1, (\"*\", 2, 3)))"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

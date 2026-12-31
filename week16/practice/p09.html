@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 16, problem 9: Fill in the Template</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 16 lecture</a>
+<a href="index.html">Week 16 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 16 · Practice · Problem 9 of 16</p>
+<h1>Fill in the Template</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 15 minutes</li></ul>
+</header>
+<div class="statement">
+<p>A <em>template</em> is a text with gaps. A gap is a name in braces:</p>
+<pre class="code" data-language="text"><code>Dear {name}, your train leaves at {time} from platform {platform}.</code></pre>
+<p>Write <code>fill(template, values)</code>. <code>values</code> is a dictionary. The function
+returns the text of the template in which every gap is replaced by
+<code>str(values[name])</code>, where <code>name</code> is the text between the two braces.
+Everything outside the gaps stays as it is.</p>
+<p>The template is a small language, and <code>fill</code> is its interpreter. Its
+rules:</p>
+<ul>
+<li>The template is read once, from left to right. What has been filled in
+is not read again: a value may contain braces, and they are kept as
+they are.</li>
+<li>The name of a gap is everything between its braces, spaces included.</li>
+<li>A name that is no key of the dictionary is a mistake of the caller.
+The <code>KeyError</code> of the dictionary is the right exception for it: do not
+handle it.</li>
+<li>The braces must match. A <code>{</code> inside a gap, a <code>}</code> outside a gap, and a
+gap that is still open at the end of the text are mistakes of the
+template. For each of them, raise a <code>ValueError</code> with the message
+<code>"braces do not match"</code>.</li>
+</ul>
+<p>No template of the tests has mistakes of both kinds. The dictionary is
+not changed.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not import anything.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p08.html">← Problem 8</a>
+<a href="index.html">All Week 16 problems</a>
+<a href="p10.html">Problem 10 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week16/practice/p09.html","widgets":{"w1":{"id":"16-fill-in-the-template","points":2,"constraints":["no-imports"],"entry":["fill"],"provided":[],"starter":"def fill(template, values):\n    \"\"\"Return the text of the template with every gap {name} filled in.\n\n    >>> fill(\"Dear {name}, you owe {amount} dollars.\", {\"name\": \"Ada\", \"amount\": 5})\n    'Dear Ada, you owe 5 dollars.'\n    >>> fill(\"{x} + {x} = {sum}\", {\"x\": 2, \"sum\": 4})\n    '2 + 2 = 4'\n    >>> fill(\"no gaps here\", {})\n    'no gaps here'\n    >>> fill(\"{a}\", {\"a\": \"{b}\", \"b\": \"never\"})\n    '{b}'\n    >>> fill(\"{a\", {\"a\": 1})\n    Traceback (most recent call last):\n      ...\n    ValueError: braces do not match\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"_BAD = (\"ValueError\", \"braces do not match\")\n\ndef _raised(function, *args):\n    \"\"\"The name of the class of the exception that the call raises, and its message.\"\"\"\n    try:\n        function(*args)\n    except Exception as error:\n        return type(error).__name__, str(error)\n    return \"no exception\"\n\ndef _missing(template, values):\n    \"\"\"The class of the exception for a name that is no key, and the name.\"\"\"\n    try:\n        fill(template, values)\n    except Exception as error:\n        return type(error).__name__, error.args\n    return \"no exception\"\n\ndef _kept():\n    \"\"\"The dictionary is what it was.\"\"\"\n    values = {\"a\": 1, \"b\": [2]}\n    text = fill(\"{a}-{b}-{a}\", values)\n    return text, values == {\"a\": 1, \"b\": [2]}\n\ndef _long(n):\n    template = \"\".join([\"{w%d} \" % (k % 7) for k in range(n)])\n    values = {\"w%d\" % k: \"ab\" * k for k in range(7)}\n    wanted = \"\".join([\"ab\" * (k % 7) + \" \" for k in range(n)])\n    return fill(template, values) == wanted\n","tests":{"basic":[["fill('Dear {name}, you owe {amount} dollars.', {'name': 'Ada', 'amount': 5})","'Dear Ada, you owe 5 dollars.'"],["fill('{x} + {x} = {sum}', {'x': 2, 'sum': 4})","'2 + 2 = 4'"],["fill('no gaps here', {})","'no gaps here'"],["fill('{a}', {'a': '{b}', 'b': 'never'})","'{b}'"],["_raised(fill, '{a', {'a': 1})","('ValueError', 'braces do not match')"]],"general":[["fill('{greeting}, {name}!', {'greeting': 'Hello', 'name': 'world'})","'Hello, world!'"],["fill('{a}{b}{a}', {'a': 'x', 'b': 'yz'})","'xyzx'"],["fill('({x}, {y})', {'x': 1.5, 'y': -2})","'(1.5, -2)'"],["fill('{first name} {last name}', {'first name': 'Ada', 'last name': 'Lovelace'})","'Ada Lovelace'"],["fill('{n} items: {items}', {'n': 2, 'items': ['a', 'b']})","\"2 items: ['a', 'b']\""],["fill('{a}', {'a': None, 'b': 1})","'None'"],["fill('a b  c', {'a': 1})","'a b  c'"],["_missing('Dear {name}', {'nam': 'Ada'})","('KeyError', ('name',))"],["_raised(fill, 'a } b', {})","('ValueError', 'braces do not match')"],["_raised(fill, '{a{b}}', {'a': 1, 'b': 2})","('ValueError', 'braces do not match')"]],"edge":[["fill('', {})","''"],["fill('', {'a': 1})","''"],["fill('{}', {'': 'empty name'})","'empty name'"],["_missing('{}', {'a': 1})","('KeyError', ('',))"],["fill('{ a }', {' a ': 'spaces', 'a': 'none'})","'spaces'"],["_missing('{ a }', {'a': 1})","('KeyError', (' a ',))"],["fill('{a}', {'a': ''})","''"],["fill('{a}{a}', {'a': '}{'})","'}{}{'"],["fill('{b}', {'a': '{b}', 'b': '{a}'})","'{a}'"],["fill('{name}', {'name': '{name}'})","'{name}'"],["fill('{a}', {'a': 0})","'0'"],["_raised(fill, '{', {})","('ValueError', 'braces do not match')"],["_raised(fill, '}', {})","('ValueError', 'braces do not match')"],["_raised(fill, 'x}{a}', {'a': 1})","('ValueError', 'braces do not match')"],["_raised(fill, '{a}}', {'a': 1})","('ValueError', 'braces do not match')"],["_raised(fill, '{a}{', {'a': 1})","('ValueError', 'braces do not match')"],["_raised(fill, '{{a}}', {'a': 1})","('ValueError', 'braces do not match')"],["_kept()","('1-[2]-1', True)"],["result_and_output(fill, '{a}!', {'a': 'hi'})","('hi!', '')"]],"advanced":[["_long(2000)","True"],["fill('{a}' * 500, {'a': 'xy'}) == 'xy' * 500","True"],["fill('x' * 5000, {}) == 'x' * 5000","True"],["fill('{' + 'n' * 300 + '}', {'n' * 300: 'long name'})","'long name'"],["_missing('{a}' * 50 + '{c}', {'a': 1, 'b': 2})","('KeyError', ('c',))"],["_raised(fill, '{a}' * 300 + '{a', {'a': 1})","('ValueError', 'braces do not match')"],["fill('{a}{b}', {'a': '{b}', 'b': '{a}'})","'{b}{a}'"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"fill(\"Dear {name}, you owe {amount} dollars.\", {\"name\": \"Ada\", \"amount\": 5})"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

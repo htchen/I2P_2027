@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 16, problem 10: Find and Fix: A Promise That Works Twice</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 16 lecture</a>
+<a href="index.html">Week 16 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 16 · Practice · Problem 10 of 16</p>
+<h1>Find and Fix: A Promise That Works Twice</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 15 minutes</li><li>Find and fix</li></ul>
+</header>
+<div class="statement">
+<p>A promise computes its value when the value is needed for the first
+time, and never again (Week 13). <code>make_promise(compute)</code> is supposed to
+return the promise as a function without parameters. Its first call
+returns <code>compute()</code>, and every later call returns that same value and
+calls nothing.</p>
+<p>The version of the lecture has two state variables. Somebody found that
+one is enough:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> make_promise(compute):
+    value = <span class="tok-kw">None</span>
+
+    <span class="tok-kw">def</span> force():
+        <span class="tok-kw">nonlocal</span> value
+        <span class="tok-kw">if</span> <span class="tok-kw">not</span> value:
+            value = compute()
+        <span class="tok-kw">return</span> value
+
+    <span class="tok-kw">return</span> force</code></pre>
+<p>For many functions <code>compute</code> this promise is right. For others it does
+the work again at every call. Do two things.</p>
+<ol>
+<li>Bind the name <code>counterexample</code> to a function without parameters for
+which the promise is wrong: if the promise of
+<code>make_promise(counterexample)</code> is called three times, <code>counterexample</code>
+is called more than once. Your function returns the same value at
+every call, and it does nothing else: it prints nothing and changes
+nothing.</li>
+<li>Write <code>fixed_make_promise(compute)</code>, which is right for every function
+<code>compute</code>, whatever value it returns.</li>
+</ol>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not import anything.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p09.html">← Problem 9</a>
+<a href="index.html">All Week 16 problems</a>
+<a href="p11.html">Problem 11 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week16/practice/p10.html","widgets":{"w1":{"id":"16-find-and-fix-a-promise","points":2,"constraints":["no-imports"],"entry":["counterexample","fixed_make_promise"],"provided":[],"starter":"counterexample = lambda: 6 * 7\n\n\ndef fixed_make_promise(compute):\n    \"\"\"Return a function without parameters. Its first call returns compute(), and\n    every later call returns that same value and calls nothing.\n\n    >>> def loud():\n    ...     print(\"working\")\n    ...     return 0\n    >>> p = fixed_make_promise(loud)\n    >>> p()\n    working\n    0\n    >>> p()\n    0\n    >>> fixed_make_promise(lambda: [1, 2])()\n    [1, 2]\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _buggy_make_promise(compute):\n    \"\"\"The function of the statement.\"\"\"\n    value = None\n\n    def force():\n        nonlocal value\n        if not value:\n            value = compute()\n        return value\n\n    return force\n\ndef _exposes_bug(function):\n    \"\"\"True if the promise of the statement calls the function more than once in three\n    calls, and the function is an honest one: three calls of it return equal values\n    and print nothing.\"\"\"\n    import contextlib\n    import io\n    if not callable(function):\n        return False\n    buffer = io.StringIO()\n    with contextlib.redirect_stdout(buffer):\n        values = [function(), function(), function()]\n    if buffer.getvalue() != \"\" or not (values[0] == values[1] == values[2]):\n        return False\n    calls = [0]\n\n    def counted():\n        calls[0] += 1\n        return function()\n\n    promise = _buggy_make_promise(counted)\n    with contextlib.redirect_stdout(buffer):\n        promise(), promise(), promise()\n    return calls[0] > 1\n\ndef _count(value, times=3):\n    \"\"\"Make a promise for a function that returns the value. Call the promise several\n    times. Return how often the function was called before the first call of the\n    promise and after the last, and whether every call returned the value.\"\"\"\n    calls = [0]\n\n    def compute():\n        calls[0] += 1\n        return value\n\n    promise = fixed_make_promise(compute)\n    before = calls[0]\n    results = [promise() for _ in range(times)]\n    return before, calls[0], all(r is value for r in results)\n\ndef _same_object():\n    \"\"\"A promise returns the object of the first call, not an equal new one.\"\"\"\n    promise = fixed_make_promise(lambda: [1, 2])\n    first = promise()\n    first.append(3)\n    return promise() is first, promise()\n\ndef _two():\n    \"\"\"Every promise has a value of its own.\"\"\"\n    p = fixed_make_promise(lambda: 0)\n    q = fixed_make_promise(lambda: \"q\")\n    return p(), q(), p(), q()\n\ndef _changing():\n    \"\"\"A function that returns something else at every call is called once.\"\"\"\n    numbers = [0, 1, 2, 3]\n    promise = fixed_make_promise(lambda: numbers.pop(0))\n    return promise(), promise(), promise(), numbers\n\n_NONE = None\n","tests":{"basic":[["_exposes_bug(counterexample)","True"],["_count(0)","(0, 1, True)"],["result_and_output(fixed_make_promise(lambda: [1, 2]))","([1, 2], '')"],["_count(42)","(0, 1, True)"]],"general":[["_exposes_bug(counterexample)","True"],["_count('value')","(0, 1, True)"],["_count('')","(0, 1, True)"],["_count(False)","(0, 1, True)"],["_count(True)","(0, 1, True)"],["_count(0.0)","(0, 1, True)"],["_count(-1)","(0, 1, True)"],["_two()","(0, 'q', 0, 'q')"],["_changing()","(0, 0, 0, [1, 2, 3])"]],"edge":[["_exposes_bug(counterexample)","True"],["_count(_NONE)","(0, 1, True)"],["_count([])","(0, 1, True)"],["_count(())","(0, 1, True)"],["_count({})","(0, 1, True)"],["_count(0, 1)","(0, 1, True)"],["_same_object()","(True, [1, 2, 3])"],["_count(fixed_make_promise)","(0, 1, True)"]],"advanced":[["_exposes_bug(counterexample)","True"],["_count(0, 500)","(0, 1, True)"],["_count(_NONE, 500)","(0, 1, True)"],["[_count(value)[1] for value in [0, '', None, [], {}, False, 0.0, 1, 'a']]","[1, 1, 1, 1, 1, 1, 1, 1, 1]"],["fixed_make_promise(fixed_make_promise(lambda: 0))()","0"],["[p() for p in [fixed_make_promise(lambda: k) for k in range(5)]]","[4, 4, 4, 4, 4]"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"def loud():"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

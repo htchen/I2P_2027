@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 4, problem 14: Binary GCD</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 4 lecture</a>
+<a href="index.html">Week 4 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 4 · Practice · Problem 14 of 16</p>
+<h1>Binary GCD</h1>
+<ul class="facts"><li>Intermediate</li><li>3 points</li><li>about 25 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Euclid's algorithm needs remainders. A machine that can only halve, double,
+subtract, and test whether a number is even can still compute the greatest
+common divisor (GCD) of two non-negative integers. These rules are enough:</p>
+<ol>
+<li>The GCD of <code>a</code> and 0 is <code>a</code>, and the GCD of 0 and <code>b</code> is <code>b</code>.</li>
+<li>If <code>a</code> and <code>b</code> are both even, their GCD is twice the GCD of <code>a</code> / 2 and
+<code>b</code> / 2.</li>
+<li>If only <code>a</code> is even, the GCD is that of <code>a</code> / 2 and <code>b</code>. If only <code>b</code> is
+even, it is that of <code>a</code> and <code>b</code> / 2.</li>
+<li>If both are odd and <code>a</code> &gt;= <code>b</code>, the GCD is that of (<code>a</code> - <code>b</code>) / 2 and
+<code>b</code>. If both are odd and <code>a</code> &lt; <code>b</code>, it is that of <code>a</code> and
+(<code>b</code> - <code>a</code>) / 2.</li>
+</ol>
+<p>Write a recursive function <code>binary_gcd(a, b)</code> that returns the GCD of <code>a</code>
+and <code>b</code> by these rules. Use the given function <code>is_even</code>.</p>
+<p><code>a</code> and <code>b</code> are non-negative integers that may have thirty digits. Every
+rule halves at least one number, so the number of steps grows as the
+logarithm of the arguments. A function that only subtracts is far too slow.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Your solution must be recursive.</li><li>Do not use loops or comprehensions.</li><li>Do not use the <code>%</code> operator.</li><li>Do not import anything.</li><li>Your solution must use <code>is_even</code>.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p13.html">← Problem 13</a>
+<a href="index.html">All Week 4 problems</a>
+<a href="p15.html">Problem 15 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week04/practice/p14.html","widgets":{"w1":{"id":"04-binary-gcd","points":3,"constraints":["recursive","no-loops","banned-op:Mod","no-imports","uses:is_even"],"entry":["binary_gcd"],"provided":["is_even"],"starter":"def is_even(n):\n    \"\"\"Return whether the integer n is even.\"\"\"\n    return n % 2 == 0\n\n\ndef binary_gcd(a, b):\n    \"\"\"Return the greatest common divisor of the non-negative integers a and b.\n\n    >>> binary_gcd(48, 18)\n    6\n    >>> binary_gcd(206, 40)\n    2\n    >>> binary_gcd(9, 0)\n    9\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"import math as _math\n","tests":{"basic":[["binary_gcd(48, 18)","6"],["binary_gcd(206, 40)","2"],["binary_gcd(16, 28)","4"]],"general":[["binary_gcd(1071, 462)","21"],["binary_gcd(17, 5)","1"],["binary_gcd(100, 75)","25"],["binary_gcd(81, 27)","27"],["binary_gcd(270, 192)","6"],["binary_gcd(35, 49)","7"],["binary_gcd(18, 48)","6"]],"edge":[["binary_gcd(9, 0)","9"],["binary_gcd(0, 9)","9"],["binary_gcd(0, 0)","0"],["binary_gcd(1, 1)","1"],["binary_gcd(7, 7)","7"],["binary_gcd(1, 10)","1"],["binary_gcd(64, 48)","16"],["binary_gcd(13, 39)","13"],["result_and_output(binary_gcd, 48, 18)","(6, '')"]],"advanced":[["binary_gcd(10 ** 18, 1)","1"],["binary_gcd(2 ** 80, 2 ** 60)","1152921504606846976"],["binary_gcd(3 ** 30 * 2 ** 10, 3 ** 20 * 2 ** 15)","3570467226624"],["binary_gcd(10 ** 30 + 57, 10 ** 29 + 33)","1"],["binary_gcd(832040, 514229)","1"],["binary_gcd(10 ** 18 + 9, 3)","1"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"binary_gcd(48, 18)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

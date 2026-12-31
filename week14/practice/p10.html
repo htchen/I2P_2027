@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 14, problem 10: Find and Fix: The Last Token</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 14 lecture</a>
+<a href="index.html">Week 14 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 14 · Practice · Problem 10 of 16</p>
+<h1>Find and Fix: The Last Token</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 15 minutes</li><li>Find and fix</li></ul>
+</header>
+<div class="statement">
+<p>The reader of the lecture needs spaces between its tokens: it reads
+<code>2+3</code> as one word. <code>tokens(text)</code> is supposed to do better. It reads the
+text character by character and returns the list of its tokens. The text
+is made of digits, of spaces, and of the characters <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>,
+<code>(</code>, <code>)</code>. A row of digits gives one token, an <code>int</code>. Each of the other
+six characters is a token of its own, a string. Spaces are no tokens,
+and they are needed nowhere, but a space ends a number: <code>"1 2"</code> has two
+tokens.</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> tokens(text):
+    result = []
+    number = <span class="tok-str">""</span>
+    <span class="tok-kw">for</span> c <span class="tok-kw">in</span> text:
+        <span class="tok-kw">if</span> c <span class="tok-kw">in</span> <span class="tok-str">"0123456789"</span>:
+            number = number + c
+        <span class="tok-kw">else</span>:
+            <span class="tok-kw">if</span> number != <span class="tok-str">""</span>:
+                result.append(int(number))
+                number = <span class="tok-str">""</span>
+            <span class="tok-kw">if</span> c != <span class="tok-str">" "</span>:
+                result.append(c)
+    <span class="tok-kw">return</span> result</code></pre>
+<p>The function has a bug. Do two things.</p>
+<ol>
+<li>Bind the name <code>counterexample</code> to a string of at most 8 characters,
+made of the characters above, for which <code>tokens</code> returns the wrong
+list. For many texts the function is right, so choose with care.</li>
+<li>Write <code>fixed_tokens(text)</code>, which returns the correct list for every
+text of these characters.</li>
+</ol>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not import anything.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p09.html">← Problem 9</a>
+<a href="index.html">All Week 14 problems</a>
+<a href="p11.html">Problem 11 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week14/practice/p10.html","widgets":{"w1":{"id":"14-find-and-fix-the-last-token","points":2,"constraints":["no-imports"],"entry":["counterexample","fixed_tokens"],"provided":[],"starter":"counterexample = \"(12+3)*4\"\n\n\ndef fixed_tokens(text):\n    \"\"\"Return the list of the tokens of the string text.\n\n    >>> fixed_tokens(\"12+(3*45)\")\n    [12, '+', '(', 3, '*', 45, ')']\n    >>> fixed_tokens(\"  7 -  10 \")\n    [7, '-', 10]\n    >>> fixed_tokens(\"2*31\")\n    [2, '*', 31]\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _given(text):\n    \"\"\"The function of the statement.\"\"\"\n    result = []\n    number = \"\"\n    for c in text:\n        if c in \"0123456789\":\n            number = number + c\n        else:\n            if number != \"\":\n                result.append(int(number))\n                number = \"\"\n            if c != \" \":\n                result.append(c)\n    return result\n\ndef _right(text):\n    \"\"\"The tokens of a text, found in another way.\"\"\"\n    for sign in \"+-*/()\":\n        text = text.replace(sign, \" \" + sign + \" \")\n    return [int(word) if word.isdigit() else word for word in text.split()]\n\ndef _exposes_bug(example):\n    \"\"\"True if example is a text of at most 8 allowed characters for which the given\n    function is wrong.\"\"\"\n    return (type(example) is str and len(example) \u003c= 8\n            and all(c in \"0123456789 +-*/()\" for c in example)\n            and _given(example) != _right(example))\n\ndef _agrees(texts):\n    \"\"\"How many of the texts get the right tokens, with the right types.\"\"\"\n    count = 0\n    for text in texts:\n        found = fixed_tokens(text)\n        wanted = _right(text)\n        count += found == wanted and [type(t) for t in found] == [type(t) for t in wanted]\n    return count\n\ndef _texts(seed, count, length):\n    \"\"\"Texts of the allowed characters, made from the seed with a fixed rule.\"\"\"\n    letters = \"0123456789 +-*/()\" + \"0123456789\" + \"  \"\n    state, texts = seed, []\n    for _ in range(count):\n        text = \"\"\n        for _ in range(length):\n            state = (state * 1103515245 + 12345) % 2 ** 31\n            text += letters[state // 65536 % len(letters)]\n        texts.append(text)\n    return texts\n","tests":{"basic":[["_exposes_bug(counterexample)","True"],["fixed_tokens('12+(3*45)')","[12, '+', '(', 3, '*', 45, ')']"],["fixed_tokens('  7 -  10 ')","[7, '-', 10]"],["fixed_tokens('2*31')","[2, '*', 31]"]],"general":[["fixed_tokens('1+2')","[1, '+', 2]"],["fixed_tokens('(1+2)*(3-4)/5')","['(', 1, '+', 2, ')', '*', '(', 3, '-', 4, ')', '/', 5]"],["fixed_tokens('100 200 300')","[100, 200, 300]"],["fixed_tokens('((7))')","['(', '(', 7, ')', ')']"],["fixed_tokens('8/ 4 -2')","[8, '/', 4, '-', 2]"],["[type(t).__name__ for t in fixed_tokens('3*(40+5')]","['int', 'str', 'str', 'int', 'str', 'int']"]],"edge":[["fixed_tokens('')","[]"],["fixed_tokens('   ')","[]"],["fixed_tokens('5')","[5]"],["fixed_tokens('+')","['+']"],["fixed_tokens('007')","[7]"],["fixed_tokens('1 2')","[1, 2]"],["fixed_tokens('--3')","['-', '-', 3]"],["fixed_tokens(')(')","[')', '(']"],["fixed_tokens('4 ')","[4]"],["fixed_tokens('0')","[0]"],["result_and_output(fixed_tokens, '6*7')","([6, '*', 7], '')"]],"advanced":[["_agrees(_texts(7, 200, 12))","200"],["_agrees(_texts(99, 50, 300))","50"],["fixed_tokens('9' * 400) == [int('9' * 400)]","True"],["len(fixed_tokens('12+' * 20000 + '5'))","40001"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"fixed_tokens(\"12+(3*45)\")"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

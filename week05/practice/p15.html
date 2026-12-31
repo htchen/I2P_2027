@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 5, problem 15: Church Numerals</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 5 lecture</a>
+<a href="index.html">Week 5 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 5 · Practice · Problem 15 of 16</p>
+<h1>Church Numerals</h1>
+<ul class="facts"><li>Challenging</li><li>3 points</li><li>about 30 minutes</li></ul>
+</header>
+<div class="statement">
+<p>The logician Alonzo Church showed that numbers can be represented by
+functions alone. The <em>Church numeral</em> for the number <code>n</code> is a function that
+takes a function <code>f</code> and returns the function that applies <code>f</code> to its
+argument <code>n</code> times. So if <code>three</code> is the Church numeral for 3, then
+<code>three(f)(x)</code> is <code>f(f(f(x)))</code>.</p>
+<p>Two definitions are given: <code>zero</code>, the numeral for 0, and <code>successor(n)</code>,
+which returns the numeral that follows the numeral <code>n</code>. The function
+<code>increment</code>, which adds 1 to an integer, is given as well.</p>
+<p>Define six things. No integer arithmetic is needed for them, only function
+calls, and the restrictions below exclude it.</p>
+<ul>
+<li><code>one(f)</code> and <code>two(f)</code>: the numerals for 1 and 2, written directly, without
+<code>successor</code>.</li>
+<li><code>church_to_int(n)</code> returns the integer that the numeral <code>n</code> stands for.</li>
+<li><code>add_church(m, n)</code> returns the numeral for the sum of the numerals <code>m</code> and
+<code>n</code>.</li>
+<li><code>mul_church(m, n)</code> returns the numeral for their product.</li>
+<li><code>pow_church(m, n)</code> returns the numeral for <code>m</code> to the power <code>n</code>.</li>
+</ul>
+<p>A hint for the last three: applying <code>f</code> <code>m</code> + <code>n</code> times means applying it
+<code>n</code> times and then <code>m</code> times more. Applying <code>f</code> <code>m</code> x <code>n</code> times means
+applying "<code>f</code> <code>n</code> times" <code>m</code> times.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not use loops or comprehensions.</li><li>Do not use recursion; no function may call itself.</li><li>Do not import anything.</li><li>Do not use the <code>+</code> operator.</li><li>Do not use the <code>-</code> operator.</li><li>Do not use the <code>*</code> operator.</li><li>Do not use the <code>**</code> operator.</li><li>Do not use <code>pow</code>.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p14.html">← Problem 14</a>
+<a href="index.html">All Week 5 problems</a>
+<a href="p16.html">Problem 16 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week05/practice/p15.html","widgets":{"w1":{"id":"05-church-numerals","points":3,"constraints":["no-loops","no-recursion","no-imports","banned-op:Add","banned-op:Sub","banned-op:Mult","banned-op:Pow","banned:pow"],"entry":["one","two","church_to_int","add_church","mul_church","pow_church"],"provided":["zero","successor","increment"],"starter":"def zero(f):\n    \"\"\"The Church numeral for 0: apply f zero times.\"\"\"\n    return lambda x: x\n\n\ndef successor(n):\n    \"\"\"Return the Church numeral that follows the numeral n.\"\"\"\n    return lambda f: lambda x: f(n(f)(x))\n\n\ndef increment(k):\n    \"\"\"Return the integer k + 1.\"\"\"\n    return k + 1\n\n\ndef one(f):\n    \"\"\"The Church numeral for 1: apply f once.\n\n    >>> one(lambda x: x * 10)(7)\n    70\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef two(f):\n    \"\"\"The Church numeral for 2: apply f twice.\n\n    >>> two(lambda x: x * 10)(7)\n    700\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef church_to_int(n):\n    \"\"\"Return the integer that the Church numeral n stands for.\n\n    >>> church_to_int(zero)\n    0\n    >>> church_to_int(successor(successor(successor(zero))))\n    3\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef add_church(m, n):\n    \"\"\"Return the Church numeral for m + n.\n\n    >>> church_to_int(add_church(two, successor(two)))\n    5\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef mul_church(m, n):\n    \"\"\"Return the Church numeral for m * n.\n\n    >>> church_to_int(mul_church(two, successor(two)))\n    6\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef pow_church(m, n):\n    \"\"\"Return the Church numeral for m to the power n.\n\n    >>> church_to_int(pow_church(two, successor(two)))\n    8\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _church(k):\n    \"\"\"The Church numeral for k, built without the submission.\"\"\"\n    def numeral(f):\n        def repeat(x):\n            for _ in range(k):\n                x = f(x)\n            return x\n        return repeat\n    return numeral\n\ndef _to_int(n):\n    \"\"\"The integer of a Church numeral, found without the submission.\"\"\"\n    return n(lambda count: count + 1)(0)\n","tests":{"basic":[["one(lambda x: x * 10)(7)","70"],["two(lambda x: x * 10)(7)","700"],["church_to_int(_church(3))","3"],["_to_int(add_church(_church(2), _church(3)))","5"],["_to_int(mul_church(_church(2), _church(3)))","6"],["_to_int(pow_church(_church(2), _church(3)))","8"]],"general":[["church_to_int(_church(12))","12"],["_to_int(one)","1"],["_to_int(two)","2"],["_to_int(add_church(_church(7), _church(8)))","15"],["_to_int(mul_church(_church(7), _church(8)))","56"],["_to_int(pow_church(_church(3), _church(4)))","81"],["_to_int(pow_church(_church(4), _church(3)))","64"],["add_church(_church(2), _church(1))(lambda s: s + 'a')('')","'aaa'"],["mul_church(_church(2), _church(3))(lambda s: s + 'ab')('')","'abababababab'"]],"edge":[["church_to_int(zero)","0"],["church_to_int(successor(zero))","1"],["_to_int(add_church(zero, _church(5)))","5"],["_to_int(add_church(_church(5), zero))","5"],["_to_int(mul_church(zero, _church(5)))","0"],["_to_int(mul_church(_church(5), zero))","0"],["_to_int(mul_church(one, _church(9)))","9"],["_to_int(pow_church(_church(5), zero))","1"],["_to_int(pow_church(_church(5), one))","5"],["_to_int(pow_church(zero, _church(3)))","0"],["_to_int(pow_church(one, _church(9)))","1"],["result_and_output(church_to_int, _church(4))","(4, '')"]],"advanced":[["_to_int(pow_church(_church(2), _church(7)))","128"],["_to_int(add_church(mul_church(_church(6), _church(7)), pow_church(two, _church(5))))","74"],["_to_int(mul_church(add_church(one, two), pow_church(_church(3), two)))","27"],["church_to_int(pow_church(add_church(one, two), mul_church(two, two)))","81"],["_to_int(mul_church(_church(12), _church(15)))","180"],["pow_church(two, _church(3))(lambda x: x * 2)(1)","256"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"one(lambda x: x * 10)(7)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

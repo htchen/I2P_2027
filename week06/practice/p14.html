@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 6, problem 14: Days between Dates</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 6 lecture</a>
+<a href="index.html">Week 6 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 6 · Practice · Problem 14 of 16</p>
+<h1>Days between Dates</h1>
+<ul class="facts"><li>Intermediate</li><li>3 points</li><li>about 25 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Problem 15 of Week 2 stored a calendar date in one integer. Now a date is a
+value with three parts: a year, a month, and a day. Define the data type and
+three operations.</p>
+<ul>
+<li><code>make_date(y, m, d)</code> returns the date with the year <code>y</code>, the month <code>m</code>,
+and the day <code>d</code>. The arguments form a valid date of the Gregorian
+calendar. The year is 1 or more and may have more than four digits.</li>
+<li><code>year(date)</code>, <code>month(date)</code>, and <code>day(date)</code> return the three parts.</li>
+<li><code>is_before(a, b)</code> returns <code>True</code> if the date <code>a</code> is earlier than the date
+<code>b</code>, and <code>False</code> otherwise.</li>
+<li><code>day_of_year(date)</code> returns the position of the date in its year:
+1 for 1 January, 32 for 1 February, and 365 or 366 for 31 December.</li>
+<li><code>days_between(a, b)</code> returns the number of days from the date <code>a</code> to the
+date <code>b</code>, which is not earlier than <code>a</code>. From a date to the same date it
+is 0, and to the next day it is 1.</li>
+</ul>
+<p>April, June, September, and November have 30 days. February has 28 days, or
+29 in a leap year. Every other month has 31 days. A year is a leap year if
+it is divisible by 4, except that a year divisible by 100 is a leap year
+only if it is also divisible by 400.</p>
+<p>The two dates of <code>days_between</code> may be tens of thousands of years apart, so
+walking from one to the other day by day is too slow. The three operations
+must work above the abstraction barrier: some of the hidden tests replace
+<code>make_date</code>, <code>year</code>, <code>month</code>, and <code>day</code> by another representation.</p>
+<p>Plan before you write. Helper functions with one job each keep this problem
+readable: a leap-year test, the days of a month, the days before a year.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Respect the abstraction barrier: only <code>make_date</code>, <code>year</code>, <code>month</code>, and <code>day</code> may use <code>pair</code>, <code>first</code>, or <code>rest</code>.</li><li>Do not use <code>datetime</code>.</li><li>Do not use <code>calendar</code>.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p13.html">← Problem 13</a>
+<a href="index.html">All Week 6 problems</a>
+<a href="p15.html">Problem 15 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week06/practice/p14.html","widgets":{"w1":{"id":"06-days-between-dates","points":3,"constraints":["barrier:pair,first,rest:make_date,year,month,day","banned:datetime","banned:calendar"],"entry":["make_date","year","month","day","is_before","day_of_year","days_between"],"provided":[],"starter":"from sicp import pair, first, rest\n\n\ndef make_date(y, m, d):\n    \"\"\"Return the date with the year y, the month m, and the day d.\n\n    >>> date = make_date(2027, 9, 13)\n    >>> year(date)\n    2027\n    >>> month(date)\n    9\n    >>> day(date)\n    13\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef year(date):\n    \"\"\"Return the year of the date.\"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef month(date):\n    \"\"\"Return the month of the date, an integer from 1 to 12.\"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef day(date):\n    \"\"\"Return the day of the date, an integer from 1 to 31.\"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\n# Define your helper functions here.\n\n\ndef is_before(a, b):\n    \"\"\"Return True if the date a is earlier than the date b.\n\n    >>> is_before(make_date(2027, 9, 13), make_date(2027, 12, 25))\n    True\n    >>> is_before(make_date(2027, 9, 13), make_date(2026, 12, 25))\n    False\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef day_of_year(date):\n    \"\"\"Return the position of the date in its year; 1 January is day 1.\n\n    >>> day_of_year(make_date(2027, 2, 1))\n    32\n    >>> day_of_year(make_date(2027, 12, 31))\n    365\n    >>> day_of_year(make_date(2028, 12, 31))\n    366\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef days_between(a, b):\n    \"\"\"Return the number of days from the date a to the date b, which is not earlier.\n\n    >>> days_between(make_date(2027, 9, 13), make_date(2027, 9, 20))\n    7\n    >>> days_between(make_date(2027, 12, 25), make_date(2028, 1, 1))\n    7\n    >>> days_between(make_date(2027, 9, 13), make_date(2028, 9, 13))\n    366\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"import datetime as _datetime\n\ndef _ymd(date):\n    \"\"\"The three parts of a date, read with the selectors that are in use.\"\"\"\n    return (year(date), month(date), day(date))\n\ndef _yday(y, m, d):\n    \"\"\"The day of the year, from the standard library.\"\"\"\n    return _datetime.date(y, m, d).timetuple().tm_yday\n\ndef _days(y1, m1, d1, y2, m2, d2):\n    \"\"\"The days between two dates, from the standard library.\"\"\"\n    return (_datetime.date(y2, m2, d2) - _datetime.date(y1, m1, d1)).days\n\ndef _other_make_date(y, m, d):\n    \"\"\"Another representation: a function that answers a request.\"\"\"\n    return lambda request: {\"year\": y, \"month\": m, \"day\": d}[request]\n\ndef _other():\n    \"\"\"Replace the functions below the barrier by the other representation.\"\"\"\n    globals().update(make_date=_other_make_date, year=lambda date: date(\"year\"),\n                     month=lambda date: date(\"month\"), day=lambda date: date(\"day\"))\n    return True\n","tests":{"basic":[["_ymd(make_date(2027, 9, 13))","(2027, 9, 13)"],["is_before(make_date(2027, 9, 13), make_date(2027, 12, 25))","True"],["is_before(make_date(2027, 9, 13), make_date(2026, 12, 25))","False"],["day_of_year(make_date(2027, 2, 1))","32"],["days_between(make_date(2027, 9, 13), make_date(2027, 9, 20))","7"],["days_between(make_date(2027, 12, 25), make_date(2028, 1, 1))","7"]],"general":[["_ymd(make_date(1999, 12, 31))","(1999, 12, 31)"],["year(make_date(2030, 6, 15)) * 10000 + month(make_date(2030, 6, 15)) * 100 + day(make_date(2030, 6, 15))","20300615"],["is_before(make_date(2027, 3, 31), make_date(2027, 4, 1))","True"],["is_before(make_date(2027, 4, 1), make_date(2027, 3, 31))","False"],["is_before(make_date(2027, 5, 9), make_date(2027, 5, 10))","True"],["is_before(make_date(2026, 12, 31), make_date(2027, 1, 1))","True"],["is_before(make_date(2025, 6, 1), make_date(2027, 3, 1))","True"],["is_before(make_date(2027, 3, 1), make_date(2025, 6, 1))","False"],["day_of_year(make_date(2027, 9, 13))","256"],["day_of_year(make_date(2027, 3, 1))","60"],["day_of_year(make_date(2028, 3, 1))","61"],["day_of_year(make_date(2027, 7, 4))","185"],["days_between(make_date(2027, 9, 13), make_date(2028, 9, 13))","366"],["days_between(make_date(2027, 1, 31), make_date(2027, 3, 1))","29"],["days_between(make_date(2028, 1, 31), make_date(2028, 3, 1))","30"],["days_between(make_date(2027, 9, 13), make_date(2028, 1, 14))","123"],["days_between(make_date(2000, 1, 1), make_date(2027, 9, 13))","10117"]],"edge":[["is_before(make_date(2027, 9, 13), make_date(2027, 9, 13))","False"],["is_before(make_date(2027, 1, 31), make_date(2027, 2, 1))","True"],["is_before(make_date(2027, 2, 1), make_date(2027, 1, 31))","False"],["is_before(make_date(2028, 1, 1), make_date(2027, 12, 31))","False"],["day_of_year(make_date(2027, 1, 1))","1"],["day_of_year(make_date(2027, 12, 31))","365"],["day_of_year(make_date(2028, 12, 31))","366"],["day_of_year(make_date(2028, 2, 29))","60"],["day_of_year(make_date(1900, 12, 31))","365"],["day_of_year(make_date(2000, 12, 31))","366"],["days_between(make_date(2027, 9, 13), make_date(2027, 9, 13))","0"],["days_between(make_date(2027, 9, 13), make_date(2027, 9, 14))","1"],["days_between(make_date(2027, 12, 31), make_date(2028, 1, 1))","1"],["days_between(make_date(2028, 2, 28), make_date(2028, 3, 1))","2"],["days_between(make_date(2100, 2, 28), make_date(2100, 3, 1))","1"],["days_between(make_date(1900, 1, 1), make_date(1901, 1, 1))","365"],["days_between(make_date(2000, 1, 1), make_date(2001, 1, 1))","366"],["result_and_output(days_between, make_date(2027, 9, 13), make_date(2027, 9, 20))","(7, '')"]],"advanced":[["_other() and (is_before(make_date(2027, 3, 31), make_date(2027, 4, 1)), is_before(make_date(2028, 1, 1), make_date(2027, 12, 31)))","(True, False)"],["_other() and (is_before(make_date(2027, 5, 9), make_date(2027, 5, 10)), is_before(make_date(2027, 5, 10), make_date(2027, 5, 9)))","(True, False)"],["_other() and day_of_year(make_date(2028, 12, 31))","366"],["_other() and days_between(make_date(2027, 9, 13), make_date(2028, 9, 13))","366"],["_other() and days_between(make_date(1999, 12, 31), make_date(2027, 9, 13))","10118"],["days_between(make_date(1582, 10, 15), make_date(2027, 9, 13))","162501"],["day_of_year(make_date(123456, 12, 31))","366"],["days_between(make_date(1, 1, 1), make_date(40001, 1, 1))","14609700"],["days_between(make_date(2000, 1, 1), make_date(42027, 9, 13))","14619817"],["days_between(make_date(1600, 2, 29), make_date(33600, 2, 29))","11687760"],["days_between(make_date(2027, 9, 13), make_date(38027, 9, 13))","13148730"],["days_between(make_date(1999, 12, 31), make_date(40000, 1, 1))","13879216"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"date = make_date(2027, 9, 13)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

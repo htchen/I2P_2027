@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 4, problem 4: Every Digit Odd</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 4 lecture</a>
+<a href="index.html">Week 4 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 4 · Practice · Problem 4 of 16</p>
+<h1>Every Digit Odd</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 8 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Write a recursive function <code>all_digits_odd(n)</code> that returns whether every
+decimal digit of <code>n</code> is odd. The result is <code>True</code> or <code>False</code>.</p>
+<p><code>n</code> is a non-negative integer. The number 0 has one digit, which is even.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Your solution must be recursive.</li><li>Do not use loops or comprehensions.</li><li>Do not use <code>str</code>.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p03.html">← Problem 3</a>
+<a href="index.html">All Week 4 problems</a>
+<a href="p05.html">Problem 5 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week04/practice/p04.html","widgets":{"w1":{"id":"04-every-digit-odd","points":2,"constraints":["recursive","no-loops","banned:str"],"entry":["all_digits_odd"],"provided":[],"starter":"def all_digits_odd(n):\n    \"\"\"Return whether every decimal digit of n is odd.\n\n    >>> all_digits_odd(1359)\n    True\n    >>> all_digits_odd(1259)\n    False\n    >>> all_digits_odd(7)\n    True\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"","tests":{"basic":[["all_digits_odd(1359)","True"],["all_digits_odd(1259)","False"],["all_digits_odd(77)","True"]],"general":[["all_digits_odd(13579)","True"],["all_digits_odd(97531)","True"],["all_digits_odd(13529)","False"],["all_digits_odd(2027)","False"],["all_digits_odd(777)","True"],["all_digits_odd(1352)","False"]],"edge":[["all_digits_odd(7)","True"],["all_digits_odd(0)","False"],["all_digits_odd(1)","True"],["all_digits_odd(8)","False"],["all_digits_odd(10)","False"],["all_digits_odd(21)","False"],["all_digits_odd(12)","False"],["all_digits_odd(11)","True"],["result_and_output(all_digits_odd, 1359)","(True, '')"]],"advanced":[["all_digits_odd((10 ** 40 - 1) // 9)","True"],["all_digits_odd(10 ** 40 - 1)","True"],["all_digits_odd(2 * 10 ** 39 + (10 ** 39 - 1) // 9)","False"],["all_digits_odd(10 ** 30 + 1)","False"],["all_digits_odd(13579135791357913579)","True"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"all_digits_odd(1359)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

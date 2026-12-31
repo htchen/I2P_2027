@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <title>Week 3, problem 11: Palindromic Number</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="../../assets/site.css?v=de119d71b4">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
 </head>
 <body data-python="eager">
 <header class="topbar"><nav class="topbar__inner" aria-label="Site">
@@ -50,7 +50,7 @@ digits.</p>
 </footer>
 </div>
 <script type="application/json" id="page-data">{"page":"week03/practice/p11.html","widgets":{"w1":{"id":"03-palindromic-number","points":3,"constraints":["banned:str","uses:reverse_number","uses:is_palindrome","no-recursion"],"entry":["reverse_number","is_palindrome","next_palindrome"],"provided":[],"starter":"def reverse_number(n):\n    \"\"\"Return the number formed by the digits of n in reverse order.\n\n    >>> reverse_number(2027)\n    7202\n    >>> reverse_number(120)\n    21\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef is_palindrome(n):\n    \"\"\"Return whether n reads the same in both directions.\n\n    >>> is_palindrome(12321)\n    True\n    >>> is_palindrome(120)\n    False\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef next_palindrome(n):\n    \"\"\"Return the smallest palindromic number that is greater than n.\n\n    >>> next_palindrome(120)\n    121\n    >>> next_palindrome(99)\n    101\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _next(n):\n    candidate = n + 1\n    while str(candidate) != str(candidate)[::-1]:\n        candidate += 1\n    return candidate\n","tests":{"basic":[["reverse_number(123)","321"],["is_palindrome(12321)","True"],["is_palindrome(123)","False"],["next_palindrome(120)","121"]],"general":[["reverse_number(5040)","405"],["is_palindrome(4554)","True"],["is_palindrome(4545)","False"],["next_palindrome(2027)","2112"],["next_palindrome(808)","818"],["next_palindrome(1991)","2002"]],"edge":[["is_palindrome(0)","True"],["is_palindrome(7)","True"],["is_palindrome(10)","False"],["is_palindrome(11)","True"],["is_palindrome(100)","False"],["next_palindrome(0)","1"],["next_palindrome(9)","11"],["next_palindrome(99)","101"],["next_palindrome(121)","131"],["result_and_output(next_palindrome, 120)","(121, '')"]],"advanced":[["is_palindrome(10 ** 30 + 1)","True"],["is_palindrome(12345678987654321)","True"],["is_palindrome(12345678987654322)","False"],["next_palindrome(123456789)","123464321"],["next_palindrome(999999999)","1000000001"],["next_palindrome(899999998)","900000009"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"reverse_number(2027)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
-<script src="../../assets/python.js?v=de119d71b4"></script>
-<script src="../../assets/site.js?v=de119d71b4"></script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
 </body>
 </html>

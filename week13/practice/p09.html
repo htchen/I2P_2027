@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 13, problem 9: The Digits of a Fraction</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 13 lecture</a>
+<a href="index.html">Week 13 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 13 · Practice · Problem 9 of 16</p>
+<h1>The Digits of a Fraction</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 12 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Long division gives the digits of a fraction one at a time, for as long as
+somebody wants more. Write <code>digits(num, den, base)</code>. <code>num</code> and <code>den</code> are
+integers with <code>0 &lt;= num &lt; den</code>, and <code>base</code> is an integer from 2 on. The
+result is the stream of the digits that stand behind the point when the
+fraction <code>num / den</code> is written in that base. <code>digits(1, 7, 10)</code> is the
+stream 1, 4, 2, 8, 5, 7, 1, 4, 2, ..., because 1/7 is 0.142857142...</p>
+<p>A digit is an integer from 0 to <code>base - 1</code>. If the division comes out
+even, the stream ends with the last digit that is not zero:
+<code>digits(3, 8, 10)</code> has the three items 3, 7, 5, because 3/8 is 0.375, and
+<code>digits(0, 5, 10)</code> is <code>empty_stream</code>. Otherwise the stream has no end.</p>
+<p>One step of long division goes like this. Multiply what is left of the
+numerator by the base. The quotient of that product and <code>den</code> is the next
+digit, and the remainder is what is left for the next step. Do not compute
+with numbers that have a point: they hold about sixteen digits, and the
+stream must be right at every position.</p>
+<p>The file gives you <code>take</code>, to look at the beginning of a stream.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p08.html">← Problem 8</a>
+<a href="index.html">All Week 13 problems</a>
+<a href="p10.html">Problem 10 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week13/practice/p09.html","widgets":{"w1":{"id":"13-the-digits-of-a-fraction","points":2,"constraints":[],"entry":["digits"],"provided":["take"],"starter":"from sicp import stream, stream_first, stream_rest, empty_stream\n\n\ndef take(s, n):\n    \"\"\"Return the list of the first n items of the stream s, or of all its\n    items if it has fewer than n. (Given.)\"\"\"\n    items = []\n    while n > 0 and s is not empty_stream:\n        items.append(stream_first(s))\n        n = n - 1\n        if n > 0:\n            s = stream_rest(s)\n    return items\n\n\ndef digits(num, den, base):\n    \"\"\"Return the stream of the digits behind the point of num / den, written\n    in the given base.\n\n    >>> take(digits(1, 7, 10), 9)\n    [1, 4, 2, 8, 5, 7, 1, 4, 2]\n    >>> take(digits(3, 8, 10), 9)\n    [3, 7, 5]\n    >>> take(digits(1, 3, 2), 6)\n    [0, 1, 0, 1, 0, 1]\n    >>> digits(0, 5, 10)\n    empty_stream\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _first(count, s):\n    \"\"\"The first count items of a stream in a list, or all of them if it has fewer.\"\"\"\n    found = []\n    while count > 0 and s is not empty_stream:\n        found.append(stream_first(s))\n        count -= 1\n        if count > 0:\n            s = stream_rest(s)\n    return found\n\ndef _item(s, position):\n    \"\"\"The item at a position of a stream.\"\"\"\n    while position > 0:\n        s = stream_rest(s)\n        position -= 1\n    return stream_first(s)\n","tests":{"basic":[["_first(9, digits(1, 7, 10))","[1, 4, 2, 8, 5, 7, 1, 4, 2]"],["_first(30, digits(1, 7, 10))[18:]","[1, 4, 2, 8, 5, 7, 1, 4, 2, 8, 5, 7]"],["_first(9, digits(3, 8, 10))","[3, 7, 5]"],["_first(6, digits(1, 3, 2))","[0, 1, 0, 1, 0, 1]"],["digits(0, 5, 10) is empty_stream","True"]],"general":[["_first(12, digits(22, 113, 10))","[1, 9, 4, 6, 9, 0, 2, 6, 5, 4, 8, 6]"],["_first(6, digits(5, 6, 10))","[8, 3, 3, 3, 3, 3]"],["_first(9, digits(1, 16, 2))","[0, 0, 0, 1]"],["_first(5, digits(255, 256, 16))","[15, 15]"],["_first(8, digits(4, 5, 2))","[1, 1, 0, 0, 1, 1, 0, 0]"],["_first(62, digits(4, 5, 2))[50:]","[0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1]"],["_first(24, digits(1, 81, 10))[12:]","[3, 4, 5, 6, 7, 9, 0, 1, 2, 3, 4, 5]"]],"edge":[["_first(4, digits(1, 3, 3))","[1]"],["_first(5, digits(1, 2, 10))","[5]"],["_first(3, digits(0, 7, 3))","[]"],["_first(25, digits(1, 3, 10)) == [3] * 25","True"],["_first(5, digits(1, 100, 10))","[0, 1]"],["_first(5, digits(99, 100, 10))","[9, 9]"],["_first(4, digits(7, 12, 60))","[35]"],["repr(digits(2, 3, 10))","'stream(6, \u003cpromise>)'"],["_first(20, digits(123456789, 10 ** 9, 10))","[1, 2, 3, 4, 5, 6, 7, 8, 9]"],["result_and_output(_first, 3, digits(2, 3, 10))","([6, 6, 6], '')"]],"advanced":[["_first(40, digits(1, 97, 10))[25:]","[7, 3, 1, 9, 5, 8, 7, 6, 2, 8, 8, 6, 5, 9, 7]"],["_first(40, digits(10 ** 30 - 1, 10 ** 30, 10)) == [9] * 30","True"],["_first(30, digits(1, 1024, 2))","[0, 0, 0, 0, 0, 0, 0, 0, 0, 1]"],["sum(_first(3000, digits(1, 9973, 10)))","13480"],["(_item(digits(1, 97, 10), 5000), _item(digits(3, 1000003, 7), 3000))","(8, 6)"],["_item(digits(1, 7, 10), 20000)","2"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"take(digits(1, 7, 10), 9)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

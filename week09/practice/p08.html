@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 9, problem 8: Sums and Products of Any Length</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 9 lecture</a>
+<a href="index.html">Week 9 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 9 · Practice · Problem 8 of 16</p>
+<h1>Sums and Products of Any Length</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 12 minutes</li></ul>
+</header>
+<div class="statement">
+<p>In the lecture a sum has two terms, and a product has two factors. Lisp is
+less strict, and so are people: <code>("+", "x", "y", 3)</code> is x + y + 3, and
+<code>("*", 2, "x", "y")</code> is 2 * x * y.</p>
+<p><code>deriv</code> can differentiate such expressions, and not one line of <code>deriv</code>
+must change for it. It is enough to read a long sum in the right way: as
+the first term plus the sum of the other terms.</p>
+<ul>
+<li><code>addend(e)</code> is the first term of the sum <code>e</code>, as before.</li>
+<li><code>augend(e)</code> is the rest of the sum <code>e</code>. If the sum has two terms, the
+augend is the second term, as before. If it has more, the augend is the
+sum of all the terms but the first: the augend of <code>("+", "x", "y", 3)</code> is
+<code>("+", "y", 3)</code>.</li>
+<li><code>multiplier(e)</code> and <code>multiplicand(e)</code> are the same for a product.</li>
+</ul>
+<p>Write <code>augend(e)</code> and <code>multiplicand(e)</code>. Everything else is given, and
+<code>deriv</code> is the function of the lecture, word for word. A sum has at least
+two terms, and a product has at least two factors.</p>
+<p>Build an expression with <code>compound</code>, and take one apart with <code>operator</code>
+and <code>operands</code>. Some of the hidden tests replace these three functions by
+those of another representation, in which the operators stand between the
+operands, as in <code>("x", "+", "y", "+", 3)</code>. The sums and products of the
+hidden tests have at most 100 terms or factors.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p07.html">← Problem 7</a>
+<a href="index.html">All Week 9 problems</a>
+<a href="p09.html">Problem 9 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week09/practice/p08.html","widgets":{"w1":{"id":"09-sums-and-products-of-any-length","points":2,"constraints":[],"entry":["augend","multiplicand"],"provided":["error","is_number","is_variable","is_compound","compound","operator","operands","is_sum","addend","make_sum","is_product","multiplier","make_product","deriv"],"starter":"def error(message):\n    \"\"\"Stop the program with the given message.\"\"\"\n    assert False, message\n\n\ndef is_number(e):\n    \"\"\"Return True if the expression e is a number.\"\"\"\n    return isinstance(e, (int, float))\n\n\ndef is_variable(e):\n    \"\"\"Return True if the expression e is a variable.\"\"\"\n    return isinstance(e, str)\n\n\ndef is_compound(e):\n    \"\"\"Return True if the expression e is a compound expression.\"\"\"\n    return isinstance(e, tuple)\n\n\ndef compound(op, *args):\n    \"\"\"Return the compound expression with the operator op and the operands args.\"\"\"\n    return (op,) + args\n\n\ndef operator(e):\n    \"\"\"Return the operator of the compound expression e.\"\"\"\n    return e[0]\n\n\ndef operands(e):\n    \"\"\"Return the tuple of the operands of the compound expression e.\"\"\"\n    return e[1:]\n\n\ndef is_sum(e):\n    \"\"\"Return True if the expression e is a sum.\"\"\"\n    return is_compound(e) and operator(e) == \"+\"\n\n\ndef addend(e):\n    \"\"\"Return the first term of the sum e.\"\"\"\n    return operands(e)[0]\n\n\ndef augend(e):\n    \"\"\"Return the sum e without its first term.\n\n    >>> augend((\"+\", \"x\", \"y\"))\n    'y'\n    >>> augend((\"+\", \"x\", \"y\", 3))\n    ('+', 'y', 3)\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef make_sum(a, b):\n    \"\"\"Return the sum of the expressions a and b, in a simple form.\"\"\"\n    if a == 0:\n        return b\n    if b == 0:\n        return a\n    if is_number(a) and is_number(b):\n        return a + b\n    return compound(\"+\", a, b)\n\n\ndef is_product(e):\n    \"\"\"Return True if the expression e is a product.\"\"\"\n    return is_compound(e) and operator(e) == \"*\"\n\n\ndef multiplier(e):\n    \"\"\"Return the first factor of the product e.\"\"\"\n    return operands(e)[0]\n\n\ndef multiplicand(e):\n    \"\"\"Return the product e without its first factor.\n\n    >>> multiplicand((\"*\", 2, \"x\"))\n    'x'\n    >>> multiplicand((\"*\", 2, \"x\", \"y\"))\n    ('*', 'x', 'y')\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef make_product(a, b):\n    \"\"\"Return the product of the expressions a and b, in a simple form.\"\"\"\n    if a == 0 or b == 0:\n        return 0\n    if a == 1:\n        return b\n    if b == 1:\n        return a\n    if is_number(a) and is_number(b):\n        return a * b\n    return compound(\"*\", a, b)\n\n\ndef deriv(e, var):\n    \"\"\"Return the derivative of the expression e with respect to the variable var.\n\n    >>> deriv((\"*\", \"x\", \"y\", (\"+\", \"x\", 3)), \"x\")\n    ('+', ('*', 'x', 'y'), ('*', 'y', ('+', 'x', 3)))\n    >>> deriv((\"+\", \"x\", \"y\", \"x\", 5), \"x\")\n    2\n    \"\"\"\n    if is_number(e):\n        return 0\n    if is_variable(e):\n        return 1 if e == var else 0\n    if is_sum(e):\n        return make_sum(deriv(addend(e), var), deriv(augend(e), var))\n    if is_product(e):\n        return make_sum(\n            make_product(multiplier(e), deriv(multiplicand(e), var)),\n            make_product(deriv(multiplier(e), var), multiplicand(e)))\n    return error(f\"deriv has no rule for {e}\")\n","support":"_POINTS = [(2, 3, 5), (5, 7, 11), (-3, 4, -2)]\n\ndef _other():\n    \"\"\"Replace the three functions below the barrier by another representation: the\n    operators stand between the operands, ('x', '+', 'y', '+', 3).\"\"\"\n    def other_compound(op, *args):\n        items = [args[0]]\n        for arg in args[1:]:\n            items = items + [op, arg]\n        return tuple(items)\n\n    globals().update(compound=other_compound,\n                     operator=lambda e: e[1],\n                     operands=lambda e: e[0::2])\n    return True\n\ndef _value(e, env):\n    \"\"\"The value of the expression e, read through operator and operands.\"\"\"\n    if isinstance(e, str):\n        return env[e]\n    if not isinstance(e, tuple):\n        return e\n    values = [_value(part, env) for part in operands(e)]\n    if operator(e) == \"+\":\n        return sum(values)\n    product = 1\n    for value in values:\n        product = product * value\n    return product\n\ndef _values(e):\n    \"\"\"The values of the expression e at three points (x, y, z).\"\"\"\n    return [_value(e, {\"x\": x, \"y\": y, \"z\": z}) for x, y, z in _POINTS]\n\ndef _long_sum(n):\n    \"\"\"x + x + ... + x + y, with n terms x.\"\"\"\n    return compound(\"+\", *([\"x\"] * n + [\"y\"]))\n\ndef _factors(n):\n    \"\"\"(x + 1) * (x + 2) * ... * (x + n).\"\"\"\n    return compound(\"*\", *[compound(\"+\", \"x\", k) for k in range(1, n + 1)])\n","tests":{"basic":[["augend(('+', 'x', 'y'))","'y'"],["augend(('+', 'x', 'y', 3))","('+', 'y', 3)"],["multiplicand(('*', 2, 'x'))","'x'"],["multiplicand(('*', 2, 'x', 'y'))","('*', 'x', 'y')"],["deriv(('*', 'x', 'y', ('+', 'x', 3)), 'x')","('+', ('*', 'x', 'y'), ('*', 'y', ('+', 'x', 3)))"],["deriv(('+', 'x', 'y', 'x', 5), 'x')","2"]],"general":[["augend(('+', 3, ('*', 'x', 'y')))","('*', 'x', 'y')"],["multiplicand(('*', ('+', 'x', 1), ('+', 'x', 2)))","('+', 'x', 2)"],["_values(augend(('+', 'x', 'y', 'z')))","[8, 18, 2]"],["_values(augend(('+', 'x', 'y', 'z', 10)))","[18, 28, 12]"],["_values(augend(('+', 1, ('*', 'x', 'y'), ('*', 'y', 'z'), 'x')))","[23, 117, -23]"],["_values(multiplicand(('*', 'x', 'y', 'z')))","[15, 77, -8]"],["_values(multiplicand(('*', 2, 'x', 'y', 'z')))","[30, 385, 24]"],["_values(multiplicand(('*', 'z', ('+', 'x', 'y'), ('+', 'y', 'z'), 3)))","[120, 648, 6]"],["_values(deriv(('+', ('*', 'x', 'x'), ('*', 3, 'x'), 'y', 7), 'x'))","[7, 13, -3]"],["_values(deriv(('*', 'x', 'y', 'z'), 'y'))","[10, 55, 6]"],["_values(deriv(('*', 'x', 'x', 'x'), 'x'))","[12, 75, 27]"],["_values(deriv(('*', 2, 'x', ('+', 'x', 'y', 1)), 'x'))","[16, 36, -2]"],["_values(deriv(('+', ('*', 'x', 'y', 'z'), ('*', 'x', 'x', 'y'), 'z'), 'x'))","[27, 147, -32]"]],"edge":[["augend(('+', 1, 2))","2"],["augend(('+', 'x', 0))","0"],["multiplicand(('*', 'x', 1))","1"],["multiplicand(('*', 'x', ('*', 'y', 'z')))","('*', 'y', 'z')"],["augend(('+', ('+', 'x', 'y'), 'z'))","'z'"],["_values(augend(('+', 'x', 1, 2)))","[3, 3, 3]"],["_values(multiplicand(('*', 'x', 2, 3)))","[6, 6, 6]"],["_values(augend(('+', 'x', 'x', 'x')))","[4, 10, -6]"],["_values(deriv(('+', 1, 2, 3), 'x'))","[0, 0, 0]"],["_values(deriv(('*', 0, 'x', 'y'), 'x'))","[0, 0, 0]"],["_values(deriv(('+', 'y', 'z', 'y'), 'x'))","[0, 0, 0]"],["_values(deriv(('*', 'x', 'y'), 'x'))","[3, 7, 4]"],["_values(deriv(('+', 'x', 'y'), 'x'))","[1, 1, 1]"],["_other() and augend(compound('+', 'x', 'y'))","'y'"],["_other() and augend(compound('+', 'x', 'y', 3))","('y', '+', 3)"],["_other() and multiplicand(compound('*', 2, 'x', 'y'))","('x', '*', 'y')"],["_other() and _values(deriv(compound('*', 'x', 'y', compound('+', 'x', 3)), 'x'))","[21, 91, -12]"],["result_and_output(augend, ('+', 'x', 'y', 3))","(('+', 'y', 3), '')"],["result_and_output(multiplicand, ('*', 2, 'x', 'y'))","(('*', 'x', 'y'), '')"]],"advanced":[["_values(deriv(_long_sum(99), 'x'))","[99, 99, 99]"],["_values(deriv(_long_sum(40), 'y'))","[1, 1, 1]"],["_values(augend(_long_sum(60)))","[121, 302, -173]"],["_values(deriv(_factors(4), 'x'))","[342, 1650, 2]"],["_values(multiplicand(_factors(6)))","[6720, 55440, 0]"],["_values(deriv(('*', 'x', 'x', 'x', 'x', 'x', 'x', 'x', 'x'), 'x'))","[1024, 625000, -17496]"],["_values(deriv(('+', _factors(3), ('*', 'y', _long_sum(5)), 'z'), 'x'))","[62, 181, 22]"],["_other() and _values(deriv(_long_sum(50), 'x'))","[50, 50, 50]"],["_other() and _values(deriv(_factors(4), 'x'))","[342, 1650, 2]"],["_other() and _values(augend(compound('+', 'x', compound('*', 'y', 'z', 2), 'z', 1)))","[36, 166, -17]"],["_other() and _values(deriv(compound('+', compound('*', 'x', 'x', 'y'), compound('*', 3, 'x'), 7), 'x'))","[15, 73, -21]"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"augend((\"+\", \"x\", \"y\"))"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

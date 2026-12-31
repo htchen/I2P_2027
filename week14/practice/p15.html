@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 14, problem 15: Reading the Usual Notation</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 14 lecture</a>
+<a href="index.html">Week 14 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 14 · Practice · Problem 15 of 16</p>
+<h1>Reading the Usual Notation</h1>
+<ul class="facts"><li>Challenging</li><li>3 points</li><li>about 35 minutes</li></ul>
+</header>
+<div class="statement">
+<p><code>read</code> of the lecture reads the notation of Lisp, in which the
+parentheses show the tree of an expression. In the usual notation of
+arithmetic the tree has to be worked out from rules: <code>*</code> and <code>/</code> come
+before <code>+</code> and <code>-</code>, and operators of the same strength are applied from
+left to right.</p>
+<p>Write <code>read_infix(text)</code>, which reads an expression in the usual notation
+and returns it as an expression of the calculator of the lecture, in
+nested tuples.</p>
+<p>The text is made of digits, of spaces, and of the characters <code>+</code>, <code>-</code>,
+<code>*</code>, <code>/</code>, <code>(</code>, <code>)</code>. A number is a row of digits. Spaces may stand between
+the tokens, and they are needed nowhere: <code>2*(3+4)</code> and <code>2 * ( 3 + 4 )</code>
+show the same expression.</p>
+<p>The rules of the notation, from the weakest to the strongest:</p>
+<pre class="code"><code>expression:   term,     then any number of times:   + term     or   - term
+term:         factor,   then any number of times:   * factor   or   / factor
+factor:       a number,   or   - factor,   or   ( expression )</code></pre>
+<p>What the function returns:</p>
+<ul>
+<li>A number gives an <code>int</code>.</li>
+<li><code>a + b</code> gives the tuple <code>("+", A, B)</code>, where <code>A</code> and <code>B</code> are what <code>a</code>
+and <code>b</code> give. The same holds for <code>-</code>, <code>*</code>, and <code>/</code>. A row is built from
+the left: <code>a - b - c</code> gives <code>("-", ("-", A, B), C)</code>.</li>
+<li>A minus sign in front of a factor, as in <code>-5</code> and in <code>-(1 + 2)</code>, gives a
+tuple with one operand: <code>("-", F)</code>.</li>
+<li>Parentheses give no tuple of their own: <code>(7)</code> gives <code>7</code>.</li>
+</ul>
+<p>A text that is no expression by these rules gets a <code>ValueError</code>, with a
+message of your choice. Examples are <code>"1 +"</code>, <code>"(1 + 2"</code>, <code>"1 2"</code>,
+<code>"2 * / 3"</code>, <code>")"</code>, the text without tokens, and every text with a
+character that the notation does not have.</p>
+<p>A text may be a row of a few thousand terms, so write each "any number
+of times" as a loop. In the tests, parentheses are nested at most 50
+deep.</p>
+<p>A suggestion: write a tokenizer first, and then one function for each of
+the three rules. Each of the three takes its tokens from the front of a
+list, as <code>read_from</code> of the lecture does.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p14.html">← Problem 14</a>
+<a href="index.html">All Week 14 problems</a>
+<a href="p16.html">Problem 16 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week14/practice/p15.html","widgets":{"w1":{"id":"14-reading-the-usual-notation","points":3,"constraints":[],"entry":["read_infix"],"provided":[],"starter":"# Define your helper functions here.\n\n\ndef read_infix(text):\n    \"\"\"Return the expression that the string text shows in the usual notation.\n\n    >>> read_infix(\"1 + 2 * 3\")\n    ('+', 1, ('*', 2, 3))\n    >>> read_infix(\"(1 + 2) * 3\")\n    ('*', ('+', 1, 2), 3)\n    >>> read_infix(\"10 - 4 - 1\")\n    ('-', ('-', 10, 4), 1)\n    >>> read_infix(\"-(2 + 3) * 4\")\n    ('*', ('-', ('+', 2, 3)), 4)\n    >>> read_infix(\"2*-3\")\n    ('*', 2, ('-', 3))\n    >>> read_infix(\"1 +\")\n    Traceback (most recent call last):\n        ...\n    ValueError: unexpected end of input\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _refused(text):\n    \"\"\"The name of the class of the exception that read_infix raises for the text.\"\"\"\n    try:\n        read_infix(text)\n    except Exception as problem:\n        return type(problem).__name__\n    return \"no exception\"\n\ndef _all_refused(texts):\n    \"\"\"The texts that are not answered with a ValueError.\"\"\"\n    return [text for text in texts if _refused(text) != \"ValueError\"]\n\nimport ast as _ast\n\ndef _every_pair(tree):\n    \"\"\"The tree as a text with parentheses around every combination. Python reads such a\n    text in one way only, whatever its rules of strength are.\"\"\"\n    if type(tree) is int and tree >= 0:\n        return str(tree)\n    if type(tree) is not tuple or len(tree) not in (2, 3) or tree[0] not in (\"+\", \"-\", \"*\", \"/\"):\n        return \"no_tree\"\n    if len(tree) == 2:\n        return \"(\" + tree[0] + _every_pair(tree[1]) + \")\" if tree[0] == \"-\" else \"no_tree\"\n    return \"(\" + _every_pair(tree[1]) + \" \" + tree[0] + \" \" + _every_pair(tree[2]) + \")\"\n\ndef _as_python_reads(text):\n    \"\"\"True if read_infix returns the tree that Python reads from the text. For the\n    numbers and the operators of this problem, the rules of Python are the rules of the\n    statement.\"\"\"\n    written = _every_pair(read_infix(text))\n    # Python's parser calls itself for every level of a text, and in a browser it has\n    # little room for that. So it gets short texts only, here and in the tests.\n    if len(written) > 2000 or len(text) > 2000:\n        return False\n    return (_ast.dump(_ast.parse(written, mode=\"eval\"))\n            == _ast.dump(_ast.parse(text.strip(), mode=\"eval\")))\n\ndef _texts(seed, count, size):\n    \"\"\"Correct texts in the usual notation, made from the seed with a fixed rule.\"\"\"\n    state = [seed]\n\n    def draw(limit):\n        state[0] = (state[0] * 1103515245 + 12345) % 2 ** 31\n        return state[0] // 65536 % limit\n\n    def spaces():\n        return \" \" * draw(3) if draw(2) else \"\"\n\n    def build(budget, depth):\n        if budget \u003c= 1 or depth > 8:\n            return str(draw(200))\n        kind = draw(10)\n        if kind == 0:\n            return \"-\" + spaces() + build(budget - 1, depth + 1)\n        if kind \u003c= 2:\n            return \"(\" + spaces() + build(budget - 1, depth + 1) + spaces() + \")\"\n        left = draw(budget - 1) + 1\n        return (build(left, depth + 1) + spaces() + \"+-*/\"[draw(4)] + spaces()\n                + build(budget - left, depth + 1))\n\n    return [build(size, 0) for _ in range(count)]\n\ndef _agrees(seed, count, size):\n    \"\"\"How many of the generated texts are read as Python reads them.\"\"\"\n    return sum(_as_python_reads(text) for text in _texts(seed, count, size))\n\ndef _row(sign, count):\n    \"\"\"True if a row of count numbers with one sign between them is built from the left.\n    The tree is walked with a loop, because it is too deep for a comparison.\"\"\"\n    e = read_infix(sign.join(str(k) for k in range(1, count + 1)))\n    for k in range(count, 1, -1):\n        if not (type(e) is tuple and len(e) == 3 and e[0] == sign and e[2] == k):\n            return False\n        e = e[1]\n    return e == 1\n","tests":{"basic":[["read_infix('1 + 2 * 3')","('+', 1, ('*', 2, 3))"],["read_infix('(1 + 2) * 3')","('*', ('+', 1, 2), 3)"],["read_infix('10 - 4 - 1')","('-', ('-', 10, 4), 1)"],["read_infix('42')","42"],["_refused('1 +')","'ValueError'"]],"general":[["read_infix('2*(3+4)')","('*', 2, ('+', 3, 4))"],["read_infix('8 / 4 / 2')","('/', ('/', 8, 4), 2)"],["read_infix('1 + 2 - 3 + 4')","('+', ('-', ('+', 1, 2), 3), 4)"],["read_infix('1 * 2 + 3 * 4')","('+', ('*', 1, 2), ('*', 3, 4))"],["read_infix('-5')","('-', 5)"],["read_infix('-(2 + 3) * 4')","('*', ('-', ('+', 2, 3)), 4)"],["read_infix('2*-3')","('*', 2, ('-', 3))"],["read_infix('100/(2+3)-7')","('-', ('/', 100, ('+', 2, 3)), 7)"],["_all_refused(['(1 + 2', '1 2', '2 * / 3', ')'])","[]"]],"edge":[["read_infix('(7)')","7"],["read_infix('((7))')","7"],["read_infix('  12  ')","12"],["read_infix('--5')","('-', ('-', 5))"],["read_infix('2 - -3')","('-', 2, ('-', 3))"],["read_infix('- 2 - 3')","('-', ('-', 2), 3)"],["read_infix('1-(2-3)')","('-', 1, ('-', 2, 3))"],["read_infix('007 + 0')","('+', 7, 0)"],["read_infix('-2*-(3)')","('*', ('-', 2), ('-', 3))"],["_all_refused(['', '   ', '()', '1 + 2)', '(1)(2)', '4 -'])","[]"],["_all_refused(['2 $ 3', '3.5', 'x', '1 + (2 * )', '+5', '2 ** 3', '1 + + 2'])","[]"],["_all_refused(['((1)', '1 (', '* 2', '(-)', '1 -- ', '5 5 +'])","[]"],["_all_refused(['1 + 2x', '(1 + 2)!', 'x1', '1 + #2', '7.'])","[]"],["result_and_output(read_infix, '1+1')","(('+', 1, 1), '')"]],"advanced":[["_agrees(11, 150, 12)","150"],["_agrees(2027, 60, 24)","60"],["_row('+', 3000)","True"],["_row('/', 2500)","True"],["read_infix('(' * 50 + '1+2' + ')' * 50 + '*3')","('*', ('+', 1, 2), 3)"],["_refused('(' * 50 + '1' + ')' * 49)","'ValueError'"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"read_infix(\"1 + 2 * 3\")"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

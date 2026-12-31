@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 14, problem 4: How Deep?</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 14 lecture</a>
+<a href="index.html">Week 14 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 14 · Practice · Problem 4 of 16</p>
+<h1>How Deep?</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 8 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Write <code>depth(text)</code>. The string <code>text</code> may have the parentheses <code>(</code> and
+<code>)</code> among its characters; all the other characters do not matter. Read
+from left to right, a <code>(</code> opens a parenthesis, and a <code>)</code> closes the one
+that was opened last and is still open. The function returns the largest
+number of parentheses that are open at one time: 0 for a text without
+parentheses, and 2 for <code>"(+ 1 (* 2 3))"</code>.</p>
+<p>If the parentheses do not match, the function raises a <code>ValueError</code>:</p>
+<ul>
+<li>with the message <code>"unexpected )"</code>, at a <code>)</code> that comes when no
+parenthesis is open;</li>
+<li>with the message <code>"missing )"</code>, if a parenthesis is still open at the
+end of the text.</li>
+</ul>
+<p>The text is read from left to right, so for a text with both mistakes the
+first of the two messages is the right one.</p>
+<p>The text may be long, and its parentheses may be nested many thousand
+deep.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p03.html">← Problem 3</a>
+<a href="index.html">All Week 14 problems</a>
+<a href="p05.html">Problem 5 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week14/practice/p04.html","widgets":{"w1":{"id":"14-how-deep","points":2,"constraints":[],"entry":["depth"],"provided":[],"starter":"def depth(text):\n    \"\"\"Return how deep the parentheses of the string text are nested.\n\n    >>> depth(\"(+ 1 (* 2 3))\")\n    2\n    >>> depth(\"7\")\n    0\n    >>> depth(\"(+ 1 (* 2 3)\")\n    Traceback (most recent call last):\n        ...\n    ValueError: missing )\n    >>> depth(\"(+ 1 2))\")\n    Traceback (most recent call last):\n        ...\n    ValueError: unexpected )\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _raised(function, *arguments):\n    \"\"\"The class and the message of the exception that a call raises.\"\"\"\n    try:\n        value = function(*arguments)\n    except Exception as problem:\n        return type(problem).__name__, str(problem)\n    return \"no exception\", value\n\n_MISSING = (\"ValueError\", \"missing )\")\n\n_UNEXPECTED = (\"ValueError\", \"unexpected )\")\n","tests":{"basic":[["depth('(+ 1 (* 2 3))')","2"],["depth('7')","0"],["_raised(depth, '(+ 1 (* 2 3)')","('ValueError', 'missing )')"],["_raised(depth, '(+ 1 2))')","('ValueError', 'unexpected )')"]],"general":[["depth('()()()')","1"],["depth('((()))')","3"],["depth('(a (b (c) d) (e (f (g))))')","4"],["depth('f(x) + g(h(y), z)')","2"],["_raised(depth, '((')","('ValueError', 'missing )')"],["_raised(depth, ')')","('ValueError', 'unexpected )')"],["_raised(depth, '(a (b) (c')","('ValueError', 'missing )')"]],"edge":[["depth('')","0"],["depth('no parentheses [here] {at all}')","0"],["_raised(depth, ')(')","('ValueError', 'unexpected )')"],["_raised(depth, '())(')","('ValueError', 'unexpected )')"],["_raised(depth, '(()))((')","('ValueError', 'unexpected )')"],["_raised(depth, '(')","('ValueError', 'missing )')"],["depth('(()(()))()')","3"],["depth('((()))()')","3"],["result_and_output(depth, '(())')","(2, '')"]],"advanced":[["depth('(' * 50000 + ')' * 50000)","50000"],["depth('()' * 50000)","1"],["_raised(depth, '(' * 3000 + ')' * 2999)","('ValueError', 'missing )')"],["_raised(depth, '()' * 3000 + ')' + '(' * 5)","('ValueError', 'unexpected )')"],["depth('(' * 700 + ')' * 700 + '(' * 900 + ')' * 900 + '()')","900"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"depth(\"(+ 1 (* 2 3))\")"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

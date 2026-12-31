@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 13, problem 3: As Long As</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 13 lecture</a>
+<a href="index.html">Week 13 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 13 · Practice · Problem 3 of 16</p>
+<h1>As Long As</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 8 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Write <code>take_while(keep, s)</code>. <code>s</code> is a stream, and <code>keep</code> is a function of
+one argument. The function returns a Python list of the items at the
+beginning of <code>s</code> for which <code>keep</code> is true. The list ends before the first
+item <code>x</code> for which <code>keep(x)</code> is false. What comes after that item is not
+looked at, also if <code>keep</code> is true for it.</p>
+<p>The stream may have no end. Then it has an item for which <code>keep</code> is false,
+and the function must not compute anything behind that item: it is the
+last item of <code>s</code> that is asked for. If the stream ends before such an item
+comes, the list holds all its items. The list may be several thousand
+items long.</p>
+<p>The file gives you <code>integers_from</code>, to try your function with.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p02.html">← Problem 2</a>
+<a href="index.html">All Week 13 problems</a>
+<a href="p04.html">Problem 4 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week13/practice/p03.html","widgets":{"w1":{"id":"13-as-long-as","points":2,"constraints":[],"entry":["take_while"],"provided":["integers_from"],"starter":"from sicp import stream, stream_first, stream_rest, empty_stream\n\n\ndef integers_from(n):\n    \"\"\"Return the stream of the integers n, n + 1, n + 2, ... (Given.)\"\"\"\n    return stream(n, lambda: integers_from(n + 1))\n\n\ndef take_while(keep, s):\n    \"\"\"Return the list of the items at the beginning of the stream s for which\n    keep is true.\n\n    >>> take_while(lambda x: x \u003c 5, integers_from(1))\n    [1, 2, 3, 4]\n    >>> take_while(lambda x: x % 2 == 1, integers_from(1))\n    [1]\n    >>> take_while(lambda x: x > 0, integers_from(-2))\n    []\n    >>> s = integers_from(10)\n    >>> take_while(lambda x: x * x \u003c 150, s)\n    [10, 11, 12]\n    >>> s\n    stream(10, stream(11, stream(12, stream(13, \u003cpromise>))))\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _numbers(log, n, limit):\n    \"\"\"The stream n, n + 1, n + 2, ... Each number is written into log when it is\n    computed. A function that asks for more than limit numbers is stopped.\"\"\"\n    assert len(log) \u003c limit, \"the function asked for more than %d items\" % limit\n    log.append(n)\n    return stream(n, lambda: _numbers(log, n + 1, limit))\n\ndef _listed(log, items, k=0):\n    \"\"\"The stream of the items of a list. The position of an item is written into log\n    when the item is computed.\"\"\"\n    if k == len(items):\n        return empty_stream\n    log.append(k)\n    return stream(items[k], lambda: _listed(log, items, k + 1))\n\ndef _counted(keep, start, limit):\n    \"\"\"take_while on the stream start, start + 1, ..., and how many items of the stream\n    were computed. The stream stops a function that asks for more than limit items.\"\"\"\n    log = []\n    found = take_while(keep, _numbers(log, start, limit))\n    return found, len(log)\n\ndef _ended(keep, items):\n    \"\"\"take_while on the stream of the items of a list, and how many were computed.\"\"\"\n    log = []\n    found = take_while(keep, _listed(log, items))\n    return found, len(log)\n\ndef _twice():\n    \"\"\"Two calls on one stream: reading a stream does not change it.\"\"\"\n    log = []\n    s = _numbers(log, 1, 50)\n    return take_while(lambda x: x \u003c 6, s), take_while(lambda x: x \u003c 4, s), len(log)\n","tests":{"basic":[["take_while(lambda x: x \u003c 5, _numbers([], 1, 50))","[1, 2, 3, 4]"],["take_while(lambda x: x % 2 == 1, _numbers([], 1, 50))","[1]"],["take_while(lambda x: x > 0, _numbers([], -2, 50))","[]"],["_counted(lambda x: x * x \u003c 150, 10, 4)","([10, 11, 12], 4)"]],"general":[["_ended(lambda w: len(w) == 1, ['a', 'b', 'cd', 'e'])[0]","['a', 'b']"],["_ended(lambda x: x > 0, [3, 1, 4, 1, 5])","([3, 1, 4, 1, 5], 5)"],["_ended(lambda x: x \u003c 3, [1, 2, 3, 1, 2])[0]","[1, 2]"],["take_while(lambda x: x != 7, _numbers([], 0, 50))","[0, 1, 2, 3, 4, 5, 6]"],["_counted(lambda x: x != 7, 0, 8)[1]","8"],["_counted(lambda x: x \u003c 100, 1, 100) == (list(range(1, 100)), 100)","True"]],"edge":[["take_while(lambda x: True, empty_stream)","[]"],["_ended(lambda x: True, [5])","([5], 1)"],["_ended(lambda x: x, [1, 2, 0, 3])[0]","[1, 2]"],["_ended(lambda x: x is not None, [0, '', None, 4])[0]","[0, '']"],["_ended(lambda x: False, [5, 6, 7])","([], 1)"],["_counted(lambda x: False, 1, 1)","([], 1)"],["_twice()","([1, 2, 3, 4, 5], [1, 2, 3], 6)"],["result_and_output(take_while, lambda x: x \u003c 3, _numbers([], 1, 50))","([1, 2], '')"]],"advanced":[["len(take_while(lambda x: x \u003c 10000, _numbers([], 0, 10050)))","10000"],["take_while(lambda x: x \u003c 3000, _numbers([], 0, 3050)) == list(range(3000))","True"],["_counted(lambda x: x \u003c 3000, 0, 3001)[1]","3001"],["_ended(lambda x: x \u003c 9999, list(range(10000)))[1]","10000"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"take_while(lambda x: x \u003c 5, integers_from(1))"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

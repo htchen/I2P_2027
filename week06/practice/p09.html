@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 6, problem 9: A Triple Made of Functions</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 6 lecture</a>
+<a href="index.html">Week 6 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 6 · Practice · Problem 9 of 16</p>
+<h1>A Triple Made of Functions</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 12 minutes</li></ul>
+</header>
+<div class="statement">
+<p>The lecture made a pair out of a function. Do the same for a <em>triple</em>: one
+value that holds three values. Nothing may be imported, and the triple must
+be a function.</p>
+<ul>
+<li><code>triple(a, b, c)</code> returns a function that stands for the triple of <code>a</code>,
+<code>b</code>, and <code>c</code>. How that function is called, and what it returns, is your
+decision.</li>
+<li><code>first3(t)</code>, <code>second3(t)</code>, and <code>third3(t)</code> return the three parts of the
+triple <code>t</code>.</li>
+<li><code>rotate(t)</code> returns a new triple with the parts of <code>t</code> moved one place to
+the left: the triple of <code>a</code>, <code>b</code>, and <code>c</code> becomes the triple of <code>b</code>, <code>c</code>,
+and <code>a</code>.</li>
+<li><code>map3(f, t)</code> returns the triple of <code>f(a)</code>, <code>f(b)</code>, and <code>f(c)</code>, for a
+function <code>f</code> of one argument.</li>
+</ul>
+<p>The parts may be any values, also functions or other triples. <code>rotate</code> and
+<code>map3</code> must work above the abstraction barrier: they use <code>triple</code>, <code>first3</code>,
+<code>second3</code>, and <code>third3</code>, and do not know how a triple is stored. Some of the
+hidden tests replace those four functions by another representation, and
+then call <code>rotate</code> and <code>map3</code>.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not import anything.</li><li>Do not use indexing or slicing.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p08.html">← Problem 8</a>
+<a href="index.html">All Week 6 problems</a>
+<a href="p10.html">Problem 10 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week06/practice/p09.html","widgets":{"w1":{"id":"06-a-triple-made-of-functions","points":2,"constraints":["no-imports","no-subscripts"],"entry":["triple","first3","second3","third3","rotate","map3"],"provided":[],"starter":"def triple(a, b, c):\n    \"\"\"Return a function that stands for the triple of a, b, and c.\n\n    >>> t = triple(10, 20, 30)\n    >>> first3(t)\n    10\n    >>> second3(t)\n    20\n    >>> third3(t)\n    30\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef first3(t):\n    \"\"\"Return the first part of the triple t.\"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef second3(t):\n    \"\"\"Return the second part of the triple t.\"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef third3(t):\n    \"\"\"Return the third part of the triple t.\"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef rotate(t):\n    \"\"\"Return the triple of the second, the third, and the first part of t.\n\n    >>> r = rotate(triple(10, 20, 30))\n    >>> first3(r)\n    20\n    >>> third3(r)\n    10\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef map3(f, t):\n    \"\"\"Return the triple of f applied to each part of the triple t.\n\n    >>> m = map3(lambda x: x * x, triple(2, 3, 4))\n    >>> second3(m)\n    9\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _abc(t):\n    \"\"\"The parts of a triple, read with the selectors that are in use. A triple that is\n    not a function is not accepted.\"\"\"\n    if not callable(t):\n        return \"the triple is not a function\"\n    return (first3(t), second3(t), third3(t))\n\ndef _other_triple(a, b, c):\n    \"\"\"Another representation: a function of a position.\"\"\"\n    def part(position):\n        if position == \"first\":\n            return a\n        if position == \"second\":\n            return b\n        return c\n    return part\n\ndef _other():\n    \"\"\"Replace the functions below the barrier by the other representation.\"\"\"\n    globals().update(triple=_other_triple, first3=lambda t: t(\"first\"),\n                     second3=lambda t: t(\"second\"), third3=lambda t: t(\"third\"))\n    return True\n","tests":{"basic":[["_abc(triple(10, 20, 30))","(10, 20, 30)"],["_abc(rotate(triple(10, 20, 30)))","(20, 30, 10)"],["_abc(map3(lambda x: x * x, triple(2, 3, 4)))","(4, 9, 16)"],["callable(triple(1, 2, 3)) and second3(triple(1, 2, 3))","2"]],"general":[["_abc(triple('a', 'b', 'c'))","('a', 'b', 'c')"],["callable(triple(7, 8, 9)) and first3(triple(7, 8, 9))","7"],["callable(triple(7, 8, 9)) and third3(triple(7, 8, 9))","9"],["_abc(rotate(triple('a', 'b', 'c')))","('b', 'c', 'a')"],["_abc(rotate(rotate(triple(1, 2, 3))))","(3, 1, 2)"],["_abc(map3(lambda x: x + 1, triple(1, 2, 3)))","(2, 3, 4)"],["_abc(map3(abs, triple(-5, 6, -7)))","(5, 6, 7)"],["_abc(map3(lambda x: x * 2, rotate(triple(1, 2, 3))))","(4, 6, 2)"]],"edge":[["_abc(triple(0, 0, 0))","(0, 0, 0)"],["_abc(triple(None, False, 0))","(None, False, 0)"],["_abc(triple(1, 1, 2))","(1, 1, 2)"],["_abc(rotate(rotate(rotate(triple(1, 2, 3)))))","(1, 2, 3)"],["_abc(rotate(triple(5, 5, 5)))","(5, 5, 5)"],["_abc(map3(lambda x: x, triple(4, 5, 6)))","(4, 5, 6)"],["_abc(second3(triple(1, triple(2, 3, 4), 5)))","(2, 3, 4)"],["first3(triple(abs, 2, 3))(-9)","9"],["_abc(first3(map3(lambda x: triple(x, x, x), triple(1, 2, 3))))","(1, 1, 1)"],["result_and_output(lambda: _abc(rotate(triple(1, 2, 3))))","((2, 3, 1), '')"]],"advanced":[["_other() and _abc(rotate(triple(10, 20, 30)))","(20, 30, 10)"],["_other() and _abc(map3(lambda x: x * x, triple(2, 3, 4)))","(4, 9, 16)"],["_other() and _abc(rotate(map3(lambda x: -x, rotate(triple(1, 2, 3)))))","(-3, -1, -2)"],["_abc(map3(lambda t: first3(t) + second3(t) + third3(t), triple(triple(1, 2, 3), triple(4, 5, 6), triple(7, 8, 9))))","(6, 15, 24)"],["_abc(map3(lambda f: f(3), triple(lambda x: x + 1, lambda x: x * x, lambda x: -x)))","(4, 9, -3)"],["_abc(rotate(map3(lambda x: x * 10 ** 20, triple(1, 2, 3))))","(200000000000000000000, 300000000000000000000, 100000000000000000000)"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"t = triple(10, 20, 30)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

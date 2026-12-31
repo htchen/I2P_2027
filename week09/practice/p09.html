@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 9, problem 9: A Table of Codes</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 9 lecture</a>
+<a href="index.html">Week 9 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 9 · Practice · Problem 9 of 16</p>
+<h1>A Table of Codes</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 14 minutes</li></ul>
+</header>
+<div class="statement">
+<p>A code gives every symbol a string of bits. This problem stores a code as
+an association list: a list of pairs of a symbol and its string of bits.</p>
+<pre class="code" data-language="python"><code>[(<span class="tok-str">"A"</span>, <span class="tok-str">"0"</span>), (<span class="tok-str">"B"</span>, <span class="tok-str">"10"</span>), (<span class="tok-str">"D"</span>, <span class="tok-str">"110"</span>), (<span class="tok-str">"C"</span>, <span class="tok-str">"111"</span>)]</code></pre>
+<p>A symbol is a string of one character. No symbol is in a table twice, and
+every string of bits has at least one bit.</p>
+<p>Write three functions.</p>
+<ul>
+<li><code>encode_with(message, table)</code> returns the string of bits for the string
+<code>message</code>: the bits of its symbols, one after the other. Every symbol of
+the message is in the table.</li>
+<li><code>is_prefix_code(table)</code> returns <code>True</code> if the table is a prefix code, and
+<code>False</code> otherwise. In a prefix code, the string of bits of a symbol is
+never the beginning of the string of another symbol. Two symbols with
+the same string of bits are therefore not a prefix code.</li>
+<li><code>decode_with(bits, table)</code> returns the message that the string <code>bits</code>
+stands for. Here the table is a prefix code, and <code>bits</code> is what some
+message was encoded to. So the bits can be read in only one way: collect
+bits until they are the string of a symbol.</li>
+</ul>
+<p>The table above is the code of the sample tree of the lecture, and with it
+the bits <code>"0110010101110"</code> stand for <code>"ADABBCA"</code>.</p>
+<p>The messages of the hidden tests have at most 400 symbols, and the tables
+at most 30.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not use <code>dict</code>.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p08.html">← Problem 8</a>
+<a href="index.html">All Week 9 problems</a>
+<a href="p10.html">Problem 10 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week09/practice/p09.html","widgets":{"w1":{"id":"09-a-table-of-codes","points":2,"constraints":["banned:dict"],"entry":["encode_with","is_prefix_code","decode_with"],"provided":[],"starter":"# Define your helper functions here.\n\n\ndef encode_with(message, table):\n    \"\"\"Return the string of bits for the message in the code of the table.\n\n    >>> sample = [(\"A\", \"0\"), (\"B\", \"10\"), (\"D\", \"110\"), (\"C\", \"111\")]\n    >>> encode_with(\"ADABBCA\", sample)\n    '0110010101110'\n    >>> encode_with(\"\", sample)\n    ''\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef is_prefix_code(table):\n    \"\"\"Return True if no string of bits of the table is the beginning of the\n    string of another symbol.\n\n    >>> is_prefix_code([(\"A\", \"0\"), (\"B\", \"10\"), (\"D\", \"110\"), (\"C\", \"111\")])\n    True\n    >>> is_prefix_code([(\"A\", \"0\"), (\"B\", \"01\"), (\"C\", \"11\")])\n    False\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef decode_with(bits, table):\n    \"\"\"Return the message that the string bits stands for in the prefix code\n    of the table.\n\n    >>> sample = [(\"A\", \"0\"), (\"B\", \"10\"), (\"D\", \"110\"), (\"C\", \"111\")]\n    >>> decode_with(\"0110010101110\", sample)\n    'ADABBCA'\n    >>> decode_with(\"111\", sample)\n    'C'\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"_SAMPLE = [(\"A\", \"0\"), (\"B\", \"10\"), (\"D\", \"110\"), (\"C\", \"111\")]\n\n_FIXED = [(\"A\", \"000\"), (\"B\", \"001\"), (\"C\", \"010\"), (\"D\", \"011\"),\n          (\"E\", \"100\"), (\"F\", \"101\"), (\"G\", \"110\"), (\"H\", \"111\")]\n\n_LECTURE = [(\"A\", \"0\"), (\"B\", \"100\"), (\"C\", \"1010\"), (\"D\", \"1011\"),\n            (\"E\", \"1100\"), (\"F\", \"1101\"), (\"G\", \"1110\"), (\"H\", \"1111\")]\n\n_DIGITS = [(\"0\", \"11\"), (\"1\", \"0\"), (\" \", \"10\")]\n\ndef _unary(n):\n    \"\"\"The symbols a, b, c, ...: the k-th has k ones and then a zero.\"\"\"\n    return [(chr(97 + k), \"1\" * k + \"0\") for k in range(n)]\n\ndef _letters():\n    \"\"\"26 capital letters and the space, each with five bits.\"\"\"\n    symbols = \"ABCDEFGHIJKLMNOPQRSTUVWXYZ \"\n    return [(symbols[k], \"\".join([str(k // 2 ** p % 2) for p in (4, 3, 2, 1, 0)]))\n            for k in range(27)]\n\ndef _kept(function, text, table):\n    \"\"\"Call function on a copy of the table. Return the result, and whether the copy\n    still equals the table.\"\"\"\n    given = list(table)\n    result = function(text, given)\n    return result, given == table\n","tests":{"basic":[["encode_with('ADABBCA', _SAMPLE)","'0110010101110'"],["encode_with('', _SAMPLE)","''"],["is_prefix_code(_SAMPLE)","True"],["is_prefix_code([('A', '0'), ('B', '01'), ('C', '11')])","False"],["decode_with('0110010101110', _SAMPLE)","'ADABBCA'"],["decode_with('111', _SAMPLE)","'C'"]],"general":[["encode_with('CAB', _SAMPLE)","'111010'"],["encode_with('BACADAEAFABBAAAGAH', _FIXED)","'001000010000011000100000101000001001000000000110000111'"],["encode_with('BACADAEAFABBAAAGAH', _LECTURE)","'100010100101101100011010100100000111001111'"],["len(encode_with('BACADAEAFABBAAAGAH', _LECTURE))","42"],["encode_with('HEAD', _FIXED)","'111100000011'"],["is_prefix_code(_FIXED)","True"],["is_prefix_code(_LECTURE)","True"],["is_prefix_code([('A', '0'), ('B', '10'), ('C', '101')])","False"],["is_prefix_code([('A', '1'), ('B', '00'), ('C', '01')])","True"],["is_prefix_code([('A', '00'), ('B', '01'), ('C', '10'), ('D', '1')])","False"],["decode_with('111010', _SAMPLE)","'CAB'"],["decode_with('111100000011', _FIXED)","'HEAD'"],["decode_with('100010100101101100011010100100000111001111', _LECTURE)","'BACADAEAFABBAAAGAH'"],["decode_with('1100111', _SAMPLE)","'DAC'"]],"edge":[["decode_with('', _SAMPLE)","''"],["encode_with('A', _SAMPLE)","'0'"],["decode_with('0', _SAMPLE)","'A'"],["encode_with('AAAA', [('A', '0')])","'0000'"],["decode_with('111', [('A', '1')])","'AAA'"],["is_prefix_code([('A', '0')])","True"],["is_prefix_code([])","True"],["is_prefix_code([('A', '0'), ('B', '1')])","True"],["is_prefix_code([('A', '01'), ('B', '01')])","False"],["is_prefix_code([('A', '011'), ('B', '01')])","False"],["is_prefix_code([('A', '01'), ('B', '011')])","False"],["is_prefix_code([('A', '10'), ('B', '010'), ('C', '0')])","False"],["is_prefix_code([('A', '10'), ('B', '011'), ('C', '00')])","True"],["is_prefix_code([('A', '110'), ('B', '10'), ('C', '0110')])","True"],["encode_with('0110', _DIGITS)","'110011'"],["encode_with('10 01', _DIGITS)","'01110110'"],["decode_with('110011', _DIGITS)","'0110'"],["decode_with('01110110', _DIGITS)","'10 01'"],["_kept(encode_with, 'CAB', _SAMPLE)","('111010', True)"],["_kept(decode_with, '111010', _SAMPLE)","('CAB', True)"],["result_and_output(encode_with, 'CAB', _SAMPLE)","('111010', '')"],["result_and_output(decode_with, '111010', _SAMPLE)","('CAB', '')"],["result_and_output(is_prefix_code, _SAMPLE)","(True, '')"]],"advanced":[["encode_with('cab', _unary(5))","'110010'"],["decode_with('1100101110', _unary(5))","'cabd'"],["is_prefix_code(_unary(26))","True"],["is_prefix_code(_unary(12) + [('z', '1' * 12)])","True"],["is_prefix_code(_unary(12) + [('z', '1' * 5)])","False"],["is_prefix_code(_letters())","True"],["is_prefix_code(_letters() + [('.', '0101')])","False"],["encode_with('SICP', _letters())","'10010010000001001111'"],["decode_with('10010010000001001111', _letters())","'SICP'"],["decode_with(encode_with('THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG' * 9, _letters()), _letters()) == 'THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG' * 9","True"],["len(encode_with('THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG' * 9, _letters()))","1935"],["decode_with(encode_with('abcdefghij' * 20, _unary(10)), _unary(10)) == 'abcdefghij' * 20","True"],["len(encode_with('abcdefghij' * 20, _unary(10)))","1100"],["decode_with('10' * 150 + '0' * 100, _unary(3))","'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"sample = [(\"A\", \"0\"), (\"B\", \"10\"), (\"D\", \"110\"), (\"C\", \"111\")]"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

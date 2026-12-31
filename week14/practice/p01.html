@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 14, problem 1: Part of a Whole</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 14 lecture</a>
+<a href="index.html">Week 14 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 14 · Practice · Problem 1 of 16</p>
+<h1>Part of a Whole</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 6 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Write <code>percentage(part, whole)</code>, which returns <code>100 * part / whole</code>: how
+many percent of <code>whole</code> the number <code>part</code> is. The function refuses
+arguments that make no sense. It checks three things, in this order, and
+raises an exception at the first one that fails.</p>
+<ol>
+<li><code>part</code> and <code>whole</code> are numbers: each of them is an <code>int</code> or a <code>float</code>.
+If one of them is not, the function raises a <code>TypeError</code> with the
+message <code>"part and whole must be numbers"</code>.</li>
+<li><code>whole</code> is greater than 0. If it is not, the function raises a
+<code>ValueError</code> with the message <code>"whole must be positive"</code>.</li>
+<li><code>part</code> is at least 0 and at most <code>whole</code>. If it is not, the function
+raises a <code>ValueError</code> with the message
+<code>"part must be between 0 and whole"</code>.</li>
+</ol>
+<p>The tests do not use <code>True</code> or <code>False</code> as an argument.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="index.html">All Week 14 problems</a>
+<a href="p02.html">Problem 2 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week14/practice/p01.html","widgets":{"w1":{"id":"14-part-of-a-whole","points":2,"constraints":[],"entry":["percentage"],"provided":[],"starter":"def percentage(part, whole):\n    \"\"\"Return how many percent of whole the number part is.\n\n    >>> percentage(1, 4)\n    25.0\n    >>> percentage(30, 30)\n    100.0\n    >>> percentage(5, 0)\n    Traceback (most recent call last):\n        ...\n    ValueError: whole must be positive\n    >>> percentage(\"1\", 4)\n    Traceback (most recent call last):\n        ...\n    TypeError: part and whole must be numbers\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _raised(function, *arguments):\n    \"\"\"The class and the message of the exception that a call raises.\"\"\"\n    try:\n        value = function(*arguments)\n    except Exception as problem:\n        return type(problem).__name__, str(problem)\n    return \"no exception\", value\n\n_TYPE = (\"TypeError\", \"part and whole must be numbers\")\n\n_WHOLE = (\"ValueError\", \"whole must be positive\")\n\n_PART = (\"ValueError\", \"part must be between 0 and whole\")\n","tests":{"basic":[["percentage(1, 4)","25.0"],["percentage(30, 30)","100.0"],["_raised(percentage, 5, 0)","('ValueError', 'whole must be positive')"],["_raised(percentage, '1', 4)","('TypeError', 'part and whole must be numbers')"]],"general":[["percentage(3, 8)","37.5"],["percentage(0.5, 2)","25.0"],["percentage(7, 7.0)","100.0"],["_raised(percentage, 5, 4)","('ValueError', 'part must be between 0 and whole')"],["_raised(percentage, -1, 4)","('ValueError', 'part must be between 0 and whole')"],["_raised(percentage, 2, -8)","('ValueError', 'whole must be positive')"],["_raised(percentage, 2, None)","('TypeError', 'part and whole must be numbers')"]],"edge":[["percentage(0, 5)","0.0"],["_raised(percentage, 'a', 0)","('TypeError', 'part and whole must be numbers')"],["_raised(percentage, -1, 0)","('ValueError', 'whole must be positive')"],["_raised(percentage, [1], [2])","('TypeError', 'part and whole must be numbers')"],["_raised(percentage, 1, '4')","('TypeError', 'part and whole must be numbers')"],["_raised(percentage, 0, 0.0)","('ValueError', 'whole must be positive')"],["_raised(percentage, 4.5, 4)","('ValueError', 'part must be between 0 and whole')"],["result_and_output(percentage, 1, 8)","(12.5, '')"]],"advanced":[["percentage(10 ** 30, 4 * 10 ** 30)","25.0"],["percentage(1, 3)","33.333333333333336"],["_raised(percentage, 10 ** 30 + 1, 10 ** 30)","('ValueError', 'part must be between 0 and whole')"],["_raised(percentage, (1, 2), 3)","('TypeError', 'part and whole must be numbers')"],["_raised(percentage, 5, -0.5)","('ValueError', 'whole must be positive')"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"percentage(1, 4)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

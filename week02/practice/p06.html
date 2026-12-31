@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <title>Week 2, problem 6: Leap Year</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="../../assets/site.css?v=de119d71b4">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
 </head>
 <body data-python="eager">
 <header class="topbar"><nav class="topbar__inner" aria-label="Site">
@@ -42,7 +42,7 @@ leap year and <code>False</code> otherwise. <code>year</code> is a positive inte
 </footer>
 </div>
 <script type="application/json" id="page-data">{"page":"week02/practice/p06.html","widgets":{"w1":{"id":"02-leap-year","points":2,"constraints":["no-if"],"entry":["is_leap_year"],"provided":[],"starter":"def is_leap_year(year):\n    \"\"\"Return whether year is a leap year in the Gregorian calendar.\n\n    >>> is_leap_year(2028)\n    True\n    >>> is_leap_year(2027)\n    False\n    >>> is_leap_year(1900)\n    False\n    >>> is_leap_year(2000)\n    True\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"import calendar\n\ndef _agrees_with_calendar(first, last):\n    \"\"\"Compare is_leap_year with the standard library for every year in a range.\"\"\"\n    for year in range(first, last + 1):\n        if is_leap_year(year) is not calendar.isleap(year):\n            return False\n    return True\n\ndef _count_leap_years(first, last):\n    total = 0\n    for year in range(first, last + 1):\n        if is_leap_year(year) is True:\n            total += 1\n    return total\n","tests":{"basic":[["is_leap_year(2028)","True"],["is_leap_year(2027)","False"],["is_leap_year(1900)","False"],["is_leap_year(2000)","True"]],"general":[["is_leap_year(1996)","True"],["is_leap_year(2023)","False"],["is_leap_year(2026)","False"],["is_leap_year(2032)","True"],["is_leap_year(1999)","False"]],"edge":[["is_leap_year(2100)","False"],["is_leap_year(2200)","False"],["is_leap_year(2400)","True"],["is_leap_year(1600)","True"],["is_leap_year(1700)","False"],["is_leap_year(4)","True"],["is_leap_year(1)","False"],["is_leap_year(100)","False"],["is_leap_year(400)","True"],["result_and_output(is_leap_year, 2028)","(True, '')"]],"advanced":[["is_leap_year(1000000)","True"],["is_leap_year(1000100)","False"],["is_leap_year(123456)","True"],["_count_leap_years(1, 2400)","582"],["_count_leap_years(1601, 2000)","97"],["_agrees_with_calendar(1, 3000)","True"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"is_leap_year(2028)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
-<script src="../../assets/python.js?v=de119d71b4"></script>
-<script src="../../assets/site.js?v=de119d71b4"></script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
 </body>
 </html>

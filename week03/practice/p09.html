@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <title>Week 3, problem 9: Fibonacci</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="../../assets/site.css?v=de119d71b4">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
 </head>
 <body data-python="eager">
 <header class="topbar"><nav class="topbar__inner" aria-label="Site">
@@ -42,7 +42,7 @@ counting from zero: <code>fib(0)</code> is 0, <code>fib(1)</code> is 1, and <cod
 </footer>
 </div>
 <script type="application/json" id="page-data">{"page":"week03/practice/p09.html","widgets":{"w1":{"id":"03-fibonacci","points":2,"constraints":["no-recursion"],"entry":["fib"],"provided":[],"starter":"def fib(n):\n    \"\"\"Return the Fibonacci number at position n, counting from zero.\n\n    >>> fib(0)\n    0\n    >>> fib(1)\n    1\n    >>> fib(7)\n    13\n    >>> fib(10)\n    55\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _fib_pair(n):\n    \"\"\"Return (F(n), F(n + 1)), computed by the doubling formulas.\"\"\"\n    if n == 0:\n        return (0, 1)\n    a, b = _fib_pair(n // 2)\n    c = a * (2 * b - a)\n    d = a * a + b * b\n    return (d, c + d) if n % 2 else (c, d)\n","tests":{"basic":[["fib(7)","13"],["fib(10)","55"],["fib(5)","5"]],"general":[["fib(12)","144"],["fib(15)","610"],["fib(20)","6765"],["fib(30)","832040"]],"edge":[["fib(0)","0"],["fib(1)","1"],["fib(2)","1"],["fib(3)","2"],["result_and_output(fib, 7)","(13, '')"]],"advanced":[["fib(90)","2880067194370816120"],["fib(100)","354224848179261915075"],["fib(300)","222232244629420445529739893461909967206666939096499764990979600"],["fib(1000)","43466557686937456435688527675040625802564660517371780402481729089536555417949051890403879840079255169295922593080322634775209689623239873322471161642996440906533187938298969649928516003704476137795166849228875"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"fib(0)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
-<script src="../../assets/python.js?v=de119d71b4"></script>
-<script src="../../assets/site.js?v=de119d71b4"></script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
 </body>
 </html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 14, problem 14: The Last Answer</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 14 lecture</a>
+<a href="index.html">Week 14 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 14 · Practice · Problem 14 of 16</p>
+<h1>The Last Answer</h1>
+<ul class="facts"><li>Intermediate</li><li>3 points</li><li>about 22 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Many calculators have a key for the last answer. Give the calculator of
+the lecture such a key: the symbol <code>ans</code>.</p>
+<p>The file gives you the calculator: <code>read(text)</code>, <code>calc_eval(e)</code>, and the
+class <code>CalcError</code>. Leave them as they are.</p>
+<p>Write <code>session(lines)</code>. <code>lines</code> is a list of strings: the lines that a
+person types, one after the other. The function returns the list of the
+answers of the calculator, one string for each line.</p>
+<ul>
+<li>If the line has a value, the answer is <code>str(value)</code>.</li>
+<li>If reading or evaluating the line raises a <code>CalcError</code> or a
+<code>ZeroDivisionError</code> <code>e</code>, the answer is <code>"Error: "</code> and <code>str(e)</code> after
+it.</li>
+</ul>
+<p>In a line, the symbol <code>ans</code> stands for the value of the last line before
+it that had a value. It may stand at every place where a number may
+stand, at any depth, and more than once. A line that is answered with an
+error changes nothing: <code>ans</code> keeps its value. Before the first line with
+a value, <code>ans</code> is a symbol like every other symbol, and the calculator
+says of it what it says of them: <code>ans has no value</code>.</p>
+<p><code>calc_eval</code> knows nothing about <code>ans</code>. So put the number in the place of
+the symbol before the expression is evaluated.</p>
+<p>Every call of <code>session</code> is a session of its own, which begins without a
+last answer.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p13.html">← Problem 13</a>
+<a href="index.html">All Week 14 problems</a>
+<a href="p15.html">Problem 15 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week14/practice/p14.html","widgets":{"w1":{"id":"14-the-last-answer","points":3,"constraints":[],"entry":["session"],"provided":["CalcError","tokenize","atom","read_from","read","product","subtract","divide","calc_eval","calc_apply"],"starter":"class CalcError(Exception):\n    \"\"\"A mistake of the person who uses the calculator. (Given.)\"\"\"\n\n\ndef tokenize(text):\n    \"\"\"Return the list of the tokens of the string text. (Given.)\"\"\"\n    spaced = text.replace(\"(\", \" ( \").replace(\")\", \" ) \")\n    return spaced.split()\n\n\ndef atom(token):\n    \"\"\"Return the number that token shows, or token itself if it shows none.\n    (Given.)\"\"\"\n    try:\n        return int(token)\n    except ValueError:\n        try:\n            return float(token)\n        except ValueError:\n            return token\n\n\ndef read_from(tokens):\n    \"\"\"Take the tokens of one expression from the front of the list, and return\n    it. (Given.)\"\"\"\n    if len(tokens) == 0:\n        raise CalcError(\"unexpected end of input\")\n    token = tokens.pop(0)\n    if token == \"(\":\n        parts = []\n        while tokens[:1] != [\")\"]:\n            parts.append(read_from(tokens))\n        tokens.pop(0)\n        return tuple(parts)\n    if token == \")\":\n        raise CalcError(\"unexpected )\")\n    return atom(token)\n\n\ndef read(text):\n    \"\"\"Return the expression that the string text shows. (Given.)\n\n    >>> read(\"(+ 1 (* ans 3))\")\n    ('+', 1, ('*', 'ans', 3))\n    \"\"\"\n    tokens = tokenize(text)\n    expression = read_from(tokens)\n    if len(tokens) > 0:\n        raise CalcError(\"unexpected \" + tokens[0])\n    return expression\n\n\ndef product(numbers):\n    \"\"\"Return the product of a list of numbers. (Given.)\"\"\"\n    result = 1\n    for x in numbers:\n        result = result * x\n    return result\n\n\ndef subtract(numbers):\n    \"\"\"Return the first number minus the others, or the negative of the only\n    one. (Given.)\"\"\"\n    if len(numbers) == 0:\n        raise CalcError(\"- needs at least one argument\")\n    if len(numbers) == 1:\n        return -numbers[0]\n    return numbers[0] - sum(numbers[1:])\n\n\ndef divide(numbers):\n    \"\"\"Return the first number divided by the others, or 1 divided by the only\n    one. (Given.)\"\"\"\n    if len(numbers) == 0:\n        raise CalcError(\"/ needs at least one argument\")\n    if len(numbers) == 1:\n        return 1 / numbers[0]\n    return numbers[0] / product(numbers[1:])\n\n\nOPERATORS = {\"+\": sum, \"-\": subtract, \"*\": product, \"/\": divide}\n\n\ndef calc_eval(e):\n    \"\"\"Return the value of the expression e of the calculator. (Given.)\n\n    >>> calc_eval((\"+\", 1, (\"*\", 2, 3)))\n    7\n    \"\"\"\n    if isinstance(e, (int, float)):\n        return e\n    if isinstance(e, str):\n        raise CalcError(f\"{e} has no value\")\n    if len(e) == 0:\n        raise CalcError(\"() has no operator\")\n    arguments = [calc_eval(operand) for operand in e[1:]]\n    return calc_apply(e[0], arguments)\n\n\ndef calc_apply(op, args):\n    \"\"\"Apply the operator op to the list of numbers args. (Given.)\"\"\"\n    if not isinstance(op, str) or op not in OPERATORS:\n        raise CalcError(\"unknown operator: \" + str(op))\n    return OPERATORS[op](args)\n\n\n# Define your helper functions here.\n\n\ndef session(lines):\n    \"\"\"Return the list of the answers of the calculator to the lines.\n\n    >>> session([\"(+ 1 2)\", \"(* ans ans)\", \"(- ans 1\", \"(+ ans 1)\"])\n    ['3', '9', 'Error: unexpected end of input', '10']\n    >>> session([\"(+ ans 1)\", \"5\", \"(/ ans 0)\", \"(/ ans 2)\", \"(* ans 2)\"])\n    ['Error: ans has no value', '5', 'Error: division by zero', '2.5', '5.0']\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _twice():\n    \"\"\"Two sessions, one after the other.\"\"\"\n    return session([\"(+ 2 3)\", \"ans\"]), session([\"ans\", \"7\", \"ans\"])\n\ndef _kept(lines):\n    \"\"\"The answers, and the list of the caller after the call.\"\"\"\n    mine = list(lines)\n    answers = session(mine)\n    return answers, mine == lines\n\ndef _last_of(lines):\n    answers = session(lines)\n    return len(answers), answers[-1]\n","tests":{"basic":[["session(['(+ 1 2)', '(* ans ans)', '(- ans 1', '(+ ans 1)'])","['3', '9', 'Error: unexpected end of input', '10']"],["session(['(+ ans 1)', '5', '(/ ans 0)', '(/ ans 2)', '(* ans 2)'])","['Error: ans has no value', '5', 'Error: division by zero', '2.5', '5.0']"],["session(['(+ 1 (* 2 3))'])","['7']"],["session(['10', '(- ans 3)', '(- ans 3)'])","['10', '7', '4']"]],"general":[["session(['(* 2 3)', '(+ ans (* ans (- ans 1)))'])","['6', '36']"],["session(['7', 'ans', '(+ ans ans)'])","['7', '7', '14']"],["session(['(+ 1 2)', '(foo 1)', '(+ ans 1)'])","['3', 'Error: unknown operator: foo', '4']"],["session(['4', '(+ ans x)', '(* ans 2)', ')', '(* ans 2)'])","['4', 'Error: x has no value', '8', 'Error: unexpected )', '16']"],["session(['(- 5)', '(- ans)', '(+ ans ans)'])","['-5', '5', '10']"],["session(['1.5', '(* ans 2)', '(+ ans 0.25)'])","['1.5', '3.0', '3.25']"],["_twice()","(['5', '5'], ['Error: ans has no value', '7', '7'])"]],"edge":[["session([])","[]"],["session(['ans'])","['Error: ans has no value']"],["session(['ans', '(+ 1', '(* ans 2)', '6', '(* ans 2)'])","['Error: ans has no value', 'Error: unexpected end of input', 'Error: ans has no value', '6', '12']"],["session(['', '3', '', '(+ ans 1)'])","['Error: unexpected end of input', '3', 'Error: unexpected end of input', '4']"],["session(['2', '(+ answer 1)', '(+ fans ans)'])","['2', 'Error: answer has no value', 'Error: fans has no value']"],["session(['0', '(+ ans 5)', '(* ans 0)', '(+ ans 1)'])","['0', '5', '0', '1']"],["session(['(+ 1 2) 3', '(+ 1 2)', '(ans)', '()'])","['Error: unexpected 3', '3', 'Error: unknown operator: 3', 'Error: () has no operator']"],["session(['8', '(/ ans 0)', '(/ 0 ans)', '(+ ans 1)'])","['8', 'Error: division by zero', '0.0', '1.0']"],["_kept(['(+ 1 1)', '(* ans 3)'])","(['2', '6'], True)"],["result_and_output(session, ['1', '(+ ans 1)'])","(['1', '2'], '')"]],"advanced":[["_last_of(['1'] + ['(+ ans 1)'] * 1999)","(2000, '2000')"],["_last_of(['1'] + ['(+ ans ans)'] * 200)","(201, '1606938044258990275541962092341162602522202993782792835301376')"],["_last_of(['2', '(+ 1 ' * 150 + 'ans' + ')' * 150])","(2, '152')"],["_last_of(['3', '(- 1', '(* ans ans)', '(nope)', '(* ans ans)', '(/ 1 0)', '(- ans 80)'])","(7, '1')"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"read(\"(+ 1 (* ans 3))\")"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

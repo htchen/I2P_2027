@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 4, problem 2: Product of a Range</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 4 lecture</a>
+<a href="index.html">Week 4 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 4 · Practice · Problem 2 of 16</p>
+<h1>Product of a Range</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 6 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Write a recursive function <code>range_product(a, b)</code> that returns the product of
+the integers from <code>a</code> to <code>b</code>, both included: <code>a</code> * (<code>a</code> + 1) * ... * <code>b</code>.</p>
+<p><code>a</code> and <code>b</code> are integers. If <code>a</code> is larger than <code>b</code>, there is no integer in
+the range, and the product of no numbers is 1. The range holds at most 300
+integers.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Your solution must be recursive.</li><li>Do not use loops or comprehensions.</li><li>Do not import anything.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p01.html">← Problem 1</a>
+<a href="index.html">All Week 4 problems</a>
+<a href="p03.html">Problem 3 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week04/practice/p02.html","widgets":{"w1":{"id":"04-product-of-a-range","points":2,"constraints":["recursive","no-loops","no-imports"],"entry":["range_product"],"provided":[],"starter":"def range_product(a, b):\n    \"\"\"Return the product a * (a + 1) * ... * b; an empty range gives 1.\n\n    >>> range_product(3, 5)\n    60\n    >>> range_product(4, 4)\n    4\n    >>> range_product(5, 3)\n    1\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"import math as _math\n","tests":{"basic":[["range_product(3, 5)","60"],["range_product(1, 4)","24"],["range_product(2, 3)","6"]],"general":[["range_product(1, 10)","3628800"],["range_product(5, 8)","1680"],["range_product(10, 12)","1320"],["range_product(7, 9)","504"]],"edge":[["range_product(4, 4)","4"],["range_product(5, 3)","1"],["range_product(5, 4)","1"],["range_product(1, 1)","1"],["range_product(0, 0)","0"],["range_product(-2, 2)","0"],["range_product(-3, -1)","-6"],["range_product(-4, -1)","24"],["result_and_output(range_product, 3, 5)","(60, '')"]],"advanced":[["range_product(1, 25)","15511210043330985984000000"],["range_product(20, 30)","2180547008640000"],["range_product(1, 200)","788657867364790503552363213932185062295135977687173263294742533244359449963403342920304284011984623904177212138919638830257642790242637105061926624952829931113462857270763317237396988943922445621451664240254033291864131227428294853277524242407573903240321257405579568660226031904170324062351700858796178922222789623703897374720000000000000000000000000000000000000000000000000"],["range_product(100, 399)","171534125063406910998331848689906617131540590424684740431981575693876354099307176209892673913803753778281391698801114199845426473676383671066922172527886296347422397529414768602018120341937224966278533695430235217902914530878353904427133390023557179028456404614672138359184490651307596882267579393059115714427741284191902623693273414555814319488291757466283945609236430396284535917739502751425496137363370863075052704224905119696540140804919388856226908111242626672287285965254672527081342445130338378462808918535288330313138781960500607591608871773487951197126507812048152441486376987052694642157211909063636032901825964309926083821568000000000000000000000000000000000000000000000000000000000000000000000000000"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"range_product(3, 5)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

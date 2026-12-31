@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 8, problem 13: Level by Level</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 8 lecture</a>
+<a href="index.html">Week 8 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 8 · Practice · Problem 13 of 16</p>
+<h1>Level by Level</h1>
+<ul class="facts"><li>Intermediate</li><li>3 points</li><li>about 18 minutes</li></ul>
+</header>
+<div class="statement">
+<p>The <em>depth</em> of a node of a tree is the number of steps from the root down
+to it: the root has the depth 0, the roots of its branches have the depth
+1, and so on. This tree, with every branch below its tree and two spaces
+further to the right, has nodes of the depths 0, 1, and 2:</p>
+<pre class="code" data-language="text"><code>3
+  1
+    4
+  2
+    5
+    9
+  6</code></pre>
+<p>Write two functions.</p>
+<ul>
+<li><code>labels_at(t, depth)</code> returns the list of the labels of the nodes of the
+tree <code>t</code> that have the given depth, from left to right. <code>depth</code> is a
+non-negative integer; if no node is that deep, the result is the empty
+list. For the tree above, the depth 2 gives <code>[4, 5, 9]</code>.</li>
+<li><code>levels(t)</code> returns the list of these lists for the depths 0, 1, 2, and
+so on, down to the lowest node of the tree. For the tree above, that is
+<code>[[3], [1, 2, 6], [4, 5, 9]]</code>.</li>
+</ul>
+<p>Plan before you write: <code>levels</code> is short when it uses <code>labels_at</code> and a
+function of the lecture.</p>
+<p>The trees of the hidden tests have at most 300 nodes, and no node is deeper
+than 100.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Your solution must be recursive.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p12.html">← Problem 12</a>
+<a href="index.html">All Week 8 problems</a>
+<a href="p14.html">Problem 14 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week08/practice/p13.html","widgets":{"w1":{"id":"08-level-by-level","points":3,"constraints":["recursive"],"entry":["labels_at","levels"],"provided":[],"starter":"from sicp import tree, label, branches, is_leaf\n\n\ndef labels_at(t, depth):\n    \"\"\"Return the list of the labels of the nodes of t that have the given depth.\n\n    >>> t = tree(3, [tree(1, [tree(4)]), tree(2, [tree(5), tree(9)]), tree(6)])\n    >>> labels_at(t, 0)\n    [3]\n    >>> labels_at(t, 2)\n    [4, 5, 9]\n    >>> labels_at(t, 3)\n    []\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef levels(t):\n    \"\"\"Return the list of the lists of labels of t at the depths 0, 1, 2, ...\n\n    >>> t = tree(3, [tree(1, [tree(4)]), tree(2, [tree(5), tree(9)]), tree(6)])\n    >>> levels(t)\n    [[3], [1, 2, 6], [4, 5, 9]]\n    >>> levels(tree(7))\n    [[7]]\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\n# Define your helper functions here.\n","support":"def _sample():\n    return tree(3, [tree(1, [tree(4)]), tree(2, [tree(5), tree(9)]), tree(6)])\n\ndef _chain(n):\n    \"\"\"A tree of n nodes in one line: the labels 1, ..., n from the root down.\"\"\"\n    t = tree(n)\n    for k in range(n - 1, 0, -1):\n        t = tree(k, [t])\n    return t\n\ndef _halves(n):\n    \"\"\"A tree with the label n whose branches are the trees of the two halves of n.\"\"\"\n    if n == 1:\n        return tree(1)\n    return tree(n, [_halves(n // 2), _halves(n - n // 2)])\n\ndef _comb(n):\n    \"\"\"A chain of the labels 1, ..., n in which every node also has a leaf with the\n    label 0 as its first branch.\"\"\"\n    t = tree(n)\n    for k in range(n - 1, 0, -1):\n        t = tree(k, [tree(0), t])\n    return t\n","tests":{"basic":[["labels_at(_sample(), 0)","[3]"],["labels_at(_sample(), 1)","[1, 2, 6]"],["labels_at(_sample(), 2)","[4, 5, 9]"],["labels_at(_sample(), 3)","[]"],["levels(_sample())","[[3], [1, 2, 6], [4, 5, 9]]"],["levels(tree(7))","[[7]]"]],"general":[["labels_at(tree(1, [tree(2), tree(3)]), 1)","[2, 3]"],["labels_at(tree(1, [tree(2, [tree(4), tree(5)]), tree(3, [tree(6)])]), 2)","[4, 5, 6]"],["labels_at(tree(1, [tree(2), tree(3, [tree(6, [tree(7)])])]), 2)","[6]"],["labels_at(tree(1, [tree(2), tree(3, [tree(6, [tree(7)])])]), 3)","[7]"],["labels_at(tree('a', [tree('b', [tree('d')]), tree('c', [tree('e')])]), 2)","['d', 'e']"],["labels_at(_halves(6), 2)","[1, 2, 1, 2]"],["levels(tree(1, [tree(2), tree(3)]))","[[1], [2, 3]]"],["levels(tree(1, [tree(2, [tree(4), tree(5)]), tree(3, [tree(6)])]))","[[1], [2, 3], [4, 5, 6]]"],["levels(tree(1, [tree(2), tree(3, [tree(6, [tree(7)])])]))","[[1], [2, 3], [6], [7]]"],["levels(tree(1, [tree(2, [tree(6, [tree(7)])]), tree(3)]))","[[1], [2, 3], [6], [7]]"],["levels(_halves(6))","[[6], [3, 3], [1, 2, 1, 2], [1, 1, 1, 1]]"],["levels(tree('a', [tree('b', [tree('d')]), tree('c', [tree('e')])]))","[['a'], ['b', 'c'], ['d', 'e']]"]],"edge":[["labels_at(tree(7), 0)","[7]"],["labels_at(tree(7), 1)","[]"],["labels_at(tree(7), 5)","[]"],["labels_at(tree(1, [tree(2)]), 1)","[2]"],["labels_at(tree(1, [tree(2)]), 2)","[]"],["labels_at(tree(1, [tree(1), tree(1)]), 1)","[1, 1]"],["labels_at(tree(0, [tree(0, [tree(0)])]), 2)","[0]"],["levels(tree(0))","[[0]]"],["levels(tree(1, [tree(2)]))","[[1], [2]]"],["levels(tree(1, [tree(1), tree(1)]))","[[1], [1, 1]]"],["levels(tree(1, [tree(2, [tree(3, [tree(4)])])]))","[[1], [2], [3], [4]]"],["levels(tree([1], [tree([2])]))","[[[1]], [[2]]]"],["result_and_output(labels_at, _sample(), 1)","([1, 2, 6], '')"],["result_and_output(levels, tree(1, [tree(2)]))","([[1], [2]], '')"]],"advanced":[["labels_at(_chain(100), 99)","[100]"],["labels_at(_chain(100), 100)","[]"],["levels(_chain(100)) == [[k] for k in range(1, 101)]","True"],["levels(_comb(5))","[[1], [0, 2], [0, 3], [0, 4], [0, 5]]"],["levels(_comb(100)) == [[1]] + [[0, k] for k in range(2, 101)]","True"],["labels_at(_halves(128), 7) == [1] * 128","True"],["[len(level) for level in levels(_halves(100))]","[1, 2, 4, 8, 16, 32, 64, 72]"],["levels(_halves(100))[3]","[12, 13, 12, 13, 12, 13, 12, 13]"],["labels_at(tree(0, [tree(k, [tree(-k)]) for k in range(1, 121)]), 2) == list(range(-1, -121, -1))","True"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"t = tree(3, [tree(1, [tree(4)]), tree(2, [tree(5), tree(9)]), tree(6)])"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

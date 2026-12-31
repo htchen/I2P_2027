@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 6, problem 13: Egyptian Fractions</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 6 lecture</a>
+<a href="index.html">Week 6 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 6 · Practice · Problem 13 of 16</p>
+<h1>Egyptian Fractions</h1>
+<ul class="facts"><li>Intermediate</li><li>3 points</li><li>about 25 minutes</li></ul>
+</header>
+<div class="statement">
+<p>The mathematicians of ancient Egypt wrote a fraction between 0 and 1 as a
+sum of different <em>unit fractions</em>, which are fractions with the numerator 1:
+4/13 = 1/4 + 1/18 + 1/468.</p>
+<p>The <em>greedy method</em> finds such a sum for every rational number <code>x</code> with
+0 &lt; <code>x</code> &lt; 1. Take the largest unit fraction that is not greater than <code>x</code>.
+Subtract it from <code>x</code>. Repeat with the difference until the difference is 0.
+For 4/13 the method takes 1/4, which leaves 3/52; then 1/18, which leaves
+1/468; then 1/468, which leaves 0.</p>
+<p>The rational numbers of the lecture are given below: <code>make_rat</code>, <code>numer</code>,
+<code>denom</code>, and <code>sub_rat</code>. Write three functions above the abstraction barrier.</p>
+<ul>
+<li><code>largest_unit(x)</code> returns the denominator of the largest unit fraction
+that is not greater than <code>x</code>, for a rational number <code>x</code> with
+0 &lt; <code>x</code> &lt;= 1. For <code>n</code>/<code>d</code> it is <code>d</code> divided by <code>n</code>, rounded up.</li>
+<li><code>egyptian_count(x)</code> returns the number of unit fractions in the sum that
+the greedy method finds for <code>x</code>, for 0 &lt; <code>x</code> &lt; 1.</li>
+<li><code>egyptian_last(x)</code> returns the denominator of the last unit fraction of
+that sum, which is the smallest one.</li>
+</ul>
+<p>The denominators grow fast: the last one for 5/121 has 25 digits. Compute
+with integers and rational numbers, not with floats. Some of the hidden
+tests replace <code>make_rat</code>, <code>numer</code>, and <code>denom</code> by another representation.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Respect the abstraction barrier: only <code>make_rat</code>, <code>numer</code>, and <code>denom</code> may use <code>pair</code>, <code>first</code>, or <code>rest</code>.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p12.html">← Problem 12</a>
+<a href="index.html">All Week 6 problems</a>
+<a href="p14.html">Problem 14 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week06/practice/p13.html","widgets":{"w1":{"id":"06-egyptian-fractions","points":3,"constraints":["barrier:pair,first,rest:make_rat,numer,denom"],"entry":["largest_unit","egyptian_count","egyptian_last"],"provided":["gcd","make_rat","numer","denom","sub_rat"],"starter":"from sicp import pair, first, rest\n\n\ndef gcd(a, b):\n    \"\"\"Return the greatest common divisor of the non-negative integers a and b.\"\"\"\n    while b != 0:\n        a, b = b, a % b\n    return a\n\n\ndef make_rat(n, d):\n    \"\"\"Return the rational number n/d, for integers n and d with d not 0.\"\"\"\n    assert d != 0, \"the denominator of a rational number cannot be 0\"\n    g = gcd(abs(n), abs(d))\n    if d \u003c 0:\n        g = -g\n    return pair(n // g, d // g)\n\n\ndef numer(x):\n    \"\"\"Return the numerator of the rational number x.\"\"\"\n    return first(x)\n\n\ndef denom(x):\n    \"\"\"Return the denominator of the rational number x; it is positive.\"\"\"\n    return rest(x)\n\n\ndef sub_rat(x, y):\n    \"\"\"Return the difference x - y of the rational numbers x and y.\"\"\"\n    return make_rat(numer(x) * denom(y) - numer(y) * denom(x),\n                    denom(x) * denom(y))\n\n\ndef largest_unit(x):\n    \"\"\"Return the denominator of the largest unit fraction that is not greater than x.\n\n    >>> largest_unit(make_rat(4, 13))\n    4\n    >>> largest_unit(make_rat(3, 52))\n    18\n    >>> largest_unit(make_rat(1, 5))\n    5\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef egyptian_count(x):\n    \"\"\"Return the number of unit fractions in the greedy sum for x, 0 \u003c x \u003c 1.\n\n    >>> egyptian_count(make_rat(4, 13))\n    3\n    >>> egyptian_count(make_rat(3, 4))\n    2\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef egyptian_last(x):\n    \"\"\"Return the denominator of the last unit fraction in the greedy sum for x.\n\n    >>> egyptian_last(make_rat(4, 13))\n    468\n    >>> egyptian_last(make_rat(3, 4))\n    4\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"from math import gcd as _gcd\n\ndef _part(n, d, which):\n    g = _gcd(abs(n), abs(d))\n    if d \u003c 0:\n        g = -g\n    return n // g if which == \"numer\" else d // g\n\ndef _other():\n    \"\"\"Replace the functions below the barrier by another representation: a function\n    that keeps n and d as they were given and reduces when a part is asked for.\"\"\"\n    globals().update(make_rat=lambda n, d: lambda which: _part(n, d, which),\n                     numer=lambda x: x(\"numer\"), denom=lambda x: x(\"denom\"))\n    return True\n","tests":{"basic":[["largest_unit(make_rat(4, 13))","4"],["largest_unit(make_rat(3, 52))","18"],["egyptian_count(make_rat(4, 13))","3"],["egyptian_last(make_rat(4, 13))","468"],["egyptian_count(make_rat(3, 4))","2"],["egyptian_last(make_rat(3, 4))","4"]],"general":[["largest_unit(make_rat(2, 3))","2"],["largest_unit(make_rat(3, 7))","3"],["largest_unit(make_rat(7, 15))","3"],["largest_unit(make_rat(2, 9))","5"],["egyptian_count(make_rat(6, 7))","3"],["egyptian_last(make_rat(6, 7))","42"],["egyptian_count(make_rat(7, 15))","3"],["egyptian_last(make_rat(7, 15))","120"],["egyptian_count(make_rat(8, 11))","4"],["egyptian_last(make_rat(8, 11))","4070"],["egyptian_count(make_rat(2, 5))","2"],["egyptian_last(make_rat(17, 29))","348"]],"edge":[["largest_unit(make_rat(1, 5))","5"],["largest_unit(make_rat(1, 1))","1"],["largest_unit(make_rat(1, 2))","2"],["largest_unit(make_rat(2, 4))","2"],["largest_unit(make_rat(99, 100))","2"],["largest_unit(make_rat(1, 1000))","1000"],["largest_unit(make_rat(2, 1001))","501"],["egyptian_count(make_rat(1, 2))","1"],["egyptian_last(make_rat(1, 2))","2"],["egyptian_count(make_rat(1, 7))","1"],["egyptian_last(make_rat(1, 7))","7"],["egyptian_count(make_rat(6, 8))","2"],["egyptian_last(make_rat(5, 6))","3"],["result_and_output(egyptian_count, make_rat(4, 13))","(3, '')"]],"advanced":[["_other() and largest_unit(make_rat(6, 104))","18"],["_other() and egyptian_count(make_rat(8, 26))","3"],["_other() and egyptian_last(make_rat(8, 11))","4070"],["egyptian_count(make_rat(5, 121))","5"],["egyptian_last(make_rat(5, 121))","1527612795642093418846225"],["egyptian_count(make_rat(99, 100))","6"],["egyptian_last(make_rat(99, 100))","230409900"],["egyptian_last(make_rat(5, 91))","17452649778145716451681"],["egyptian_last(make_rat(4, 49))","9204734721"],["egyptian_count(make_rat(31, 311))","10"],["largest_unit(make_rat(3, 10 ** 30 + 1))","333333333333333333333333333334"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"largest_unit(make_rat(4, 13))"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

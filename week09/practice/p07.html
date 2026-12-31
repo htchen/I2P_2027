@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 9, problem 7: Differences and Quotients</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 9 lecture</a>
+<a href="index.html">Week 9 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 9 · Practice · Problem 7 of 16</p>
+<h1>Differences and Quotients</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 15 minutes</li></ul>
+</header>
+<div class="statement">
+<p>The function <code>deriv</code> of the lecture differentiates sums and products:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> deriv(e, var):
+    <span class="tok-kw">if</span> is_number(e):
+        <span class="tok-kw">return</span> 0
+    <span class="tok-kw">if</span> is_variable(e):
+        <span class="tok-kw">return</span> 1 <span class="tok-kw">if</span> e == var <span class="tok-kw">else</span> 0
+    <span class="tok-kw">if</span> is_sum(e):
+        <span class="tok-kw">return</span> make_sum(deriv(addend(e), var), deriv(augend(e), var))
+    <span class="tok-kw">if</span> is_product(e):
+        <span class="tok-kw">return</span> make_sum(
+            make_product(multiplier(e), deriv(multiplicand(e), var)),
+            make_product(deriv(multiplier(e), var), multiplicand(e)))
+    <span class="tok-kw">return</span> error(f<span class="tok-str">"deriv has no rule for {e}"</span>)</code></pre>
+<p>For a difference or a quotient it stops with an error, although the
+evaluator knows <code>"-"</code> and <code>"/"</code>. Two more rules repair that:</p>
+<pre class="code" data-language="text"><code>d(u - v)/dx = du/dx - dv/dx
+d(u / v)/dx = (du/dx * v - u * dv/dx) / (v * v)</code></pre>
+<p>The functions for sums and products are given below. So are the predicates
+and the selectors of the two new kinds of expression: <code>is_difference</code>,
+<code>minuend</code>, and <code>subtrahend</code> for <code>("-", u, v)</code>, and <code>is_quotient</code>,
+<code>dividend</code>, and <code>divisor</code> for <code>("/", u, v)</code>. Write the rest.</p>
+<ul>
+<li><code>make_difference(a, b)</code> returns the difference of the expressions <code>a</code> and
+<code>b</code> in a simple form. If <code>b</code> is 0, it is <code>a</code>. If both are numbers, it is
+the number <code>a - b</code>. In every other case it is the compound expression
+<code>("-", a, b)</code>.</li>
+<li><code>make_quotient(a, b)</code> returns the quotient of the expressions <code>a</code> and <code>b</code>
+in a simple form. If <code>a</code> is 0, it is 0. If <code>b</code> is 1, it is <code>a</code>. In every
+other case it is the compound expression <code>("/", a, b)</code>; two numbers are
+not divided.</li>
+<li><code>deriv(e, var)</code> is the function above with the two new rules.</li>
+</ul>
+<p>The hidden tests compare the results of the two constructors with the
+expressions that are described here. For <code>deriv</code> they do not look at the
+form of the result. They compute its value for several values of <code>x</code> and
+<code>y</code>, so every expression that is a correct derivative passes. The examples
+in the docstring of <code>deriv</code> show what a solution returns that builds every
+expression with the constructors.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Your solution must be recursive.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p06.html">← Problem 6</a>
+<a href="index.html">All Week 9 problems</a>
+<a href="p08.html">Problem 8 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week09/practice/p07.html","widgets":{"w1":{"id":"09-differences-and-quotients","points":2,"constraints":["recursive"],"entry":["make_difference","make_quotient","deriv"],"provided":["error","is_number","is_variable","is_compound","compound","operator","operands","is_sum","addend","augend","make_sum","is_product","multiplier","multiplicand","make_product","is_difference","minuend","subtrahend","is_quotient","dividend","divisor"],"starter":"def error(message):\n    \"\"\"Stop the program with the given message.\"\"\"\n    assert False, message\n\n\ndef is_number(e):\n    \"\"\"Return True if the expression e is a number.\"\"\"\n    return isinstance(e, (int, float))\n\n\ndef is_variable(e):\n    \"\"\"Return True if the expression e is a variable.\"\"\"\n    return isinstance(e, str)\n\n\ndef is_compound(e):\n    \"\"\"Return True if the expression e is a compound expression.\"\"\"\n    return isinstance(e, tuple)\n\n\ndef compound(op, *args):\n    \"\"\"Return the compound expression with the operator op and the operands args.\"\"\"\n    return (op,) + args\n\n\ndef operator(e):\n    \"\"\"Return the operator of the compound expression e.\"\"\"\n    return e[0]\n\n\ndef operands(e):\n    \"\"\"Return the tuple of the operands of the compound expression e.\"\"\"\n    return e[1:]\n\n\ndef is_sum(e):\n    \"\"\"Return True if the expression e is a sum.\"\"\"\n    return is_compound(e) and operator(e) == \"+\"\n\n\ndef addend(e):\n    \"\"\"Return the first term of the sum e.\"\"\"\n    return operands(e)[0]\n\n\ndef augend(e):\n    \"\"\"Return the second term of the sum e.\"\"\"\n    return operands(e)[1]\n\n\ndef make_sum(a, b):\n    \"\"\"Return the sum of the expressions a and b, in a simple form.\"\"\"\n    if a == 0:\n        return b\n    if b == 0:\n        return a\n    if is_number(a) and is_number(b):\n        return a + b\n    return compound(\"+\", a, b)\n\n\ndef is_product(e):\n    \"\"\"Return True if the expression e is a product.\"\"\"\n    return is_compound(e) and operator(e) == \"*\"\n\n\ndef multiplier(e):\n    \"\"\"Return the first factor of the product e.\"\"\"\n    return operands(e)[0]\n\n\ndef multiplicand(e):\n    \"\"\"Return the second factor of the product e.\"\"\"\n    return operands(e)[1]\n\n\ndef make_product(a, b):\n    \"\"\"Return the product of the expressions a and b, in a simple form.\"\"\"\n    if a == 0 or b == 0:\n        return 0\n    if a == 1:\n        return b\n    if b == 1:\n        return a\n    if is_number(a) and is_number(b):\n        return a * b\n    return compound(\"*\", a, b)\n\n\ndef is_difference(e):\n    \"\"\"Return True if the expression e is a difference.\"\"\"\n    return is_compound(e) and operator(e) == \"-\"\n\n\ndef minuend(e):\n    \"\"\"Return the expression from which the difference e subtracts.\"\"\"\n    return operands(e)[0]\n\n\ndef subtrahend(e):\n    \"\"\"Return the expression that the difference e subtracts.\"\"\"\n    return operands(e)[1]\n\n\ndef is_quotient(e):\n    \"\"\"Return True if the expression e is a quotient.\"\"\"\n    return is_compound(e) and operator(e) == \"/\"\n\n\ndef dividend(e):\n    \"\"\"Return the expression that the quotient e divides.\"\"\"\n    return operands(e)[0]\n\n\ndef divisor(e):\n    \"\"\"Return the expression by which the quotient e divides.\"\"\"\n    return operands(e)[1]\n\n\ndef make_difference(a, b):\n    \"\"\"Return the difference of the expressions a and b, in a simple form.\n\n    >>> make_difference(\"x\", 0)\n    'x'\n    >>> make_difference(7, 2)\n    5\n    >>> make_difference(\"x\", \"y\")\n    ('-', 'x', 'y')\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef make_quotient(a, b):\n    \"\"\"Return the quotient of the expressions a and b, in a simple form.\n\n    >>> make_quotient(0, \"x\")\n    0\n    >>> make_quotient(\"x\", 1)\n    'x'\n    >>> make_quotient(6, 3)\n    ('/', 6, 3)\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef deriv(e, var):\n    \"\"\"Return the derivative of the expression e with respect to the variable var.\n\n    >>> deriv((\"-\", (\"*\", 5, \"x\"), \"y\"), \"x\")\n    5\n    >>> deriv((\"-\", \"x\", \"y\"), \"z\")\n    0\n    >>> deriv((\"/\", \"x\", 4), \"y\")\n    0\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"from fractions import Fraction\n\n_POINTS = [(2, 3), (5, 7), (-3, 4)]\n\n_APPLY = {\"+\": lambda p, q: p + q, \"-\": lambda p, q: p - q, \"*\": lambda p, q: p * q,\n          \"/\": lambda p, q: p / q, \"**\": lambda p, q: p ** q}\n\ndef _value(e, env):\n    \"\"\"The exact value of the expression e, as a fraction.\"\"\"\n    if isinstance(e, tuple):\n        return _APPLY[e[0]](_value(e[1], env), _value(e[2], env))\n    if isinstance(e, str):\n        return env[e]\n    return Fraction(e)\n\ndef _values(e):\n    \"\"\"The values of the expression e at three points (x, y), as text.\"\"\"\n    return [str(_value(e, {\"x\": Fraction(x), \"y\": Fraction(y)})) for x, y in _POINTS]\n\ndef _tower(n):\n    \"\"\"1 + x*x / (1 + x*x / (1 + ...)), n quotients deep; no divisor is ever zero.\"\"\"\n    e = 1\n    for _ in range(n):\n        e = (\"+\", 1, (\"/\", (\"*\", \"x\", \"x\"), e))\n    return e\n\ndef _alternating(n):\n    \"\"\"x - (x - (x - ... (x - y))), with n differences.\"\"\"\n    e = \"y\"\n    for _ in range(n):\n        e = (\"-\", \"x\", e)\n    return e\n","tests":{"basic":[["make_difference('x', 0)","'x'"],["make_difference(7, 2)","5"],["make_difference('x', 'y')","('-', 'x', 'y')"],["make_quotient(0, 'x')","0"],["make_quotient('x', 1)","'x'"],["make_quotient(6, 3)","('/', 6, 3)"],["_values(deriv(('-', ('*', 'x', 'x'), ('*', 3, 'x')), 'x'))","['1', '7', '-9']"],["_values(deriv(('/', 'x', ('+', 'x', 1)), 'x'))","['1/9', '1/36', '1/4']"]],"general":[["make_difference(('*', 2, 'x'), 0)","('*', 2, 'x')"],["make_difference(('*', 2, 'x'), 'y')","('-', ('*', 2, 'x'), 'y')"],["make_difference(2, 7)","-5"],["make_difference('x', 1)","('-', 'x', 1)"],["make_quotient(('+', 'x', 1), 1)","('+', 'x', 1)"],["make_quotient('x', ('+', 'x', 1))","('/', 'x', ('+', 'x', 1))"],["make_quotient(0, ('+', 'x', 1))","0"],["make_quotient('x', 2)","('/', 'x', 2)"],["_values(deriv(('-', 'x', 'y'), 'x'))","['1', '1', '1']"],["_values(deriv(('-', 'x', 'y'), 'y'))","['-1', '-1', '-1']"],["_values(deriv(('/', 1, 'x'), 'x'))","['-1/4', '-1/25', '-1/9']"],["_values(deriv(('/', ('+', ('*', 'x', 'x'), 1), 'y'), 'x'))","['4/3', '10/7', '-3/2']"],["_values(deriv(('/', ('+', ('*', 'x', 'x'), 1), 'y'), 'y'))","['-5/9', '-26/49', '-5/8']"],["_values(deriv(('*', ('-', 'x', 1), ('-', 'x', 2)), 'x'))","['1', '7', '-9']"],["_values(deriv(('/', ('-', 'x', 'y'), ('+', 'x', 'y')), 'x'))","['6/25', '7/72', '8']"],["_values(deriv(('/', 'y', ('*', 'x', 'x')), 'x'))","['-3/4', '-14/125', '8/27']"],["_values(deriv(('-', ('/', 'x', 'y'), ('/', 'y', 'x')), 'x'))","['13/12', '74/175', '25/36']"]],"edge":[["make_difference(0, 'x')","('-', 0, 'x')"],["make_difference(0, 0)","0"],["make_difference('x', 'x')","('-', 'x', 'x')"],["make_difference(2.5, 0.5)","2.0"],["make_difference(0, 4)","-4"],["make_quotient(1, 'x')","('/', 1, 'x')"],["make_quotient('x', 'x')","('/', 'x', 'x')"],["make_quotient(0, 5)","0"],["make_quotient(5, 1)","5"],["make_quotient(1, 1)","1"],["make_quotient(1, 2)","('/', 1, 2)"],["make_quotient('x', 0.5)","('/', 'x', 0.5)"],["_values(deriv(('-', 5, ('-', 3, 'x')), 'x'))","['1', '1', '1']"],["_values(deriv(('-', ('-', ('-', 'x', 1), 2), 3), 'x'))","['1', '1', '1']"],["_values(deriv(('/', 6, 3), 'x'))","['0', '0', '0']"],["_values(deriv(('-', 'y', 2), 'x'))","['0', '0', '0']"],["_values(deriv(('/', ('/', 'x', 'y'), 'x'), 'x'))","['0', '0', '0']"],["_values(deriv(('-', 0, 'x'), 'x'))","['-1', '-1', '-1']"],["_values(deriv(('/', 'x', 'x'), 'x'))","['0', '0', '0']"],["result_and_output(make_difference, 'x', 'y')","(('-', 'x', 'y'), '')"],["result_and_output(make_quotient, 'x', 'y')","(('/', 'x', 'y'), '')"],["result_and_output(deriv, 3, 'x')","(0, '')"],["result_and_output(deriv, 'x', 'x')","(1, '')"]],"advanced":[["_values(deriv(('/', ('*', 2, 'x'), ('-', ('*', 'x', 'x'), 1)), 'x'))","['-10/9', '-13/144', '-5/16']"],["_values(deriv(('+', ('/', 1, 'x'), ('*', 'x', ('-', 'y', 'x'))), 'x'))","['-5/4', '-76/25', '89/9']"],["_values(deriv(('/', ('*', 'x', 'y'), ('-', ('*', 'y', 'y'), 'x')), 'y'))","['-22/49', '-135/968', '39/361']"],["_values(deriv(_tower(1), 'x'))","['4', '10', '-6']"],["_values(deriv(_tower(2), 'x'))","['4/25', '5/338', '-3/50']"],["_values(deriv(_tower(5), 'x'))","['5988/4225', '3261315/976144', '-39813/19600']"],["_values(deriv(_alternating(7), 'x'))","['1', '1', '1']"],["_values(deriv(_alternating(8), 'x'))","['0', '0', '0']"],["_values(deriv(_alternating(41), 'y'))","['-1', '-1', '-1']"],["_values(deriv(('/', _alternating(3), _tower(1)), 'x'))","['9/25', '23/338', '-8/25']"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"make_difference(\"x\", 0)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

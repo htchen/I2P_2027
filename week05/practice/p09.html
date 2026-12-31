@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 5, problem 9: Currying and Its Inverse</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 5 lecture</a>
+<a href="index.html">Week 5 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 5 · Practice · Problem 9 of 16</p>
+<h1>Currying and Its Inverse</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 10 minutes</li></ul>
+</header>
+<div class="statement">
+<p>The lecture defined <code>curry2</code>, which changes a function of two arguments
+into a function that takes them one at a time. Write three more functions
+of the same family. Each of them takes a function and returns a function.</p>
+<ul>
+<li><code>uncurry2(g)</code> is the inverse of <code>curry2</code>. <code>g</code> takes its two arguments one
+at a time, as in <code>g(x)(y)</code>. The function that <code>uncurry2</code> returns takes
+both at once and returns the same value.</li>
+<li><code>flip(f)</code> returns a function that does what <code>f</code> does with its two
+arguments in the other order: <code>flip(f)(x, y)</code> is <code>f(y, x)</code>.</li>
+<li><code>curry3(f)</code> does for a function of three arguments what <code>curry2</code> does for
+a function of two: <code>curry3(f)(x)(y)(z)</code> is <code>f(x, y, z)</code>.</li>
+</ul>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p08.html">← Problem 8</a>
+<a href="index.html">All Week 5 problems</a>
+<a href="p10.html">Problem 10 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week05/practice/p09.html","widgets":{"w1":{"id":"05-currying-and-its-inverse","points":2,"constraints":[],"entry":["uncurry2","flip","curry3"],"provided":[],"starter":"def uncurry2(g):\n    \"\"\"Return the function f for which f(x, y) is g(x)(y).\n\n    >>> uncurry2(lambda x: lambda y: x - y)(10, 3)\n    7\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef flip(f):\n    \"\"\"Return the function that calls f with its two arguments exchanged.\n\n    >>> flip(pow)(2, 10)\n    100\n    >>> flip(lambda a, b: a - b)(1, 10)\n    9\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef curry3(f):\n    \"\"\"Return the function g for which g(x)(y)(z) is f(x, y, z).\n\n    >>> curry3(lambda a, b, c: a * 100 + b * 10 + c)(1)(2)(3)\n    123\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"","tests":{"basic":[["uncurry2(lambda x: lambda y: x - y)(10, 3)","7"],["flip(pow)(2, 10)","100"],["flip(lambda a, b: a - b)(1, 10)","9"],["curry3(lambda a, b, c: a * 100 + b * 10 + c)(1)(2)(3)","123"]],"general":[["uncurry2(lambda x: lambda y: x * 10 + y)(4, 2)","42"],["uncurry2(lambda b: lambda n: b ** n)(2, 10)","1024"],["flip(lambda a, b: a // b)(3, 20)","6"],["flip(lambda a, b: a * 10 + b)(1, 2)","21"],["curry3(lambda a, b, c: a + b * c)(10)(3)(4)","22"],["(lambda g: g(1) + g(2))(curry3(lambda a, b, c: a + b * c)(10)(3))","29"],["(lambda g: g(5)(1) + g(6)(2))(curry3(lambda a, b, c: a * b - c)(2))","19"]],"edge":[["flip(flip(pow))(2, 10)","1024"],["flip(max)(3, 8)","8"],["uncurry2(lambda x: lambda y: x)(1, 2)","1"],["uncurry2(lambda x: lambda y: y)(1, 2)","2"],["curry3(lambda a, b, c: b)(1)(2)(3)","2"],["callable(curry3(max)(1))","True"],["callable(curry3(max)(1)(2))","True"],["callable(flip(pow))","True"],["result_and_output(flip(pow), 2, 10)","(100, '')"]],"advanced":[["uncurry2(curry3(lambda a, b, c: a * 100 + b * 10 + c)(7))(8, 9)","789"],["flip(uncurry2(lambda x: lambda y: x - y))(1, 10)","9"],["curry3(lambda f, g, x: f(g(x)))(lambda x: x + 1)(lambda x: x * 2)(5)","11"],["uncurry2(lambda x: lambda y: flip(pow)(x, y))(2, 5)","25"],["flip(uncurry2(curry3(lambda a, b, c: a * 100 + b * 10 + c)(1)))(2, 3)","132"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"uncurry2(lambda x: lambda y: x - y)(10, 3)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

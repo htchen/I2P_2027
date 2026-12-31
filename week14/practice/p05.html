@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 14, problem 5: Fix the Reader</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 14 lecture</a>
+<a href="index.html">Week 14 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 14 · Practice · Problem 5 of 16</p>
+<h1>Fix the Reader</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 10 minutes</li><li>Debugging</li></ul>
+</header>
+<div class="statement">
+<p><code>read_tokens(tokens)</code> is meant to work as the reader of the lecture does.
+Its argument is a list of tokens, which are strings. The function takes
+the tokens of one expression from the front of the list and returns the
+expression: a token that is no parenthesis stands for itself, a string,
+and the tokens from a <code>"("</code> to the <code>")"</code> that closes it give a tuple of
+expressions. The tokens of the expression are removed from the list. The
+tokens that come after the expression stay in it.</p>
+<p>If the list does not begin with a whole expression, the function is meant
+to raise a <code>ValueError</code>: with the message <code>"unexpected )"</code> if the
+expression would have to begin with a <code>")"</code>, and with the message
+<code>"unexpected end of input"</code> if the tokens end before the expression does.</p>
+<p>The function below has two mistakes. The first shows in the tokens that
+the function leaves in the list, and through them in the value of every
+combination that has a combination among its parts. The second shows when
+the tokens end too early. Try the function, find the two mistakes, and
+correct them. Change as little as you can.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p04.html">← Problem 4</a>
+<a href="index.html">All Week 14 problems</a>
+<a href="p06.html">Problem 6 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week14/practice/p05.html","widgets":{"w1":{"id":"14-fix-the-reader","points":2,"constraints":[],"entry":["read_tokens"],"provided":[],"starter":"def read_tokens(tokens):\n    \"\"\"Take the tokens of one expression from the front of the list tokens, and\n    return the expression.\n\n    >>> tokens = [\"(\", \"+\", \"1\", \"2\", \")\", \"x\"]\n    >>> read_tokens(tokens)\n    ('+', '1', '2')\n    >>> tokens\n    ['x']\n    >>> read_tokens([\"(\", \"a\", \"(\", \"b\", \"c\", \")\", \"d\", \")\"])\n    ('a', ('b', 'c'), 'd')\n    >>> read_tokens([\"(\", \"a\", \"b\"])\n    Traceback (most recent call last):\n        ...\n    ValueError: unexpected end of input\n    \"\"\"\n    if len(tokens) == 0:\n        raise ValueError(\"unexpected end of input\")\n    token = tokens.pop(0)\n    if token == \")\":\n        raise ValueError(\"unexpected )\")\n    if token != \"(\":\n        return token\n    parts = []\n    while tokens[0] != \")\":\n        parts.append(read_tokens(tokens))\n    return tuple(parts)\n","support":"def _read(tokens):\n    \"\"\"The expression that is read from a copy of the tokens and the tokens that are left,\n    or the class and the message of the exception.\"\"\"\n    mine = list(tokens)\n    try:\n        value = read_tokens(mine)\n    except Exception as problem:\n        return type(problem).__name__, str(problem)\n    return value, mine\n\ndef _all(tokens):\n    \"\"\"All the expressions of the tokens, read one after the other from one list.\"\"\"\n    mine, found = list(tokens), []\n    while mine and len(found) \u003c len(tokens):\n        found.append(read_tokens(mine))\n    return found\n\ndef _nested(levels):\n    \"\"\"The tokens of ( ( ( ... x ... ) ) ) and the expression that they show.\"\"\"\n    expression = \"x\"\n    for _ in range(levels):\n        expression = (expression,)\n    return [\"(\"] * levels + [\"x\"] + [\")\"] * levels, expression\n\ndef _deep(levels):\n    tokens, expression = _nested(levels)\n    value, rest = _read(tokens + [\"end\"])\n    return value == expression, rest\n\ndef _wide(count):\n    \"\"\"One combination of count atoms, and one more token after it.\"\"\"\n    atoms = [str(k) for k in range(count)]\n    value, rest = _read([\"(\"] + atoms + [\")\", \"after\"])\n    return value == tuple(atoms), rest\n\n_END = (\"ValueError\", \"unexpected end of input\")\n","tests":{"basic":[["_read(['(', '+', '1', '2', ')', 'x'])","(('+', '1', '2'), ['x'])"],["_read(['(', 'a', '(', 'b', 'c', ')', 'd', ')'])","(('a', ('b', 'c'), 'd'), [])"],["_read(['(', 'a', 'b'])","('ValueError', 'unexpected end of input')"],["_read(['x', 'y'])","('x', ['y'])"]],"general":[["_read(['(', ')'])","((), [])"],["_read(['(', '(', 'a', ')', '(', 'b', ')', ')'])","((('a',), ('b',)), [])"],["_read(['(', '*', '(', '+', '1', '2', ')', '(', '-', '5', ')', ')', '(', 'x', ')'])","(('*', ('+', '1', '2'), ('-', '5')), ['(', 'x', ')'])"],["_read(['(', '(', '(', 'a', ')', ')', ')'])","(((('a',),),), [])"],["_read(['(', 'a', '(', 'b'])","('ValueError', 'unexpected end of input')"],["_read(['(', 'a', ')', ')'])","(('a',), [')'])"],["_all(['(', 'a', ')', 'b', '(', 'c', '(', 'd', ')', ')'])","[('a',), 'b', ('c', ('d',))]"]],"edge":[["_read([])","('ValueError', 'unexpected end of input')"],["_read([')'])","('ValueError', 'unexpected )')"],["_read(['('])","('ValueError', 'unexpected end of input')"],["_read(['(', '(', ')'])","('ValueError', 'unexpected end of input')"],["_read(['a'])","('a', [])"],["_read(['(', 'a', ')', '(', 'b', ')'])","(('a',), ['(', 'b', ')'])"],["_read(['(', '(', ')', '(', ')', ')', '('])","(((), ()), ['('])"],["result_and_output(_read, ['(', 'a', ')'])","((('a',), []), '')"]],"advanced":[["_deep(200)","(True, ['end'])"],["_wide(2000)","(True, ['after'])"],["len(_all(['(', 'a', '(', 'b', ')', ')', 'c'] * 300))","600"],["_read(['('] * 150 + ['x'] + [')'] * 149)","('ValueError', 'unexpected end of input')"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"tokens = [\"(\", \"+\", \"1\", \"2\", \")\", \"x\"]"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

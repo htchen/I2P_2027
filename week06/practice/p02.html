@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 6, problem 2: Vectors in the Plane</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 6 lecture</a>
+<a href="index.html">Week 6 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 6 · Practice · Problem 2 of 16</p>
+<h1>Vectors in the Plane</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 8 minutes</li></ul>
+</header>
+<div class="statement">
+<p>A vector in the plane has two coordinates, <code>x</code> and <code>y</code>. Define a data type
+for vectors: a constructor, two selectors, and three operations.</p>
+<ul>
+<li><code>make_vect(x, y)</code> returns the vector with the coordinates <code>x</code> and <code>y</code>.</li>
+<li><code>x_vect(v)</code> and <code>y_vect(v)</code> return the coordinates of the vector <code>v</code>.</li>
+<li><code>add_vect(v, w)</code> returns the sum of two vectors: its coordinates are the
+sums of the coordinates.</li>
+<li><code>sub_vect(v, w)</code> returns the difference <code>v</code> - <code>w</code>.</li>
+<li><code>scale_vect(k, v)</code> returns the vector <code>v</code> with both coordinates multiplied
+by the number <code>k</code>.</li>
+</ul>
+<p>The three operations must work above the abstraction barrier: they use
+<code>make_vect</code>, <code>x_vect</code>, and <code>y_vect</code>, and they do not know how a vector is
+stored. Some of the hidden tests replace your constructor and selectors by
+functions that store a vector in another way, and then call your three
+operations.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Respect the abstraction barrier: only <code>make_vect</code>, <code>x_vect</code>, and <code>y_vect</code> may use <code>pair</code>, <code>first</code>, or <code>rest</code>.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p01.html">← Problem 1</a>
+<a href="index.html">All Week 6 problems</a>
+<a href="p03.html">Problem 3 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week06/practice/p02.html","widgets":{"w1":{"id":"06-vectors-in-the-plane","points":2,"constraints":["barrier:pair,first,rest:make_vect,x_vect,y_vect"],"entry":["make_vect","x_vect","y_vect","add_vect","sub_vect","scale_vect"],"provided":[],"starter":"from sicp import pair, first, rest\n\n\ndef make_vect(x, y):\n    \"\"\"Return the vector with the coordinates x and y.\n\n    >>> v = make_vect(3, 4)\n    >>> x_vect(v)\n    3\n    >>> y_vect(v)\n    4\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef x_vect(v):\n    \"\"\"Return the x coordinate of the vector v.\"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef y_vect(v):\n    \"\"\"Return the y coordinate of the vector v.\"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef add_vect(v, w):\n    \"\"\"Return the sum of the vectors v and w.\n\n    >>> s = add_vect(make_vect(1, 2), make_vect(10, 20))\n    >>> x_vect(s)\n    11\n    >>> y_vect(s)\n    22\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef sub_vect(v, w):\n    \"\"\"Return the difference v - w of the vectors v and w.\n\n    >>> d = sub_vect(make_vect(1, 2), make_vect(10, 30))\n    >>> x_vect(d)\n    -9\n    >>> y_vect(d)\n    -28\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef scale_vect(k, v):\n    \"\"\"Return the vector v with both coordinates multiplied by the number k.\n\n    >>> t = scale_vect(3, make_vect(1, -2))\n    >>> x_vect(t)\n    3\n    >>> y_vect(t)\n    -6\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _xy(v):\n    \"\"\"The coordinates of a vector, read with the selectors that are in use.\"\"\"\n    return (x_vect(v), y_vect(v))\n\ndef _other_make_vect(x, y):\n    \"\"\"Another representation: a vector is a function that answers a request.\"\"\"\n    return lambda request: x if request == \"x\" else y\n\ndef _other_x_vect(v):\n    return v(\"x\")\n\ndef _other_y_vect(v):\n    return v(\"y\")\n\ndef _other():\n    \"\"\"Replace the functions below the barrier by the other representation.\"\"\"\n    globals().update(make_vect=_other_make_vect, x_vect=_other_x_vect, y_vect=_other_y_vect)\n    return True\n","tests":{"basic":[["_xy(make_vect(3, 4))","(3, 4)"],["_xy(add_vect(make_vect(1, 2), make_vect(10, 20)))","(11, 22)"],["_xy(sub_vect(make_vect(1, 2), make_vect(10, 30)))","(-9, -28)"],["_xy(scale_vect(3, make_vect(1, -2)))","(3, -6)"]],"general":[["x_vect(make_vect(7, 9))","7"],["y_vect(make_vect(7, 9))","9"],["_xy(add_vect(make_vect(-5, 8), make_vect(5, -3)))","(0, 5)"],["_xy(sub_vect(make_vect(10, 1), make_vect(4, 7)))","(6, -6)"],["_xy(scale_vect(-2, make_vect(3, 5)))","(-6, -10)"],["_xy(scale_vect(0.5, make_vect(3, 8)))","(1.5, 4.0)"],["_xy(add_vect(make_vect(1.5, 2), make_vect(1, 2.5)))","(2.5, 4.5)"],["_xy(sub_vect(make_vect(100, 200), make_vect(1, 2)))","(99, 198)"]],"edge":[["_xy(make_vect(0, 7))","(0, 7)"],["_xy(make_vect(-3, 0))","(-3, 0)"],["_xy(add_vect(make_vect(0, 0), make_vect(-4, 9)))","(-4, 9)"],["_xy(sub_vect(make_vect(6, 7), make_vect(6, 7)))","(0, 0)"],["_xy(sub_vect(make_vect(0, 0), make_vect(2, -3)))","(-2, 3)"],["_xy(scale_vect(0, make_vect(8, -9)))","(0, 0)"],["_xy(scale_vect(1, make_vect(8, -9)))","(8, -9)"],["_xy(scale_vect(-1, make_vect(8, -9)))","(-8, 9)"],["result_and_output(lambda: _xy(add_vect(make_vect(1, 2), make_vect(3, 4))))","((4, 6), '')"]],"advanced":[["_other() and _xy(add_vect(make_vect(1, 2), make_vect(10, 20)))","(11, 22)"],["_other() and _xy(sub_vect(make_vect(1, 2), make_vect(10, 30)))","(-9, -28)"],["_other() and _xy(scale_vect(3, make_vect(1, -2)))","(3, -6)"],["_other() and _xy(add_vect(scale_vect(2, make_vect(1, 2)), sub_vect(make_vect(9, 9), make_vect(4, 5))))","(7, 8)"],["_xy(sub_vect(scale_vect(10 ** 20, make_vect(3, -4)), add_vect(make_vect(1, 1), make_vect(1, 1))))","(299999999999999999998, -400000000000000000002)"],["_xy(scale_vect(2, add_vect(make_vect(1, 2), scale_vect(3, make_vect(4, 5)))))","(26, 34)"],["_xy(make_vect(10 ** 20, -1))","(100000000000000000000, -1)"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"v = make_vect(3, 4)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

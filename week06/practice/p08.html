@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 6, problem 8: Rectangles in Two Representations</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 6 lecture</a>
+<a href="index.html">Week 6 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 6 · Practice · Problem 8 of 16</p>
+<h1>Rectangles in Two Representations</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 15 minutes</li></ul>
+</header>
+<div class="statement">
+<p>A rectangle in the plane has sides that are parallel to the axes. Points are
+given below, as in the lecture: <code>make_point</code>, <code>x_point</code>, and <code>y_point</code>.
+Define a data type for rectangles on top of them.</p>
+<ul>
+<li><code>make_rect(p, q)</code> returns the rectangle of which the points <code>p</code> and <code>q</code>
+are two opposite corners. The corners may be given in any order: <code>p</code> may
+lie to the left or to the right of <code>q</code>, and above or below it.</li>
+<li><code>rect_width(r)</code> returns the length of the horizontal sides of the
+rectangle <code>r</code>, and <code>rect_height(r)</code> returns the length of its vertical
+sides. Neither is negative.</li>
+<li><code>perimeter(r)</code> returns the sum of the lengths of the four sides.</li>
+<li><code>area(r)</code> returns the area of the rectangle.</li>
+<li><code>is_square(r)</code> returns <code>True</code> if all four sides have the same length, and
+<code>False</code> otherwise.</li>
+</ul>
+<p><code>perimeter</code>, <code>area</code>, and <code>is_square</code> must work above the abstraction
+barrier: they use <code>rect_width</code> and <code>rect_height</code> and do not know how a
+rectangle is stored. The hidden tests check this with a second
+representation. They replace your <code>make_rect</code>, <code>rect_width</code>, and
+<code>rect_height</code> by functions that store a rectangle as one corner, a width,
+and a height, and then call your three operations again.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Respect the abstraction barrier: only <code>make_point</code>, <code>x_point</code>, <code>y_point</code>, <code>make_rect</code>, <code>rect_width</code>, and <code>rect_height</code> may use <code>pair</code>, <code>first</code>, or <code>rest</code>.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p07.html">← Problem 7</a>
+<a href="index.html">All Week 6 problems</a>
+<a href="p09.html">Problem 9 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week06/practice/p08.html","widgets":{"w1":{"id":"06-rectangles-in-two-representations","points":2,"constraints":["barrier:pair,first,rest:make_point,x_point,y_point,make_rect,rect_width,rect_height"],"entry":["make_rect","rect_width","rect_height","perimeter","area","is_square"],"provided":["make_point","x_point","y_point"],"starter":"from sicp import pair, first, rest\n\n\ndef make_point(x, y):\n    \"\"\"Return the point with the coordinates x and y.\"\"\"\n    return pair(x, y)\n\n\ndef x_point(p):\n    \"\"\"Return the x coordinate of the point p.\"\"\"\n    return first(p)\n\n\ndef y_point(p):\n    \"\"\"Return the y coordinate of the point p.\"\"\"\n    return rest(p)\n\n\ndef make_rect(p, q):\n    \"\"\"Return the rectangle with the opposite corners p and q.\n\n    >>> r = make_rect(make_point(1, 2), make_point(4, 6))\n    >>> rect_width(r)\n    3\n    >>> rect_height(r)\n    4\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef rect_width(r):\n    \"\"\"Return the length of the horizontal sides of the rectangle r.\n\n    >>> rect_width(make_rect(make_point(4, 2), make_point(1, 6)))\n    3\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef rect_height(r):\n    \"\"\"Return the length of the vertical sides of the rectangle r.\n\n    >>> rect_height(make_rect(make_point(4, 6), make_point(1, 2)))\n    4\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef perimeter(r):\n    \"\"\"Return the sum of the lengths of the four sides of the rectangle r.\n\n    >>> perimeter(make_rect(make_point(1, 2), make_point(4, 6)))\n    14\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef area(r):\n    \"\"\"Return the area of the rectangle r.\n\n    >>> area(make_rect(make_point(1, 2), make_point(4, 6)))\n    12\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef is_square(r):\n    \"\"\"Return True if all sides of the rectangle r have the same length.\n\n    >>> is_square(make_rect(make_point(1, 2), make_point(4, 6)))\n    False\n    >>> is_square(make_rect(make_point(0, 0), make_point(5, -5)))\n    True\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _r(x1, y1, x2, y2):\n    \"\"\"A rectangle built with the constructors that are in use.\"\"\"\n    return make_rect(make_point(x1, y1), make_point(x2, y2))\n\ndef _other_make_rect(p, q):\n    \"\"\"The second representation: the lower left corner, a width, and a height.\"\"\"\n    left = min(x_point(p), x_point(q))\n    low = min(y_point(p), y_point(q))\n    width = max(x_point(p), x_point(q)) - left\n    height = max(y_point(p), y_point(q)) - low\n    corner = make_point(left, low)\n    return lambda request: {\"corner\": corner, \"width\": width, \"height\": height}[request]\n\ndef _other():\n    \"\"\"Replace the functions below the barrier by the second representation.\"\"\"\n    globals().update(make_rect=_other_make_rect,\n                     rect_width=lambda r: r(\"width\"),\n                     rect_height=lambda r: r(\"height\"))\n    return True\n","tests":{"basic":[["rect_width(_r(1, 2, 4, 6))","3"],["rect_height(_r(1, 2, 4, 6))","4"],["perimeter(_r(1, 2, 4, 6))","14"],["area(_r(1, 2, 4, 6))","12"],["is_square(_r(1, 2, 4, 6))","False"],["is_square(_r(0, 0, 5, -5))","True"]],"general":[["rect_width(_r(4, 2, 1, 6))","3"],["rect_height(_r(4, 6, 1, 2))","4"],["perimeter(_r(4, 6, 1, 2))","14"],["area(_r(4, 2, 1, 6))","12"],["perimeter(_r(-3, -1, 7, 4))","30"],["area(_r(-3, -1, 7, 4))","50"],["area(_r(0, 0, 2.5, 4))","10.0"],["perimeter(_r(0, 0, 2.5, 4))","13.0"],["is_square(_r(2, 3, 9, 10))","True"],["is_square(_r(9, 3, 2, 10))","True"],["is_square(_r(2, 3, 9, 11))","False"]],"edge":[["rect_width(_r(5, 5, 5, 9))","0"],["rect_height(_r(5, 5, 8, 5))","0"],["area(_r(5, 5, 5, 9))","0"],["perimeter(_r(5, 5, 5, 9))","8"],["perimeter(_r(3, 3, 3, 3))","0"],["is_square(_r(3, 3, 3, 3))","True"],["is_square(_r(0, 0, 1, 2))","False"],["is_square(_r(-2, -2, 2, 2))","True"],["area(_r(-4, -4, -1, -2))","6"],["rect_width(_r(-1, 0, -6, 0))","5"],["result_and_output(area, _r(1, 2, 4, 6))","(12, '')"]],"advanced":[["_other() and perimeter(_r(1, 2, 4, 6))","14"],["_other() and area(_r(4, 6, 1, 2))","12"],["_other() and area(_r(-3, -1, 7, 4))","50"],["_other() and (is_square(_r(9, 3, 2, 10)), is_square(_r(2, 3, 9, 11)))","(True, False)"],["_other() and (rect_width(_r(4, 2, 1, 6)), rect_height(_r(4, 2, 1, 6)), area(_r(4, 2, 1, 6)))","(3, 4, 12)"],["_other() and perimeter(_r(5, 5, 5, 9))","8"],["area(_r(0, 0, 10 ** 15, 10 ** 15 + 1))","1000000000000001000000000000000"],["perimeter(_r(10 ** 20, 10 ** 20, 0, 0))","400000000000000000000"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"r = make_rect(make_point(1, 2), make_point(4, 6))"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

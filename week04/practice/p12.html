@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 4, problem 12: Multiplication by Doubling</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 4 lecture</a>
+<a href="index.html">Week 4 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 4 · Practice · Problem 12 of 16</p>
+<h1>Multiplication by Doubling</h1>
+<ul class="facts"><li>Intermediate</li><li>3 points</li><li>about 20 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Suppose that a machine can add, and that it can double a number and halve an
+even number, but that it cannot multiply. It can still compute a product
+quickly, in the way in which <code>fast_expt</code> computes a power:</p>
+<ul>
+<li><code>a</code> times 0 is 0;</li>
+<li>if <code>b</code> is even, <code>a</code> times <code>b</code> is the double of <code>a</code> times half of <code>b</code>;</li>
+<li>if <code>b</code> is odd, <code>a</code> times <code>b</code> is <code>a</code> plus <code>a</code> times (<code>b</code> - 1).</li>
+</ul>
+<p>Write a recursive function <code>fast_multiply(a, b)</code> that returns the product of
+<code>a</code> and <code>b</code> by these rules. Use the given functions <code>double</code> and <code>halve</code>.</p>
+<p><code>a</code> is an integer, and <code>b</code> is a non-negative integer that may have thirty
+digits. Adding <code>a</code> to itself <code>b</code> times is then far too slow: the number of
+steps must grow as the logarithm of <code>b</code>.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Your solution must be recursive.</li><li>Do not use loops or comprehensions.</li><li>Do not use the <code>*</code> operator.</li><li>Do not use the <code>**</code> operator.</li><li>Do not use <code>pow</code>.</li><li>Your solution must use <code>double</code>.</li><li>Your solution must use <code>halve</code>.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p11.html">← Problem 11</a>
+<a href="index.html">All Week 4 problems</a>
+<a href="p13.html">Problem 13 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week04/practice/p12.html","widgets":{"w1":{"id":"04-multiplication-by-doubling","points":3,"constraints":["recursive","no-loops","banned-op:Mult","banned-op:Pow","banned:pow","uses:double","uses:halve"],"entry":["fast_multiply"],"provided":["double","halve"],"starter":"def double(x):\n    \"\"\"Return twice x.\"\"\"\n    return x + x\n\n\ndef halve(x):\n    \"\"\"Return half of the even integer x.\"\"\"\n    return x // 2\n\n\ndef fast_multiply(a, b):\n    \"\"\"Return a times b, for a non-negative integer b.\n\n    >>> fast_multiply(3, 4)\n    12\n    >>> fast_multiply(7, 6)\n    42\n    >>> fast_multiply(5, 0)\n    0\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"","tests":{"basic":[["fast_multiply(3, 4)","12"],["fast_multiply(7, 6)","42"],["fast_multiply(5, 1)","5"]],"general":[["fast_multiply(12, 12)","144"],["fast_multiply(25, 17)","425"],["fast_multiply(-4, 9)","-36"],["fast_multiply(9, 100)","900"],["fast_multiply(123, 45)","5535"],["fast_multiply(1, 255)","255"]],"edge":[["fast_multiply(5, 0)","0"],["fast_multiply(0, 7)","0"],["fast_multiply(0, 0)","0"],["fast_multiply(8, 1)","8"],["fast_multiply(1, 1)","1"],["fast_multiply(5, 2)","10"],["fast_multiply(5, 3)","15"],["result_and_output(fast_multiply, 3, 4)","(12, '')"]],"advanced":[["fast_multiply(3, 10 ** 18)","3000000000000000000"],["fast_multiply(123456789, 987654321)","121932631112635269"],["fast_multiply(-7, 2 ** 64 - 1)","-129127208515966861305"],["fast_multiply(10 ** 30, 10 ** 30 + 1)","1000000000000000000000000000001000000000000000000000000000000"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"fast_multiply(3, 4)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

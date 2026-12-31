@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 10, problem 16: Undo and Redo</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 10 lecture</a>
+<a href="index.html">Week 10 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 10 · Practice · Problem 16 of 16</p>
+<h1>Undo and Redo</h1>
+<ul class="facts"><li>Challenging</li><li>3 points</li><li>about 30 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Most programs that edit something have the commands <em>undo</em> and <em>redo</em>.
+This problem builds them for a very simple document: a list of items that
+grows and shrinks at its end.</p>
+<p>Write <code>make_document()</code>. It returns a dictionary of five functions that
+share the state of one document, which is empty at first.</p>
+<ul>
+<li><code>doc["add"](item)</code> adds the item at the end of the document.</li>
+<li><code>doc["remove"]()</code> removes the last item of the document and returns it.
+For an empty document it returns <code>None</code>, and the call is not a change.</li>
+<li><code>doc["undo"]()</code> takes back the latest change that has not been taken
+back, so that the document is as it was before that change, and returns
+<code>True</code>. If there is no change to take back, it returns <code>False</code>.</li>
+<li><code>doc["redo"]()</code> makes the change again that the latest <code>undo</code> took back,
+and returns <code>True</code>. If there is no such change, it returns <code>False</code>.</li>
+<li><code>doc["items"]()</code> returns the items of the document as a new list.</li>
+</ul>
+<p>The calls of <code>add</code> and <code>remove</code> are the changes. Several calls of <code>undo</code>
+take back several changes, the latest change first, and several calls of
+<code>redo</code> make them again, in the opposite order. After a new change, the
+changes that were taken back are forgotten: <code>redo</code> returns <code>False</code>.</p>
+<p>Whoever changes the list that <code>items</code> has returned must not change the
+document by it. Every document has a state of its own. The items of the
+hidden tests are numbers and strings, and no test makes more than 1000
+changes.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not import anything.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p15.html">← Problem 15</a>
+<a href="index.html">All Week 10 problems</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week10/practice/p16.html","widgets":{"w1":{"id":"10-undo-and-redo","points":3,"constraints":["no-imports"],"entry":["make_document"],"provided":[],"starter":"def make_document():\n    \"\"\"Return a dictionary with the functions add, remove, undo, redo, and\n    items of a new document.\n\n    >>> doc = make_document()\n    >>> doc[\"add\"](\"a\")\n    >>> doc[\"add\"](\"b\")\n    >>> doc[\"add\"](\"c\")\n    >>> doc[\"remove\"]()\n    'c'\n    >>> doc[\"undo\"]()\n    True\n    >>> doc[\"items\"]()\n    ['a', 'b', 'c']\n    >>> doc[\"undo\"](), doc[\"undo\"](), doc[\"items\"]()\n    (True, True, ['a'])\n    >>> doc[\"redo\"](), doc[\"items\"]()\n    (True, ['a', 'b'])\n    >>> doc[\"add\"](\"z\")\n    >>> doc[\"redo\"](), doc[\"items\"]()\n    (False, ['a', 'b', 'z'])\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _run(doc, script):\n    \"\"\"Run the script on the document: a command is (\"add\", item), \"remove\", \"undo\",\n    \"redo\" or \"items\". The result is the list of the values of the calls.\"\"\"\n    values = []\n    for command in script:\n        if isinstance(command, tuple):\n            values.append(doc[\"add\"](command[1]))\n        else:\n            values.append(doc[command]())\n    return values\n\ndef _play(script):\n    \"\"\"The values of the script for a new document.\"\"\"\n    return _run(make_document(), script)\n\ndef _poked(script, more):\n    \"\"\"Run the script on a new document. Then change the list that items returns, and\n    run the script more: the result is the list of its values.\"\"\"\n    doc = make_document()\n    _run(doc, script)\n    got = doc[\"items\"]()\n    got.append(\"poked\")\n    got[0] = \"poked\"\n    return _run(doc, more)\n\ndef _two(script):\n    \"\"\"Two new documents. The script is a list of pairs (which document, command); the\n    result is the list of the values.\"\"\"\n    docs = [make_document(), make_document()]\n    return [_run(docs[which], [command])[0] for which, command in script]\n\ndef _mixed(n, seed):\n    \"\"\"A script of n commands in an order that looks random, with \"items\" at its end. The\n    seed is a whole number from 1 to 2147483646.\"\"\"\n    script = []\n    for k in range(n):\n        seed = seed * 16807 % 2147483647\n        choice = seed % 9\n        if choice \u003c 4:\n            script.append((\"add\", k))\n        elif choice \u003c 6:\n            script.append(\"remove\")\n        elif choice \u003c 8:\n            script.append(\"undo\")\n        else:\n            script.append(\"redo\")\n    return script + [\"items\"]\n","tests":{"basic":[["_play([('add', 'a'), ('add', 'b'), 'items'])","[None, None, ['a', 'b']]"],["_play([('add', 'a'), ('add', 'b'), 'remove', 'items'])","[None, None, 'b', ['a']]"],["_play([('add', 'a'), ('add', 'b'), 'undo', 'items'])","[None, None, True, ['a']]"],["_play([('add', 'a'), ('add', 'b'), 'undo', 'redo', 'items'])","[None, None, True, True, ['a', 'b']]"],["_play([('add', 'a'), 'remove', 'undo', 'items'])","[None, 'a', True, ['a']]"],["_play([('add', 'a'), 'undo', ('add', 'b'), 'redo', 'items'])","[None, True, None, False, ['b']]"],["_play(['undo', 'redo', 'items'])","[False, False, []]"],["_two([(0, ('add', 'a')), (1, ('add', 'b')), (0, 'items'), (1, 'items')])","[None, None, ['a'], ['b']]"]],"general":[["_play([('add', 1), ('add', 2), ('add', 3), 'undo', 'undo', 'items', 'undo', 'items', 'undo'])","[None, None, None, True, True, [1], True, [], False]"],["_play([('add', 1), ('add', 2), ('add', 3), 'undo', 'undo', 'undo', 'redo', 'items', 'redo', 'items', 'redo', 'items', 'redo'])","[None, None, None, True, True, True, True, [1], True, [1, 2], True, [1, 2, 3], False]"],["_play([('add', 1), ('add', 2), 'remove', 'remove', 'undo', 'items', 'undo', 'items'])","[None, None, 2, 1, True, [1], True, [1, 2]]"],["_play([('add', 1), ('add', 2), 'remove', 'undo', 'redo', 'items'])","[None, None, 2, True, True, [1]]"],["_play([('add', 1), ('add', 2), 'undo', 'undo', ('add', 9), 'redo', 'items', 'undo', 'items', 'redo', 'items'])","[None, None, True, True, None, False, [9], True, [], True, [9]]"],["_play([('add', 1), ('add', 2), ('add', 3), 'undo', 'remove', 'redo', 'items'])","[None, None, None, True, 2, False, [1]]"],["_play(['remove', 'undo', 'items'])","[None, False, []]"],["_play([('add', 1), 'undo', 'remove', 'redo', 'items'])","[None, True, None, True, [1]]"],["_play([('add', 'x'), ('add', 'y'), 'remove', ('add', 'z'), 'undo', 'undo', 'items', 'redo', 'items'])","[None, None, 'y', None, True, True, ['x', 'y'], True, ['x']]"],["_play([('add', 1), ('add', 2), 'remove', ('add', 3), 'remove', 'undo', 'undo', 'undo', 'items', 'redo', 'redo', 'items'])","[None, None, 2, None, 3, True, True, True, [1, 2], True, True, [1, 3]]"],["_poked([('add', 1), ('add', 2)], ['items'])","[[1, 2]]"],["_poked([('add', 1), ('add', 2)], ['undo', 'items', 'redo', 'items'])","[True, [1], True, [1, 2]]"],["_two([(0, ('add', 1)), (1, ('add', 2)), (0, 'undo'), (1, 'items'), (0, 'items'), (1, 'undo'), (0, 'redo'), (0, 'items'), (1, 'items')])","[None, None, True, [2], [], True, True, [1], []]"]],"edge":[["_play(['items'])","[[]]"],["_play(['undo', 'redo', 'remove', 'items'])","[False, False, None, []]"],["_play([('add', 0), 'remove', 'items'])","[None, 0, []]"],["_play([('add', ''), 'remove', 'undo', 'items'])","[None, '', True, ['']]"],["_play([('add', 'a'), ('add', 'a'), 'undo', 'items'])","[None, None, True, ['a']]"],["_play([('add', 1), 'undo', 'redo', 'undo', 'redo', 'items'])","[None, True, True, True, True, [1]]"],["_play([('add', 1), ('add', 2), 'undo', 'redo', 'redo', 'items'])","[None, None, True, True, False, [1, 2]]"],["_play([('add', 1), 'undo', 'undo', 'redo', 'redo', 'items'])","[None, True, False, True, False, [1]]"],["_play([('add', 1), ('add', 2), 'remove', 'remove', 'remove', 'undo', 'undo', 'undo', 'undo', 'undo', 'items'])","[None, None, 2, 1, None, True, True, True, True, False, []]"],["_play([('add', 1), 'remove', 'remove', 'undo', 'items', 'undo', 'items'])","[None, 1, None, True, [1], True, []]"],["_play([('add', 1), 'undo', 'items', 'remove', 'redo', 'remove', 'redo'])","[None, True, [], None, True, 1, False]"],["_poked([('add', 1), ('add', 2), 'undo'], ['items', 'redo', 'items', 'undo', 'undo', 'items'])","[[1], True, [1, 2], True, True, []]"],["_poked([('add', 5)], ['remove', 'undo', 'items'])","[5, True, [5]]"],["_two([(0, ('add', 1)), (1, 'undo'), (1, 'items'), (0, 'items'), (1, ('add', 7)), (0, 'undo'), (0, 'redo'), (0, 'items'), (1, 'items')])","[None, False, [], [1], None, True, True, [1], [7]]"],["_play([('add', 1), 'undo', ('add', 2), 'redo', 'redo', 'items'])","[None, True, None, False, False, [2]]"],["_play([('add', 1), ('add', 2), 'undo', 'remove', 'redo', 'items'])","[None, None, True, 1, False, []]"],["_play([('add', 1), 'remove', 'undo', 'undo', ('add', 5), 'redo', 'undo', 'redo', 'items'])","[None, 1, True, True, None, False, True, True, [5]]"],["result_and_output(make_document()['undo'])","(False, '')"]],"advanced":[["_play([('add', k) for k in range(300)] + ['undo'] * 300 + ['redo'] * 150 + ['items'])[-1] == list(range(150))","True"],["_play([('add', k) for k in range(200)] + ['remove'] * 100 + ['undo'] * 150 + ['items'])[-1] == list(range(150))","True"],["_play([('add', k) for k in range(50)] + ['undo'] * 60 + ['redo'] * 60)[50:].count(True)","100"],["_play(_mixed(40, 1))[-1]","[9, 21, 33, 35, 36, 37, 38, 39]"],["_play(_mixed(200, 5))[-1][-8:]","[166, 173, 176, 179, 180, 192, 198, 199]"],["len(_play(_mixed(900, 2))[-1])","157"],["_play(_mixed(300, 7)).count(False)","20"],["[v for v in _play(_mixed(120, 3)) if type(v) is int][-6:]","[82, 107, 106, 81, 73, 117]"],["_play(_mixed(25, 11))[::3]","[False, False, None, None, None, False, None, 19, False]"],["_two([(k % 2, c) for k, c in enumerate(_mixed(60, 4) + _mixed(60, 8))])[-2:]","[57, [37, 39, 53, 55, 4, 36, 42, 44, 46, 56]]"],["_poked(_mixed(30, 6), _mixed(30, 9))[-1]","[3, 4, 5, 6, 13, 28, 29, 6, 7, 12, 13, 16, 23, 26, 29]"],["_poked(_mixed(150, 12), _mixed(150, 13))[-1][-8:]","[54, 57, 62, 121, 144, 145, 146, 147]"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"doc = make_document()"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

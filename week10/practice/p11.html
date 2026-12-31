@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 10, problem 11: A Protected Account</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 10 lecture</a>
+<a href="index.html">Week 10 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 10 · Practice · Problem 11 of 16</p>
+<h1>A Protected Account</h1>
+<ul class="facts"><li>Intermediate</li><li>3 points</li><li>about 20 minutes</li></ul>
+</header>
+<div class="statement">
+<p><code>make_account</code> of the lecture returns two functions, <code>deposit</code> and
+<code>withdraw</code>, that share one balance. Whoever holds the two functions can use
+the account. This problem protects the account with a password.</p>
+<p>Write <code>make_protected(balance, password)</code>. It returns the two functions
+<code>deposit</code> and <code>withdraw</code>, in that order. Each of them takes two arguments:
+an amount and a password, which is a string. A call follows these rules, in
+this order.</p>
+<ol>
+<li>If the account is locked, the call returns the string
+<code>"Account locked"</code>, and nothing else happens.</li>
+<li>If the password of the call is not the password of the account, the
+call returns <code>"Wrong password"</code>, and the balance stays as it is. When
+this is the third call in a row with a wrong password, the account is
+locked from then on, for ever. The calls of both functions count
+together.</li>
+<li>Otherwise the password is right, and the row of wrong passwords is
+over: the count begins again at zero. <code>deposit</code> adds the amount to the
+balance and returns the new balance. <code>withdraw</code> returns
+<code>"Insufficient funds"</code> if the amount is greater than the balance;
+otherwise it subtracts the amount and returns the new balance.</li>
+</ol>
+<p>Every account has a balance, a password, and a count of its own.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p10.html">← Problem 10</a>
+<a href="index.html">All Week 10 problems</a>
+<a href="p12.html">Problem 12 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week10/practice/p11.html","widgets":{"w1":{"id":"10-a-protected-account","points":3,"constraints":[],"entry":["make_protected"],"provided":[],"starter":"def make_protected(balance, password):\n    \"\"\"Return the functions deposit and withdraw of an account that is\n    protected by a password.\n\n    >>> deposit, withdraw = make_protected(100, \"sesame\")\n    >>> withdraw(30, \"sesame\")\n    70\n    >>> deposit(50, \"open\")\n    'Wrong password'\n    >>> withdraw(500, \"sesame\")\n    'Insufficient funds'\n    >>> [withdraw(10, word) for word in [\"a\", \"b\", \"sesame\"]]\n    ['Wrong password', 'Wrong password', 60]\n    >>> [deposit(1, word) for word in [\"c\", \"d\", \"e\"]]\n    ['Wrong password', 'Wrong password', 'Wrong password']\n    >>> deposit(1, \"sesame\")\n    'Account locked'\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"D, W = 0, 1\n\nWRONG, LOCKED, FUNDS = \"Wrong password\", \"Account locked\", \"Insufficient funds\"\n\ndef _play(balance, password, script):\n    \"\"\"Open an account and make the calls of the script, a list of triples (function,\n    amount, password) in which D stands for deposit and W for withdraw. The result is\n    the list of the values of the calls.\"\"\"\n    functions = make_protected(balance, password)\n    return [functions[which](amount, word) for which, amount, word in script]\n\ndef _two(first, second, script):\n    \"\"\"Open two accounts; first and second are pairs (balance, password). The script is a\n    list of (account, function, amount, password) with 0 or 1 for the account. The\n    result is the list of the values of the calls.\"\"\"\n    accounts = [make_protected(first[0], first[1]), make_protected(second[0], second[1])]\n    return [accounts[a][which](amount, word) for a, which, amount, word in script]\n","tests":{"basic":[["_play(100, 'sesame', [(W, 30, 'sesame')])","[70]"],["_play(100, 'sesame', [(D, 50, 'sesame'), (W, 120, 'sesame')])","[150, 30]"],["_play(100, 'sesame', [(W, 30, 'open'), (W, 30, 'sesame'), (W, 30, 'shut'), (W, 30, 'sesame'), (W, 30, 'door'), (W, 30, 'sesame')])","['Wrong password', 70, 'Wrong password', 40, 'Wrong password', 10]"],["_play(100, 'sesame', [(W, 500, 'sesame'), (W, 100, 'sesame')])","['Insufficient funds', 0]"],["_play(100, 'sesame', [(W, 10, 'a'), (W, 10, 'b'), (W, 10, 'c'), (W, 10, 'sesame')])","['Wrong password', 'Wrong password', 'Wrong password', 'Account locked']"],["_play(100, 'sesame', [(W, 10, 'a'), (W, 10, 'b'), (W, 10, 'sesame'), (D, 1, 'c'), (D, 1, 'd'), (D, 1, 'sesame')])","['Wrong password', 'Wrong password', 90, 'Wrong password', 'Wrong password', 91]"],["_play(100, 'sesame', [(D, 5, 'x'), (W, 5, 'y'), (D, 5, 'z'), (D, 5, 'sesame'), (W, 5, 'sesame')])","['Wrong password', 'Wrong password', 'Wrong password', 'Account locked', 'Account locked']"]],"general":[["_play(100, 'pw', [(D, 50, 'x'), (W, 0, 'pw')])","['Wrong password', 100]"],["_play(100, 'pw', [(W, 50, 'x'), (D, 0, 'pw'), (W, 1, 'y'), (W, 1, 'y'), (W, 1, 'y'), (D, 0, 'pw')])","['Wrong password', 100, 'Wrong password', 'Wrong password', 'Wrong password', 'Account locked']"],["_play(100, 'pw', [(D, 1, 'a'), (W, 1, 'b'), (D, 1, 'c'), (D, 1, 'pw')])","['Wrong password', 'Wrong password', 'Wrong password', 'Account locked']"],["_play(100, 'pw', [(W, 1, 'a'), (D, 1, 'b'), (W, 1, 'c'), (W, 1, 'pw'), (D, 1, 'pw'), (W, 1, 'zz')])","['Wrong password', 'Wrong password', 'Wrong password', 'Account locked', 'Account locked', 'Account locked']"],["_play(100, 'pw', [(W, 1, 'a'), (W, 1, 'b'), (W, 1, 'pw')] * 3)","['Wrong password', 'Wrong password', 99, 'Wrong password', 'Wrong password', 98, 'Wrong password', 'Wrong password', 97]"],["_play(100, 'pw', [(W, 1, 'a'), (W, 1, 'b'), (W, 999, 'pw'), (W, 1, 'a'), (W, 1, 'b'), (W, 5, 'pw')])","['Wrong password', 'Wrong password', 'Insufficient funds', 'Wrong password', 'Wrong password', 95]"],["_play(100, 'pw', [(W, 999, 'no'), (W, 999, 'pw')])","['Wrong password', 'Insufficient funds']"],["_play(100, 'pw', [(W, 1, 'a')] * 3 + [(W, 999, 'pw')])","['Wrong password', 'Wrong password', 'Wrong password', 'Account locked']"],["_play(100, 'pw', [(D, 0, 'pw'), (W, 100, 'pw'), (W, 1, 'pw'), (D, 7, 'pw')])","[100, 0, 'Insufficient funds', 7]"],["_play(20, 'pw', [(W, 1, 'a'), (D, 5, 'pw'), (W, 1, 'b'), (W, 1, 'c'), (W, 25, 'pw')])","['Wrong password', 25, 'Wrong password', 'Wrong password', 0]"],["_two((100, 'a'), (200, 'b'), [(0, W, 10, 'b'), (0, D, 10, 'b'), (0, W, 10, 'b'), (1, W, 10, 'b'), (0, W, 10, 'a')])","['Wrong password', 'Wrong password', 'Wrong password', 190, 'Account locked']"],["_two((100, 'a'), (200, 'b'), [(0, W, 10, 'b'), (1, W, 10, 'a'), (0, W, 10, 'a'), (1, W, 10, 'b'), (0, W, 10, 'b'), (0, W, 10, 'b'), (0, W, 10, 'a')])","['Wrong password', 'Wrong password', 90, 190, 'Wrong password', 'Wrong password', 80]"]],"edge":[["_play(0, 'pw', [(W, 0, 'pw'), (W, 1, 'pw'), (D, 0, 'pw')])","[0, 'Insufficient funds', 0]"],["_play(10, '', [(W, 1, 'x'), (W, 1, ''), (W, 1, ' '), (W, 1, ''), (W, 1, 'x'), (W, 1, '')])","['Wrong password', 9, 'Wrong password', 8, 'Wrong password', 7]"],["_play(10, 'Sesame', [(W, 1, 'sesame'), (W, 1, 'Sesame '), (W, 1, 'SESAME'), (W, 1, 'Sesame')])","['Wrong password', 'Wrong password', 'Wrong password', 'Account locked']"],["_play(10, 'pw', [(W, 10, 'pw'), (D, 10, 'pw')])","[0, 10]"],["_play(10, 'pw', [(W, 1, 'x')] * 5)","['Wrong password', 'Wrong password', 'Wrong password', 'Account locked', 'Account locked']"],["_play(10, 'pw', [(D, 1, 'x'), (D, 1, 'x'), (D, 1, 'pw'), (D, 1, 'x'), (D, 1, 'x'), (D, 1, 'x'), (D, 1, 'pw')])","['Wrong password', 'Wrong password', 11, 'Wrong password', 'Wrong password', 'Wrong password', 'Account locked']"],["_play(10, 'pw', [(D, 1, 'pw'), (D, 1, 'x'), (D, 1, 'pw'), (D, 1, 'x'), (D, 1, 'pw'), (D, 1, 'x'), (D, 1, 'pw')])","[11, 'Wrong password', 12, 'Wrong password', 13, 'Wrong password', 14]"],["_play(10, 'pw', [(D, 0.5, 'pw'), (W, 0.25, 'pw')])","[10.5, 10.25]"],["_play(10, 'Wrong password', [(W, 1, 'Account locked'), (W, 1, 'Wrong password')])","['Wrong password', 9]"],["_two((5, 'pw'), (5, 'pw'), [(0, W, 1, 'x')] * 3 + [(1, W, 1, 'pw'), (0, W, 1, 'pw')])","['Wrong password', 'Wrong password', 'Wrong password', 4, 'Account locked']"],["_two((5, 'pw'), (5, 'pw'), [(0, W, 1, 'x'), (1, W, 1, 'x'), (0, W, 1, 'x'), (1, W, 1, 'x'), (0, W, 1, 'pw'), (1, W, 1, 'pw')])","['Wrong password', 'Wrong password', 'Wrong password', 'Wrong password', 4, 4]"],["_play(10, 'pw', [(D, 1, 'x'), (W, 1, 'x'), (D, 1, 'x'), (D, 5, 'pw'), (W, 5, 'pw')])","['Wrong password', 'Wrong password', 'Wrong password', 'Account locked', 'Account locked']"],["result_and_output(make_protected(5, 'pw')[1], 1, 'pw')","(4, '')"]],"advanced":[["_play(1000, 'pw', [(W, 1, 'pw' if k % 3 else 'no') for k in range(30)])[-3:]","['Wrong password', 981, 980]"],["_play(50, 'pw', [(D, k, 'pw') for k in range(1, 101)] + [(W, 1, 'no')] * 4 + [(D, 1, 'pw')])[-6:]","[5100, 'Wrong password', 'Wrong password', 'Wrong password', 'Account locked', 'Account locked']"],["_play(100, 'pw', [(W, 1, 'no')] * 3 + [(D, 1, 'pw')] * 50).count('Account locked')","50"],["_play(100, 'pw', [(W, 1, 'pw'), (W, 1, 'no'), (W, 1, 'no')] * 20)[-3:]","[80, 'Wrong password', 'Wrong password']"],["[make_protected(k, str(k))[1](1, str(k)) for k in range(1, 6)]","[0, 1, 2, 3, 4]"],["_two((100, 'a'), (200, 'b'), [(0, W, 1, 'x'), (0, W, 1, 'x'), (1, W, 1, 'x'), (0, W, 1, 'a'), (1, W, 1, 'x'), (1, W, 1, 'x'), (1, D, 1, 'b'), (0, D, 1, 'a')])","['Wrong password', 'Wrong password', 'Wrong password', 99, 'Wrong password', 'Wrong password', 'Account locked', 100]"],["_play(9, 'pw', [(W, 1, 'no'), (D, 1, 'no'), (W, 10, 'pw'), (W, 1, 'no'), (D, 1, 'no'), (W, 9, 'pw'), (W, 1, 'no'), (D, 1, 'no'), (W, 1, 'no'), (D, 9, 'pw')])","['Wrong password', 'Wrong password', 'Insufficient funds', 'Wrong password', 'Wrong password', 0, 'Wrong password', 'Wrong password', 'Wrong password', 'Account locked']"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"deposit, withdraw = make_protected(100, \"sesame\")"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

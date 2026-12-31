@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 10, problem 4: A Table of Totals</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 10 lecture</a>
+<a href="index.html">Week 10 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 10 · Practice · Problem 4 of 16</p>
+<h1>A Table of Totals</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 8 minutes</li></ul>
+</header>
+<div class="statement">
+<p>A shop writes down every sale as a pair <code>(name, amount)</code>: the name of what
+was sold, and the amount of money. Write <code>totals(sales)</code>, which takes a
+list of such pairs and returns a dictionary. Its keys are the names, and
+the value of a name is the sum of all amounts with that name.</p>
+<p>A name that occurs in no sale is not in the dictionary, and the list
+<code>sales</code> stays as it is. The amounts are numbers, and they may be negative
+(money that was paid back). The hidden tests do not look at the order of
+the keys.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not import anything.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p03.html">← Problem 3</a>
+<a href="index.html">All Week 10 problems</a>
+<a href="p05.html">Problem 5 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week10/practice/p04.html","widgets":{"w1":{"id":"10-a-table-of-totals","points":2,"constraints":["no-imports"],"entry":["totals"],"provided":[],"starter":"def totals(sales):\n    \"\"\"Return a dictionary from each name in the list of pairs sales to the\n    sum of the amounts with that name.\n\n    >>> totals([(\"tea\", 30), (\"tea\", 30)])\n    {'tea': 60}\n    >>> table = totals([(\"tea\", 30), (\"milk\", 25), (\"tea\", 30)])\n    >>> table[\"tea\"], table[\"milk\"], len(table)\n    (60, 25, 2)\n    >>> totals([])\n    {}\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _kept(sales):\n    \"\"\"The result of totals(sales), and the list sales after the call.\"\"\"\n    return totals(sales), sales\n\ndef _days(n):\n    \"\"\"The sales of n days: every day k one sale of bread for k, and every third day one\n    of cake for 10.\"\"\"\n    sales = []\n    for k in range(1, n + 1):\n        sales.append((\"bread\", k))\n        if k % 3 == 0:\n            sales.append((\"cake\", 10))\n    return sales\n","tests":{"basic":[["totals([('tea', 30), ('tea', 30)])","{'tea': 60}"],["totals([('tea', 30), ('milk', 25), ('tea', 30)])","{'tea': 60, 'milk': 25}"],["totals([])","{}"],["_kept([('a', 1), ('b', 2), ('c', 3)])","({'a': 1, 'b': 2, 'c': 3}, [('a', 1), ('b', 2), ('c', 3)])"],["totals([('a', 1), ('b', 2), ('a', 3), ('b', 4)])","{'a': 4, 'b': 6}"]],"general":[["totals([('pen', 12)])","{'pen': 12}"],["totals([('pen', 12), ('pen', 12), ('pen', 12)])","{'pen': 36}"],["totals([('x', 5), ('y', 5), ('x', 5), ('z', 5), ('x', 5)])","{'x': 15, 'y': 5, 'z': 5}"],["totals([('tea', 30), ('tea', -30), ('milk', 25)])","{'tea': 0, 'milk': 25}"],["totals([('a', 0.5), ('a', 0.25), ('b', 1.5)])","{'a': 0.75, 'b': 1.5}"],["totals([(1, 10), (2, 20), (1, 30)])","{1: 40, 2: 20}"],["totals([('b', 2), ('a', 1)])","{'a': 1, 'b': 2}"],["len(totals([('a', 1), ('b', 1), ('a', 1), ('c', 1), ('b', 1)]))","3"],["_kept([('tea', 30), ('milk', 25), ('tea', 30)])","({'tea': 60, 'milk': 25}, [('tea', 30), ('milk', 25), ('tea', 30)])"]],"edge":[["totals([('a', 0)])","{'a': 0}"],["totals([('a', 0), ('a', 0)])","{'a': 0}"],["totals([('a', -5), ('a', 5), ('a', 7)])","{'a': 7}"],["totals([('a', 1), ('A', 2), ('a ', 4)])","{'a': 1, 'A': 2, 'a ': 4}"],["totals([('', 3), ('', 4)])","{'': 7}"],["totals([((1, 2), 5), ((1, 2), 6), ((2, 1), 1)])","{(1, 2): 11, (2, 1): 1}"],["totals([('a', 1), ('a', 0.5)])","{'a': 1.5}"],["totals([('a', 2), ('b', 2.0)])","{'a': 2, 'b': 2.0}"],["totals([('n', 10 ** 20), ('n', 1)])","{'n': 100000000000000000001}"],["totals([('a', 1)] * 4)","{'a': 4}"],["_kept([('a', 1), ('a', 2)])","({'a': 3}, [('a', 1), ('a', 2)])"],["result_and_output(totals, [('a', 1)])","({'a': 1}, '')"]],"advanced":[["totals(_days(100))","{'bread': 5050, 'cake': 330}"],["totals(_days(3) + _days(4))","{'bread': 16, 'cake': 20}"],["totals([(k % 5, k) for k in range(100)])","{0: 950, 1: 970, 2: 990, 3: 1010, 4: 1030}"],["len(totals([(k, 1) for k in range(500)]))","500"],["totals([(k % 3, 1) for k in range(1000)])","{0: 334, 1: 333, 2: 333}"],["sum(totals([(str(k % 10), k) for k in range(200)]).values())","19900"],["(len(_kept(_days(30))[1]), _kept(_days(30))[0])","(40, {'bread': 465, 'cake': 100})"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"totals([(\"tea\", 30), (\"tea\", 30)])"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

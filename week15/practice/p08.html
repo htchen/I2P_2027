@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 15, problem 8: Stop When the Answer Is Known</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 15 lecture</a>
+<a href="index.html">Week 15 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 15 · Practice · Problem 8 of 16</p>
+<h1>Stop When the Answer Is Known</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 15 minutes</li></ul>
+</header>
+<div class="statement">
+<p><code>not</code> is a primitive function of the small Lisp: it always needs the
+value of its operand. <code>and</code> and <code>or</code> cannot be primitive functions,
+because they stop as soon as the answer is known and leave the rest of
+their operands alone. That makes them special forms.</p>
+<p>The file gives you a small evaluator, <code>evaluate(e, env)</code>. Expressions
+are nested tuples, <code>env</code> is a dictionary, and <code>basic_env()</code> returns a
+new one. When the first part of a combination is a key of the dictionary
+<code>SPECIAL_FORMS</code>, the evaluator hands the whole form and the environment
+to the function that stands there. Write the two functions that the last
+lines of the file put into that dictionary.</p>
+<ul>
+<li><code>eval_and(e, env)</code> evaluates the form <code>("and", e1, e2, ...)</code>. The
+operands are evaluated from left to right. As soon as one of them has
+the value false, the value of the form is false, and the operands
+after it are not evaluated. If none is false, the value of the form is
+the value of the last operand. <code>(and)</code> without operands is true.</li>
+<li><code>eval_or(e, env)</code> evaluates the form <code>("or", e1, e2, ...)</code>. The
+operands are evaluated from left to right. As soon as one of them has
+a value that is not false, that value is the value of the form, and
+the operands after it are not evaluated. If all are false, the value
+of the form is false. <code>(or)</code> without operands is false.</li>
+</ul>
+<p>Only <code>False</code>, the value of the name <code>false</code>, is false. Every other value
+counts as true, also 0 and the empty list. No operand is evaluated more
+than once.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p07.html">← Problem 7</a>
+<a href="index.html">All Week 15 problems</a>
+<a href="p09.html">Problem 9 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week15/practice/p08.html","widgets":{"w1":{"id":"15-stop-when-the-answer-is-known","points":2,"constraints":[],"entry":["eval_and","eval_or"],"provided":["evaluate","basic_env"],"starter":"SPECIAL_FORMS = {}\n\n\ndef evaluate(e, env):\n    \"\"\"Return the value of the expression e; the dictionary env binds the names.\n    (Given.)\"\"\"\n    if isinstance(e, (int, float)):\n        return e\n    if isinstance(e, str):\n        return env[e]\n    if e[0] in SPECIAL_FORMS:\n        return SPECIAL_FORMS[e[0]](e, env)\n    function = evaluate(e[0], env)\n    return function([evaluate(operand, env) for operand in e[1:]])\n\n\ndef basic_env():\n    \"\"\"Return a new dictionary with true, false, nil, and five primitives. (Given.)\"\"\"\n    return {\n        \"true\": True,\n        \"false\": False,\n        \"nil\": (),\n        \"+\": sum,\n        \"/\": lambda numbers: numbers[0] / numbers[1],\n        \"=\": lambda numbers: numbers[0] == numbers[1],\n        \"\u003c\": lambda numbers: numbers[0] \u003c numbers[1],\n        \"not\": lambda values: values[0] is False,\n    }\n\n\ndef eval_and(e, env):\n    \"\"\"Return the value of the form e, which is (\"and\", e1, e2, ...).\n\n    >>> env = basic_env()\n    >>> evaluate((\"and\", (\"\u003c\", 1, 2), (\"\u003c\", 2, 3)), env)\n    True\n    >>> evaluate((\"and\", (\"\u003c\", 1, 2), (\"+\", 3, 4)), env)\n    7\n    >>> evaluate((\"and\", (\"\u003c\", 2, 1), (\"/\", 1, 0)), env)\n    False\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef eval_or(e, env):\n    \"\"\"Return the value of the form e, which is (\"or\", e1, e2, ...).\n\n    >>> env = basic_env()\n    >>> evaluate((\"or\", (\"\u003c\", 2, 1), (\"\u003c\", 2, 3)), env)\n    True\n    >>> evaluate((\"or\", (\"+\", 3, 4), (\"/\", 1, 0)), env)\n    7\n    >>> evaluate((\"or\", (\"\u003c\", 2, 1), (\"and\", (\"\u003c\", 1, 2), 0)), env)\n    0\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\nSPECIAL_FORMS[\"and\"] = eval_and\nSPECIAL_FORMS[\"or\"] = eval_or\n","support":"def _noted(e):\n    \"\"\"The value of e, and the arguments that the primitive `note` has seen on the way.\"\"\"\n    notes = []\n\n    def note(values):\n        notes.append(values[0])\n        return values[0]\n\n    env = basic_env()\n    env[\"note\"] = note\n    try:\n        value = evaluate(e, env)\n    except Exception as problem:\n        value = type(problem).__name__\n    return value, notes\n\ndef _value(e):\n    return _noted(e)[0]\n\ndef _row(form, count, special, position):\n    \"\"\"(form (note 1) (note 2) ... ) with `special` in place of the operand at position.\"\"\"\n    operands = [(\"note\", k) for k in range(1, count + 1)]\n    if position is not None:\n        operands[position] = special\n    return (form,) + tuple(operands)\n\n_BOOM = (\"/\", 1, 0)\n","tests":{"basic":[["[_value(('and', ('\u003c', 1, 2), ('\u003c', 2, 3))), _value(('and', ('\u003c', 1, 2), ('+', 3, 4)))]","[True, 7]"],["_value(('and', ('\u003c', 2, 1), ('/', 1, 0)))","False"],["[_value(('or', ('\u003c', 2, 1), ('\u003c', 2, 3))), _value(('or', ('+', 3, 4), ('/', 1, 0)))]","[True, 7]"],["_value(('or', ('\u003c', 2, 1), ('and', ('\u003c', 1, 2), 0)))","0"],["[_value(('and', 'true', 'false')), _value(('or', 'false', 'true'))]","[False, True]"]],"general":[["_noted(('and', ('note', 1), ('note', 2), ('note', 3)))","(3, [1, 2, 3])"],["_noted(('or', ('note', 1), ('note', 2), ('note', 3)))","(1, [1])"],["_noted(('and', ('note', 1), ('note', 'false'), ('note', 3)))","(False, [1, False])"],["_noted(('or', ('note', 'false'), ('note', 'false'), ('note', 3)))","(3, [False, False, 3])"],["_noted(('or', ('note', 'false'), ('note', 'false')))","(False, [False, False])"],["_noted(('and', ('or', ('note', 'false'), ('note', 5)), ('note', 6)))","(6, [False, 5, 6])"],["_noted(('or', ('and', ('note', 1), ('note', 'false')), ('note', 7)))","(7, [1, False, 7])"],["_noted(('+', ('and', 1, ('note', 2)), ('or', ('note', 3), 4)))","(5, [2, 3])"]],"edge":[["[_value(('and',)), _value(('or',))]","[True, False]"],["[_value(('and', 5)), _value(('or', 5)), _value(('and', 'false')), _value(('or', 'false'))]","[5, 5, False, False]"],["[_value(('and', 1, 0)), _value(('or', 0, 1)), _value(('and', 0, 1))]","[0, 0, 1]"],["[_value(('and', 'nil', 2)), _value(('or', 'nil', 2)), _value(('and', 2, 'nil'))]","[2, (), ()]"],["[_value(('and', 0.0, 'true')), _value(('or', 0.0, 'true'))]","[True, 0.0]"],["_value(('and', ('not', 'false'), ('not', 0)))","False"],["_value(('and', 'true', ('/', 1, 0)))","'ZeroDivisionError'"],["_value(('or', 'false', ('/', 1, 0)))","'ZeroDivisionError'"],["_noted(('and', ('note', 'true'), ('note', 'true')))","(True, [True, True])"],["result_and_output(_value, ('or', ('and', 1, 'false'), 2))","(2, '')"]],"advanced":[["_noted(_row('and', 30, None, None))","(30, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30])"],["_noted(_row('and', 30, 'false', 12))","(False, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])"],["_noted(_row('or', 30, None, None))","(1, [1])"],["_noted(('or',) + tuple([('note', 'false')] * 20) + (('note', 9), _BOOM))","(9, [False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, 9])"],["_noted(('and', ('or', ('and', ('note', 1), ('note', 0)), _BOOM), ('or', ('note', 'false'), ('and',)), ('or', ('note', 'nil'), _BOOM)))","((), [1, 0, False, ()])"],["_noted(('and', ('and', ('and', ('note', 1)), ('note', 'false')), _BOOM))","(False, [1, False])"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"env = basic_env()"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

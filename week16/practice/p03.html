@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 16, problem 3: The Ruler</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 16 lecture</a>
+<a href="index.html">Week 16 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 16 · Practice · Problem 3 of 16</p>
+<h1>The Ruler</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 8 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Look at the marks of a ruler. The shortest marks stand at every second
+place. Between them stand marks of the next length, at every second place
+that is left, and so on:</p>
+<pre class="code" data-language="text"><code>1 2 1 3 1 2 1 4 1 2 1 3 1 2 1</code></pre>
+<p>The pattern contains itself. The row for the length 4 is the row for the
+length 3, then a 4, and then the row for the length 3 once more.</p>
+<p>Write the recursive function <code>ruler(n)</code>, which returns the row for the
+length <code>n</code> as a string of digits, without spaces. <code>n</code> is an integer from
+0 to 9. The row for the length 0 is the empty string.</p>
+<p>The function needs the row for <code>n</code> - 1 twice. Do not compute it twice:
+call once and name the value, as the lecture does with <code>small</code>.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Your solution must be recursive.</li><li>Do not import anything.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p02.html">← Problem 2</a>
+<a href="index.html">All Week 16 problems</a>
+<a href="p04.html">Problem 4 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week16/practice/p03.html","widgets":{"w1":{"id":"16-the-ruler","points":2,"constraints":["recursive","no-imports"],"entry":["ruler"],"provided":[],"starter":"def ruler(n):\n    \"\"\"Return the marks of a ruler up to the length n, as a string of digits.\n\n    >>> ruler(1)\n    '1'\n    >>> ruler(2)\n    '121'\n    >>> ruler(3)\n    '1213121'\n    >>> ruler(4)\n    '121312141213121'\n    >>> ruler(0)\n    ''\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _marks(n):\n    \"\"\"The row by another rule: the mark at place k is one more than the number of\n    times that 2 divides k.\"\"\"\n    text = \"\"\n    for k in range(1, 2 ** n):\n        mark = 1\n        while k % 2 == 0:\n            k = k // 2\n            mark = mark + 1\n        text = text + str(mark)\n    return text\n\ndef _few_calls(n):\n    \"\"\"Whether ruler(n) is right, and whether it leads to at most 2 * n + 2 calls of\n    ruler, itself included. One call for each length is enough.\"\"\"\n    import sys\n    count = [0]\n    code = ruler.__code__\n\n    def watch(frame, event, arg):\n        if event == \"call\" and frame.f_code is code:\n            count[0] += 1\n\n    sys.setprofile(watch)\n    try:\n        result = ruler(n)\n    finally:\n        sys.setprofile(None)\n    return result == _marks(n), count[0] \u003c= 2 * n + 2\n","tests":{"basic":[["ruler(1)","'1'"],["ruler(2)","'121'"],["ruler(3)","'1213121'"],["ruler(4)","'121312141213121'"],["ruler(0)","''"]],"general":[["ruler(5)","'1213121412131215121312141213121'"],["ruler(6) == _marks(6)","True"],["ruler(7) == _marks(7)","True"],["len(ruler(6))","63"],["ruler(5).count('1'), ruler(5).count('2'), ruler(5).count('5')","(16, 8, 1)"],["ruler(6)[31]","'6'"]],"edge":[["ruler(0) + 'x'","'x'"],["len(ruler(1))","1"],["ruler(9) == _marks(9)","True"],["ruler(9)[255]","'9'"],["ruler(9)[:15]","'121312141213121'"],["result_and_output(ruler, 3)","('1213121', '')"]],"advanced":[["len(ruler(9))","511"],["ruler(8) == ruler(9)[:255] == ruler(9)[256:]","True"],["[ruler(9).count(str(d)) for d in range(1, 10)]","[256, 128, 64, 32, 16, 8, 4, 2, 1]"],["ruler(9) == ruler(9)[::-1]","True"],["_few_calls(9)","(True, True)"],["_few_calls(6)","(True, True)"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"ruler(1)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

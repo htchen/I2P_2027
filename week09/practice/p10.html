@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 9, problem 10: Find and Fix: The Simplifier</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 9 lecture</a>
+<a href="index.html">Week 9 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 9 · Practice · Problem 10 of 16</p>
+<h1>Find and Fix: The Simplifier</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 15 minutes</li><li>Find and fix</li></ul>
+</header>
+<div class="statement">
+<p><code>simplify(e)</code> is supposed to return an expression in a simpler form that
+has the same value as the expression <code>e</code>, whatever the values of the
+variables are. The expressions have the operators <code>"+"</code>, <code>"-"</code>, and <code>"*"</code>,
+each with two operands, and their numbers are integers.</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> simplify(e):
+    <span class="tok-kw">if</span> is_number(e) <span class="tok-kw">or</span> is_variable(e):
+        <span class="tok-kw">return</span> e
+    op = operator(e)
+    a, b = [simplify(part) <span class="tok-kw">for</span> part <span class="tok-kw">in</span> operands(e)]
+    <span class="tok-kw">if</span> is_number(a) <span class="tok-kw">and</span> is_number(b):
+        <span class="tok-kw">return</span> lookup(op, OPERATORS)(a, b)
+    <span class="tok-kw">if</span> op <span class="tok-kw">in</span> (<span class="tok-str">"+"</span>, <span class="tok-str">"-"</span>) <span class="tok-kw">and</span> b == 0:
+        <span class="tok-kw">return</span> a
+    <span class="tok-kw">if</span> op <span class="tok-kw">in</span> (<span class="tok-str">"+"</span>, <span class="tok-str">"-"</span>) <span class="tok-kw">and</span> a == 0:
+        <span class="tok-kw">return</span> b
+    <span class="tok-kw">if</span> op == <span class="tok-str">"*"</span> <span class="tok-kw">and</span> (a == 0 <span class="tok-kw">or</span> b == 0):
+        <span class="tok-kw">return</span> 0
+    <span class="tok-kw">if</span> op == <span class="tok-str">"*"</span> <span class="tok-kw">and</span> b == 1:
+        <span class="tok-kw">return</span> a
+    <span class="tok-kw">if</span> op == <span class="tok-str">"*"</span> <span class="tok-kw">and</span> a == 1:
+        <span class="tok-kw">return</span> b
+    <span class="tok-kw">return</span> compound(op, a, b)</code></pre>
+<p>The function simplifies the two operands first. Then it tries its rules one
+after the other, and the first rule that fits gives the result. One of the
+rules is not a law of arithmetic, so for some expressions the result does
+not have the value of <code>e</code>. Do two things.</p>
+<ol>
+<li>Bind the name <code>counterexample</code> to a tuple <code>(e, env)</code>: an expression <code>e</code>
+and an association list <code>env</code> that gives every variable of <code>e</code> an
+integer, such that <code>simplify(e)</code> and <code>e</code> have different values. The
+expression has at most 10 numbers and variables.</li>
+<li>Write <code>fixed_simplify(e)</code>. It follows the same rules in the same order,
+except that the wrong rule is applied only where it is a law of
+arithmetic. Where no rule fits, the result is the compound expression,
+as in <code>simplify</code>.</li>
+</ol>
+<p>The functions of the lecture and the table of the three operators are
+given. The expressions of the hidden tests have at most 300 numbers and
+variables, and their operations are nested at most 100 deep.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Your solution must be recursive.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p09.html">← Problem 9</a>
+<a href="index.html">All Week 9 problems</a>
+<a href="p11.html">Problem 11 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week09/practice/p10.html","widgets":{"w1":{"id":"09-find-and-fix-the-simplifier","points":2,"constraints":["recursive"],"entry":["counterexample","fixed_simplify"],"provided":["is_number","is_variable","compound","operator","operands","lookup"],"starter":"from operator import add, sub, mul\n\n\ndef is_number(e):\n    \"\"\"Return True if the expression e is a number.\"\"\"\n    return isinstance(e, (int, float))\n\n\ndef is_variable(e):\n    \"\"\"Return True if the expression e is a variable.\"\"\"\n    return isinstance(e, str)\n\n\ndef compound(op, *args):\n    \"\"\"Return the compound expression with the operator op and the operands args.\"\"\"\n    return (op,) + args\n\n\ndef operator(e):\n    \"\"\"Return the operator of the compound expression e.\"\"\"\n    return e[0]\n\n\ndef operands(e):\n    \"\"\"Return the tuple of the operands of the compound expression e.\"\"\"\n    return e[1:]\n\n\ndef lookup(key, table):\n    \"\"\"Return the value that the association list table gives for key.\"\"\"\n    for k, value in table:\n        if k == key:\n            return value\n    return None\n\n\nOPERATORS = [(\"+\", add), (\"-\", sub), (\"*\", mul)]\n\ncounterexample = ((\"+\", \"x\", 0), [(\"x\", 1)])\n\n\ndef fixed_simplify(e):\n    \"\"\"Return an expression in a simpler form that has the same value as e.\n\n    >>> fixed_simplify((\"+\", (\"*\", 1, \"x\"), (\"*\", 0, \"y\")))\n    'x'\n    >>> fixed_simplify((\"*\", (\"+\", 2, 3), \"x\"))\n    ('*', 5, 'x')\n    >>> fixed_simplify((\"-\", \"x\", (\"-\", 4, 4)))\n    'x'\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _simplify(e):\n    \"\"\"The function of the statement, with its mistake.\"\"\"\n    if isinstance(e, (int, str)):\n        return e\n    op = e[0]\n    a, b = _simplify(e[1]), _simplify(e[2])\n    if isinstance(a, int) and isinstance(b, int):\n        return _value((op, a, b), [])\n    if op in (\"+\", \"-\") and b == 0:\n        return a\n    if op in (\"+\", \"-\") and a == 0:\n        return b\n    if op == \"*\" and (a == 0 or b == 0):\n        return 0\n    if op == \"*\" and b == 1:\n        return a\n    if op == \"*\" and a == 1:\n        return b\n    return (op, a, b)\n\ndef _value(e, env):\n    \"\"\"The value of the expression e; env is an association list.\"\"\"\n    if isinstance(e, tuple):\n        a, b = _value(e[1], env), _value(e[2], env)\n        return a + b if e[0] == \"+\" else a - b if e[0] == \"-\" else a * b\n    if isinstance(e, str):\n        return [value for name, value in env if name == e][0]\n    return e\n\ndef _atoms(e):\n    \"\"\"The numbers and the variables of the expression e, or [None] if e is not an\n    expression of the statement.\"\"\"\n    if type(e) is int or type(e) is str:\n        return [e]\n    if type(e) is tuple and len(e) == 3 and e[0] in (\"+\", \"-\", \"*\"):\n        return _atoms(e[1]) + _atoms(e[2])\n    return [None]\n\ndef _exposes_bug(example):\n    \"\"\"True if example is a tuple (e, env) that follows the rules of the statement and\n    for which simplify(e) and e have different values.\"\"\"\n    if type(example) is not tuple or len(example) != 2:\n        return False\n    e, env = example\n    atoms = _atoms(e)\n    if None in atoms or len(atoms) > 10 or type(env) is not list:\n        return False\n    for pair in env:\n        if not (type(pair) is tuple and len(pair) == 2 and type(pair[0]) is str\n                and type(pair[1]) is int):\n            return False\n    names = [name for name, value in env]\n    if not all([atom in names for atom in atoms if type(atom) is str]):\n        return False\n    return _value(_simplify(e), env) != _value(e, env)\n\ndef _is_simple(e):\n    \"\"\"True if no rule of the statement, with the mistake repaired, fits anywhere in e.\"\"\"\n    if not isinstance(e, tuple):\n        return True\n    op, a, b = e\n    if not (_is_simple(a) and _is_simple(b)):\n        return False\n    if isinstance(a, int) and isinstance(b, int):\n        return False\n    if op in (\"+\", \"-\") and b == 0 or op == \"+\" and a == 0:\n        return False\n    if op == \"*\" and (a == 0 or b == 0 or a == 1 or b == 1):\n        return False\n    return True\n\ndef _mess(n, seed):\n    \"\"\"An expression with n operations and many zeros and ones, from a fixed rule.\"\"\"\n    leaves = [\"x\", 0, \"y\", 1, 0, \"x\", 2, 1, \"z\", 0, 3, \"y\"]\n    ops = [\"+\", \"-\", \"*\", \"-\", \"+\", \"*\", \"-\"]\n    e = leaves[seed % 12]\n    for k in range(n):\n        leaf = leaves[(seed + 5 * k) % 12]\n        op = ops[(seed + 3 * k) % 7]\n        e = (op, e, leaf) if (seed + k) % 3 else (op, leaf, e)\n    return e\n\ndef _report(e):\n    \"\"\"Whether fixed_simplify(e) has the value of e at three points, whether no rule\n    fits it any more, and how many numbers and variables it has.\"\"\"\n    result = fixed_simplify(e)\n    points = [[(\"x\", 2), (\"y\", 3), (\"z\", 5)], [(\"x\", -4), (\"y\", 7), (\"z\", 1)],\n              [(\"x\", 10), (\"y\", -1), (\"z\", -6)]]\n    same = all([_value(result, env) == _value(e, env) for env in points])\n    return same, _is_simple(result), len(_atoms(result))\n\ndef _minus_chain(n):\n    \"\"\"0 - (0 - (0 - ... (0 - x))).\"\"\"\n    e = \"x\"\n    for _ in range(n):\n        e = (\"-\", 0, e)\n    return e\n","tests":{"basic":[["_exposes_bug(counterexample)","True"],["fixed_simplify(('+', ('*', 1, 'x'), ('*', 0, 'y')))","'x'"],["fixed_simplify(('*', ('+', 2, 3), 'x'))","('*', 5, 'x')"],["fixed_simplify(('-', 'x', ('-', 4, 4)))","'x'"],["fixed_simplify(('-', 0, 'x'))","('-', 0, 'x')"],["fixed_simplify(('+', 0, 'x'))","'x'"]],"general":[["_exposes_bug(counterexample)","True"],["fixed_simplify(('+', 'x', 0))","'x'"],["fixed_simplify(('*', 'x', 1))","'x'"],["fixed_simplify(('*', 1, 'x'))","'x'"],["fixed_simplify(('*', 0, 'x'))","0"],["fixed_simplify(('*', 'x', 0))","0"],["fixed_simplify(('-', 7, 2))","5"],["fixed_simplify(('-', 2, 7))","-5"],["fixed_simplify(('+', 'x', 'y'))","('+', 'x', 'y')"],["fixed_simplify(('-', ('*', 0, 'y'), 'x'))","('-', 0, 'x')"],["fixed_simplify(('-', ('-', 3, 3), ('*', 'x', 1)))","('-', 0, 'x')"],["fixed_simplify(('+', ('-', 0, 'x'), 0))","('-', 0, 'x')"],["fixed_simplify(('*', ('-', 0, 'x'), 1))","('-', 0, 'x')"],["fixed_simplify(('+', ('*', 2, 'x'), ('-', ('*', 3, 4), 12)))","('*', 2, 'x')"],["fixed_simplify(('*', ('+', 'x', 0), ('+', 0, 'y')))","('*', 'x', 'y')"],["fixed_simplify(('-', ('+', 'x', ('*', 0, 'z')), ('*', 1, 'y')))","('-', 'x', 'y')"],["fixed_simplify(('+', ('+', 1, 2), ('+', 'x', ('+', 3, 4))))","('+', 3, ('+', 'x', 7))"]],"edge":[["_exposes_bug(counterexample)","True"],["fixed_simplify(7)","7"],["fixed_simplify('x')","'x'"],["fixed_simplify(0)","0"],["fixed_simplify(('+', 1, 2))","3"],["fixed_simplify(('-', 0, 0))","0"],["fixed_simplify(('-', 0, 5))","-5"],["fixed_simplify(('-', 0, ('+', 2, 3)))","-5"],["fixed_simplify(('-', 0, ('-', 0, 'x')))","('-', 0, ('-', 0, 'x'))"],["fixed_simplify(('*', ('-', 0, 'x'), 0))","0"],["fixed_simplify(('-', 'x', 'x'))","('-', 'x', 'x')"],["fixed_simplify(('*', 1, 1))","1"],["fixed_simplify(('*', 0, 1))","0"],["fixed_simplify(('+', 0, 0))","0"],["fixed_simplify(('*', ('*', 1, 1), ('+', 0, 'x')))","'x'"],["fixed_simplify(('-', ('+', 0, 0), ('+', 'y', 0)))","('-', 0, 'y')"],["fixed_simplify(('+', ('-', 0, 'y'), ('-', 0, 'x')))","('+', ('-', 0, 'y'), ('-', 0, 'x'))"],["fixed_simplify(('-', ('*', 2, 0), ('*', 2, 'x')))","('-', 0, ('*', 2, 'x'))"],["result_and_output(fixed_simplify, ('+', 'x', 0))","('x', '')"]],"advanced":[["_exposes_bug(counterexample)","True"],["fixed_simplify(_minus_chain(4)) == _minus_chain(4)","True"],["fixed_simplify(('+', 0, _minus_chain(60))) == _minus_chain(60)","True"],["_report(_minus_chain(90))","(True, True, 91)"],["_report(_mess(12, 0))","(True, True, 9)"],["_report(_mess(20, 1))","(True, True, 4)"],["_report(_mess(30, 4))","(True, True, 3)"],["_report(_mess(40, 7))","(True, True, 15)"],["_report(_mess(60, 2))","(True, True, 12)"],["_report(_mess(90, 5))","(True, True, 11)"],["_report(('-', _mess(25, 3), _mess(25, 8)))","(True, True, 13)"],["_report(('*', _mess(15, 6), ('-', 0, _mess(15, 9))))","(True, True, 13)"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"fixed_simplify((\"+\", (\"*\", 1, \"x\"), (\"*\", 0, \"y\")))"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

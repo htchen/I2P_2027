@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 6, problem 15: The Closest Fraction</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 6 lecture</a>
+<a href="index.html">Week 6 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 6 · Practice · Problem 15 of 16</p>
+<h1>The Closest Fraction</h1>
+<ul class="facts"><li>Challenging</li><li>3 points</li><li>about 30 minutes</li></ul>
+</header>
+<div class="statement">
+<p>How well can a number be approximated by a fraction with a small
+denominator? Among all fractions with a denominator of at most 10, the
+closest one to 3.14159265358979 is 22/7. With denominators up to 113 it is
+355/113, which is right to six decimal places.</p>
+<p>The rational numbers of the lecture are given below: <code>make_rat</code>, <code>numer</code>,
+<code>denom</code>, <code>sub_rat</code>, and <code>less_rat</code>. Write <code>closest_rat(x, limit)</code>.</p>
+<ul>
+<li><code>x</code> is a rational number. It may be negative, and it may be an integer.</li>
+<li><code>limit</code> is a positive integer.</li>
+<li>Look at all rational numbers whose denominator, in lowest terms, is at
+most <code>limit</code>. Return the one that is closest to <code>x</code>. If two of them are
+equally close to <code>x</code>, return the smaller one.</li>
+</ul>
+<p>For example, with the limit 3 the candidates near 5/12 are 1/3 and 1/2. Both
+differ from 5/12 by 1/12, so the result is 1/3.</p>
+<p>A float cannot tell such cases apart: compute with rational numbers. The
+hidden tests use limits up to 400, so the function may try every denominator
+from 1 to <code>limit</code>; think about which numerators are worth trying for one
+denominator. <code>closest_rat</code> must work above the abstraction barrier: some of
+the hidden tests replace <code>make_rat</code>, <code>numer</code>, and <code>denom</code> by another
+representation.</p>
+<p>Plan before you write. A helper function that chooses between two candidates
+keeps the loop short.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Respect the abstraction barrier: only <code>make_rat</code>, <code>numer</code>, and <code>denom</code> may use <code>pair</code>, <code>first</code>, or <code>rest</code>.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p14.html">← Problem 14</a>
+<a href="index.html">All Week 6 problems</a>
+<a href="p16.html">Problem 16 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week06/practice/p15.html","widgets":{"w1":{"id":"06-the-closest-fraction","points":3,"constraints":["barrier:pair,first,rest:make_rat,numer,denom"],"entry":["closest_rat"],"provided":["gcd","make_rat","numer","denom","sub_rat","less_rat"],"starter":"from sicp import pair, first, rest\n\n\ndef gcd(a, b):\n    \"\"\"Return the greatest common divisor of the non-negative integers a and b.\"\"\"\n    while b != 0:\n        a, b = b, a % b\n    return a\n\n\ndef make_rat(n, d):\n    \"\"\"Return the rational number n/d, for integers n and d with d not 0.\"\"\"\n    assert d != 0, \"the denominator of a rational number cannot be 0\"\n    g = gcd(abs(n), abs(d))\n    if d \u003c 0:\n        g = -g\n    return pair(n // g, d // g)\n\n\ndef numer(x):\n    \"\"\"Return the numerator of the rational number x.\"\"\"\n    return first(x)\n\n\ndef denom(x):\n    \"\"\"Return the denominator of the rational number x; it is positive.\"\"\"\n    return rest(x)\n\n\ndef sub_rat(x, y):\n    \"\"\"Return the difference x - y of the rational numbers x and y.\"\"\"\n    return make_rat(numer(x) * denom(y) - numer(y) * denom(x),\n                    denom(x) * denom(y))\n\n\ndef less_rat(x, y):\n    \"\"\"Return True if the rational number x is smaller than y.\"\"\"\n    return numer(x) * denom(y) \u003c numer(y) * denom(x)\n\n\n# Define your helper functions here.\n\n\ndef closest_rat(x, limit):\n    \"\"\"Return the rational number closest to x with a denominator of at most limit.\n\n    >>> pi = make_rat(314159265358979, 100000000000000)\n    >>> best = closest_rat(pi, 10)\n    >>> numer(best)\n    22\n    >>> denom(best)\n    7\n    >>> numer(closest_rat(make_rat(5, 12), 3))\n    1\n    >>> denom(closest_rat(make_rat(5, 12), 3))\n    3\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"from math import gcd as _gcd\n\n_PI = (314159265358979, 10 ** 14)\n\n_E = (2718281828459045, 10 ** 15)\n\n_ROOT2 = (14142135623731, 10 ** 13)\n\n_GOLDEN = (1618033988749895, 10 ** 15)\n\ndef _c(n, d, limit):\n    \"\"\"Numerator and denominator of closest_rat(n/d, limit), read with the selectors in use.\"\"\"\n    best = closest_rat(make_rat(n, d), limit)\n    return (numer(best), denom(best))\n\ndef _part(n, d, which):\n    g = _gcd(abs(n), abs(d))\n    if d \u003c 0:\n        g = -g\n    return n // g if which == \"numer\" else d // g\n\ndef _other():\n    \"\"\"Replace the functions below the barrier by another representation: a function\n    that keeps n and d as they were given and reduces when a part is asked for.\"\"\"\n    globals().update(make_rat=lambda n, d: lambda which: _part(n, d, which),\n                     numer=lambda x: x(\"numer\"), denom=lambda x: x(\"denom\"))\n    return True\n","tests":{"basic":[["_c(_PI[0], _PI[1], 10)","(22, 7)"],["_c(5, 12, 3)","(1, 3)"],["_c(3, 8, 4)","(1, 3)"],["_c(1, 4, 3)","(1, 3)"],["_c(3, 4, 3)","(2, 3)"]],"general":[["_c(_PI[0], _PI[1], 5)","(16, 5)"],["_c(_PI[0], _PI[1], 6)","(19, 6)"],["_c(_PI[0], _PI[1], 7)","(22, 7)"],["_c(_PI[0], _PI[1], 56)","(22, 7)"],["_c(_PI[0], _PI[1], 57)","(179, 57)"],["_c(_E[0], _E[1], 10)","(19, 7)"],["_c(_E[0], _E[1], 39)","(106, 39)"],["_c(_ROOT2[0], _ROOT2[1], 12)","(17, 12)"],["_c(_ROOT2[0], _ROOT2[1], 29)","(41, 29)"],["_c(_GOLDEN[0], _GOLDEN[1], 13)","(21, 13)"],["_c(17, 100, 20)","(1, 6)"],["_c(41, 100, 30)","(9, 22)"],["_c(5, 8, 5)","(3, 5)"],["_c(7, 9, 8)","(4, 5)"]],"edge":[["_c(1, 2, 1)","(0, 1)"],["_c(3, 2, 1)","(1, 1)"],["_c(-1, 2, 1)","(-1, 1)"],["_c(-3, 2, 1)","(-2, 1)"],["_c(-5, 12, 3)","(-1, 2)"],["_c(7, 9, 9)","(7, 9)"],["_c(7, 9, 100)","(7, 9)"],["_c(7, 9, 1)","(1, 1)"],["_c(5, 1, 3)","(5, 1)"],["_c(0, 1, 5)","(0, 1)"],["_c(-1, 3, 2)","(-1, 2)"],["_c(-1, 3, 3)","(-1, 3)"],["_c(1, 3, 2)","(1, 2)"],["_c(2, 3, 2)","(1, 2)"],["_c(1, 1000, 10)","(0, 1)"],["_c(999, 1000, 10)","(1, 1)"],["_c(-999, 1000, 10)","(-1, 1)"],["_c(-41, 100, 30)","(-9, 22)"],["_c(-7, 12, 5)","(-3, 5)"],["_c(9, 20, 3)","(1, 2)"],["_c(5, 6, 3)","(2, 3)"],["_c(-7, 12, 3)","(-2, 3)"],["_c(-1, 6, 3)","(-1, 3)"],["result_and_output(lambda: _c(5, 12, 3))","((1, 3), '')"]],"advanced":[["_other() and _c(_PI[0], _PI[1], 10)","(22, 7)"],["_other() and _c(5, 12, 3)","(1, 3)"],["_other() and _c(-5, 12, 3)","(-1, 2)"],["_other() and _c(_ROOT2[0], _ROOT2[1], 70)","(99, 70)"],["_c(_PI[0], _PI[1], 100)","(311, 99)"],["_c(_PI[0], _PI[1], 112)","(333, 106)"],["_c(_PI[0], _PI[1], 113)","(355, 113)"],["_c(_PI[0], _PI[1], 400)","(355, 113)"],["_c(_E[0], _E[1], 400)","(1071, 394)"],["_c(_ROOT2[0], _ROOT2[1], 169)","(239, 169)"],["_c(_GOLDEN[0], _GOLDEN[1], 377)","(610, 377)"],["_c(355, 113, 112)","(333, 106)"],["_c(-314159, 100000, 10)","(-22, 7)"],["_c(10 ** 20 + 1, 3 * 10 ** 20, 5)","(1, 3)"],["_c(123456789, 1000000, 50)","(5679, 46)"],["_c(1, 1000, 999)","(1, 999)"],["_c(5 * 10 ** 30 + 12, 12 * 10 ** 30, 3)","(1, 2)"],["_c(5 * 10 ** 30 - 12, 12 * 10 ** 30, 3)","(1, 3)"],["_c(10 ** 30 + 2, 2 * 10 ** 30, 1)","(1, 1)"],["_c(3 * 10 ** 30 - 2, 2 * 10 ** 30, 1)","(1, 1)"],["_c(-(10 ** 30) + 2, 2 * 10 ** 30, 1)","(0, 1)"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"pi = make_rat(314159265358979, 100000000000000)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

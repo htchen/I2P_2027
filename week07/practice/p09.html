@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 7, problem 9: Abbreviations</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 7 lecture</a>
+<a href="index.html">Week 7 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 7 · Practice · Problem 9 of 16</p>
+<h1>Abbreviations</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 12 minutes</li></ul>
+</header>
+<div class="statement">
+<p>A long word is sometimes shortened to its first letter, the number of
+letters that are left out, and its last letter: "internationalization"
+becomes "i18n", because 18 letters stand between the "i" and the "n".</p>
+<ul>
+<li><code>short_form(word)</code> returns this short form of the string <code>word</code>, which has
+at least 3 characters.</li>
+<li><code>abbreviate(text, limit)</code> returns the string <code>text</code> in which every word
+with more than <code>limit</code> characters is replaced by its short form. The other
+words stay as they are. <code>limit</code> is at least 2.</li>
+</ul>
+<p>A word is a run of characters without a space. The words of <code>text</code> are
+separated by one or more spaces, and <code>text</code> may begin or end with spaces. In
+the result the words are separated by exactly one space, and there is no
+space at either end.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p08.html">← Problem 8</a>
+<a href="index.html">All Week 7 problems</a>
+<a href="p10.html">Problem 10 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week07/practice/p09.html","widgets":{"w1":{"id":"07-abbreviations","points":2,"constraints":[],"entry":["short_form","abbreviate"],"provided":[],"starter":"def short_form(word):\n    \"\"\"Return the first character of word, the number of characters between the\n    first and the last one, and the last character, as one string.\n\n    >>> short_form(\"internationalization\")\n    'i18n'\n    >>> short_form(\"localization\")\n    'l10n'\n    >>> short_form(\"cat\")\n    'c1t'\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef abbreviate(text, limit):\n    \"\"\"Return text with every word of more than limit characters in its short form.\n\n    >>> abbreviate(\"internationalization and localization of software\", 10)\n    'i18n and l10n of software'\n    >>> abbreviate(\"to be or not to be\", 2)\n    'to be or n1t to be'\n    >>> abbreviate(\"   a   list of    words \", 3)\n    'a l2t of w3s'\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"","tests":{"basic":[["short_form('internationalization')","'i18n'"],["short_form('localization')","'l10n'"],["short_form('cat')","'c1t'"],["abbreviate('internationalization and localization of software', 10)","'i18n and l10n of software'"],["abbreviate('to be or not to be', 2)","'to be or n1t to be'"],["abbreviate('   a   list of    words ', 3)","'a l2t of w3s'"]],"general":[["short_form('kubernetes')","'k8s'"],["short_form('accessibility')","'a11y'"],["short_form('word')","'w2d'"],["short_form('Python')","'P4n'"],["abbreviate('structure and interpretation of computer programs', 8)","'s7e and i12n of computer programs'"],["abbreviate('structure and interpretation of computer programs', 7)","'s7e and i12n of c6r p6s'"],["abbreviate('structure and interpretation of computer programs', 2)","'s7e a1d i12n of c6r p6s'"],["abbreviate('map filter reduce', 3)","'map f4r r4e'"],["abbreviate('map filter reduce', 6)","'map filter reduce'"],["abbreviate('one two three four five', 4)","'one two t3e four five'"],["abbreviate('a very very long sentence', 3)","'a v2y v2y l2g s6e'"]],"edge":[["short_form('aaa')","'a1a'"],["short_form('x' * 102)","'x100x'"],["short_form('ab-cd')","'a3d'"],["abbreviate('', 5)","''"],["abbreviate('     ', 5)","''"],["abbreviate('word', 4)","'word'"],["abbreviate('word', 3)","'w2d'"],["abbreviate('  word', 3)","'w2d'"],["abbreviate('word   ', 3)","'w2d'"],["abbreviate('two  spaces', 2)","'t1o s4s'"],["abbreviate('ab abc abcd', 2)","'ab a1c a2d'"],["abbreviate('12345 67', 2)","'135 67'"],["result_and_output(lambda: abbreviate('some words', 3))","('s2e w3s', '')"]],"advanced":[["abbreviate(' '.join(['x' * k for k in range(1, 13)]), 9)","'x xx xxx xxxx xxxxx xxxxxx xxxxxxx xxxxxxxx xxxxxxxxx x8x x9x x10x'"],["abbreviate('abcdefghij ' * 200, 9) == ' '.join(['a8j'] * 200)","True"],["abbreviate('abcdefghij ' * 200, 10) == ' '.join(['abcdefghij'] * 200)","True"],["abbreviate(abbreviate('interpretation of programs', 5), 2)","'i2n of p1s'"],["[short_form('a' * n) for n in (3, 10, 11, 100, 1001)]","['a1a', 'a8a', 'a9a', 'a98a', 'a999a']"],["abbreviate('x' * 5000 + '  y', 100)","'x4998x y'"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"short_form(\"internationalization\")"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 15, problem 1: The Value of a Name</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 15 lecture</a>
+<a href="index.html">Week 15 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 15 · Practice · Problem 1 of 16</p>
+<h1>The Value of a Name</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 5 minutes</li></ul>
+</header>
+<div class="statement">
+<p>The lecture links every frame to its parent. SICP writes an environment
+down in another way: as a list of its frames, the frame of the current
+call first and the global frame last. Each frame is a dictionary that
+binds names to values.</p>
+<p>Write <code>value_of(name, frames)</code>, which returns the value of the string
+<code>name</code> in the environment <code>frames</code>. The frames are asked in their order,
+and the first one that binds the name gives the value: a binding in an
+earlier frame hides a binding of the same name in a later one.</p>
+<p>If no frame binds the name, the function raises a <code>NameError</code> whose
+message is <code>unknown name: </code> followed by the name.</p>
+<p>The function changes neither the list nor a dictionary in it. A name may
+be bound to any value, also to <code>None</code>, <code>0</code>, or <code>False</code>.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="index.html">All Week 15 problems</a>
+<a href="p02.html">Problem 2 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week15/practice/p01.html","widgets":{"w1":{"id":"15-the-value-of-a-name","points":2,"constraints":[],"entry":["value_of"],"provided":[],"starter":"def value_of(name, frames):\n    \"\"\"Return the value of name in the list of frames, the nearest frame first.\n\n    >>> frames = [{\"x\": 4}, {\"x\": 3, \"y\": 2}, {\"z\": 0}]\n    >>> value_of(\"x\", frames)\n    4\n    >>> value_of(\"y\", frames)\n    2\n    >>> value_of(\"z\", frames)\n    0\n    >>> value_of(\"w\", frames)\n    Traceback (most recent call last):\n        ...\n    NameError: unknown name: w\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _raised(function, *arguments):\n    \"\"\"The class and the message of the exception that a call raises.\"\"\"\n    try:\n        value = function(*arguments)\n    except Exception as problem:\n        return type(problem).__name__, str(problem)\n    return \"no exception\", value\n\ndef _unchanged(name, frames):\n    \"\"\"The value (or the exception), and whether the frames are as they were.\"\"\"\n    before = [dict(frame) for frame in frames]\n    count = len(frames)\n    result = _raised(value_of, name, frames)\n    return result, len(frames) == count and frames == before\n\n_F = [{\"x\": 4}, {\"x\": 3, \"y\": 2}, {\"z\": 0}]\n\n_DEEP = [{\"k%d\" % i: i} for i in range(300)]\n\n_SAME = [{\"n\": i} for i in range(50)]\n\n_VALUES = [{\"a\": None, \"b\": 0}, {\"a\": 1, \"b\": 2, \"c\": False, \"d\": \"\"}, {\"c\": 7, \"d\": 8, \"e\": ()}]\n","tests":{"basic":[["value_of('x', [{'x': 4}, {'x': 3, 'y': 2}, {'z': 0}])","4"],["value_of('y', [{'x': 4}, {'x': 3, 'y': 2}, {'z': 0}])","2"],["value_of('z', [{'x': 4}, {'x': 3, 'y': 2}, {'z': 1}])","1"],["_raised(value_of, 'w', _F)","('NameError', 'unknown name: w')"],["value_of('n', [{'n': 10}])","10"]],"general":[["value_of('total', [{'k': 1}, {'total': 15, 'k': 2}])","15"],["value_of('k', [{'k': 1}, {'total': 15, 'k': 2}])","1"],["[value_of(name, [{'a': 1, 'b': 2}, {'b': 3, 'c': 4}, {'c': 5, 'd': 6}]) for name in 'abcd']","[1, 2, 4, 6]"],["value_of('+', [{}, {'+': 'sum'}])","'sum'"],["value_of('s', [{'s': [1, 2]}, {'s': [3]}])","[1, 2]"],["value_of('x', [{'y': 1}, {'x': 2.5}])","2.5"],["_raised(value_of, 'total', [{'k': 1}, {'n': 2}])","('NameError', 'unknown name: total')"]],"edge":[["[value_of(name, _VALUES) for name in 'ab']","[None, 0]"],["value_of('b', _VALUES)","0"],["value_of('c', _VALUES)","False"],["value_of('d', _VALUES)","''"],["value_of('e', _VALUES)","()"],["_raised(value_of, 'x', [])","('NameError', 'unknown name: x')"],["_raised(value_of, 'x', [{}, {}, {}])","('NameError', 'unknown name: x')"],["value_of('x', [{}, {}, {'x': 1}])","1"],["_raised(value_of, 'X', [{'x': 1}])","('NameError', 'unknown name: X')"],["_raised(value_of, 'null?', [{'null': 1}])","('NameError', 'unknown name: null?')"],["result_and_output(value_of, 'x', [{'x': 1}])","(1, '')"]],"advanced":[["_unchanged('y', [{'x': 4}, {'x': 3, 'y': 2}, {'z': 0}])","(('no exception', 2), True)"],["_unchanged('w', [{'x': 4}, {'x': 3, 'y': 2}, {'z': 0}])","(('NameError', 'unknown name: w'), True)"],["[value_of('k%d' % i, _DEEP) for i in (0, 150, 299)]","[0, 150, 299]"],["value_of('n', _SAME)","0"],["value_of('n', _SAME[20:])","20"],["_raised(value_of, 'k300', _DEEP)","('NameError', 'unknown name: k300')"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"frames = [{\"x\": 4}, {\"x\": 3, \"y\": 2}, {\"z\": 0}]"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

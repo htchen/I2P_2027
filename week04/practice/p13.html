@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 4, problem 13: Number Mountain</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 4 lecture</a>
+<a href="index.html">Week 4 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 4 · Practice · Problem 13 of 16</p>
+<h1>Number Mountain</h1>
+<ul class="facts"><li>Intermediate</li><li>3 points</li><li>about 20 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Define two recursive functions.</p>
+<ul>
+<li><code>first_digits(k)</code> returns the integer whose decimal digits are 1, 2, ...,
+<code>k</code>. For example, <code>first_digits(4)</code> is 1234.</li>
+<li><code>print_mountain(k, n)</code> prints <code>first_digits(k)</code>, then the numbers up to
+<code>first_digits(n)</code>, and then the same numbers in the opposite order, one
+number on each line. The number <code>first_digits(n)</code> is printed once. The
+function returns nothing. It must use <code>first_digits</code>.</li>
+</ul>
+<p>For example, <code>print_mountain(1, 3)</code> prints these five lines:</p>
+<pre class="code" data-language="text"><code>1
+12
+123
+12
+1</code></pre>
+<p><code>k</code> and <code>n</code> are integers with 1 &lt;= <code>k</code> &lt;= <code>n</code> &lt;= 9.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Your solution must be recursive.</li><li>Do not use loops or comprehensions.</li><li>Do not use <code>str</code>.</li><li>Your solution must use <code>first_digits</code>.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p12.html">← Problem 12</a>
+<a href="index.html">All Week 4 problems</a>
+<a href="p14.html">Problem 14 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week04/practice/p13.html","widgets":{"w1":{"id":"04-number-mountain","points":3,"constraints":["recursive","no-loops","banned:str","uses:first_digits"],"entry":["first_digits","print_mountain"],"provided":[],"starter":"def first_digits(k):\n    \"\"\"Return the integer whose decimal digits are 1, 2, ..., k.\n\n    >>> first_digits(4)\n    1234\n    >>> first_digits(1)\n    1\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef print_mountain(k, n):\n    \"\"\"Print first_digits(k) up to first_digits(n) and back, one per line.\n\n    >>> print_mountain(1, 3)\n    1\n    12\n    123\n    12\n    1\n    >>> print_mountain(3, 4)\n    123\n    1234\n    123\n    >>> print_mountain(2, 2)\n    12\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _mountain(k, n):\n    up = [\"\".join(str(d) for d in range(1, top + 1)) for top in range(k, n + 1)]\n    return \"\".join(line + \"\\n\" for line in up + up[-2::-1])\n","tests":{"basic":[["first_digits(4)","1234"],["output_of(print_mountain, 1, 3)","'1\\n12\\n123\\n12\\n1\\n'"],["output_of(print_mountain, 1, 2)","'1\\n12\\n1\\n'"]],"general":[["first_digits(5)","12345"],["first_digits(7)","1234567"],["output_of(print_mountain, 3, 4)","'123\\n1234\\n123\\n'"],["output_of(print_mountain, 2, 4)","'12\\n123\\n1234\\n123\\n12\\n'"],["output_of(print_mountain, 1, 4)","'1\\n12\\n123\\n1234\\n123\\n12\\n1\\n'"],["output_of(print_mountain, 3, 5)","'123\\n1234\\n12345\\n1234\\n123\\n'"]],"edge":[["first_digits(1)","1"],["first_digits(2)","12"],["first_digits(9)","123456789"],["output_of(print_mountain, 2, 2)","'12\\n'"],["output_of(print_mountain, 1, 1)","'1\\n'"],["output_of(print_mountain, 9, 9)","'123456789\\n'"],["output_of(print_mountain, 8, 9)","'12345678\\n123456789\\n12345678\\n'"],["result_and_output(print_mountain, 2, 3)","(None, '12\\n123\\n12\\n')"],["result_and_output(first_digits, 4)","(1234, '')"]],"advanced":[["output_of(print_mountain, 1, 9)","'1\\n12\\n123\\n1234\\n12345\\n123456\\n1234567\\n12345678\\n123456789\\n12345678\\n1234567\\n123456\\n12345\\n1234\\n123\\n12\\n1\\n'"],["output_of(print_mountain, 5, 9)","'12345\\n123456\\n1234567\\n12345678\\n123456789\\n12345678\\n1234567\\n123456\\n12345\\n'"],["output_of(print_mountain, 1, 8)","'1\\n12\\n123\\n1234\\n12345\\n123456\\n1234567\\n12345678\\n1234567\\n123456\\n12345\\n1234\\n123\\n12\\n1\\n'"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"first_digits(4)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

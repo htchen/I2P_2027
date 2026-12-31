@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 9, problem 15: The Coefficients of a Polynomial</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 9 lecture</a>
+<a href="index.html">Week 9 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 9 · Practice · Problem 15 of 16</p>
+<h1>The Coefficients of a Polynomial</h1>
+<ul class="facts"><li>Challenging</li><li>3 points</li><li>about 30 minutes</li></ul>
+</header>
+<div class="statement">
+<p>The hour on differentiation left a question open: when are two formulas
+the same? <code>make_sum</code> could not say. For polynomials in one variable there
+is an answer. Multiply everything out and collect the powers of the
+variable; two expressions are the same polynomial exactly if they have the
+same coefficients.</p>
+<p>Write <code>coefficients(e)</code>. The expression <code>e</code> is built from integers, one
+variable, and four kinds of compound expression: sums <code>("+", a, b)</code>,
+differences <code>("-", a, b)</code>, products <code>("*", a, b)</code>, and powers
+<code>("**", a, n)</code>, where the exponent <code>n</code> is a non-negative integer and not an
+expression. The function returns the list of the coefficients of the
+polynomial that <code>e</code> stands for. The constant comes first and the
+coefficient of the highest power last, so x² + 3x + 2 is <code>[2, 3, 1]</code>. The
+last number of the list is not 0, with one exception: the list of the
+polynomial 0 is <code>[0]</code>.</p>
+<pre class="code" data-language="text"><code>(x + 1) * (x + 2)        [2, 3, 1]
+(x + 1) ** 3             [1, 3, 3, 1]
+x * x - x ** 2           [0]</code></pre>
+<p>Plan before you write. The coefficients of a sum come from the coefficients
+of its two terms, and the coefficients of a product from those of its two
+factors. A power is a product that is repeated. So the problem needs
+functions that add and multiply lists of coefficients, and one that removes
+zeros from the end of a list.</p>
+<p>The functions of the lecture are given. Every variable in <code>e</code> has the same
+name. In the hidden tests no polynomial has a degree above 40, and no
+expression has more than 200 numbers and variables.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Your solution must be recursive.</li><li>Do not import anything.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p14.html">← Problem 14</a>
+<a href="index.html">All Week 9 problems</a>
+<a href="p16.html">Problem 16 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week09/practice/p15.html","widgets":{"w1":{"id":"09-the-coefficients-of-a-polynomial","points":3,"constraints":["recursive","no-imports"],"entry":["coefficients"],"provided":["is_number","is_variable","operator","operands"],"starter":"def is_number(e):\n    \"\"\"Return True if the expression e is a number.\"\"\"\n    return isinstance(e, (int, float))\n\n\ndef is_variable(e):\n    \"\"\"Return True if the expression e is a variable.\"\"\"\n    return isinstance(e, str)\n\n\ndef operator(e):\n    \"\"\"Return the operator of the compound expression e.\"\"\"\n    return e[0]\n\n\ndef operands(e):\n    \"\"\"Return the tuple of the operands of the compound expression e.\"\"\"\n    return e[1:]\n\n\ndef coefficients(e):\n    \"\"\"Return the list of the coefficients of the polynomial that the\n    expression e stands for, the constant first.\n\n    >>> coefficients((\"*\", (\"+\", \"x\", 1), (\"+\", \"x\", 2)))\n    [2, 3, 1]\n    >>> coefficients((\"**\", (\"+\", \"x\", 1), 3))\n    [1, 3, 3, 1]\n    >>> coefficients((\"-\", (\"*\", \"x\", \"x\"), (\"**\", \"x\", 2)))\n    [0]\n    >>> coefficients(7)\n    [7]\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\n# Define your helper functions here.\n","support":"def _roots(n):\n    \"\"\"(x - 1) * (x - 2) * ... * (x - n).\"\"\"\n    e = (\"-\", \"x\", 1)\n    for k in range(2, n + 1):\n        e = (\"*\", e, (\"-\", \"x\", k))\n    return e\n\ndef _geometric(n):\n    \"\"\"1 + x + x ** 2 + ... + x ** n, written with powers.\"\"\"\n    e = 1\n    for k in range(1, n + 1):\n        e = (\"+\", e, (\"**\", \"x\", k))\n    return e\n\ndef _nested(n):\n    \"\"\"((...((x + 1) * x + 1) * x + 1) ...), n times: Horner's form of 1 + x + ... + x ** n.\"\"\"\n    e = 1\n    for _ in range(n):\n        e = (\"+\", (\"*\", e, \"x\"), 1)\n    return e\n\ndef _pascal(n):\n    \"\"\"Row n of Pascal's triangle.\"\"\"\n    row = [1]\n    for _ in range(n):\n        row = [a + b for a, b in zip([0] + row, row + [0])]\n    return row\n","tests":{"basic":[["coefficients(('*', ('+', 'x', 1), ('+', 'x', 2)))","[2, 3, 1]"],["coefficients(('**', ('+', 'x', 1), 3))","[1, 3, 3, 1]"],["coefficients(('-', ('*', 'x', 'x'), ('**', 'x', 2)))","[0]"],["coefficients(7)","[7]"],["coefficients('x')","[0, 1]"],["coefficients(('-', ('*', 2, 'x'), 5))","[-5, 2]"]],"general":[["coefficients(('+', ('**', 'x', 2), ('*', 4, 'x')))","[0, 4, 1]"],["coefficients(('*', ('-', 'x', 1), ('+', 'x', 1)))","[-1, 0, 1]"],["coefficients(('**', ('-', 'x', 1), 2))","[1, -2, 1]"],["coefficients(('*', 3, ('**', 'x', 4)))","[0, 0, 0, 0, 3]"],["coefficients(('+', ('+', 1, 'x'), ('+', ('*', 'x', 'x'), ('**', 'x', 3))))","[1, 1, 1, 1]"],["coefficients(('-', ('**', ('+', 'x', 1), 2), ('**', ('-', 'x', 1), 2)))","[0, 4]"],["coefficients(('*', ('*', ('-', 't', 1), ('-', 't', 2)), ('-', 't', 3)))","[-6, 11, -6, 1]"],["coefficients(('*', ('+', ('*', 2, 'x'), 3), ('-', ('*', 4, 'x'), 5)))","[-15, 2, 8]"],["coefficients(('**', ('*', 2, 'x'), 3))","[0, 0, 0, 8]"],["coefficients(('-', 'x', ('-', 'x', ('-', 'x', 1))))","[-1, 1]"],["coefficients(('+', ('*', 5, ('**', 'y', 3)), ('-', ('*', 2, 'y'), 9)))","[-9, 2, 0, 5]"],["coefficients(('*', ('+', ('**', 'x', 2), 1), ('-', ('**', 'x', 2), 1)))","[-1, 0, 0, 0, 1]"],["coefficients(('**', ('+', ('**', 'x', 2), ('+', 'x', 1)), 2))","[1, 2, 3, 2, 1]"]],"edge":[["coefficients(0)","[0]"],["coefficients(-4)","[-4]"],["coefficients(('-', 'x', 'x'))","[0]"],["coefficients(('*', 0, ('+', 'x', 1)))","[0]"],["coefficients(('*', ('+', 'x', 1), 0))","[0]"],["coefficients(('**', 'x', 0))","[1]"],["coefficients(('**', ('+', 'x', 5), 0))","[1]"],["coefficients(('**', 'x', 1))","[0, 1]"],["coefficients(('**', 7, 2))","[49]"],["coefficients(('**', 0, 3))","[0]"],["coefficients(('+', 2, 3))","[5]"],["coefficients(('-', 2, 3))","[-1]"],["coefficients(('*', -2, -3))","[6]"],["coefficients(('-', ('*', 'x', ('+', 'x', 1)), ('*', 'x', 'x')))","[0, 1]"],["coefficients(('-', ('+', ('**', 'x', 2), 'x'), ('**', 'x', 2)))","[0, 1]"],["coefficients(('+', ('**', 'x', 3), ('*', -1, ('**', 'x', 3))))","[0]"],["coefficients(('*', ('-', 'x', 'x'), ('**', 'x', 5)))","[0]"],["coefficients(('-', 0, 'x'))","[0, -1]"],["coefficients(('-', 3, ('**', 'x', 2)))","[3, 0, -1]"],["result_and_output(coefficients, ('*', ('+', 'x', 1), ('+', 'x', 2)))","([2, 3, 1], '')"]],"advanced":[["coefficients(('**', ('+', 'x', 1), 20)) == _pascal(20)","True"],["coefficients(('**', ('+', 'x', 1), 40)) == _pascal(40)","True"],["coefficients(_roots(6))","[720, -1764, 1624, -735, 175, -21, 1]"],["coefficients(_roots(12))[:4]","[479001600, -1486442880, 1931559552, -1414014888]"],["coefficients(_geometric(30)) == [1] * 31","True"],["coefficients(_nested(40)) == [1] * 41","True"],["coefficients(('*', ('-', 'x', 1), _geometric(30))) == [-1] + [0] * 30 + [1]","True"],["coefficients(('**', ('-', ('*', 'x', 'x'), 1), 10))[::2]","[1, -10, 45, -120, 210, -252, 210, -120, 45, -10, 1]"],["sum(coefficients(('**', ('+', ('**', 'x', 2), ('+', 'x', 1)), 12)))","531441"],["len(coefficients(('**', ('+', ('**', 'x', 2), ('+', 'x', 1)), 12)))","25"],["coefficients(('*', ('**', 'x', 20), ('**', ('+', 'x', 1), 20))) == [0] * 20 + _pascal(20)","True"],["coefficients(('-', ('**', ('+', 'x', 2), 15), ('**', ('+', 'x', 2), 15)))","[0]"],["coefficients(('-', ('**', ('+', 'x', 1), 9), ('*', ('+', 'x', 1), ('**', ('+', 'x', 1), 8))))","[0]"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"coefficients((\"*\", (\"+\", \"x\", 1), (\"+\", \"x\", 2)))"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

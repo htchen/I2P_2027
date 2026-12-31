@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 8, problem 3: Reading a Tree</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 8 lecture</a>
+<a href="index.html">Week 8 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 8 · Practice · Problem 3 of 16</p>
+<h1>Reading a Tree</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 8 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Write three functions that read a tree. A tree has a label and a list of
+branches, and every branch is a tree. Take the trees apart with <code>label</code>,
+<code>branches</code>, and <code>is_leaf</code> from the module <code>sicp</code>.</p>
+<ul>
+<li><code>largest_label(t)</code> returns the largest label of the tree <code>t</code>, whose
+labels are numbers.</li>
+<li><code>count_label(t, x)</code> returns the number of nodes of the tree <code>t</code> whose
+label is equal to <code>x</code>.</li>
+<li><code>all_labels(t)</code> returns the list of all labels of the tree <code>t</code>: first
+the label of <code>t</code> itself, then all labels of its first branch, then all
+labels of its second branch, and so on.</li>
+</ul>
+<p>The trees of the hidden tests have at most 300 nodes, and no leaf is more
+than 150 steps below the root.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Your solution must be recursive.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p02.html">← Problem 2</a>
+<a href="index.html">All Week 8 problems</a>
+<a href="p04.html">Problem 4 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week08/practice/p03.html","widgets":{"w1":{"id":"08-reading-a-tree","points":2,"constraints":["recursive"],"entry":["largest_label","count_label","all_labels"],"provided":[],"starter":"from sicp import tree, label, branches, is_leaf\n\n\ndef largest_label(t):\n    \"\"\"Return the largest label of the tree of numbers t.\n\n    >>> largest_label(tree(3, [tree(1), tree(7, [tree(5)])]))\n    7\n    >>> largest_label(tree(-2))\n    -2\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef count_label(t, x):\n    \"\"\"Return the number of nodes of the tree t whose label is equal to x.\n\n    >>> count_label(tree(1, [tree(2), tree(1, [tree(1)])]), 1)\n    3\n    >>> count_label(tree(1, [tree(2)]), 5)\n    0\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef all_labels(t):\n    \"\"\"Return the list of all labels of the tree t, the label of t first.\n\n    >>> all_labels(tree(3, [tree(1), tree(7, [tree(5)])]))\n    [3, 1, 7, 5]\n    >>> all_labels(tree(\"a\"))\n    ['a']\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _chain(n):\n    \"\"\"A tree of n nodes in one line: the labels n, n - 1, ..., 1 from the root down.\"\"\"\n    t = tree(1)\n    for k in range(2, n + 1):\n        t = tree(k, [t])\n    return t\n\ndef _bush(n):\n    \"\"\"A root with the label 0 and n leaves with the labels 1, ..., n.\"\"\"\n    return tree(0, [tree(k) for k in range(1, n + 1)])\n\ndef _halves(n):\n    \"\"\"A tree with the label n whose branches are the trees of the two halves of n.\"\"\"\n    if n == 1:\n        return tree(1)\n    return tree(n, [_halves(n // 2), _halves(n - n // 2)])\n","tests":{"basic":[["largest_label(tree(3, [tree(1), tree(7, [tree(5)])]))","7"],["largest_label(tree(-2))","-2"],["count_label(tree(1, [tree(2), tree(1, [tree(1)])]), 1)","3"],["count_label(tree(1, [tree(2)]), 5)","0"],["all_labels(tree(3, [tree(1), tree(7, [tree(5)])]))","[3, 1, 7, 5]"],["all_labels(tree('a'))","['a']"]],"general":[["largest_label(tree(9, [tree(1), tree(7, [tree(5)])]))","9"],["largest_label(tree(3, [tree(1), tree(7, [tree(8)])]))","8"],["largest_label(tree(3, [tree(11), tree(7, [tree(5)]), tree(2)]))","11"],["largest_label(tree(1, [tree(2, [tree(3, [tree(4)])]), tree(0)]))","4"],["largest_label(tree(2.5, [tree(2.75), tree(2.25)]))","2.75"],["count_label(tree(3, [tree(1), tree(7, [tree(5)])]), 7)","1"],["count_label(tree(3, [tree(3), tree(7, [tree(3), tree(3)]), tree(3)]), 3)","5"],["count_label(tree('a', [tree('b', [tree('a')]), tree('c')]), 'a')","2"],["count_label(tree(5, [tree(6, [tree(7, [tree(5)])])]), 5)","2"],["all_labels(tree(1, [tree(2, [tree(3), tree(4)]), tree(5, [tree(6)])]))","[1, 2, 3, 4, 5, 6]"],["all_labels(tree(6, [tree(5), tree(4), tree(3, [tree(2), tree(1)])]))","[6, 5, 4, 3, 2, 1]"],["all_labels(tree('x', [tree('y', [tree('z')]), tree('x')]))","['x', 'y', 'z', 'x']"]],"edge":[["largest_label(tree(0))","0"],["largest_label(tree(-5, [tree(-9), tree(-7, [tree(-6)])]))","-5"],["largest_label(tree(-5, [tree(-9), tree(-3, [tree(-6)])]))","-3"],["largest_label(tree(4, [tree(4), tree(4)]))","4"],["count_label(tree(5), 5)","1"],["count_label(tree(5), 6)","0"],["count_label(tree(0, [tree(0), tree(0)]), 0)","3"],["count_label(tree(1, [tree(2)]), 2.0)","1"],["count_label(tree('', [tree('')]), '')","2"],["all_labels(tree(7))","[7]"],["all_labels(tree(1, [tree(1), tree(1)]))","[1, 1, 1]"],["all_labels(tree(1, [tree(2, [tree(3, [tree(4)])])]))","[1, 2, 3, 4]"],["result_and_output(largest_label, tree(3, [tree(8)]))","(8, '')"],["result_and_output(count_label, tree(3, [tree(3)]), 3)","(2, '')"],["result_and_output(all_labels, tree(3, [tree(8)]))","([3, 8], '')"]],"advanced":[["largest_label(_chain(150))","150"],["largest_label(_bush(250))","250"],["largest_label(_halves(100))","100"],["count_label(_halves(100), 1)","100"],["count_label(_halves(100), 3)","28"],["count_label(_chain(150), 77)","1"],["all_labels(_chain(150)) == list(range(150, 0, -1))","True"],["all_labels(_bush(250)) == list(range(251))","True"],["all_labels(_halves(6))","[6, 3, 1, 2, 1, 1, 3, 1, 2, 1, 1]"],["len(all_labels(_halves(100)))","199"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"largest_label(tree(3, [tree(1), tree(7, [tree(5)])]))"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

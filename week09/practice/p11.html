@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 9, problem 11: The Fewest Parentheses</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 9 lecture</a>
+<a href="index.html">Week 9 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 9 · Practice · Problem 11 of 16</p>
+<h1>The Fewest Parentheses</h1>
+<ul class="facts"><li>Intermediate</li><li>3 points</li><li>about 18 minutes</li></ul>
+</header>
+<div class="statement">
+<p><code>to_infix</code> of the lecture writes an expression in the usual notation, with
+parentheses around every compound expression: <code>((x * y) + 3)</code>. People leave
+out the parentheses that the rules of arithmetic make unnecessary, and
+write <code>x * y + 3</code>.</p>
+<p>Write <code>show(e)</code>, which returns the expression <code>e</code> as a string in the usual
+notation with as few parentheses as possible. The operators are <code>"+"</code>,
+<code>"-"</code>, <code>"*"</code>, and <code>"/"</code>, each with two operands. There is one space on each
+side of an operator, as in <code>to_infix</code>, and a number or a variable is
+written as <code>str</code> writes it. The numbers are not negative.</p>
+<p>Python reads such a text by two rules, and your string must lead Python
+back to the expression that you were given.</p>
+<ul>
+<li><code>*</code> and <code>/</code> are applied before <code>+</code> and <code>-</code>: <code>a + b * c</code> means
+<code>a + (b * c)</code>.</li>
+<li>Operators of the same rank are applied from left to right:
+<code>a - b - c</code> means <code>(a - b) - c</code>, and <code>a / b * c</code> means <code>(a / b) * c</code>.</li>
+</ul>
+<p>So <code>("-", ("-", "a", "b"), "c")</code> is written <code>a - b - c</code>, but
+<code>("-", "a", ("-", "b", "c"))</code> needs its parentheses: <code>a - (b - c)</code>. The
+same holds for <code>("+", "a", ("+", "b", "c"))</code>, which is <code>a + (b + c)</code>.
+Without the parentheses Python would read another expression, although one
+with the same value.</p>
+<p>The functions of the lecture are given. The expressions of the hidden tests
+have at most 300 numbers and variables, and their operations are nested at
+most 100 deep.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not import anything.</li><li>Do not use <code>eval</code>.</li><li>Do not use <code>exec</code>.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p10.html">← Problem 10</a>
+<a href="index.html">All Week 9 problems</a>
+<a href="p12.html">Problem 12 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week09/practice/p11.html","widgets":{"w1":{"id":"09-the-fewest-parentheses","points":3,"constraints":["no-imports","banned:eval","banned:exec"],"entry":["show"],"provided":["is_number","is_variable","operator","operands"],"starter":"def is_number(e):\n    \"\"\"Return True if the expression e is a number.\"\"\"\n    return isinstance(e, (int, float))\n\n\ndef is_variable(e):\n    \"\"\"Return True if the expression e is a variable.\"\"\"\n    return isinstance(e, str)\n\n\ndef operator(e):\n    \"\"\"Return the operator of the compound expression e.\"\"\"\n    return e[0]\n\n\ndef operands(e):\n    \"\"\"Return the tuple of the operands of the compound expression e.\"\"\"\n    return e[1:]\n\n\ndef show(e):\n    \"\"\"Return the expression e in the usual notation, with as few\n    parentheses as possible.\n\n    >>> show((\"+\", (\"*\", \"x\", \"y\"), 3))\n    'x * y + 3'\n    >>> show((\"*\", (\"+\", \"x\", \"y\"), 3))\n    '(x + y) * 3'\n    >>> show((\"-\", (\"-\", \"a\", \"b\"), \"c\"))\n    'a - b - c'\n    >>> show((\"-\", \"a\", (\"-\", \"b\", \"c\")))\n    'a - (b - c)'\n    >>> show(\"x\")\n    'x'\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\n# Define your helper functions here.\n","support":"def _left(n, op):\n    \"\"\"((a op a) op a) op a ..., with n operations.\"\"\"\n    e = \"a\"\n    for _ in range(n):\n        e = (op, e, \"a\")\n    return e\n\ndef _right(n, op):\n    \"\"\"a op (a op (a op a)) ..., with n operations.\"\"\"\n    e = \"a\"\n    for _ in range(n):\n        e = (op, \"a\", e)\n    return e\n\ndef _mixed(depth, k=0):\n    \"\"\"A full tree of operations, depth levels deep; the operators change from node to\n    node, and the leaves are numbered.\"\"\"\n    if depth == 0:\n        return \"v\" + str(k % 7)\n    op = \"+-*/\"[(k + depth) % 4]\n    return (op, _mixed(depth - 1, 2 * k + 1), _mixed(depth - 1, 2 * k + 2))\n","tests":{"basic":[["show(('+', ('*', 'x', 'y'), 3))","'x * y + 3'"],["show(('*', ('+', 'x', 'y'), 3))","'(x + y) * 3'"],["show(('-', ('-', 'a', 'b'), 'c'))","'a - b - c'"],["show(('-', 'a', ('-', 'b', 'c')))","'a - (b - c)'"],["show('x')","'x'"],["show(('+', 'a', ('+', 'b', 'c')))","'a + (b + c)'"]],"general":[["show(('+', 'a', 'b'))","'a + b'"],["show(('/', 'a', 'b'))","'a / b'"],["show(('+', 'a', ('*', 'b', 'c')))","'a + b * c'"],["show(('*', 'a', ('+', 'b', 'c')))","'a * (b + c)'"],["show(('*', ('+', 'a', 'b'), ('-', 'c', 'd')))","'(a + b) * (c - d)'"],["show(('+', ('*', 'a', 'b'), ('/', 'c', 'd')))","'a * b + c / d'"],["show(('/', ('/', 'a', 'b'), 'c'))","'a / b / c'"],["show(('/', 'a', ('/', 'b', 'c')))","'a / (b / c)'"],["show(('/', 'a', ('*', 'b', 'c')))","'a / (b * c)'"],["show(('*', ('/', 'a', 'b'), 'c'))","'a / b * c'"],["show(('*', 'a', ('/', 'b', 'c')))","'a * (b / c)'"],["show(('*', 'a', ('*', 'b', 'c')))","'a * (b * c)'"],["show(('*', ('*', 'a', 'b'), 'c'))","'a * b * c'"],["show(('+', ('+', 'a', 'b'), 'c'))","'a + b + c'"],["show(('-', ('+', 'a', 'b'), 'c'))","'a + b - c'"],["show(('+', ('-', 'a', 'b'), 'c'))","'a - b + c'"],["show(('+', 'a', ('-', 'b', 'c')))","'a + (b - c)'"],["show(('-', 'a', ('+', 'b', 'c')))","'a - (b + c)'"],["show(('-', ('*', 'b', 'b'), ('*', 4, ('*', 'a', 'c'))))","'b * b - 4 * (a * c)'"],["show(('/', ('-', 'x', 1), ('+', 'x', 1)))","'(x - 1) / (x + 1)'"]],"edge":[["show(7)","'7'"],["show(2.5)","'2.5'"],["show(0)","'0'"],["show('width')","'width'"],["show(('+', 1, 2))","'1 + 2'"],["show(('*', 2.5, 'x'))","'2.5 * x'"],["show(('/', 1, 3))","'1 / 3'"],["show(('-', 'x', 'x'))","'x - x'"],["show(('/', ('+', 'a', 'b'), 2))","'(a + b) / 2'"],["show(('/', 2, ('+', 'a', 'b')))","'2 / (a + b)'"],["show(('-', ('/', 'a', 'b'), ('/', 'c', 'd')))","'a / b - c / d'"],["show(('/', ('-', 'a', 'b'), ('-', 'c', 'd')))","'(a - b) / (c - d)'"],["show(('*', ('*', 'a', 'b'), ('*', 'c', 'd')))","'a * b * (c * d)'"],["show(('+', ('+', 'a', 'b'), ('+', 'c', 'd')))","'a + b + (c + d)'"],["show(('-', ('-', ('-', 'a', 'b'), 'c'), 'd'))","'a - b - c - d'"],["show(('-', 'a', ('-', 'b', ('-', 'c', 'd'))))","'a - (b - (c - d))'"],["show(('*', ('+', ('*', ('+', 'a', 1), 'b'), 2), 'c'))","'((a + 1) * b + 2) * c'"],["show(('+', ('*', ('+', ('*', 'a', 1), 'b'), 2), 'c'))","'(a * 1 + b) * 2 + c'"],["result_and_output(show, ('*', ('+', 'x', 'y'), 3))","('(x + y) * 3', '')"]],"advanced":[["show(_left(5, '-'))","'a - a - a - a - a - a'"],["show(_right(4, '-'))","'a - (a - (a - (a - a)))'"],["show(_left(100, '/')) == 'a' + ' / a' * 100","True"],["show(_right(100, '+')) == 'a + (' * 99 + 'a + a' + ')' * 99","True"],["show(_right(60, '*')).count('(')","59"],["show(_left(60, '+')).count('(')","0"],["show(('*', _left(3, '+'), _left(3, '*')))","'(a + a + a + a) * (a * a * a * a)'"],["show(('-', _left(2, '*'), _right(2, '/')))","'a * a * a - a / (a / a)'"],["show(_mixed(2))","'v3 * v4 * (v5 / v6)'"],["show(_mixed(3))","'(v0 + v1) / (v2 - v3) / (v4 * v5 + v6 / v0)'"],["show(_mixed(4))","'v1 + v2 - (v3 - v4) + v5 * v6 * (v0 / v1) + ((v2 + v3) / (v4 - v5) - (v6 * v0 + v1 / v2))'"],["len(show(_mixed(8)))","1529"],["show(_mixed(8)).count('(')","126"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"show((\"+\", (\"*\", \"x\", \"y\"), 3))"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

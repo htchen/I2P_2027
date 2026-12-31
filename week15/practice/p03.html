@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 15, problem 3: The Operator Is an Expression</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 15 lecture</a>
+<a href="index.html">Week 15 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 15 · Practice · Problem 3 of 16</p>
+<h1>The Operator Is an Expression</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 10 minutes</li></ul>
+</header>
+<div class="statement">
+<p>In last week's calculator the operator of a combination was a symbol
+that was looked up in a table of operators. In a language with names the
+operator is an expression like every other part, and it is evaluated in
+the same way. So the operator may be a name, and it may also be a
+combination whose value is a function.</p>
+<p>Write <code>evaluate(e, env)</code>, which returns the value of the expression <code>e</code>.
+Expressions are the nested tuples of the lecture, and <code>env</code> is a
+dictionary that binds names to values. There are three rules.</p>
+<ol>
+<li>A number, an <code>int</code> or a <code>float</code>, is its own value.</li>
+<li>A string is a name. Its value is <code>env[e]</code>.</li>
+<li>A tuple is a combination. Evaluate all its parts from left to right,
+the first one too. The first value is a function of Python: call it
+with the other values as its arguments, and return what it returns.</li>
+</ol>
+<p>The combinations of the tests have at least one part, and every name
+that is evaluated is a key of <code>env</code>. A function of <code>env</code> takes its
+arguments one by one, as <code>lambda a, b: a + b</code> does. Week 9 has shown how
+the items of a list become the arguments of a call:
+<code>function(*arguments)</code>.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p02.html">← Problem 2</a>
+<a href="index.html">All Week 15 problems</a>
+<a href="p04.html">Problem 4 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week15/practice/p03.html","widgets":{"w1":{"id":"15-the-operator-is-an-expression","points":2,"constraints":[],"entry":["evaluate"],"provided":[],"starter":"def evaluate(e, env):\n    \"\"\"Return the value of the expression e; the dictionary env binds the names.\n\n    >>> env = {\"x\": 3, \"add\": lambda a, b: a + b, \"inc\": lambda n: n + 1,\n    ...        \"twice\": lambda f: lambda x: f(f(x))}\n    >>> evaluate((\"add\", \"x\", 4), env)\n    7\n    >>> evaluate((\"add\", (\"inc\", \"x\"), (\"add\", 1, 2)), env)\n    7\n    >>> evaluate(((\"twice\", \"inc\"), \"x\"), env)\n    5\n    >>> evaluate((((\"twice\", \"twice\"), \"inc\"), 0), env)\n    4\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"_LOG = []\n\ndef _note(k):\n    _LOG.append(k)\n    return k\n\ndef _op(k):\n    \"\"\"A function that notes k and returns an operator.\"\"\"\n    _LOG.append(k)\n    return lambda a, b: a * 10 + b\n\n_ENV = {\n    \"x\": 3, \"y\": 4, \"zero\": 0, \"half\": 0.5,\n    \"add\": lambda a, b: a + b,\n    \"mul\": lambda a, b: a * b,\n    \"neg\": lambda a: -a,\n    \"inc\": lambda n: n + 1,\n    \"double\": lambda n: 2 * n,\n    \"seven\": lambda: 7,\n    \"sum3\": lambda a, b, c: a + b + c,\n    \"twice\": lambda f: lambda x: f(f(x)),\n    \"compose\": lambda f, g: lambda x: f(g(x)),\n    \"adder\": lambda n: lambda k: n + k,\n    \"pick\": lambda k: (lambda a, b: a) if k == 0 else (lambda a, b: b),\n    \"identity\": lambda v: v,\n    \"note\": _note,\n    \"op\": _op,\n}\n\ndef _value(e):\n    return evaluate(e, _ENV)\n\ndef _noted(e):\n    \"\"\"The value of e, and what the functions note and op have seen on the way.\"\"\"\n    del _LOG[:]\n    value = evaluate(e, _ENV)\n    return value, list(_LOG)\n\ndef _tower(height):\n    \"\"\"(inc (inc ... (inc 0)))\"\"\"\n    e = 0\n    for _ in range(height):\n        e = (\"inc\", e)\n    return e\n\ndef _curried(count):\n    \"\"\"((...((adder 1) ...)): a chain of operators that are combinations.\"\"\"\n    e = 0\n    for k in range(count):\n        e = ((\"adder\", k), e)\n    return e\n","tests":{"basic":[["_value(('add', 'x', 4))","7"],["_value(('add', ('inc', 'x'), ('add', 1, 2)))","7"],["_value((('twice', 'inc'), 'x'))","5"],["_value(((('twice', 'twice'), 'inc'), 0))","4"],["[_value(5), _value('y')]","[5, 4]"]],"general":[["_value(('mul', ('add', 'x', 'y'), ('neg', 2)))","-14"],["_value((('adder', 10), 'y'))","14"],["_value((('compose', 'inc', 'double'), 'x'))","7"],["_value((('compose', 'double', 'inc'), 'x'))","8"],["_value((('compose', ('adder', 1), ('twice', 'double')), 5))","21"],["_value(('sum3', 1, ('sum3', 2, 3, 4), ('seven',)))","17"],["_value(('identity', 'x'))","3"],["_value((('identity', 'add'), 1, 2))","3"]],"edge":[["[_value(0), _value(2.5), _value(-1)]","[0, 2.5, -1]"],["[_value('zero'), _value('half')]","[0, 0.5]"],["_value(('seven',))","7"],["_value(('add', 'half', 'half'))","1.0"],["_value((('pick', 0), 1, 2))","1"],["_value((('pick', ('add', 'zero', 1)), 1, 2))","2"],["evaluate(('f', 'a'), {'f': lambda v: v + 1, 'a': 41})","42"],["evaluate(('a', 'f'), {'f': 5, 'a': lambda v: v + 1})","6"],["evaluate('add', {'add': 'a string is a value too'})","'a string is a value too'"],["result_and_output(evaluate, ('add', 1, 2), _ENV)","(3, '')"]],"advanced":[["_noted(('add', ('note', 1), ('note', 2)))","(3, [1, 2])"],["_noted((('op', 1), ('note', 2), ('note', 3)))","(23, [1, 2, 3])"],["_noted(('sum3', ('note', 1), ('add', ('note', 2), ('note', 3)), ('note', 4)))","(10, [1, 2, 3, 4])"],["_noted((('op', ('note', 5)), ('note', 6), (('op', 7), ('note', 8), ('note', 9))))","(149, [5, 5, 6, 7, 8, 9])"],["_value(_tower(150))","150"],["_value(_curried(100))","4950"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"env = {\"x\": 3, \"add\": lambda a, b: a + b, \"inc\": lambda n: n + 1,"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

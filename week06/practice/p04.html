@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 6, problem 4: Durations</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 6 lecture</a>
+<a href="index.html">Week 6 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 6 · Practice · Problem 4 of 16</p>
+<h1>Durations</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 10 minutes</li></ul>
+</header>
+<div class="statement">
+<p>A duration is a length of time in minutes and seconds, such as the 3:45 of a
+song. Define a data type for durations.</p>
+<ul>
+<li><code>make_duration(m, s)</code> returns the duration of <code>m</code> minutes and <code>s</code> seconds.
+Both arguments are non-negative integers, and <code>s</code> may be 60 or more:
+<code>make_duration(1, 75)</code> is the duration 2:15.</li>
+<li><code>duration_minutes(d)</code> returns the number of full minutes in the duration
+<code>d</code>.</li>
+<li><code>duration_seconds(d)</code> returns the seconds that remain after the full
+minutes: an integer from 0 to 59.</li>
+<li><code>total_seconds(d)</code> returns the whole duration <code>d</code> in seconds.</li>
+<li><code>add_durations(d, e)</code> returns the duration that is as long as <code>d</code> and <code>e</code>
+together.</li>
+</ul>
+<p>How a duration is stored is your decision. <code>total_seconds</code> and
+<code>add_durations</code> must work above the abstraction barrier: they use the
+constructor and the two selectors and do not know how a duration is stored.
+Some of the hidden tests replace your constructor and selectors by functions
+that store a duration in another way, and then call those two functions.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Respect the abstraction barrier: only <code>make_duration</code>, <code>duration_minutes</code>, and <code>duration_seconds</code> may use <code>pair</code>, <code>first</code>, or <code>rest</code>.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p03.html">← Problem 3</a>
+<a href="index.html">All Week 6 problems</a>
+<a href="p05.html">Problem 5 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week06/practice/p04.html","widgets":{"w1":{"id":"06-durations","points":2,"constraints":["barrier:pair,first,rest:make_duration,duration_minutes,duration_seconds"],"entry":["make_duration","duration_minutes","duration_seconds","total_seconds","add_durations"],"provided":[],"starter":"from sicp import pair, first, rest\n\n\ndef make_duration(m, s):\n    \"\"\"Return the duration of m minutes and s seconds, for integers m, s >= 0.\n\n    >>> d = make_duration(1, 75)\n    >>> duration_minutes(d)\n    2\n    >>> duration_seconds(d)\n    15\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef duration_minutes(d):\n    \"\"\"Return the number of full minutes in the duration d.\"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef duration_seconds(d):\n    \"\"\"Return the seconds of the duration d that remain after the full minutes.\"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef total_seconds(d):\n    \"\"\"Return the duration d in seconds.\n\n    >>> total_seconds(make_duration(3, 45))\n    225\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef add_durations(d, e):\n    \"\"\"Return the duration that is as long as the durations d and e together.\n\n    >>> total = add_durations(make_duration(3, 45), make_duration(4, 30))\n    >>> duration_minutes(total)\n    8\n    >>> duration_seconds(total)\n    15\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _ms(d):\n    \"\"\"Minutes and seconds, read with the selectors that are in use.\"\"\"\n    return (duration_minutes(d), duration_seconds(d))\n\ndef _other_make_duration(m, s):\n    \"\"\"Another representation: a function that answers a request.\"\"\"\n    answers = dict(zip((\"minutes\", \"seconds\"), divmod(60 * m + s, 60)))\n    return lambda request: answers[request]\n\ndef _other():\n    \"\"\"Replace the functions below the barrier by the other representation.\"\"\"\n    globals().update(make_duration=_other_make_duration,\n                     duration_minutes=lambda d: d(\"minutes\"),\n                     duration_seconds=lambda d: d(\"seconds\"))\n    return True\n","tests":{"basic":[["_ms(make_duration(3, 45))","(3, 45)"],["_ms(make_duration(1, 75))","(2, 15)"],["total_seconds(make_duration(3, 45))","225"],["_ms(add_durations(make_duration(3, 45), make_duration(4, 30)))","(8, 15)"]],"general":[["duration_minutes(make_duration(12, 7))","12"],["duration_seconds(make_duration(12, 7))","7"],["_ms(make_duration(2, 130))","(4, 10)"],["_ms(make_duration(0, 3725))","(62, 5)"],["total_seconds(make_duration(1, 75))","135"],["total_seconds(make_duration(10, 0))","600"],["_ms(add_durations(make_duration(1, 20), make_duration(2, 30)))","(3, 50)"],["_ms(add_durations(make_duration(0, 59), make_duration(0, 59)))","(1, 58)"],["total_seconds(add_durations(make_duration(2, 50), make_duration(2, 50)))","340"]],"edge":[["_ms(make_duration(0, 0))","(0, 0)"],["_ms(make_duration(0, 59))","(0, 59)"],["_ms(make_duration(0, 60))","(1, 0)"],["_ms(make_duration(5, 120))","(7, 0)"],["total_seconds(make_duration(0, 1))","1"],["_ms(add_durations(make_duration(0, 0), make_duration(0, 0)))","(0, 0)"],["_ms(add_durations(make_duration(0, 30), make_duration(0, 30)))","(1, 0)"],["_ms(add_durations(make_duration(7, 8), make_duration(0, 0)))","(7, 8)"],["result_and_output(lambda: _ms(make_duration(1, 75)))","((2, 15), '')"]],"advanced":[["_other() and total_seconds(make_duration(3, 45))","225"],["_other() and _ms(add_durations(make_duration(3, 45), make_duration(4, 30)))","(8, 15)"],["_other() and total_seconds(add_durations(make_duration(0, 59), make_duration(0, 1)))","60"],["_ms(add_durations(add_durations(make_duration(0, 50), make_duration(0, 50)), make_duration(0, 50)))","(2, 30)"],["_ms(make_duration(10 ** 12, 10 ** 12 + 61))","(1016666666667, 41)"],["total_seconds(add_durations(make_duration(999, 59), make_duration(0, 1)))","60000"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"d = make_duration(1, 75)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 7: Sequence Processing</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="lazy">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../index.html">Introduction to Programming (in Python)</a>
+<a href="index.html" aria-current="page">Week 7 lecture</a>
+<a href="practice/index.html">Week 7 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 7 · Lecture notes</p>
+<h1>Sequence Processing</h1>
+<p class="lede">Part III · Abstraction with Data · Reading: <em>SICP</em> 2.2.1 and 2.2.3;
+<em>Composing Programs</em> 2.2 (every subsection except Dictionaries and Dot
+Notation); for linked lists, <em>Composing Programs</em>, second edition, 2.3.7</p>
+</header>
+<details class="toc">
+<summary>Contents</summary>
+<ul><li><a href="#student-route">Student route</a></li>
+<li><a href="#learning-objectives">Learning objectives</a></li>
+<li><a href="#three-hour-plan">Three-hour plan</a></li>
+<li><a href="#hour-1--sequences-from-pairs">Hour 1 — Sequences from pairs</a><ul><li><a href="#1-a-sequence-of-any-length">1. A sequence of any length</a></li><li><a href="#2-recursion-on-a-list">2. Recursion on a list</a></li><li><a href="#3-functions-that-build-lists">3. Functions that build lists</a></li><li><a href="#4-three-patterns">4. Three patterns</a></li></ul></li>
+<li><a href="#hour-2--pythons-sequences">Hour 2 — Python's sequences</a><ul><li><a href="#5-lists">5. Lists</a></li><li><a href="#6-the-for-statement">6. The <code>for</code> statement</a></li><li><a href="#7-tuples-ranges-and-strings">7. Tuples, ranges, and strings</a></li><li><a href="#8-list-comprehensions">8. List comprehensions</a></li></ul></li>
+<li><a href="#hour-3--sequences-as-conventional-interfaces">Hour 3 — Sequences as conventional interfaces</a><ul><li><a href="#9-two-programs-with-one-shape">9. Two programs with one shape</a></li><li><a href="#10-map-filter-and-reduce">10. <code>map</code>, <code>filter</code>, and <code>reduce</code></a></li><li><a href="#11-nested-mappings">11. Nested mappings</a></li><li><a href="#12-one-interface-two-representations">12. One interface, two representations</a></li></ul></li>
+<li><a href="#summary">Summary</a></li>
+<li><a href="#self-check-what-would-python-display">Self-check: what would Python display?</a></li>
+<li><a href="#looking-ahead">Looking ahead</a></li></ul>
+</details>
+<article class="doc">
+<h2 id="student-route">Student route</h2>
+<ul>
+<li><strong>Core:</strong> build a linked list from pairs and write recursive functions on
+it; index and slice Python lists, tuples, and strings; walk through a
+sequence with <code>for</code>; build a new sequence with a list comprehension; see a
+computation as a pipeline of <code>map</code>, <code>filter</code>, and <code>reduce</code>.</li>
+<li><strong>Practice:</strong> work through the <a href="practice/index.html">Week 7 practice problems</a>.
+Problems 1–10 are the minimum. The <a href="https://github.com/htchen/I2P_2027/tree/main/week07/examples">examples</a> are complete
+programs that you can run and change.</li>
+<li><strong>Supporting ideas:</strong> the cost of slicing, <code>break</code> and <code>continue</code>, <code>zip</code>
+and <code>enumerate</code>, and the laziness of <code>map</code> and <code>filter</code> matter less this
+week than the two cases of a list and the three patterns.</li>
+<li><strong>Lisp connection:</strong> boxes marked <em>Lisp connection</em> show the Scheme
+procedures of SICP section 2.2, from which this lecture is taken. They are
+not examined.</li>
+</ul>
+<p><strong>Examinations.</strong> There is no examination this week. Exam 5, in Week 8,
+covers Week 6 and this week: data abstraction and sequence processing.</p>
+<h2 id="learning-objectives">Learning objectives</h2>
+<p>By the end of this lecture, you should be able to:</p>
+<ol>
+<li>Build a linked list from pairs and <code>nil</code>, and draw it as boxes and
+pointers.</li>
+<li>Write a function on a linked list by its two cases, the empty list and a
+pair, as a recursive process and as a loop.</li>
+<li>Use Python lists, tuples, strings, and ranges through the operations that
+they share: length, indexing, slicing, membership, and iteration.</li>
+<li>Trace and write <code>for</code> statements, and build a sequence without changing
+one.</li>
+<li>Write a list comprehension with a map expression and a filter clause.</li>
+<li>Describe a computation as a pipeline of enumerate, filter, map, and
+reduce, and write it with <code>map</code>, <code>filter</code>, and <code>reduce</code> or with a
+comprehension.</li>
+<li>Choose between a linked list and a Python list by what each operation
+costs.</li>
+</ol>
+<h2 id="three-hour-plan">Three-hour plan</h2>
+<div class="table-scroll"><table class="grid">
+<thead><tr><th>Hour</th><th>Main question</th><th>In-class production</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>How do two-part pairs hold a sequence of any length?</td><td>Write recursive functions on linked lists, then find the three patterns in them</td></tr>
+<tr><td>2</td><td>What do Python's own sequences offer?</td><td>Index, slice, and loop over lists, tuples, and strings; write comprehensions</td></tr>
+<tr><td>3</td><td>Why are sequences the plugs between the parts of a program?</td><td>Rewrite loops as pipelines of <code>map</code>, <code>filter</code>, and <code>reduce</code></td></tr>
+</tbody>
+</table></div>
+<p>As before, each hour has short <strong>Try it now</strong> exercises. Predict on paper
+first, then run the code. Open <strong>Reveal solution</strong> only after an attempt.</p>
+<h2 id="hour-1--sequences-from-pairs">Hour 1 — Sequences from pairs</h2>
+<h3 id="1-a-sequence-of-any-length">1. A sequence of any length</h3>
+<p>A pair holds two values. Most data does not come in twos: the digits of a
+number, the scores of a class, the words of a sentence. Such data is a
+<strong>sequence</strong>: it has a first item, a second item, and so on, and the number
+of items is not known when the program is written.</p>
+<p>Week 6 ended with a hint: the second selector of a pair is called <code>rest</code>.
+Put one item in the first part of a pair, and put <em>the rest of the sequence</em>
+in the rest. The rest of the sequence is a shorter sequence, so it is a pair
+again.</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">from</span> sicp <span class="tok-kw">import</span> pair, first, rest, nil, is_nil</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>s = pair(1, pair(2, pair(3, nil)))
+<span class="tok-prompt">&gt;&gt;&gt; </span>first(s)
+<span class="tok-out">1</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>rest(s)
+<span class="tok-out">pair(2, pair(3, nil))</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>first(rest(s))
+<span class="tok-out">2</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>first(rest(rest(s)))
+<span class="tok-out">3</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>rest(rest(rest(s)))
+<span class="tok-out">nil</span></code></pre>
+<p>The chain must end somewhere. <code>nil</code> is a value of the module <code>sicp</code>: the
+<strong>empty list</strong>, the sequence that has no items. <code>is_nil</code> tells whether a
+value is the empty list.</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>is_nil(rest(rest(rest(s))))
+<span class="tok-out">True</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>is_nil(s)
+<span class="tok-out">False</span></code></pre>
+<p>A sequence that is built this way is a <strong>linked list</strong>. Its definition has
+two cases:</p>
+<blockquote>
+<p><strong>What a linked list is</strong></p>
+<p>A linked list is either</p>
+<ul>
+<li>the empty list <code>nil</code>, or</li>
+<li>a pair whose first part is an item and whose rest is a linked list.</li>
+</ul>
+</blockquote>
+<p>The definition uses the term that it defines, as a recursive function calls
+itself. It is not circular, for the reason that a recursive function is not:
+the second case refers to a <em>shorter</em> list, and the first case, <code>nil</code>, ends
+the chain. Keep the two cases in mind. Every function of this hour is built
+on them.</p>
+<p>In a box-and-pointer diagram a linked list is a row of pairs. Each first
+part holds an item, and each rest points to the next pair.</p>
+<pre class="code" data-language="text"><code>  s
+  │
+  ▼
+┌───┬───┐    ┌───┬───┐    ┌───┬─────┐
+│ 1 │ ●─┼───►│ 2 │ ●─┼───►│ 3 │ nil │
+└───┴───┘    └───┴───┘    └───┴─────┘</code></pre>
+<p>Writing one <code>pair</code> for every item is tiresome. The module has a shorthand:
+<code>llist</code> takes any number of arguments and returns the linked list of them.</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span><span class="tok-kw">from</span> sicp <span class="tok-kw">import</span> llist
+<span class="tok-prompt">&gt;&gt;&gt; </span>llist(1, 2, 3)
+<span class="tok-out">pair(1, pair(2, pair(3, nil)))</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>llist(1, 2, 3) == s
+<span class="tok-out">True</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>llist()
+<span class="tok-out">nil</span></code></pre>
+<p>A linked list grows at its front: <code>pair(0, s)</code> is a list of four items, and
+it takes one new pair. Step through the figure. The list is built from its
+last item to its first, and the names <code>s</code>, <code>t</code>, and <code>u</code> end up on three
+lists that share their pairs.</p>
+<div class="slot" data-widget="trace" data-ref="w1"><pre class="code"><span class="tok-kw">from</span> sicp <span class="tok-kw">import</span> pair, first, rest, nil
+
+s = pair(3, nil)
+s = pair(2, s)
+s = pair(1, s)
+t = rest(s)
+u = pair(0, t)
+</pre></div>
+<p><code>t</code> is the list of 2 and 3, and <code>u</code> is the list of 0, 2, and 3. No pair was
+copied for either of them. Sharing is safe here because none of our
+functions changes a pair after it is made: nothing that is done with <code>u</code>
+can alter <code>s</code>.</p>
+<blockquote class="note--lisp">
+<p><strong>Lisp connection.</strong> In Scheme the same list is written with <code>cons</code>, or
+with the procedure <code>list</code>, which is our <code>llist</code>:</p>
+<pre class="code" data-language="scheme"><code>(cons 1 (cons 2 (cons 3 nil)))
+
+(list 1 2 3)</code></pre>
+<p>Scheme prints the result as <code>(1 2 3)</code>. The word <em>nil</em> is a contraction of
+the Latin <em>nihil</em>, nothing. Lists are so central to the language that it
+is named after them: Lisp stands for <em>list processing</em>. The function
+<code>show</code> of our module returns a value in this notation, as a string:</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span><span class="tok-kw">from</span> sicp <span class="tok-kw">import</span> show
+<span class="tok-prompt">&gt;&gt;&gt; </span>show(s)
+<span class="tok-out">'(1 2 3)'</span></code></pre>
+</blockquote>
+<h3 id="2-recursion-on-a-list">2. Recursion on a list</h3>
+<p>How many items does a linked list have? The definition of a list has two
+cases, so the answer has two cases. The empty list has 0 items. Any other
+list has one item more than its rest.</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> length(s):
+    <span class="tok-str">"""Return the number of items of the linked list s."""</span>
+    <span class="tok-kw">if</span> is_nil(s):
+        <span class="tok-kw">return</span> 0
+    <span class="tok-kw">return</span> 1 + length(rest(s))</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>length(s)
+<span class="tok-out">3</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>length(nil)
+<span class="tok-out">0</span></code></pre>
+<p>This is the recursion of Week 4, with a list in the place of a number.
+There, the base case was 0 or a number with one digit, and the recursive
+call got a smaller number. Here the base case is <code>nil</code>, and the recursive
+call gets the rest, a shorter list. Take the leap of faith in the same way:
+assume that <code>length(rest(s))</code> is right, and check that adding 1 makes
+<code>length(s)</code> right.</p>
+<div class="slot" data-widget="eval" data-ref="w2"><pre class="code">length(llist(1, 2, 3))
+length(pair(1, pair(2, pair(3, nil))))
+1 + length(rest(pair(1, pair(2, pair(3, nil)))))
+1 + length(pair(2, pair(3, nil)))
+1 + (1 + length(rest(pair(2, pair(3, nil)))))
+1 + (1 + length(pair(3, nil)))
+1 + (1 + (1 + length(rest(pair(3, nil)))))
+1 + (1 + (1 + length(nil)))
+1 + (1 + (1 + 0))
+1 + (1 + 1)
+1 + 2
+3
+3</pre></div>
+<p>The same two cases give the sum of a list of numbers, and with a small
+change the item at a given position.</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> total(s):
+    <span class="tok-str">"""Return the sum of the numbers of the linked list s."""</span>
+    <span class="tok-kw">if</span> is_nil(s):
+        <span class="tok-kw">return</span> 0
+    <span class="tok-kw">return</span> first(s) + total(rest(s))
+
+<span class="tok-kw">def</span> item(s, k):
+    <span class="tok-str">"""Return the item at position k of the linked list s.
+
+    The first item has position 0.
+    """</span>
+    <span class="tok-kw">if</span> k == 0:
+        <span class="tok-kw">return</span> first(s)
+    <span class="tok-kw">return</span> item(rest(s), k - 1)</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>total(s)
+<span class="tok-out">6</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>item(s, 0)
+<span class="tok-out">1</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>item(s, 2)
+<span class="tok-out">3</span></code></pre>
+<p>Positions start at 0, because the position of an item is the number of
+<code>rest</code> steps that lead to it: <code>item(s, 2)</code> is <code>first(rest(rest(s)))</code>. In
+<code>item</code> the recursion counts <code>k</code> down while it walks down the list. If the
+list is too short, the walk arrives at <code>nil</code>, and <code>first</code> complains:</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>item(s, 5)
+<span class="tok-out">Traceback (most recent call last):</span>
+<span class="tok-out">  ...</span>
+<span class="tok-out">TypeError: first needs a pair, but its argument is nil</span></code></pre>
+<p><code>length</code> and <code>total</code> are recursive processes in the sense of Week 4: every
+call waits for the next one, so a list of <code>n</code> items needs <code>n</code> frames. A loop
+walks down the same list in one frame.</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> length_iter(s):
+    <span class="tok-str">"""Return the number of items of the linked list s, with a loop."""</span>
+    count = 0
+    <span class="tok-kw">while</span> <span class="tok-kw">not</span> is_nil(s):
+        count = count + 1
+        s = rest(s)
+    <span class="tok-kw">return</span> count
+
+<span class="tok-kw">def</span> integers(a, b):
+    <span class="tok-str">"""Return the linked list of the integers from a to b, both included."""</span>
+    result = nil
+    <span class="tok-kw">while</span> b &gt;= a:
+        result = pair(b, result)
+        b = b - 1
+    <span class="tok-kw">return</span> result</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>integers(3, 7)
+<span class="tok-out">pair(3, pair(4, pair(5, pair(6, pair(7, nil)))))</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>length(integers(1, 200))
+<span class="tok-out">200</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>length_iter(integers(1, 100000))
+<span class="tok-out">100000</span></code></pre>
+<p><code>integers</code> builds its list from the back, as the figure of section 1 did:
+it starts with <code>nil</code> and puts <code>b</code>, then <code>b - 1</code>, and so on, in front. On the
+list of 100000 integers the recursive <code>length</code> would stop with a
+<code>RecursionError</code>: Python keeps about a thousand frames, as Week 4 showed.
+Use recursion to think about a list, and use a loop when the list may be
+long.</p>
+<section class="try">
+<h4 id="try-it-now-core-live--two-functions-with-two-cases-7-minutes"><span class="try__tag">Try it now</span>two functions with two cases <span class="try__meta">· Core live · 7 minutes</span></h4>
+<p>Write two recursive functions.</p>
+<ul>
+<li><code>last(s)</code> returns the last item of the linked list <code>s</code>, which is not
+empty.</li>
+<li><code>count(s, x)</code> returns the number of items of <code>s</code> that are equal to <code>x</code>.</li>
+</ul>
+<p>For each one, decide first what the base case is. It need not be <code>nil</code>.</p>
+<div class="slot" data-widget="exercise" data-ref="w3"></div>
+<details class="solution">
+<summary>Reveal solution</summary>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> last(s):
+    <span class="tok-str">"""Return the last item of the linked list s, which is not empty.
+
+    &gt;&gt;&gt; last(llist(3, 1, 4))
+    4
+    &gt;&gt;&gt; last(llist(7))
+    7
+    """</span>
+    <span class="tok-kw">if</span> is_nil(rest(s)):
+        <span class="tok-kw">return</span> first(s)
+    <span class="tok-kw">return</span> last(rest(s))
+
+<span class="tok-kw">def</span> count(s, x):
+    <span class="tok-str">"""Return the number of items of the linked list s that are equal to x.
+
+    &gt;&gt;&gt; count(llist(1, 2, 1, 1), 1)
+    3
+    &gt;&gt;&gt; count(llist(1, 2, 1, 1), 5)
+    0
+    &gt;&gt;&gt; count(nil, 1)
+    0
+    """</span>
+    <span class="tok-kw">if</span> is_nil(s):
+        <span class="tok-kw">return</span> 0
+    <span class="tok-kw">if</span> first(s) == x:
+        <span class="tok-kw">return</span> 1 + count(rest(s), x)
+    <span class="tok-kw">return</span> count(rest(s), x)</code></pre>
+<p>The base case of <code>last</code> is a list of one item: the pair whose rest is <code>nil</code>.
+An empty list has no last item, so <code>nil</code> cannot be the base case. <code>count</code>
+has the two cases of <code>length</code>, and its second case splits again: the first
+item is counted, or it is not.</p>
+</details>
+</section>
+<h3 id="3-functions-that-build-lists">3. Functions that build lists</h3>
+<p>A function on a list can also return a list. Here is one that multiplies
+every number of a list by <code>k</code>.</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> scale(s, k):
+    <span class="tok-str">"""Return the linked list of the numbers of s, each multiplied by k."""</span>
+    <span class="tok-kw">if</span> is_nil(s):
+        <span class="tok-kw">return</span> nil
+    <span class="tok-kw">return</span> pair(first(s) * k, scale(rest(s), k))</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>scale(s, 10)
+<span class="tok-out">pair(10, pair(20, pair(30, nil)))</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>s
+<span class="tok-out">pair(1, pair(2, pair(3, nil)))</span></code></pre>
+<p>The function has the two cases again, and its result has them too: the
+empty list for the empty list, and for a pair a new pair. <code>scale</code> does not
+change <code>s</code>. It builds a new list, and <code>s</code> is what it was.</p>
+<p>To join two lists, walk down the first one and put its items in front of the
+second:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> append(s, t):
+    <span class="tok-str">"""Return the linked list of the items of s, followed by the items of t."""</span>
+    <span class="tok-kw">if</span> is_nil(s):
+        <span class="tok-kw">return</span> t
+    <span class="tok-kw">return</span> pair(first(s), append(rest(s), t))</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>append(llist(1, 2), llist(3, 4))
+<span class="tok-out">pair(1, pair(2, pair(3, pair(4, nil))))</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>append(nil, llist(3, 4))
+<span class="tok-out">pair(3, pair(4, nil))</span></code></pre>
+<p>The recursion is on <code>s</code> alone. <code>t</code> is never taken apart: the result ends in
+the pairs of <code>t</code> itself, so <code>append</code> makes as many new pairs as <code>s</code> has
+items, however long <code>t</code> is.</p>
+<p>Reversing a list looks harder, because a linked list can be entered only at
+its front. But a list is <em>built</em> from the back. So a loop that walks down
+<code>s</code> and puts each item in front of a result produces the items in the
+opposite order, with no extra effort.</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> reverse(s):
+    <span class="tok-str">"""Return the linked list of the items of s in the opposite order."""</span>
+    result = nil
+    <span class="tok-kw">while</span> <span class="tok-kw">not</span> is_nil(s):
+        result = pair(first(s), result)
+        s = rest(s)
+    <span class="tok-kw">return</span> result</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>reverse(llist(1, 2, 3, 4))
+<span class="tok-out">pair(4, pair(3, pair(2, pair(1, nil))))</span></code></pre>
+<p>The figure shows the state of the loop after every pass. Watch the pairs:
+<code>s</code> moves to the right along the old list while <code>result</code> grows to the left.</p>
+<div class="slot" data-widget="trace" data-ref="w4"><pre class="code"><span class="tok-kw">from</span> sicp <span class="tok-kw">import</span> pair, first, rest
+<span class="tok-kw">from</span> sicp <span class="tok-kw">import</span> nil, is_nil, llist
+
+<span class="tok-kw">def</span> reverse(s):
+    result = nil
+    <span class="tok-kw">while</span> <span class="tok-kw">not</span> is_nil(s):
+        result = pair(first(s), result)
+        s = rest(s)
+    <span class="tok-kw">return</span> result
+
+print(reverse(llist(1, 2, 3)))
+</pre></div>
+<p>An item of a list may be any value, also a list. So there are lists of
+lists, and <code>show</code> displays them as Lisp would:</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>table = llist(llist(1, 2), llist(3, 4), llist(5, 6))
+<span class="tok-prompt">&gt;&gt;&gt; </span>length(table)
+<span class="tok-out">3</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>first(rest(table))
+<span class="tok-out">pair(3, pair(4, nil))</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>show(table)
+<span class="tok-out">'((1 2) (3 4) (5 6))'</span></code></pre>
+<p>SICP calls this the <strong>closure property</strong> of pairs: the things that <code>pair</code>
+makes can themselves be put together with <code>pair</code>. (This use of the word has
+nothing to do with the closures of Week 5.) The property is what turns a
+humble two-part glue into a tool for sequences now, and for trees next week.</p>
+<section class="try">
+<h4 id="try-it-now-core-live--two-functions-that-build-7-minutes"><span class="try__tag">Try it now</span>two functions that build <span class="try__meta">· Core live · 7 minutes</span></h4>
+<p>Write two recursive functions that return linked lists.</p>
+<ul>
+<li><code>squares(s)</code> returns the list of the squares of the numbers of <code>s</code>.</li>
+<li><code>evens(s)</code> returns the list of the even numbers of <code>s</code>, in their order.</li>
+</ul>
+<div class="slot" data-widget="exercise" data-ref="w5"></div>
+<details class="solution">
+<summary>Reveal solution</summary>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> squares(s):
+    <span class="tok-str">"""Return the linked list of the squares of the numbers of s.
+
+    &gt;&gt;&gt; squares(llist(1, 2, 3))
+    pair(1, pair(4, pair(9, nil)))
+    &gt;&gt;&gt; squares(nil)
+    nil
+    """</span>
+    <span class="tok-kw">if</span> is_nil(s):
+        <span class="tok-kw">return</span> nil
+    <span class="tok-kw">return</span> pair(first(s) * first(s), squares(rest(s)))
+
+<span class="tok-kw">def</span> evens(s):
+    <span class="tok-str">"""Return the linked list of the even numbers of s.
+
+    &gt;&gt;&gt; evens(llist(1, 2, 3, 4, 6))
+    pair(2, pair(4, pair(6, nil)))
+    &gt;&gt;&gt; evens(llist(1, 3))
+    nil
+    """</span>
+    <span class="tok-kw">if</span> is_nil(s):
+        <span class="tok-kw">return</span> nil
+    <span class="tok-kw">if</span> first(s) % 2 == 0:
+        <span class="tok-kw">return</span> pair(first(s), evens(rest(s)))
+    <span class="tok-kw">return</span> evens(rest(s))</code></pre>
+<p><code>squares</code> is <code>scale</code> with another expression in one place. <code>evens</code> is
+<code>count</code> with another result: where <code>count</code> adds 1 or adds nothing, <code>evens</code>
+makes a pair or makes none.</p>
+</details>
+</section>
+<h3 id="4-three-patterns">4. Three patterns</h3>
+<p>The functions of this hour repeat themselves. Week 5 taught what to do about
+that: when several functions share a shape, write the shape once, as a
+function that takes the changing part as an argument.</p>
+<p><code>scale</code> and <code>squares</code> apply a function to every item:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> map_llist(f, s):
+    <span class="tok-str">"""Return the linked list of f(x) for every item x of the linked list s."""</span>
+    <span class="tok-kw">if</span> is_nil(s):
+        <span class="tok-kw">return</span> nil
+    <span class="tok-kw">return</span> pair(f(first(s)), map_llist(f, rest(s)))</code></pre>
+<p><code>evens</code> keeps the items that pass a test:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> filter_llist(keep, s):
+    <span class="tok-str">"""Return the linked list of the items x of s for which keep(x) is true."""</span>
+    <span class="tok-kw">if</span> is_nil(s):
+        <span class="tok-kw">return</span> nil
+    <span class="tok-kw">if</span> keep(first(s)):
+        <span class="tok-kw">return</span> pair(first(s), filter_llist(keep, rest(s)))
+    <span class="tok-kw">return</span> filter_llist(keep, rest(s))</code></pre>
+<p><code>length</code>, <code>total</code>, and <code>count</code> walk down the list and combine every item
+with a result so far. That is the loop of <code>length_iter</code>, with the combining
+step as an argument:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> reduce_llist(combine, s, start):
+    <span class="tok-str">"""Combine start with the items of the linked list s, from left to right."""</span>
+    result = start
+    <span class="tok-kw">while</span> <span class="tok-kw">not</span> is_nil(s):
+        result = combine(result, first(s))
+        s = rest(s)
+    <span class="tok-kw">return</span> result</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span><span class="tok-kw">from</span> operator <span class="tok-kw">import</span> add, mul
+<span class="tok-prompt">&gt;&gt;&gt; </span>numbers = integers(1, 5)
+<span class="tok-prompt">&gt;&gt;&gt; </span>map_llist(<span class="tok-kw">lambda</span> x: x * x, numbers)
+<span class="tok-out">pair(1, pair(4, pair(9, pair(16, pair(25, nil)))))</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>filter_llist(<span class="tok-kw">lambda</span> x: x % 2 == 1, numbers)
+<span class="tok-out">pair(1, pair(3, pair(5, nil)))</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>reduce_llist(add, numbers, 0)
+<span class="tok-out">15</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>reduce_llist(mul, numbers, 1)
+<span class="tok-out">120</span></code></pre>
+<p>The three functions are called <strong>map</strong>, <strong>filter</strong>, and <strong>reduce</strong>. Each one
+is a whole family of functions: <code>scale(s, 10)</code> is
+<code>map_llist(lambda x: x * 10, s)</code>, and <code>length(s)</code> is
+<code>reduce_llist(lambda result, x: result + 1, s, 0)</code>. Even <code>reverse</code> is a
+reduction, with <code>pair</code> as the combining step:</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>reduce_llist(<span class="tok-kw">lambda</span> result, x: pair(x, result), numbers, nil)
+<span class="tok-out">pair(5, pair(4, pair(3, pair(2, pair(1, nil)))))</span></code></pre>
+<p>And they fit together, because each takes a list and the first two return
+one. Here is the sum of the squares of the odd numbers from 1 to 5:</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>odd = filter_llist(<span class="tok-kw">lambda</span> x: x % 2 == 1, numbers)
+<span class="tok-prompt">&gt;&gt;&gt; </span>reduce_llist(add, map_llist(<span class="tok-kw">lambda</span> x: x * x, odd), 0)
+<span class="tok-out">35</span></code></pre>
+<p>Hour 3 comes back to this way of writing programs. First we look at the
+sequences that Python itself provides.</p>
+<blockquote class="note--lisp">
+<p><strong>Lisp connection.</strong> SICP defines the first pattern in section 2.2.1 and
+the third in section 2.2.3, where it is called <code>accumulate</code>:</p>
+<pre class="code" data-language="scheme"><code>(define (map proc items)
+  (if (null? items)
+      nil
+      (cons (proc (car items))
+            (map proc (cdr items)))))
+
+(define (accumulate op initial sequence)
+  (if (null? sequence)
+      initial
+      (op (car sequence)
+          (accumulate op initial (cdr sequence)))))</code></pre>
+<p><code>map</code> is our <code>map_llist</code>, line for line. <code>accumulate</code> combines from the
+right: the first item is combined with the result for the rest of the
+list. Our <code>reduce_llist</code> combines from the left, as the function <code>reduce</code>
+of Python does. For <code>add</code> and <code>mul</code> the direction does not matter. For
+other operations it does, and practice problem 12 is about the difference.</p>
+</blockquote>
+<h2 id="hour-2--pythons-sequences">Hour 2 — Python's sequences</h2>
+<h3 id="5-lists">5. Lists</h3>
+<p>Python has a sequence type of its own, the <strong>list</strong>. It is written with
+square brackets.</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>digits = [3, 1, 4, 1, 5]
+<span class="tok-prompt">&gt;&gt;&gt; </span>len(digits)
+<span class="tok-out">5</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>digits[0]
+<span class="tok-out">3</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>digits[4]
+<span class="tok-out">5</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>digits[-1]
+<span class="tok-out">5</span></code></pre>
+<p><code>len</code> returns the number of items. An item is selected by its position in
+square brackets, its <strong>index</strong>. Positions start at 0, as in <code>item</code> of Hour
+1, so the last item of five has the index 4. A negative index counts from
+the end: -1 is the last item, -2 the one before it. An index that does not
+exist is an error:</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>digits[5]
+<span class="tok-out">Traceback (most recent call last):</span>
+<span class="tok-out">  ...</span>
+<span class="tok-out">IndexError: list index out of range</span></code></pre>
+<p>A <strong>slice</strong> selects a part of a list. <code>digits[a:b]</code> is the list of the items
+from position <code>a</code> up to position <code>b</code>, without the item at <code>b</code> itself. A
+missing bound means "from the start" or "to the end".</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>digits[1:3]
+<span class="tok-out">[1, 4]</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>digits[2:]
+<span class="tok-out">[4, 1, 5]</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>digits[:2]
+<span class="tok-out">[3, 1]</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>digits[::2]
+<span class="tok-out">[3, 4, 5]</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>digits[::-1]
+<span class="tok-out">[5, 1, 4, 1, 3]</span></code></pre>
+<p>The last two slices have a third number, the step: every second item, and,
+with the step -1, the list backwards. Lists can also be joined, repeated,
+searched, and compared:</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>[0] + digits
+<span class="tok-out">[0, 3, 1, 4, 1, 5]</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>[1, 2] * 3
+<span class="tok-out">[1, 2, 1, 2, 1, 2]</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>4 <span class="tok-kw">in</span> digits
+<span class="tok-out">True</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>7 <span class="tok-kw">in</span> digits
+<span class="tok-out">False</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>digits[:2] + digits[2:] == digits
+<span class="tok-out">True</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>digits
+<span class="tok-out">[3, 1, 4, 1, 5]</span></code></pre>
+<p>Look at the last line. None of these operations changed <code>digits</code>: each one
+made a new value. A Python list <em>can</em> be changed in place, and Week 10 shows
+how, and why that power needs care. Until then we treat a list as we treat a
+number or a pair: as a value that stays what it is.</p>
+<p>An item of a list may be a list, as with linked lists:</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>rows = [[1, 2, 3], [4, 5, 6]]
+<span class="tok-prompt">&gt;&gt;&gt; </span>len(rows)
+<span class="tok-out">2</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>rows[1]
+<span class="tok-out">[4, 5, 6]</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>rows[1][0]
+<span class="tok-out">4</span></code></pre>
+<p>Everything that Hour 1 did with pairs has a counterpart here.</p>
+<div class="table-scroll"><table class="grid">
+<thead><tr><th>Linked list</th><th>Python list</th></tr></thead>
+<tbody>
+<tr><td><code>nil</code></td><td><code>[]</code></td></tr>
+<tr><td><code>pair(x, s)</code></td><td><code>[x] + s</code></td></tr>
+<tr><td><code>first(s)</code></td><td><code>s[0]</code></td></tr>
+<tr><td><code>rest(s)</code></td><td><code>s[1:]</code></td></tr>
+<tr><td><code>is_nil(s)</code></td><td><code>s == []</code></td></tr>
+<tr><td><code>length(s)</code></td><td><code>len(s)</code></td></tr>
+<tr><td><code>item(s, k)</code></td><td><code>s[k]</code></td></tr>
+<tr><td><code>append(s, t)</code></td><td><code>s + t</code></td></tr>
+<tr><td><code>reverse(s)</code></td><td><code>s[::-1]</code></td></tr>
+</tbody>
+</table></div>
+<p>With the first five rows, a recursive function of Hour 1 can be translated
+word for word:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> total_list(s):
+    <span class="tok-str">"""Return the sum of the numbers of the list s."""</span>
+    <span class="tok-kw">if</span> s == []:
+        <span class="tok-kw">return</span> 0
+    <span class="tok-kw">return</span> s[0] + total_list(s[1:])</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>total_list(digits)
+<span class="tok-out">14</span></code></pre>
+<div class="slot" data-widget="eval" data-ref="w6"><pre class="code">total_list([3, 1, 4])
+[3, 1, 4][0] + total_list([3, 1, 4][1:])
+3 + total_list([3, 1, 4][1:])
+3 + total_list([1, 4])
+3 + ([1, 4][0] + total_list([1, 4][1:]))
+3 + (1 + total_list([1, 4][1:]))
+3 + (1 + total_list([4]))
+3 + (1 + ([4][0] + total_list([4][1:])))
+3 + (1 + (4 + total_list([4][1:])))
+3 + (1 + (4 + total_list([])))
+3 + (1 + (4 + 0))
+3 + (1 + 4)
+3 + 5
+8
+8</pre></div>
+<p>The translation is correct, and it is wasteful. <code>rest(s)</code> hands over a pair
+that already exists. <code>s[1:]</code> builds a new list of all the remaining items,
+and it does so in every call: for a list of <code>n</code> items, that is
+<code>n - 1</code> items, then <code>n - 2</code>, and so on, about <code>n * n / 2</code> copies in all. The
+sum of a list has become a Θ(<code>n</code>²) process. A Python list is made to be
+walked in another way.</p>
+<h3 id="6-the-for-statement">6. The <code>for</code> statement</h3>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> total_list(s):
+    <span class="tok-str">"""Return the sum of the numbers of the list s."""</span>
+    result = 0
+    <span class="tok-kw">for</span> x <span class="tok-kw">in</span> s:
+        result = result + x
+    <span class="tok-kw">return</span> result</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>total_list(digits)
+<span class="tok-out">14</span></code></pre>
+<blockquote>
+<p><strong>How a <code>for</code> statement is executed</strong></p>
+<ol>
+<li>Evaluate the expression after <code>in</code>. Its value must be a sequence.</li>
+<li>For each item of the sequence, in order: bind the name after <code>for</code> to
+the item, then execute the body.</li>
+</ol>
+</blockquote>
+<p>The name <code>x</code> is an ordinary name of the current frame. The loop binds it
+again in every pass, and after the loop it is still bound to the last item.
+The figure shows the state after every pass, and the item that the next pass
+receives.</p>
+<div class="slot" data-widget="trace" data-ref="w7"><pre class="code"><span class="tok-kw">def</span> total_list(s):
+    result = 0
+    <span class="tok-kw">for</span> x <span class="tok-kw">in</span> s:
+        result = result + x
+    <span class="tok-kw">return</span> result
+
+print(total_list([3, 1, 4]))
+</pre></div>
+<p>Compare this with a <code>while</code> loop that does the same work:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> total_while(s):
+    <span class="tok-str">"""Return the sum of the numbers of the list s, with a while loop."""</span>
+    result, i = 0, 0
+    <span class="tok-kw">while</span> i &lt; len(s):
+        result, i = result + s[i], i + 1
+    <span class="tok-kw">return</span> result</code></pre>
+<p>The <code>while</code> loop needs a counter, a comparison, and an index, and each of
+the three is a place for a mistake. The <code>for</code> statement has none of them.
+Use <code>for</code> to walk through a sequence. Keep <code>while</code> for a loop that cannot
+know in advance how often it will run, such as Euclid's algorithm.</p>
+<p>A loop often needs the integers themselves. <code>range</code> provides them:</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>list(range(5))
+<span class="tok-out">[0, 1, 2, 3, 4]</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>list(range(2, 6))
+<span class="tok-out">[2, 3, 4, 5]</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>list(range(1, 10, 3))
+<span class="tok-out">[1, 4, 7]</span></code></pre>
+<p><code>range(a, b)</code> starts at <code>a</code> and stops before <code>b</code>, as a slice does, and
+<code>range(b)</code> starts at 0. A range is a sequence, but it does not store its
+integers: it computes each one when it is asked for, so <code>range(10 ** 12)</code>
+costs nothing. <code>list</code> makes a list out of any sequence, which is how the
+session above shows what the ranges hold.</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> factorial(n):
+    <span class="tok-str">"""Return n!, the product of the integers from 1 to n."""</span>
+    result = 1
+    <span class="tok-kw">for</span> k <span class="tok-kw">in</span> range(1, n + 1):
+        result = result * k
+    <span class="tok-kw">return</span> result</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>factorial(5)
+<span class="tok-out">120</span></code></pre>
+<p>A <code>for</code> loop can also build a list. The result starts as the empty list, and
+every pass makes a new list with one more item at the end:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> squares_list(s):
+    <span class="tok-str">"""Return the list of the squares of the numbers of the list s."""</span>
+    result = []
+    <span class="tok-kw">for</span> x <span class="tok-kw">in</span> s:
+        result = result + [x * x]
+    <span class="tok-kw">return</span> result</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>squares_list(digits)
+<span class="tok-out">[9, 1, 16, 1, 25]</span></code></pre>
+<p>When a loop needs positions and not only items, let it walk through the
+positions, <code>range(len(s))</code>:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> is_sorted(s):
+    <span class="tok-str">"""Return True if no item of the list s is larger than the item after it."""</span>
+    <span class="tok-kw">for</span> i <span class="tok-kw">in</span> range(len(s) - 1):
+        <span class="tok-kw">if</span> s[i] &gt; s[i + 1]:
+            <span class="tok-kw">return</span> <span class="tok-kw">False</span>
+    <span class="tok-kw">return</span> <span class="tok-kw">True</span></code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>is_sorted([1, 1, 3, 4, 5])
+<span class="tok-out">True</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>is_sorted(digits)
+<span class="tok-out">False</span></code></pre>
+<p>The loop compares each item with its neighbour, so it stops one position
+before the end: <code>range(len(s) - 1)</code>. A <code>return</code> inside the loop ends the
+loop and the function at once, as it does in a <code>while</code> loop.</p>
+<blockquote class="note--supporting">
+<p><strong>Supporting.</strong> Two statements change the course of a loop, in <code>for</code> and
+in <code>while</code> alike. <code>break</code> leaves the loop at once. <code>continue</code> skips the
+rest of the body and goes on with the next pass.</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> first_negative(s):
+    <span class="tok-str">"""Return the first negative number of the list s, or None."""</span>
+    found = <span class="tok-kw">None</span>
+    <span class="tok-kw">for</span> x <span class="tok-kw">in</span> s:
+        <span class="tok-kw">if</span> x &lt; 0:
+            found = x
+            <span class="tok-kw">break</span>
+    <span class="tok-kw">return</span> found</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>first_negative([3, -1, 4, -1, 5])
+<span class="tok-out">-1</span></code></pre>
+<p>Inside a function, a <code>return</code> in the loop usually says the same thing
+more directly. Two built-in functions are useful in a <code>for</code> header.
+<code>enumerate(s)</code> gives each item together with its position, and
+<code>zip(s, t)</code> walks through two sequences side by side; section 7 explains
+the two names after <code>for</code>.</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span><span class="tok-kw">for</span> i, x <span class="tok-kw">in</span> enumerate([<span class="tok-str">"a"</span>, <span class="tok-str">"b"</span>]):
+<span class="tok-prompt">... </span>    print(i, x)
+<span class="tok-out">0 a</span>
+<span class="tok-out">1 b</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span><span class="tok-kw">for</span> x, y <span class="tok-kw">in</span> zip([1, 2, 3], [10, 20, 30]):
+<span class="tok-prompt">... </span>    print(x + y)
+<span class="tok-out">11</span>
+<span class="tok-out">22</span>
+<span class="tok-out">33</span></code></pre>
+</blockquote>
+<section class="try">
+<h4 id="try-it-now-core-live--two-loops-8-minutes"><span class="try__tag">Try it now</span>two loops <span class="try__meta">· Core live · 8 minutes</span></h4>
+<p>Write two functions with <code>for</code> loops.</p>
+<ul>
+<li><code>largest(s)</code> returns the largest number of the list <code>s</code>, which is not
+empty. Do not use <code>max</code>.</li>
+<li><code>positions(s, x)</code> returns the list of the positions at which <code>x</code> occurs
+in the list <code>s</code>, in increasing order.</li>
+</ul>
+<div class="slot" data-widget="exercise" data-ref="w8"></div>
+<details class="solution">
+<summary>Reveal solution</summary>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> largest(s):
+    <span class="tok-str">"""Return the largest number of the list s, which is not empty.
+
+    &gt;&gt;&gt; largest([3, 1, 4, 1, 5])
+    5
+    &gt;&gt;&gt; largest([-2, -7])
+    -2
+    """</span>
+    result = s[0]
+    <span class="tok-kw">for</span> x <span class="tok-kw">in</span> s[1:]:
+        <span class="tok-kw">if</span> x &gt; result:
+            result = x
+    <span class="tok-kw">return</span> result
+
+<span class="tok-kw">def</span> positions(s, x):
+    <span class="tok-str">"""Return the list of the positions at which x occurs in the list s.
+
+    &gt;&gt;&gt; positions([3, 1, 4, 1, 5], 1)
+    [1, 3]
+    &gt;&gt;&gt; positions([3, 1, 4, 1, 5], 9)
+    []
+    """</span>
+    result = []
+    <span class="tok-kw">for</span> i <span class="tok-kw">in</span> range(len(s)):
+        <span class="tok-kw">if</span> s[i] == x:
+            result = result + [i]
+    <span class="tok-kw">return</span> result</code></pre>
+<p><code>largest</code> starts with the first item, not with 0: a list of negative
+numbers has a negative largest item. <code>positions</code> needs the positions, so it
+walks through <code>range(len(s))</code>.</p>
+</details>
+</section>
+<h3 id="7-tuples-ranges-and-strings">7. Tuples, ranges, and strings</h3>
+<p>A <strong>tuple</strong> is a sequence that is written with commas, usually inside
+parentheses.</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>point = (3, 4)
+<span class="tok-prompt">&gt;&gt;&gt; </span>len(point)
+<span class="tok-out">2</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>point[0]
+<span class="tok-out">3</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>x, y = point
+<span class="tok-prompt">&gt;&gt;&gt; </span>y
+<span class="tok-out">4</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>point + (5, 6)
+<span class="tok-out">(3, 4, 5, 6)</span></code></pre>
+<p>You have used tuples since Week 3. The multiple assignment <code>a, b = b, a</code>
+builds the tuple <code>(b, a)</code> and takes it apart again. The third line from the
+end above does the same with <code>point</code>: this is <strong>unpacking</strong>. A function can
+return several values in the same way:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> smallest_and_largest(s):
+    <span class="tok-str">"""Return the smallest and the largest number of the sequence s."""</span>
+    <span class="tok-kw">return</span> min(s), max(s)</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>smallest_and_largest(digits)
+<span class="tok-out">(1, 5)</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>low, high = smallest_and_largest(digits)
+<span class="tok-prompt">&gt;&gt;&gt; </span>high - low
+<span class="tok-out">4</span></code></pre>
+<p>When should a sequence be a tuple, and when a list? A tuple can never be
+changed, and a list can, from Week 10 on. By custom, a tuple holds a fixed
+number of parts that play different roles, such as the two coordinates of a
+point or a name with a score. A list holds any number of items of the same
+kind. A tuple of two is Python's own pair: the rational numbers of Week 6
+could store <code>(n, d)</code> below their barrier, and nothing above it would change.</p>
+<p>A <code>for</code> statement can unpack every item into several names:</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>scores = [(<span class="tok-str">"Ada"</span>, 90), (<span class="tok-str">"Alan"</span>, 85), (<span class="tok-str">"Grace"</span>, 95)]
+<span class="tok-prompt">&gt;&gt;&gt; </span><span class="tok-kw">for</span> name, score <span class="tok-kw">in</span> scores:
+<span class="tok-prompt">... </span>    print(name, score)
+<span class="tok-out">Ada 90</span>
+<span class="tok-out">Alan 85</span>
+<span class="tok-out">Grace 95</span></code></pre>
+<p>A <strong>string</strong> is a sequence too. Its items are its characters.</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>word = <span class="tok-str">"python"</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>len(word)
+<span class="tok-out">6</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>word[0]
+<span class="tok-out">'p'</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>word[-1]
+<span class="tok-out">'n'</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>word[1:4]
+<span class="tok-out">'yth'</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>word[::-1]
+<span class="tok-out">'nohtyp'</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>word + <span class="tok-str">"s"</span>
+<span class="tok-out">'pythons'</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span><span class="tok-str">"th"</span> <span class="tok-kw">in</span> word
+<span class="tok-out">True</span></code></pre>
+<p>Python has no separate type for one character: <code>word[0]</code> is a string of
+length 1. And <code>in</code> asks more of a string than of a list: it looks for a
+whole piece of text, not for one item. In Weeks 1–6 a string was a value
+without parts. Now it can be taken apart, and so can a number, once <code>str</code>
+has turned it into a string:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> digit_sum(n):
+    <span class="tok-str">"""Return the sum of the digits of the integer n, for n &gt;= 0."""</span>
+    result = 0
+    <span class="tok-kw">for</span> ch <span class="tok-kw">in</span> str(n):
+        result = result + int(ch)
+    <span class="tok-kw">return</span> result</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>str(2027)
+<span class="tok-out">'2027'</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>int(<span class="tok-str">"2027"</span>) + 1
+<span class="tok-out">2028</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>digit_sum(2027)
+<span class="tok-out">11</span></code></pre>
+<p>Week 3 computed the same sum with <code>%</code> and <code>//</code>. <code>str(n)</code> is another
+representation of the number, as a sequence of characters, and for some
+problems it is the more convenient one.</p>
+<p>Strings come with many functions of their own. They are called with a dot:</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span><span class="tok-str">"Hello"</span>.upper()
+<span class="tok-out">'HELLO'</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span><span class="tok-str">"Hello"</span>.lower()
+<span class="tok-out">'hello'</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span><span class="tok-str">"to be or not to be"</span>.split()
+<span class="tok-out">['to', 'be', 'or', 'not', 'to', 'be']</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span><span class="tok-str">"-"</span>.join([<span class="tok-str">"2027"</span>, <span class="tok-str">"09"</span>, <span class="tok-str">"13"</span>])
+<span class="tok-out">'2027-09-13'</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span><span class="tok-str">"banana"</span>.replace(<span class="tok-str">"an"</span>, <span class="tok-str">"AN"</span>)
+<span class="tok-out">'bANANa'</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span><span class="tok-str">"7"</span>.isdigit()
+<span class="tok-out">True</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span><span class="tok-str">"x"</span>.isalpha()
+<span class="tok-out">True</span></code></pre>
+<p>A function that belongs to a value and is called with a dot is a
+<strong>method</strong>. For now, read <code>text.upper()</code> as <code>upper(text)</code>: the value before
+the dot is the first argument. Week 11 explains where methods come from. No
+method of a string changes the string. Each one returns a new value.</p>
+<p><code>split</code> cuts a string into a list of words, and <code>join</code> glues a list of
+strings together, with the string before the dot between them. The dot also
+reaches into a module: after <code>import math</code>, the square root function is
+<code>math.sqrt</code>. We keep writing <code>from math import sqrt</code>, which needs no dot.</p>
+<p>To build a string from values, write an <code>f</code> before the opening quote and put
+expressions in braces. Python replaces each one by its value.</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>name, score = <span class="tok-str">"Ada"</span>, 90
+<span class="tok-prompt">&gt;&gt;&gt; </span>f<span class="tok-str">"{name} has {score} points"</span>
+<span class="tok-out">'Ada has 90 points'</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>f<span class="tok-str">"{name} has {score + 5} points"</span>
+<span class="tok-out">'Ada has 95 points'</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>f<span class="tok-str">"one third is about {1 / 3:.3f}"</span>
+<span class="tok-out">'one third is about 0.333'</span></code></pre>
+<p>This is an <strong>f-string</strong>. After a colon comes a format: <code>.3f</code> means three
+digits after the point.</p>
+<p>Lists, tuples, strings, and ranges are four types, but one abstraction.</p>
+<div class="table-scroll"><table class="grid">
+<thead><tr><th>Operation</th><th>Meaning</th><th>Works on</th></tr></thead>
+<tbody>
+<tr><td><code>len(s)</code></td><td>the number of items</td><td>all four</td></tr>
+<tr><td><code>s[k]</code></td><td>the item at position <code>k</code></td><td>all four</td></tr>
+<tr><td><code>s[a:b]</code></td><td>the items from <code>a</code> up to <code>b</code></td><td>all four</td></tr>
+<tr><td><code>x in s</code></td><td>is <code>x</code> in <code>s</code>?</td><td>all four</td></tr>
+<tr><td><code>for x in s:</code></td><td>each item in order</td><td>all four</td></tr>
+<tr><td><code>s + t</code></td><td>the items of <code>s</code>, then those of <code>t</code></td><td>lists, tuples, strings</td></tr>
+<tr><td><code>min(s)</code>, <code>max(s)</code>, <code>sorted(s)</code></td><td>the smallest, the largest, a sorted list</td><td>all four</td></tr>
+</tbody>
+</table></div>
+<p>This is the lesson of Week 6 again. A function that uses only these
+operations does not depend on how its sequence is represented:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> count_of(s, x):
+    <span class="tok-str">"""Return the number of items of the sequence s that are equal to x."""</span>
+    result = 0
+    <span class="tok-kw">for</span> y <span class="tok-kw">in</span> s:
+        <span class="tok-kw">if</span> y == x:
+            result = result + 1
+    <span class="tok-kw">return</span> result</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>count_of([1, 2, 1], 1)
+<span class="tok-out">2</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>count_of((1, 2, 1), 1)
+<span class="tok-out">2</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>count_of(<span class="tok-str">"banana"</span>, <span class="tok-str">"a"</span>)
+<span class="tok-out">3</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>count_of(range(10), 3)
+<span class="tok-out">1</span></code></pre>
+<section class="try">
+<h4 id="try-it-now-core-live--strings-as-sequences-7-minutes"><span class="try__tag">Try it now</span>strings as sequences <span class="try__meta">· Core live · 7 minutes</span></h4>
+<p>Write two functions.</p>
+<ul>
+<li><code>is_palindrome(text)</code> returns <code>True</code> if the string <code>text</code> reads the same
+backwards, and <code>False</code> otherwise. One expression is enough.</li>
+<li><code>initials(phrase)</code> returns the first letters of the words of the string
+<code>phrase</code>, as capital letters in one string.</li>
+</ul>
+<div class="slot" data-widget="exercise" data-ref="w9"></div>
+<details class="solution">
+<summary>Reveal solution</summary>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> is_palindrome(text):
+    <span class="tok-str">"""Return True if the string text reads the same backwards.
+
+    &gt;&gt;&gt; is_palindrome("level")
+    True
+    &gt;&gt;&gt; is_palindrome("lever")
+    False
+    &gt;&gt;&gt; is_palindrome("")
+    True
+    """</span>
+    <span class="tok-kw">return</span> text == text[::-1]
+
+<span class="tok-kw">def</span> initials(phrase):
+    <span class="tok-str">"""Return the first letters of the words of phrase, as capital letters.
+
+    &gt;&gt;&gt; initials("structure and interpretation")
+    'SAI'
+    &gt;&gt;&gt; initials("list processing")
+    'LP'
+    """</span>
+    result = <span class="tok-str">""</span>
+    <span class="tok-kw">for</span> word <span class="tok-kw">in</span> phrase.split():
+        result = result + word[0].upper()
+    <span class="tok-kw">return</span> result</code></pre>
+<p><code>text[::-1]</code> is the string backwards, so the comparison is the whole
+function. <code>initials</code> is the loop of <code>squares_list</code> with a string as the
+result: it starts with the empty string and adds one character in every
+pass.</p>
+</details>
+</section>
+<h3 id="8-list-comprehensions">8. List comprehensions</h3>
+<p>The loop of <code>squares_list</code> takes four lines to say "the squares of the
+items". Python has a notation that says it in one.</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>[x * x <span class="tok-kw">for</span> x <span class="tok-kw">in</span> digits]
+<span class="tok-out">[9, 1, 16, 1, 25]</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>[x <span class="tok-kw">for</span> x <span class="tok-kw">in</span> digits <span class="tok-kw">if</span> x &gt; 2]
+<span class="tok-out">[3, 4, 5]</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>[x * x <span class="tok-kw">for</span> x <span class="tok-kw">in</span> digits <span class="tok-kw">if</span> x &gt; 2]
+<span class="tok-out">[9, 16, 25]</span></code></pre>
+<p>This is a <strong>list comprehension</strong>. Its general form is</p>
+<pre class="code" data-language="text"><code>[&lt;map expression&gt; for &lt;name&gt; in &lt;sequence expression&gt; if &lt;filter expression&gt;]</code></pre>
+<p>and it is evaluated like this: for each item of the sequence, bind the name
+to the item; if the filter expression is true, evaluate the map expression,
+and collect its value in a new list. The <code>if</code> part may be left out. A
+comprehension is an expression. It has a value, and it changes nothing.</p>
+<p>The sequence may be of any kind, and the name may be several names:</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>[k * k <span class="tok-kw">for</span> k <span class="tok-kw">in</span> range(1, 6)]
+<span class="tok-out">[1, 4, 9, 16, 25]</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>[ch.upper() <span class="tok-kw">for</span> ch <span class="tok-kw">in</span> <span class="tok-str">"abc"</span>]
+<span class="tok-out">['A', 'B', 'C']</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>[name <span class="tok-kw">for</span> name, score <span class="tok-kw">in</span> scores <span class="tok-kw">if</span> score &gt;= 90]
+<span class="tok-out">['Ada', 'Grace']</span></code></pre>
+<p>A list is often only a step on the way to one number. The built-in
+functions <code>sum</code>, <code>min</code>, <code>max</code>, and <code>len</code> reduce a sequence to a value, and
+so do <code>any</code> and <code>all</code>, which tell whether some item, or every item, is true.</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>sum([k * k <span class="tok-kw">for</span> k <span class="tok-kw">in</span> range(1, 6)])
+<span class="tok-out">55</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>max([len(word) <span class="tok-kw">for</span> word <span class="tok-kw">in</span> <span class="tok-str">"to be or not to be"</span>.split()])
+<span class="tok-out">3</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>any([x &gt; 4 <span class="tok-kw">for</span> x <span class="tok-kw">in</span> digits])
+<span class="tok-out">True</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>all([x &gt; 1 <span class="tok-kw">for</span> x <span class="tok-kw">in</span> digits])
+<span class="tok-out">False</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>sorted(digits)
+<span class="tok-out">[1, 1, 3, 4, 5]</span></code></pre>
+<p>A comprehension may have more than one <code>for</code>. The first one is the outer
+loop:</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>[(i, j) <span class="tok-kw">for</span> i <span class="tok-kw">in</span> range(1, 4) <span class="tok-kw">for</span> j <span class="tok-kw">in</span> range(1, i)]
+<span class="tok-out">[(2, 1), (3, 1), (3, 2)]</span></code></pre>
+<p>For <code>i</code> = 1 the inner range is empty. For <code>i</code> = 2 it holds 1, and for
+<code>i</code> = 3 it holds 1 and 2.</p>
+<blockquote class="note--supporting">
+<p><strong>Supporting.</strong> A comprehension is also the cheaper way to build a list.
+The loop of <code>squares_list</code> makes a new list in every pass,
+<code>result + [x * x]</code>, and each of these copies all the items so far: for <code>n</code>
+items that is Θ(<code>n</code>²) steps. The comprehension builds one list, in Θ(<code>n</code>)
+steps. With a few thousand items you will not notice the difference. Week
+10 shows how a loop can add an item to a list without a copy.</p>
+</blockquote>
+<section class="try">
+<h4 id="try-it-now-core-live--three-comprehensions-6-minutes"><span class="try__tag">Try it now</span>three comprehensions <span class="try__meta">· Core live · 6 minutes</span></h4>
+<p>Write each function with one comprehension.</p>
+<ul>
+<li><code>lengths(words)</code> returns the list of the lengths of the strings of the
+list <code>words</code>.</li>
+<li><code>divisors(n)</code> returns the list of the positive integers that divide the
+positive integer <code>n</code>, in increasing order.</li>
+<li><code>is_perfect(n)</code> returns <code>True</code> if <code>n</code> equals the sum of its divisors that
+are smaller than <code>n</code>, as 6 = 1 + 2 + 3 does.</li>
+</ul>
+<div class="slot" data-widget="exercise" data-ref="w10"></div>
+<details class="solution">
+<summary>Reveal solution</summary>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> lengths(words):
+    <span class="tok-str">"""Return the list of the lengths of the strings of the list words.
+
+    &gt;&gt;&gt; lengths(["to", "be", "or", "not"])
+    [2, 2, 2, 3]
+    &gt;&gt;&gt; lengths([])
+    []
+    """</span>
+    <span class="tok-kw">return</span> [len(word) <span class="tok-kw">for</span> word <span class="tok-kw">in</span> words]
+
+<span class="tok-kw">def</span> divisors(n):
+    <span class="tok-str">"""Return the list of the positive integers that divide n, for n &gt;= 1.
+
+    &gt;&gt;&gt; divisors(12)
+    [1, 2, 3, 4, 6, 12]
+    &gt;&gt;&gt; divisors(7)
+    [1, 7]
+    """</span>
+    <span class="tok-kw">return</span> [d <span class="tok-kw">for</span> d <span class="tok-kw">in</span> range(1, n + 1) <span class="tok-kw">if</span> n % d == 0]
+
+<span class="tok-kw">def</span> is_perfect(n):
+    <span class="tok-str">"""Return True if n is the sum of its divisors that are smaller than n.
+
+    &gt;&gt;&gt; is_perfect(6)
+    True
+    &gt;&gt;&gt; is_perfect(28)
+    True
+    &gt;&gt;&gt; is_perfect(12)
+    False
+    """</span>
+    <span class="tok-kw">return</span> sum([d <span class="tok-kw">for</span> d <span class="tok-kw">in</span> divisors(n) <span class="tok-kw">if</span> d &lt; n]) == n</code></pre>
+<p><code>lengths</code> only maps, <code>divisors</code> only filters, and <code>is_perfect</code> filters and
+then reduces with <code>sum</code>. Hour 3 gives these three steps their place.</p>
+</details>
+</section>
+<h2 id="hour-3--sequences-as-conventional-interfaces">Hour 3 — Sequences as conventional interfaces</h2>
+<h3 id="9-two-programs-with-one-shape">9. Two programs with one shape</h3>
+<p>Here are two functions in the style of Week 3. The first returns the sum of
+the squares of the odd integers from 1 to <code>n</code>. The second returns the list
+of the even numbers among the Fibonacci numbers F(0), ..., F(<code>n</code>).</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> sum_odd_squares(n):
+    <span class="tok-str">"""Return the sum of the squares of the odd integers from 1 to n."""</span>
+    result, k = 0, 1
+    <span class="tok-kw">while</span> k &lt;= n:
+        <span class="tok-kw">if</span> k % 2 == 1:
+            result = result + k * k
+        k = k + 1
+    <span class="tok-kw">return</span> result
+
+<span class="tok-kw">def</span> even_fibs(n):
+    <span class="tok-str">"""Return the list of the even numbers among F(0), ..., F(n)."""</span>
+    result, k = [], 0
+    a, b = 0, 1
+    <span class="tok-kw">while</span> k &lt;= n:
+        <span class="tok-kw">if</span> a % 2 == 0:
+            result = result + [a]
+        a, b, k = b, a + b, k + 1
+    <span class="tok-kw">return</span> result</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>sum_odd_squares(5)
+<span class="tok-out">35</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>even_fibs(10)
+<span class="tok-out">[0, 2, 8, 34]</span></code></pre>
+<p>The two loops look quite different. But describe in words what each one
+does:</p>
+<ul>
+<li><code>sum_odd_squares</code> <strong>enumerates</strong> the integers from 1 to <code>n</code>, <strong>filters</strong>
+them, keeping the odd ones, <strong>maps</strong> each one to its square, and
+<strong>reduces</strong> the squares to one number with <code>+</code>, starting from 0.</li>
+<li><code>even_fibs</code> <strong>enumerates</strong> the integers from 0 to <code>n</code>, <strong>maps</strong> each one
+to its Fibonacci number, <strong>filters</strong> them, keeping the even ones, and
+<strong>reduces</strong> the results to a list.</li>
+</ul>
+<p>SICP draws such a description as a signal that flows through a chain of
+stages, as in a signal-processing circuit:</p>
+<pre class="code" data-language="text"><code> enumerate:         filter:          map:            reduce:
+ integers 1..n ───► odd?       ───►  square    ───►  +, 0
+
+ enumerate:         map:             filter:         reduce:
+ integers 0..n ───► F          ───►  even?     ───►  into a list</code></pre>
+<p>The loops hide this shape. In <code>sum_odd_squares</code> the enumeration is spread
+over three lines (<code>k = 1</code>, <code>k &lt;= n</code>, and <code>k = k + 1</code>), the filter is an
+<code>if</code>, and the map and the reduction share one assignment. No part of the
+loop <em>is</em> the filter, so no part of it can be named, tested, or used again.</p>
+<p>The stages can only become separate pieces of program if something flows
+between them. That something is a sequence.</p>
+<h3 id="10-map-filter-and-reduce">10. <code>map</code>, <code>filter</code>, and <code>reduce</code></h3>
+<p>Hour 1 wrote the three patterns for linked lists. For Python's sequences
+they take a few lines:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> map_list(f, s):
+    <span class="tok-str">"""Return the list of f(x) for every item x of the sequence s."""</span>
+    <span class="tok-kw">return</span> [f(x) <span class="tok-kw">for</span> x <span class="tok-kw">in</span> s]
+
+<span class="tok-kw">def</span> filter_list(keep, s):
+    <span class="tok-str">"""Return the list of the items x of the sequence s for which keep(x) is true."""</span>
+    <span class="tok-kw">return</span> [x <span class="tok-kw">for</span> x <span class="tok-kw">in</span> s <span class="tok-kw">if</span> keep(x)]
+
+<span class="tok-kw">def</span> reduce_list(combine, s, start):
+    <span class="tok-str">"""Combine start with the items of the sequence s, from left to right."""</span>
+    result = start
+    <span class="tok-kw">for</span> x <span class="tok-kw">in</span> s:
+        result = combine(result, x)
+    <span class="tok-kw">return</span> result</code></pre>
+<p>Now each stage of the two diagrams is one function call, and the programs
+are the diagrams:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">from</span> operator <span class="tok-kw">import</span> add
+
+<span class="tok-kw">def</span> square(x):
+    <span class="tok-str">"""Return the square of x."""</span>
+    <span class="tok-kw">return</span> x * x
+
+<span class="tok-kw">def</span> is_odd(x):
+    <span class="tok-str">"""Return True if the integer x is odd."""</span>
+    <span class="tok-kw">return</span> x % 2 == 1
+
+<span class="tok-kw">def</span> is_even(x):
+    <span class="tok-str">"""Return True if the integer x is even."""</span>
+    <span class="tok-kw">return</span> x % 2 == 0
+
+<span class="tok-kw">def</span> fib(k):
+    <span class="tok-str">"""Return the Fibonacci number F(k)."""</span>
+    a, b = 0, 1
+    <span class="tok-kw">for</span> _ <span class="tok-kw">in</span> range(k):
+        a, b = b, a + b
+    <span class="tok-kw">return</span> a
+
+<span class="tok-kw">def</span> sum_odd_squares(n):
+    <span class="tok-str">"""Return the sum of the squares of the odd integers from 1 to n."""</span>
+    <span class="tok-kw">return</span> reduce_list(add, map_list(square, filter_list(is_odd, range(1, n + 1))), 0)
+
+<span class="tok-kw">def</span> even_fibs(n):
+    <span class="tok-str">"""Return the list of the even numbers among F(0), ..., F(n)."""</span>
+    <span class="tok-kw">return</span> filter_list(is_even, map_list(fib, range(n + 1)))</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>sum_odd_squares(5)
+<span class="tok-out">35</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>even_fibs(10)
+<span class="tok-out">[0, 2, 8, 34]</span></code></pre>
+<p>Read such an expression from the inside out: the innermost call is the
+first stage. In <code>fib</code> the loop needs no item, only the right number of
+passes; the name <code>_</code> is the custom for a name that is not used. Step
+through the figure and watch a list travel from stage to stage.</p>
+<div class="slot" data-widget="eval" data-ref="w11"><pre class="code">reduce_list(add, map_list(square, filter_list(is_odd, [1, 2, 3, 4, 5])), 0)
+reduce_list(add, map_list(square, [1, 3, 5]), 0)
+reduce_list(add, [1, 9, 25], 0)
+35
+35</pre></div>
+<p>SICP calls the sequence a <strong>conventional interface</strong>. The stages agree on
+one thing only: what passes between them is a sequence. That agreement is
+enough to combine them in any order, to test each one alone, and to use
+each one again in the next program. It is an abstraction barrier of Week 6,
+turned sideways: the barrier now stands between the steps of a computation.</p>
+<p>Python has the three functions built in. <code>map</code> and <code>filter</code> are always
+available, and <code>reduce</code> is imported from the module <code>functools</code>:</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span><span class="tok-kw">from</span> functools <span class="tok-kw">import</span> reduce
+<span class="tok-prompt">&gt;&gt;&gt; </span>list(map(square, [1, 2, 3]))
+<span class="tok-out">[1, 4, 9]</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>list(filter(is_odd, range(1, 6)))
+<span class="tok-out">[1, 3, 5]</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>reduce(add, [1, 9, 25], 0)
+<span class="tok-out">35</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>reduce(add, map(square, filter(is_odd, range(1, 6))), 0)
+<span class="tok-out">35</span></code></pre>
+<p>One thing is different. The built-in <code>map</code> and <code>filter</code> do not return
+lists:</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>map(square, [1, 2, 3])
+<span class="tok-out">&lt;map object at 0x...&gt;</span></code></pre>
+<p>They return a value that produces its items one at a time, when something
+asks for them. <code>list</code> asks for all of them, and so do a <code>for</code> statement,
+<code>sum</code>, and <code>reduce</code>. Such a value is <em>lazy</em>, and Weeks 12 and 13 are about
+laziness. Until then, wrap the result in <code>list</code> when you want to see it or
+to select an item.</p>
+<p>You have already met a second way to write a pipeline. A comprehension is a
+map and a filter in one expression:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> sum_odd_squares(n):
+    <span class="tok-str">"""Return the sum of the squares of the odd integers from 1 to n."""</span>
+    <span class="tok-kw">return</span> sum([k * k <span class="tok-kw">for</span> k <span class="tok-kw">in</span> range(1, n + 1) <span class="tok-kw">if</span> k % 2 == 1])
+
+<span class="tok-kw">def</span> even_fibs(n):
+    <span class="tok-str">"""Return the list of the even numbers among F(0), ..., F(n)."""</span>
+    <span class="tok-kw">return</span> [fib(k) <span class="tok-kw">for</span> k <span class="tok-kw">in</span> range(n + 1) <span class="tok-kw">if</span> fib(k) % 2 == 0]</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>sum_odd_squares(5)
+<span class="tok-out">35</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>even_fibs(10)
+<span class="tok-out">[0, 2, 8, 34]</span></code></pre>
+<p>Python programmers usually prefer the comprehension, with <code>sum</code>, <code>max</code>,
+<code>min</code>, <code>any</code>, or <code>all</code> as the reduction. <code>map</code>, <code>filter</code>, and <code>reduce</code> give
+the stages names, which helps to see the structure of a computation, and
+they exist under these names in almost every programming language.</p>
+<blockquote class="note--supporting">
+<p><strong>Supporting.</strong> A pipeline does not always do the least possible work.
+The loop of section 9 computes each Fibonacci number from the one before
+it. <code>map_list(fib, range(n + 1))</code> starts from the beginning for every <code>k</code>,
+and the comprehension calls <code>fib(k)</code> twice for every even number. For
+small <code>n</code> that is a fair price for a program that can be read at a glance.
+When it is not, the stages can stay and their insides can change: that is
+what the interface is for.</p>
+</blockquote>
+<section class="try">
+<h4 id="try-it-now-core-live--a-loop-as-a-pipeline-8-minutes"><span class="try__tag">Try it now</span>a loop as a pipeline <span class="try__meta">· Core live · 8 minutes</span></h4>
+<p>Here is a function in the style of Hour 2.</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> letters_loop(text):
+    <span class="tok-str">"""Return the number of letters in the words of text with more than 3 letters."""</span>
+    result = 0
+    <span class="tok-kw">for</span> word <span class="tok-kw">in</span> text.split():
+        <span class="tok-kw">if</span> len(word) &gt; 3:
+            result = result + len(word)
+    <span class="tok-kw">return</span> result</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>letters_loop(<span class="tok-str">"a list is a pair or it is nil"</span>)
+<span class="tok-out">8</span></code></pre>
+<p>Name the four stages of the loop: what is enumerated, what is filtered, what
+is mapped, and what is reduced? Then write the function twice more.</p>
+<ul>
+<li><code>letters_pipeline(text)</code> uses <code>map_list</code>, <code>filter_list</code>, and
+<code>reduce_list</code>.</li>
+<li><code>letters_short(text)</code> uses one comprehension and <code>sum</code>.</li>
+</ul>
+<div class="slot" data-widget="exercise" data-ref="w12"></div>
+<details class="solution">
+<summary>Reveal solution</summary>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> is_long(word):
+    <span class="tok-str">"""Return True if the string word has more than 3 characters."""</span>
+    <span class="tok-kw">return</span> len(word) &gt; 3
+
+<span class="tok-kw">def</span> letters_pipeline(text):
+    <span class="tok-str">"""Return the number of letters in the words of text with more than 3 letters.
+
+    &gt;&gt;&gt; letters_pipeline("a list is a pair or it is nil")
+    8
+    &gt;&gt;&gt; letters_pipeline("to be or not to be")
+    0
+    """</span>
+    <span class="tok-kw">return</span> reduce_list(add, map_list(len, filter_list(is_long, text.split())), 0)
+
+<span class="tok-kw">def</span> letters_short(text):
+    <span class="tok-str">"""Return the number of letters in the words of text with more than 3 letters.
+
+    &gt;&gt;&gt; letters_short("a list is a pair or it is nil")
+    8
+    &gt;&gt;&gt; letters_short("to be or not to be")
+    0
+    """</span>
+    <span class="tok-kw">return</span> sum([len(word) <span class="tok-kw">for</span> word <span class="tok-kw">in</span> text.split() <span class="tok-kw">if</span> len(word) &gt; 3])</code></pre>
+<p>The loop enumerates the words of the text, filters the words with more than
+three letters, maps each word to its length, and reduces the lengths with
+<code>+</code>, starting from 0. In the pipeline every stage is one call, and the
+built-in <code>len</code> is the function that is mapped. In the comprehension the
+filter and the map stand side by side, and <code>sum</code> is the reduction.</p>
+</details>
+</section>
+<h3 id="11-nested-mappings">11. Nested mappings</h3>
+<p>Some enumerations have two levels. Here is a problem from SICP: for a
+positive integer <code>n</code>, find all pairs of integers <code>i</code> and <code>j</code> with
+1 &lt;= <code>j</code> &lt; <code>i</code> &lt;= <code>n</code> whose sum is a prime number.</p>
+<p>A comprehension with two <code>for</code> clauses enumerates the pairs. The second
+clause may use the name of the first:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> is_prime(n):
+    <span class="tok-str">"""Return True if the integer n is a prime number."""</span>
+    <span class="tok-kw">if</span> n &lt; 2:
+        <span class="tok-kw">return</span> <span class="tok-kw">False</span>
+    d = 2
+    <span class="tok-kw">while</span> d * d &lt;= n:
+        <span class="tok-kw">if</span> n % d == 0:
+            <span class="tok-kw">return</span> <span class="tok-kw">False</span>
+        d = d + 1
+    <span class="tok-kw">return</span> <span class="tok-kw">True</span>
+
+<span class="tok-kw">def</span> prime_sum_pairs(n):
+    <span class="tok-str">"""Return the list of (i, j, i + j) for 1 &lt;= j &lt; i &lt;= n with a prime sum."""</span>
+    <span class="tok-kw">return</span> [(i, j, i + j)
+            <span class="tok-kw">for</span> i <span class="tok-kw">in</span> range(1, n + 1)
+            <span class="tok-kw">for</span> j <span class="tok-kw">in</span> range(1, i)
+            <span class="tok-kw">if</span> is_prime(i + j)]</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>prime_sum_pairs(5)
+<span class="tok-out">[(2, 1, 3), (3, 2, 5), (4, 1, 5), (4, 3, 7), (5, 2, 7)]</span></code></pre>
+<p>The comprehension is a short way to write two loops, one inside the other,
+with the filter in the innermost body:</p>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> prime_sum_pairs_loop(n):
+    <span class="tok-str">"""Return the list of (i, j, i + j) for 1 &lt;= j &lt; i &lt;= n with a prime sum."""</span>
+    result = []
+    <span class="tok-kw">for</span> i <span class="tok-kw">in</span> range(1, n + 1):
+        <span class="tok-kw">for</span> j <span class="tok-kw">in</span> range(1, i):
+            <span class="tok-kw">if</span> is_prime(i + j):
+                result = result + [(i, j, i + j)]
+    <span class="tok-kw">return</span> result</code></pre>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>prime_sum_pairs_loop(5) == prime_sum_pairs(5)
+<span class="tok-out">True</span></code></pre>
+<p>The pipeline is the one of section 9 with a richer first stage: enumerate
+the pairs, filter them by the sum, and map each pair to a tuple of three.</p>
+<blockquote class="note--lisp">
+<p><strong>Lisp connection.</strong> SICP writes the same pipeline with <code>map</code>, <code>filter</code>,
+and a procedure <code>flatmap</code>, which maps and then joins the resulting lists
+into one:</p>
+<pre class="code" data-language="scheme"><code>(define (prime-sum-pairs n)
+  (map make-pair-sum
+       (filter prime-sum?
+               (flatmap
+                (lambda (i)
+                  (map (lambda (j) (list i j))
+                       (enumerate-interval 1 (- i 1))))
+                (enumerate-interval 1 n)))))</code></pre>
+<p>Read it from the bottom: enumerate <code>i</code>, for each <code>i</code> enumerate <code>j</code> and
+make the pair, filter, map. The two <code>for</code> clauses of the comprehension do
+the work of <code>flatmap</code>.</p>
+</blockquote>
+<h3 id="12-one-interface-two-representations">12. One interface, two representations</h3>
+<p>This lecture has shown two kinds of sequence, and each has its <code>map</code>, its
+<code>filter</code>, and its <code>reduce</code>. Programs that are written with the three
+patterns look the same for both:</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>reduce_llist(add, map_llist(square, filter_llist(is_odd, integers(1, 5))), 0)
+<span class="tok-out">35</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>reduce_list(add, map_list(square, filter_list(is_odd, range(1, 6))), 0)
+<span class="tok-out">35</span></code></pre>
+<p>Below that interface the two representations are very different, and the
+difference shows in what each operation costs. Here <code>n</code> is the number of
+items.</p>
+<div class="table-scroll"><table class="grid">
+<thead><tr><th>Operation</th><th>Linked list</th><th>Python list</th></tr></thead>
+<tbody>
+<tr><td>the first item</td><td><code>first(s)</code>: Θ(1)</td><td><code>s[0]</code>: Θ(1)</td></tr>
+<tr><td>the item at position <code>k</code></td><td><code>item(s, k)</code>: Θ(<code>k</code>)</td><td><code>s[k]</code>: Θ(1)</td></tr>
+<tr><td>the number of items</td><td><code>length(s)</code>: Θ(<code>n</code>)</td><td><code>len(s)</code>: Θ(1)</td></tr>
+<tr><td>everything but the first item</td><td><code>rest(s)</code>: Θ(1), shared</td><td><code>s[1:]</code>: Θ(<code>n</code>), a copy</td></tr>
+<tr><td>one more item at the front</td><td><code>pair(x, s)</code>: Θ(1), shared</td><td><code>[x] + s</code>: Θ(<code>n</code>), a copy</td></tr>
+</tbody>
+</table></div>
+<p>A Python list keeps its items side by side in one block of memory, and it
+keeps their number. So it finds any position at once, but it cannot share a
+part of itself: every slice is a copy. A linked list is a chain. It is
+entered at the front, grows at the front for the price of one pair, and
+shares its tail with every list that was built from it, but the only way to
+position <code>k</code> is <code>k</code> steps along the chain.</p>
+<p>In everyday Python the list and the comprehension are the standard tools,
+and you will use them from now on. The linked list has earned its place in
+this course for other reasons. It shows that a sequence needs nothing but
+pairs. Its two cases are recursion on data in its purest form. And it will
+come back: as the branches of trees next week, as streams that are computed
+only when needed in Week 13, and as the programs of the Lisp interpreter in
+Weeks 14 and 15, where a program is itself a linked list.</p>
+<p>The module <code>sicp</code> connects the two worlds. <code>to_list</code> returns the Python list
+of the items of a linked list:</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span><span class="tok-kw">from</span> sicp <span class="tok-kw">import</span> to_list
+<span class="tok-prompt">&gt;&gt;&gt; </span>to_list(integers(1, 5))
+<span class="tok-out">[1, 2, 3, 4, 5]</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>[x * x <span class="tok-kw">for</span> x <span class="tok-kw">in</span> to_list(integers(1, 5))]
+<span class="tok-out">[1, 4, 9, 16, 25]</span></code></pre>
+<section class="try">
+<h4 id="try-it-now-core-live--from-one-representation-to-the-other-7-minutes"><span class="try__tag">Try it now</span>from one representation to the other <span class="try__meta">· Core live · 7 minutes</span></h4>
+<p>Write the two conversions yourself.</p>
+<ul>
+<li><code>from_python(items)</code> returns the linked list of the items of the Python
+list <code>items</code>, in the same order. Remember from which end a linked list is
+built.</li>
+<li><code>to_python(s)</code> returns the Python list of the items of the linked list
+<code>s</code>, as <code>to_list</code> does. Use a loop.</li>
+</ul>
+<div class="slot" data-widget="exercise" data-ref="w13"></div>
+<details class="solution">
+<summary>Reveal solution</summary>
+<pre class="code" data-language="python"><code><span class="tok-kw">def</span> from_python(items):
+    <span class="tok-str">"""Return the linked list of the items of the Python list items.
+
+    &gt;&gt;&gt; from_python([1, 2, 3])
+    pair(1, pair(2, pair(3, nil)))
+    &gt;&gt;&gt; from_python([])
+    nil
+    """</span>
+    result = nil
+    <span class="tok-kw">for</span> x <span class="tok-kw">in</span> items[::-1]:
+        result = pair(x, result)
+    <span class="tok-kw">return</span> result
+
+<span class="tok-kw">def</span> to_python(s):
+    <span class="tok-str">"""Return the Python list of the items of the linked list s.
+
+    &gt;&gt;&gt; to_python(llist(1, 2, 3))
+    [1, 2, 3]
+    &gt;&gt;&gt; to_python(nil)
+    []
+    """</span>
+    result = []
+    <span class="tok-kw">while</span> <span class="tok-kw">not</span> is_nil(s):
+        result = result + [first(s)]
+        s = rest(s)
+    <span class="tok-kw">return</span> result</code></pre>
+<p>A linked list is built from its last item, so <code>from_python</code> walks through
+the Python list backwards. A Python list grows at its end, so <code>to_python</code>
+walks down the linked list from the front. Each representation has a
+cheap end, and the two functions use it.</p>
+</details>
+</section>
+<h2 id="summary">Summary</h2>
+<ul>
+<li>A <strong>linked list</strong> is the empty list <code>nil</code> or a pair of an item and a
+linked list. <code>llist</code> builds one from its items, and <code>is_nil</code> tells
+whether a list is empty.</li>
+<li>A function on a linked list follows the two cases of the definition: a
+base case for <code>nil</code>, and a recursive call on <code>rest(s)</code>. A loop that walks
+down the list does the same work in one frame.</li>
+<li>A linked list is built from the back and shares its pairs. <code>append</code> makes
+new pairs for its first argument only.</li>
+<li>A Python <strong>list</strong> is written with square brackets. <code>len(s)</code>, the index
+<code>s[k]</code>, the slice <code>s[a:b]</code>, <code>x in s</code>, and <code>s + t</code> work on lists,
+<strong>tuples</strong>, and <strong>strings</strong> alike; a <strong>range</strong> is a sequence of integers
+that is not stored. Until Week 10 a sequence is never changed: every
+operation makes a new value.</li>
+<li>A <strong><code>for</code> statement</strong> binds a name to each item of a sequence in turn and
+executes its body. <code>range(len(s))</code> gives the positions.</li>
+<li>A <strong>tuple</strong> groups a fixed number of values. It is unpacked by an
+assignment with several names, also in the header of a <code>for</code> statement.</li>
+<li>A <strong>method</strong> is a function that is called with a dot, such as
+<code>text.split()</code>. An <strong>f-string</strong> puts the values of expressions into a
+string.</li>
+<li>A <strong>list comprehension</strong> <code>[&lt;map&gt; for &lt;name&gt; in &lt;sequence&gt; if &lt;filter&gt;]</code>
+builds a list by mapping and filtering.</li>
+<li><strong>Map</strong>, <strong>filter</strong>, and <strong>reduce</strong> are the three patterns of sequence
+processing. A computation can be written as a pipeline of them, and
+sequences are the <strong>conventional interface</strong> between the stages.</li>
+<li>A linked list and a Python list offer the same patterns at different
+costs: a Python list indexes in Θ(1) and copies when it is sliced, and a
+linked list shares its rest and walks to reach a position.</li>
+</ul>
+<h2 id="self-check-what-would-python-display">Self-check: what would Python display?</h2>
+<p>Predict the display of each numbered item, then open the answers. Each item
+starts in a fresh interpreter.</p>
+<div class="slot" data-widget="predict" data-ref="w14"><p><strong>1.</strong></p>
+<pre class="code" data-language="python"><code><span class="tok-kw">from</span> sicp <span class="tok-kw">import</span> pair, first, rest, nil, is_nil
+
+<span class="tok-kw">def</span> mystery(s):
+    <span class="tok-kw">if</span> is_nil(s):
+        <span class="tok-kw">return</span> nil
+    <span class="tok-kw">return</span> pair(first(s) + 1, mystery(rest(s)))
+
+print(mystery(pair(1, pair(5, nil))))</code></pre>
+<p><strong>2.</strong></p>
+<pre class="code" data-language="python"><code><span class="tok-kw">from</span> sicp <span class="tok-kw">import</span> pair, first, rest, nil
+
+tail = pair(2, pair(3, nil))
+longer = pair(1, tail)
+other = pair(9, rest(longer))
+print(first(rest(other)), rest(other) == tail, first(rest(rest(longer))))</code></pre>
+<p><strong>3.</strong></p>
+<pre class="code" data-language="python"><code>tens = [10, 20, 30, 40, 50]
+print(tens[1], tens[-1], tens[1:3], tens[:2] + tens[3:])</code></pre>
+<p><strong>4.</strong></p>
+<pre class="code" data-language="python"><code>tally = 0
+<span class="tok-kw">for</span> k <span class="tok-kw">in</span> range(2, 10, 3):
+    tally = tally + k
+print(tally, k)</code></pre>
+<p><strong>5.</strong></p>
+<pre class="code" data-language="python"><code>word = <span class="tok-str">"abstraction"</span>
+print(word[0].upper() + word[1:4], len(word.split(<span class="tok-str">"t"</span>)), <span class="tok-str">"-"</span>.join(word[:3]))</code></pre>
+<p><strong>6.</strong></p>
+<pre class="code" data-language="python"><code>pairs = [(1, <span class="tok-str">"a"</span>), (2, <span class="tok-str">"b"</span>), (3, <span class="tok-str">"c"</span>)]
+print([letter * n <span class="tok-kw">for</span> n, letter <span class="tok-kw">in</span> pairs <span class="tok-kw">if</span> n != 2])</code></pre>
+<p><strong>7.</strong></p>
+<pre class="code" data-language="python"><code><span class="tok-kw">from</span> functools <span class="tok-kw">import</span> reduce
+
+numbers = [1, 2, 3, 4]
+print(reduce(<span class="tok-kw">lambda</span> a, b: a - b, numbers, 10))
+print(list(map(<span class="tok-kw">lambda</span> x: x * 10, filter(<span class="tok-kw">lambda</span> x: x % 2 == 0, numbers))))</code></pre></div>
+<details class="answers">
+<summary>Reveal answers</summary>
+<p>The last line of each item displays the following. Item 7 has two lines.</p>
+<pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span>print(mystery(pair(1, pair(5, nil))))
+<span class="tok-out">pair(2, pair(6, nil))</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>print(first(rest(other)), rest(other) == tail, first(rest(rest(longer))))
+<span class="tok-out">2 True 3</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>print(tens[1], tens[-1], tens[1:3], tens[:2] + tens[3:])
+<span class="tok-out">20 50 [20, 30] [10, 20, 40, 50]</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>print(tally, k)
+<span class="tok-out">15 8</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>print(word[0].upper() + word[1:4], len(word.split(<span class="tok-str">"t"</span>)), <span class="tok-str">"-"</span>.join(word[:3]))
+<span class="tok-out">Abst 3 a-b-s</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>print([letter * n <span class="tok-kw">for</span> n, letter <span class="tok-kw">in</span> pairs <span class="tok-kw">if</span> n != 2])
+<span class="tok-out">['a', 'ccc']</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>print(reduce(<span class="tok-kw">lambda</span> a, b: a - b, numbers, 10))
+<span class="tok-out">0</span>
+<span class="tok-prompt">&gt;&gt;&gt; </span>print(list(map(<span class="tok-kw">lambda</span> x: x * 10, filter(<span class="tok-kw">lambda</span> x: x % 2 == 0, numbers))))
+<span class="tok-out">[20, 40]</span></code></pre>
+<ul>
+<li>Item 1: <code>mystery</code> has the two cases of a function that builds a list. It
+returns the list of the items of its argument, each increased by 1.</li>
+<li>Item 2: <code>rest(longer)</code> is the pair <code>tail</code> itself, so <code>other</code> shares its
+two pairs: the rest of <code>other</code> is <code>tail</code>. No pair was copied.</li>
+<li>Item 3: the slice <code>tens[1:3]</code> holds the items at positions 1 and 2.
+<code>tens[:2] + tens[3:]</code> is the list without the item at position 2.</li>
+<li>Item 4: <code>range(2, 10, 3)</code> holds 2, 5, and 8. After the loop, <code>k</code> is still
+bound to the last item.</li>
+<li>Item 5: <code>word[1:4]</code> is <code>'bst'</code>. Splitting at the letter <code>t</code> gives the
+three pieces <code>'abs'</code>, <code>'rac'</code>, and <code>'ion'</code>. <code>join</code> puts <code>'-'</code> between the
+items of the string <code>'abs'</code>, which are its characters.</li>
+<li>Item 6: the header unpacks each tuple into <code>n</code> and <code>letter</code>. The filter
+drops the second tuple, and <code>letter * n</code> repeats a string.</li>
+<li>Item 7: <code>reduce</code> combines from the left, starting with 10:
+((((10 - 1) - 2) - 3) - 4) is 0. In the second line, <code>filter</code> keeps 2 and
+4, <code>map</code> multiplies them by 10, and <code>list</code> asks for the items.</li>
+</ul>
+</details>
+<h2 id="looking-ahead">Looking ahead</h2>
+<p>Exam 5 takes place next week. It covers Week 6 and this week.</p>
+<p>A linked list is a pair whose rest is a list. Next week we let the <em>first</em>
+part be a list as well, and the sequence becomes a <strong>tree</strong>. Functions on
+trees call themselves more than once, and so do functions that count the
+ways to make change or to climb stairs: <strong>tree recursion</strong> is the subject of
+Week 8.</p>
+</article>
+<nav class="pager" aria-label="More"><a href="../week06/index.html">← Week 6 lecture</a>
+<a href="practice/index.html">Week 7 practice problems</a>
+<a href="../week08/index.html">Week 8 lecture →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week07/index.html","widgets":{"w1":{"view":"frames","key":"fig1","presets":[{"label":"this program","trace":{"source":"from sicp import pair, first, rest, nil\n\ns = pair(3, nil)\ns = pair(2, s)\ns = pair(1, s)\nt = rest(s)\nu = pair(0, t)\n","steps":[{"e":"line","line":1,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[]}]},{"e":"line","line":3,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["nil","nil","value"]]}]},{"e":"line","line":4,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["nil","nil","value"],["s","pair(3, nil)","value",0]]}],"heap":0},{"e":"line","line":5,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["nil","nil","value"],["s","pair(2, pair(3, nil))","value",1]]}],"heap":1},{"e":"line","line":6,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["nil","nil","value"],["s","pair(1, pair(2, pair(3, nil)))","value",2]]}],"heap":2},{"e":"line","line":7,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["nil","nil","value"],["s","pair(1, pair(2, pair(3, nil)))","value",2],["t","pair(2, pair(3, nil))","value",1]]}],"heap":3},{"e":"end","line":null,"fid":null,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["nil","nil","value"],["s","pair(1, pair(2, pair(3, nil)))","value",2],["t","pair(2, pair(3, nil))","value",1],["u","pair(0, pair(2, pair(3, nil)))","value",3]]}],"heap":4}],"stdout":"","error":null,"truncated":false,"loops":[],"calls":[],"max_steps":1500,"parents":false,"heaps":[{"nodes":[[0,["a","3"],["a","nil"]]],"names":[[0,"s"]],"more":false},{"nodes":[[1,["a","2"],["p",0]],[0,["a","3"],["a","nil"]]],"names":[[1,"s"]],"more":false},{"nodes":[[2,["a","1"],["p",1]],[1,["a","2"],["p",0]],[0,["a","3"],["a","nil"]]],"names":[[2,"s"]],"more":false},{"nodes":[[2,["a","1"],["p",1]],[1,["a","2"],["p",0]],[0,["a","3"],["a","nil"]]],"names":[[2,"s"],[1,"t"]],"more":false},{"nodes":[[2,["a","1"],["p",1]],[1,["a","2"],["p",0]],[3,["a","0"],["p",1]],[0,["a","3"],["a","nil"]]],"names":[[2,"s"],[1,"t"],[3,"u"]],"more":false}],"forests":[]}}],"start":0},"w2":{"key":"fig2","setup":"from sicp import pair, first, rest, nil, is_nil, llist\n\ndef length(s):\n    if is_nil(s):\n        return 0\n    return 1 + length(rest(s))\n","expand":true,"presets":[{"label":"length(llist(1, 2, 3))","run":{"setup":"from sicp import pair, first, rest, nil, is_nil, llist\n\ndef length(s):\n    if is_nil(s):\n        return 0\n    return 1 + length(rest(s))\n","expression":"length(llist(1, 2, 3))","expand":true,"steps":[{"text":"length(llist(1, 2, 3))","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"This is the expression to evaluate."},{"text":"length(pair(1, pair(2, pair(3, nil))))","was":[7,21],"now":[7,37],"note":"Apply `llist` to `1`, `2` and `3`. The value is `pair(1, pair(2, pair(3, nil)))`.","out":0,"marks":[],"skip":[]},{"text":"1 + length(rest(pair(1, pair(2, pair(3, nil)))))","was":[0,38],"now":[0,48],"note":"Apply `length` to `pair(1, pair(2, pair(3, nil)))`. Here `is_nil(s)` is false, so the call returns `1 + length(rest(s))`: replace the call by that expression, with `pair(1, pair(2, pair(3, nil)))` in place of `s`.","out":0,"marks":[],"skip":[]},{"text":"1 + length(pair(2, pair(3, nil)))","was":[11,47],"now":[11,32],"note":"Apply `rest` to `pair(1, pair(2, pair(3, nil)))`. The value is `pair(2, pair(3, nil))`.","out":0,"marks":[],"skip":[]},{"text":"1 + (1 + length(rest(pair(2, pair(3, nil)))))","was":[4,33],"now":[4,45],"note":"Apply `length` to `pair(2, pair(3, nil))`. Here `is_nil(s)` is false, so the call returns `1 + length(rest(s))`: replace the call by that expression, with `pair(2, pair(3, nil))` in place of `s`.","out":0,"marks":[],"skip":[]},{"text":"1 + (1 + length(pair(3, nil)))","was":[16,43],"now":[16,28],"note":"Apply `rest` to `pair(2, pair(3, nil))`. The value is `pair(3, nil)`.","out":0,"marks":[],"skip":[]},{"text":"1 + (1 + (1 + length(rest(pair(3, nil)))))","was":[9,29],"now":[9,41],"note":"Apply `length` to `pair(3, nil)`. Here `is_nil(s)` is false, so the call returns `1 + length(rest(s))`: replace the call by that expression, with `pair(3, nil)` in place of `s`.","out":0,"marks":[],"skip":[]},{"text":"1 + (1 + (1 + length(nil)))","was":[21,39],"now":[21,24],"note":"Apply `rest` to `pair(3, nil)`. The value is `nil`.","out":0,"marks":[],"skip":[]},{"text":"1 + (1 + (1 + 0))","was":[14,25],"now":[14,15],"note":"Apply `length` to `nil`. Here `is_nil(s)` is true, so the call returns `0`: replace the call by that expression, with `nil` in place of `s`.","out":0,"marks":[],"skip":[]},{"text":"1 + (1 + 1)","was":[9,16],"now":[9,10],"note":"`1 + 0` is `1`.","out":0,"marks":[],"skip":[]},{"text":"1 + 2","was":[4,11],"now":[4,5],"note":"`1 + 1` is `2`.","out":0,"marks":[],"skip":[]},{"text":"3","was":[0,5],"now":[0,1],"note":"`1 + 2` is `3`.","out":0,"marks":[],"skip":[]},{"text":"3","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"The value of the expression is `3`.","end":true}],"nodes":[],"stdout":"","error":null,"truncated":false,"max_steps":150}},{"label":"length(nil)","run":{"setup":"from sicp import pair, first, rest, nil, is_nil, llist\n\ndef length(s):\n    if is_nil(s):\n        return 0\n    return 1 + length(rest(s))\n","expression":"length(nil)","expand":true,"steps":[{"text":"length(nil)","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"This is the expression to evaluate."},{"text":"0","was":[0,11],"now":[0,1],"note":"Apply `length` to `nil`. Here `is_nil(s)` is true, so the call returns `0`: replace the call by that expression, with `nil` in place of `s`.","out":0,"marks":[],"skip":[]},{"text":"0","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"The value of the expression is `0`.","end":true}],"nodes":[],"stdout":"","error":null,"truncated":false,"max_steps":150}}],"start":0},"w3":{"key":"try1-1","hint":"The checks are the examples of the solution.","starter":"# Define last and count here.\n","context":27,"session":"Return the last item of the linked list s, which is not empty.\n\n>>> last(llist(3, 1, 4))\n4\n>>> last(llist(7))\n7\n\nReturn the number of items of the linked list s that are equal to x.\n\n>>> count(llist(1, 2, 1, 1), 1)\n3\n>>> count(llist(1, 2, 1, 1), 5)\n0\n>>> count(nil, 1)\n0\n","examples":[{"source":"last(llist(3, 1, 4))","want":"4"},{"source":"last(llist(7))","want":"7"},{"source":"count(llist(1, 2, 1, 1), 1)","want":"3"},{"source":"count(llist(1, 2, 1, 1), 5)","want":"0"},{"source":"count(nil, 1)","want":"0"}],"example":"last(llist(3, 1, 4))"},"w4":{"view":"table","key":"fig3","presets":[{"label":"print(reverse(llist(1, 2, 3)))","trace":{"source":"from sicp import pair, first, rest\nfrom sicp import nil, is_nil, llist\n\ndef reverse(s):\n    result = nil\n    while not is_nil(s):\n        result = pair(first(s), result)\n        s = rest(s)\n    return result\n\nprint(reverse(llist(1, 2, 3)))\n","steps":[{"e":"line","line":1,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[]}]},{"e":"line","line":2,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"]]}]},{"e":"line","line":4,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["nil","nil","value"],["is_nil","function is_nil(x)","function"],["llist","function llist()","function"]]}]},{"e":"line","line":11,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["nil","nil","value"],["is_nil","function is_nil(x)","function"],["llist","function llist()","function"],["reverse","function reverse(s)","function"]]}]},{"e":"call","line":4,"fid":1,"out":0,"label":"reverse(pair(1, pair(2, pair(...)","of":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["nil","nil","value"],["is_nil","function is_nil(x)","function"],["llist","function llist()","function"],["reverse","function reverse(s)","function"]]},{"id":1,"title":"reverse(pair(1, pair(2, pair(...)","vars":[["s","pair(1, pair(2, pair(3, nil)))","value",0]]}],"heap":0},{"e":"line","line":5,"fid":1,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["nil","nil","value"],["is_nil","function is_nil(x)","function"],["llist","function llist()","function"],["reverse","function reverse(s)","function"]]},{"id":1,"title":"reverse(pair(1, pair(2, pair(...)","vars":[["s","pair(1, pair(2, pair(3, nil)))","value",0]]}],"heap":0},{"e":"line","line":6,"fid":1,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["nil","nil","value"],["is_nil","function is_nil(x)","function"],["llist","function llist()","function"],["reverse","function reverse(s)","function"]]},{"id":1,"title":"reverse(pair(1, pair(2, pair(...)","vars":[["s","pair(1, pair(2, pair(3, nil)))","value",0],["result","nil","value"]]}],"heap":0},{"e":"line","line":7,"fid":1,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["nil","nil","value"],["is_nil","function is_nil(x)","function"],["llist","function llist()","function"],["reverse","function reverse(s)","function"]]},{"id":1,"title":"reverse(pair(1, pair(2, pair(...)","vars":[["s","pair(1, pair(2, pair(3, nil)))","value",0],["result","nil","value"]]}],"heap":0},{"e":"line","line":8,"fid":1,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["nil","nil","value"],["is_nil","function is_nil(x)","function"],["llist","function llist()","function"],["reverse","function reverse(s)","function"]]},{"id":1,"title":"reverse(pair(1, pair(2, pair(...)","vars":[["s","pair(1, pair(2, pair(3, nil)))","value",0],["result","pair(1, nil)","value",3]]}],"heap":1},{"e":"line","line":6,"fid":1,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["nil","nil","value"],["is_nil","function is_nil(x)","function"],["llist","function llist()","function"],["reverse","function reverse(s)","function"]]},{"id":1,"title":"reverse(pair(1, pair(2, pair(...)","vars":[["s","pair(2, pair(3, nil))","value",1],["result","pair(1, nil)","value",3]]}],"heap":2},{"e":"line","line":7,"fid":1,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["nil","nil","value"],["is_nil","function is_nil(x)","function"],["llist","function llist()","function"],["reverse","function reverse(s)","function"]]},{"id":1,"title":"reverse(pair(1, pair(2, pair(...)","vars":[["s","pair(2, pair(3, nil))","value",1],["result","pair(1, nil)","value",3]]}],"heap":2},{"e":"line","line":8,"fid":1,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["nil","nil","value"],["is_nil","function is_nil(x)","function"],["llist","function llist()","function"],["reverse","function reverse(s)","function"]]},{"id":1,"title":"reverse(pair(1, pair(2, pair(...)","vars":[["s","pair(2, pair(3, nil))","value",1],["result","pair(2, pair(1, nil))","value",4]]}],"heap":3},{"e":"line","line":6,"fid":1,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["nil","nil","value"],["is_nil","function is_nil(x)","function"],["llist","function llist()","function"],["reverse","function reverse(s)","function"]]},{"id":1,"title":"reverse(pair(1, pair(2, pair(...)","vars":[["s","pair(3, nil)","value",2],["result","pair(2, pair(1, nil))","value",4]]}],"heap":4},{"e":"line","line":7,"fid":1,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["nil","nil","value"],["is_nil","function is_nil(x)","function"],["llist","function llist()","function"],["reverse","function reverse(s)","function"]]},{"id":1,"title":"reverse(pair(1, pair(2, pair(...)","vars":[["s","pair(3, nil)","value",2],["result","pair(2, pair(1, nil))","value",4]]}],"heap":4},{"e":"line","line":8,"fid":1,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["nil","nil","value"],["is_nil","function is_nil(x)","function"],["llist","function llist()","function"],["reverse","function reverse(s)","function"]]},{"id":1,"title":"reverse(pair(1, pair(2, pair(...)","vars":[["s","pair(3, nil)","value",2],["result","pair(3, pair(2, pair(1, nil)))","value",5]]}],"heap":5},{"e":"line","line":6,"fid":1,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["nil","nil","value"],["is_nil","function is_nil(x)","function"],["llist","function llist()","function"],["reverse","function reverse(s)","function"]]},{"id":1,"title":"reverse(pair(1, pair(2, pair(...)","vars":[["s","nil","value"],["result","pair(3, pair(2, pair(1, nil)))","value",5]]}],"heap":6},{"e":"line","line":9,"fid":1,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["nil","nil","value"],["is_nil","function is_nil(x)","function"],["llist","function llist()","function"],["reverse","function reverse(s)","function"]]},{"id":1,"title":"reverse(pair(1, pair(2, pair(...)","vars":[["s","nil","value"],["result","pair(3, pair(2, pair(1, nil)))","value",5]]}],"heap":6},{"e":"return","line":9,"fid":1,"out":0,"ret":"pair(3, pair(2, pair(1, nil)))","frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["nil","nil","value"],["is_nil","function is_nil(x)","function"],["llist","function llist()","function"],["reverse","function reverse(s)","function"]]},{"id":1,"title":"reverse(pair(1, pair(2, pair(...)","vars":[["s","nil","value"],["result","pair(3, pair(2, pair(1, nil)))","value",5]]}],"heap":6},{"e":"end","line":null,"fid":null,"out":31,"frames":[{"id":0,"title":"Global frame","vars":[["pair","function pair(a, b)","function"],["first","function first(p)","function"],["rest","function rest(p)","function"],["nil","nil","value"],["is_nil","function is_nil(x)","function"],["llist","function llist()","function"],["reverse","function reverse(s)","function"]]}]}],"stdout":"pair(3, pair(2, pair(1, nil)))\n","error":null,"truncated":false,"loops":[{"line":6,"test":"not is_nil(s)","frame":"reverse(pair(1, pair(2, pair(...)","kind":"while","target":null,"columns":["s","result"],"rows":[{"step":6,"values":{"s":"pair(1, pair(2, pair(3, nil)))","result":"nil"},"cond":"True","cond_step":7,"label":"before the loop"},{"step":9,"values":{"s":"pair(2, pair(3, nil))","result":"pair(1, nil)"},"cond":"True","cond_step":10,"label":"after pass 1"},{"step":12,"values":{"s":"pair(3, nil)","result":"pair(2, pair(1, nil))"},"cond":"True","cond_step":13,"label":"after pass 2"},{"step":15,"values":{"s":"nil","result":"pair(3, pair(2, pair(1, nil)))"},"cond":"False","cond_step":16,"label":"after pass 3"}]}],"calls":[{"id":0,"parent":null,"label":"reverse(pair(1, pair(2, pair(...)","key":"0 reverse(pair(1, pair(2, pair(...)","start":4,"end":17,"ret":"pair(3, pair(2, pair(1, nil)))","raised":false}],"max_steps":1500,"parents":false,"heaps":[{"nodes":[[0,["a","1"],["p",1]],[1,["a","2"],["p",2]],[2,["a","3"],["a","nil"]]],"names":[[0,"reverse: s"]],"more":false},{"nodes":[[0,["a","1"],["p",1]],[3,["a","1"],["a","nil"]],[1,["a","2"],["p",2]],[2,["a","3"],["a","nil"]]],"names":[[0,"reverse: s"],[3,"reverse: result"]],"more":false},{"nodes":[[1,["a","2"],["p",2]],[3,["a","1"],["a","nil"]],[2,["a","3"],["a","nil"]]],"names":[[1,"reverse: s"],[3,"reverse: result"]],"more":false},{"nodes":[[1,["a","2"],["p",2]],[4,["a","2"],["p",3]],[2,["a","3"],["a","nil"]],[3,["a","1"],["a","nil"]]],"names":[[1,"reverse: s"],[4,"reverse: result"]],"more":false},{"nodes":[[2,["a","3"],["a","nil"]],[4,["a","2"],["p",3]],[3,["a","1"],["a","nil"]]],"names":[[2,"reverse: s"],[4,"reverse: result"]],"more":false},{"nodes":[[2,["a","3"],["a","nil"]],[5,["a","3"],["p",4]],[4,["a","2"],["p",3]],[3,["a","1"],["a","nil"]]],"names":[[2,"reverse: s"],[5,"reverse: result"]],"more":false},{"nodes":[[5,["a","3"],["p",4]],[4,["a","2"],["p",3]],[3,["a","1"],["a","nil"]]],"names":[[5,"reverse: result"]],"more":false}],"forests":[]}}],"start":0},"w5":{"key":"try2-1","hint":"The checks are the examples of the solution.","starter":"# Define squares and evens here.\n","context":40,"session":"Return the linked list of the squares of the numbers of s.\n\n>>> squares(llist(1, 2, 3))\npair(1, pair(4, pair(9, nil)))\n>>> squares(nil)\nnil\n\nReturn the linked list of the even numbers of s.\n\n>>> evens(llist(1, 2, 3, 4, 6))\npair(2, pair(4, pair(6, nil)))\n>>> evens(llist(1, 3))\nnil\n","examples":[{"source":"squares(llist(1, 2, 3))","want":"pair(1, pair(4, pair(9, nil)))"},{"source":"squares(nil)","want":"nil"},{"source":"evens(llist(1, 2, 3, 4, 6))","want":"pair(2, pair(4, pair(6, nil)))"},{"source":"evens(llist(1, 3))","want":"nil"}],"example":"squares(llist(1, 2, 3))"},"w6":{"key":"fig4","setup":"def total_list(s):\n    if s == []:\n        return 0\n    return s[0] + total_list(s[1:])\n","expand":true,"presets":[{"label":"total_list([3, 1, 4])","run":{"setup":"def total_list(s):\n    if s == []:\n        return 0\n    return s[0] + total_list(s[1:])\n","expression":"total_list([3, 1, 4])","expand":true,"steps":[{"text":"total_list([3, 1, 4])","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"This is the expression to evaluate."},{"text":"[3, 1, 4][0] + total_list([3, 1, 4][1:])","was":[0,21],"now":[0,40],"note":"Apply `total_list` to `[3, 1, 4]`. Here `s == []` is false, so the call returns `s[0] + total_list(s[1:])`: replace the call by that expression, with `[3, 1, 4]` in place of `s`.","out":0,"marks":[],"skip":[]},{"text":"3 + total_list([3, 1, 4][1:])","was":[0,12],"now":[0,1],"note":"`[3, 1, 4][0]` is `3`.","out":0,"marks":[],"skip":[]},{"text":"3 + total_list([1, 4])","was":[15,28],"now":[15,21],"note":"`[3, 1, 4][1:]` is `[1, 4]`.","out":0,"marks":[],"skip":[]},{"text":"3 + ([1, 4][0] + total_list([1, 4][1:]))","was":[4,22],"now":[4,40],"note":"Apply `total_list` to `[1, 4]`. Here `s == []` is false, so the call returns `s[0] + total_list(s[1:])`: replace the call by that expression, with `[1, 4]` in place of `s`.","out":0,"marks":[],"skip":[]},{"text":"3 + (1 + total_list([1, 4][1:]))","was":[5,14],"now":[5,6],"note":"`[1, 4][0]` is `1`.","out":0,"marks":[],"skip":[]},{"text":"3 + (1 + total_list([4]))","was":[20,30],"now":[20,23],"note":"`[1, 4][1:]` is `[4]`.","out":0,"marks":[],"skip":[]},{"text":"3 + (1 + ([4][0] + total_list([4][1:])))","was":[9,24],"now":[9,39],"note":"Apply `total_list` to `[4]`. Here `s == []` is false, so the call returns `s[0] + total_list(s[1:])`: replace the call by that expression, with `[4]` in place of `s`.","out":0,"marks":[],"skip":[]},{"text":"3 + (1 + (4 + total_list([4][1:])))","was":[10,16],"now":[10,11],"note":"`[4][0]` is `4`.","out":0,"marks":[],"skip":[]},{"text":"3 + (1 + (4 + total_list([])))","was":[25,32],"now":[25,27],"note":"`[4][1:]` is `[]`.","out":0,"marks":[],"skip":[]},{"text":"3 + (1 + (4 + 0))","was":[14,28],"now":[14,15],"note":"Apply `total_list` to `[]`. Here `s == []` is true, so the call returns `0`: replace the call by that expression, with `[]` in place of `s`.","out":0,"marks":[],"skip":[]},{"text":"3 + (1 + 4)","was":[9,16],"now":[9,10],"note":"`4 + 0` is `4`.","out":0,"marks":[],"skip":[]},{"text":"3 + 5","was":[4,11],"now":[4,5],"note":"`1 + 4` is `5`.","out":0,"marks":[],"skip":[]},{"text":"8","was":[0,5],"now":[0,1],"note":"`3 + 5` is `8`.","out":0,"marks":[],"skip":[]},{"text":"8","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"The value of the expression is `8`.","end":true}],"nodes":[],"stdout":"","error":null,"truncated":false,"max_steps":150}}],"start":0},"w7":{"view":"table","key":"fig5","presets":[{"label":"print(total_list([3, 1, 4]))","trace":{"source":"def total_list(s):\n    result = 0\n    for x in s:\n        result = result + x\n    return result\n\nprint(total_list([3, 1, 4]))\n","steps":[{"e":"line","line":1,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[]}]},{"e":"line","line":7,"fid":0,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["total_list","function total_list(s)","function"]]}]},{"e":"call","line":1,"fid":1,"out":0,"label":"total_list([3, 1, 4])","of":0,"frames":[{"id":0,"title":"Global frame","vars":[["total_list","function total_list(s)","function"]]},{"id":1,"title":"total_list([3, 1, 4])","vars":[["s","[3, 1, 4]","value"]]}]},{"e":"line","line":2,"fid":1,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["total_list","function total_list(s)","function"]]},{"id":1,"title":"total_list([3, 1, 4])","vars":[["s","[3, 1, 4]","value"]]}]},{"e":"line","line":3,"fid":1,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["total_list","function total_list(s)","function"]]},{"id":1,"title":"total_list([3, 1, 4])","vars":[["s","[3, 1, 4]","value"],["result","0","value"]]}]},{"e":"line","line":4,"fid":1,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["total_list","function total_list(s)","function"]]},{"id":1,"title":"total_list([3, 1, 4])","vars":[["s","[3, 1, 4]","value"],["result","0","value"],["x","3","value"]]}]},{"e":"line","line":3,"fid":1,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["total_list","function total_list(s)","function"]]},{"id":1,"title":"total_list([3, 1, 4])","vars":[["s","[3, 1, 4]","value"],["result","3","value"],["x","3","value"]]}]},{"e":"line","line":4,"fid":1,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["total_list","function total_list(s)","function"]]},{"id":1,"title":"total_list([3, 1, 4])","vars":[["s","[3, 1, 4]","value"],["result","3","value"],["x","1","value"]]}]},{"e":"line","line":3,"fid":1,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["total_list","function total_list(s)","function"]]},{"id":1,"title":"total_list([3, 1, 4])","vars":[["s","[3, 1, 4]","value"],["result","4","value"],["x","1","value"]]}]},{"e":"line","line":4,"fid":1,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["total_list","function total_list(s)","function"]]},{"id":1,"title":"total_list([3, 1, 4])","vars":[["s","[3, 1, 4]","value"],["result","4","value"],["x","4","value"]]}]},{"e":"line","line":3,"fid":1,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["total_list","function total_list(s)","function"]]},{"id":1,"title":"total_list([3, 1, 4])","vars":[["s","[3, 1, 4]","value"],["result","8","value"],["x","4","value"]]}]},{"e":"line","line":5,"fid":1,"out":0,"frames":[{"id":0,"title":"Global frame","vars":[["total_list","function total_list(s)","function"]]},{"id":1,"title":"total_list([3, 1, 4])","vars":[["s","[3, 1, 4]","value"],["result","8","value"],["x","4","value"]]}]},{"e":"return","line":5,"fid":1,"out":0,"ret":"8","frames":[{"id":0,"title":"Global frame","vars":[["total_list","function total_list(s)","function"]]},{"id":1,"title":"total_list([3, 1, 4])","vars":[["s","[3, 1, 4]","value"],["result","8","value"],["x","4","value"]]}]},{"e":"end","line":null,"fid":null,"out":2,"frames":[{"id":0,"title":"Global frame","vars":[["total_list","function total_list(s)","function"]]}]}],"stdout":"8\n","error":null,"truncated":false,"loops":[{"line":3,"test":"x in s","frame":"total_list([3, 1, 4])","kind":"for","target":"x","columns":["result"],"rows":[{"step":4,"values":{"result":"0"},"cond":"True","cond_step":5,"label":"before the loop","item":"3"},{"step":6,"values":{"result":"3"},"cond":"True","cond_step":7,"label":"after pass 1","item":"1"},{"step":8,"values":{"result":"4"},"cond":"True","cond_step":9,"label":"after pass 2","item":"4"},{"step":10,"values":{"result":"8"},"cond":"False","cond_step":11,"label":"after pass 3"}]}],"calls":[{"id":0,"parent":null,"label":"total_list([3, 1, 4])","key":"0 total_list([3, 1, 4])","start":2,"end":12,"ret":"8","raised":false}],"max_steps":1500,"parents":false,"heaps":[],"forests":[]}}],"start":0},"w8":{"key":"try3-1","hint":"The checks are the examples of the solution.","starter":"# Define largest and positions here.\n","context":93,"session":"Return the largest number of the list s, which is not empty.\n\n>>> largest([3, 1, 4, 1, 5])\n5\n>>> largest([-2, -7])\n-2\n\nReturn the list of the positions at which x occurs in the list s.\n\n>>> positions([3, 1, 4, 1, 5], 1)\n[1, 3]\n>>> positions([3, 1, 4, 1, 5], 9)\n[]\n","examples":[{"source":"largest([3, 1, 4, 1, 5])","want":"5"},{"source":"largest([-2, -7])","want":"-2"},{"source":"positions([3, 1, 4, 1, 5], 1)","want":"[1, 3]"},{"source":"positions([3, 1, 4, 1, 5], 9)","want":"[]"}],"example":"largest([3, 1, 4, 1, 5])"},"w9":{"key":"try4-1","hint":"The checks are the examples of the solution.","starter":"# Define is_palindrome and initials here.\n","context":134,"session":"Return True if the string text reads the same backwards.\n\n>>> is_palindrome(\"level\")\nTrue\n>>> is_palindrome(\"lever\")\nFalse\n>>> is_palindrome(\"\")\nTrue\n\nReturn the first letters of the words of phrase, as capital letters.\n\n>>> initials(\"structure and interpretation\")\n'SAI'\n>>> initials(\"list processing\")\n'LP'\n","examples":[{"source":"is_palindrome(\"level\")","want":"True"},{"source":"is_palindrome(\"lever\")","want":"False"},{"source":"is_palindrome(\"\")","want":"True"},{"source":"initials(\"structure and interpretation\")","want":"'SAI'"},{"source":"initials(\"list processing\")","want":"'LP'"}],"example":"is_palindrome(\"level\")"},"w10":{"key":"try5-1","hint":"The checks are the examples of the solution.","starter":"# Define lengths, divisors and is_perfect here.\n","context":147,"session":"Return the list of the lengths of the strings of the list words.\n\n>>> lengths([\"to\", \"be\", \"or\", \"not\"])\n[2, 2, 2, 3]\n>>> lengths([])\n[]\n\nReturn the list of the positive integers that divide n, for n >= 1.\n\n>>> divisors(12)\n[1, 2, 3, 4, 6, 12]\n>>> divisors(7)\n[1, 7]\n\nReturn True if n is the sum of its divisors that are smaller than n.\n\n>>> is_perfect(6)\nTrue\n>>> is_perfect(28)\nTrue\n>>> is_perfect(12)\nFalse\n","examples":[{"source":"lengths([\"to\", \"be\", \"or\", \"not\"])","want":"[2, 2, 2, 3]"},{"source":"lengths([])","want":"[]"},{"source":"divisors(12)","want":"[1, 2, 3, 4, 6, 12]"},{"source":"divisors(7)","want":"[1, 7]"},{"source":"is_perfect(6)","want":"True"},{"source":"is_perfect(28)","want":"True"},{"source":"is_perfect(12)","want":"False"}],"example":"lengths([\"to\", \"be\", \"or\", \"not\"])"},"w11":{"key":"fig6","setup":"from operator import add\n\ndef map_list(f, s):\n    return [f(x) for x in s]\n\ndef filter_list(keep, s):\n    return [x for x in s if keep(x)]\n\ndef reduce_list(combine, s, start):\n    result = start\n    for x in s:\n        result = combine(result, x)\n    return result\n\ndef square(x):\n    return x * x\n\ndef is_odd(x):\n    return x % 2 == 1\n","expand":false,"presets":[{"label":"reduce_list(add, map_list(square, filter_list(is_odd, [1, 2, 3, 4, 5])), 0)","run":{"setup":"from operator import add\n\ndef map_list(f, s):\n    return [f(x) for x in s]\n\ndef filter_list(keep, s):\n    return [x for x in s if keep(x)]\n\ndef reduce_list(combine, s, start):\n    result = start\n    for x in s:\n        result = combine(result, x)\n    return result\n\ndef square(x):\n    return x * x\n\ndef is_odd(x):\n    return x % 2 == 1\n","expression":"reduce_list(add, map_list(square, filter_list(is_odd, [1, 2, 3, 4, 5])), 0)","expand":false,"steps":[{"text":"reduce_list(add, map_list(square, filter_list(is_odd, [1, 2, 3, 4, 5])), 0)","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"This is the expression to evaluate."},{"text":"reduce_list(add, map_list(square, [1, 3, 5]), 0)","was":[34,70],"now":[34,43],"note":"Apply `filter_list` to `is_odd` and `[1, 2, 3, 4, 5]`. The value is `[1, 3, 5]`.","out":0,"marks":[[6,"[1, 3, 5]"]],"skip":[]},{"text":"reduce_list(add, [1, 9, 25], 0)","was":[17,44],"now":[17,27],"note":"Apply `map_list` to `square` and `[1, 3, 5]`. The value is `[1, 9, 25]`.","out":0,"marks":[[3,"[1, 9, 25]"]],"skip":[]},{"text":"35","was":[0,31],"now":[0,2],"note":"Apply `reduce_list` to `add`, `[1, 9, 25]` and `0`. The value is `35`.","out":0,"marks":[[0,"35"]],"skip":[]},{"text":"35","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"The value of the expression is `35`.","end":true}],"nodes":[{"id":0,"parent":null,"label":"reduce_list(add, map_list(square, filter_list(is_odd, [1, 2, 3, 4, 5])), 0)","value":null,"quiet":false},{"id":1,"parent":0,"label":"reduce_list","value":null,"quiet":true},{"id":2,"parent":0,"label":"add","value":null,"quiet":true},{"id":3,"parent":0,"label":"map_list(square, filter_list(is_odd, [1, 2, 3, 4, 5]))","value":null,"quiet":false},{"id":4,"parent":3,"label":"map_list","value":null,"quiet":true},{"id":5,"parent":3,"label":"square","value":null,"quiet":true},{"id":6,"parent":3,"label":"filter_list(is_odd, [1, 2, 3, 4, 5])","value":null,"quiet":false},{"id":7,"parent":6,"label":"filter_list","value":null,"quiet":true},{"id":8,"parent":6,"label":"is_odd","value":null,"quiet":true},{"id":9,"parent":6,"label":"[1, 2, 3, 4, 5]","value":null,"quiet":true},{"id":10,"parent":0,"label":"0","value":null,"quiet":true}],"stdout":"","error":null,"truncated":false,"max_steps":150}},{"label":"map_list(square, filter_list(is_odd, [1, 2, 3, 4, 5]))","run":{"setup":"from operator import add\n\ndef map_list(f, s):\n    return [f(x) for x in s]\n\ndef filter_list(keep, s):\n    return [x for x in s if keep(x)]\n\ndef reduce_list(combine, s, start):\n    result = start\n    for x in s:\n        result = combine(result, x)\n    return result\n\ndef square(x):\n    return x * x\n\ndef is_odd(x):\n    return x % 2 == 1\n","expression":"map_list(square, filter_list(is_odd, [1, 2, 3, 4, 5]))","expand":false,"steps":[{"text":"map_list(square, filter_list(is_odd, [1, 2, 3, 4, 5]))","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"This is the expression to evaluate."},{"text":"map_list(square, [1, 3, 5])","was":[17,53],"now":[17,26],"note":"Apply `filter_list` to `is_odd` and `[1, 2, 3, 4, 5]`. The value is `[1, 3, 5]`.","out":0,"marks":[[3,"[1, 3, 5]"]],"skip":[]},{"text":"[1, 9, 25]","was":[0,27],"now":[0,10],"note":"Apply `map_list` to `square` and `[1, 3, 5]`. The value is `[1, 9, 25]`.","out":0,"marks":[[0,"[1, 9, 25]"]],"skip":[]},{"text":"[1, 9, 25]","was":null,"now":null,"out":0,"marks":[],"skip":[],"note":"The value of the expression is `[1, 9, 25]`.","end":true}],"nodes":[{"id":0,"parent":null,"label":"map_list(square, filter_list(is_odd, [1, 2, 3, 4, 5]))","value":null,"quiet":false},{"id":1,"parent":0,"label":"map_list","value":null,"quiet":true},{"id":2,"parent":0,"label":"square","value":null,"quiet":true},{"id":3,"parent":0,"label":"filter_list(is_odd, [1, 2, 3, 4, 5])","value":null,"quiet":false},{"id":4,"parent":3,"label":"filter_list","value":null,"quiet":true},{"id":5,"parent":3,"label":"is_odd","value":null,"quiet":true},{"id":6,"parent":3,"label":"[1, 2, 3, 4, 5]","value":null,"quiet":true}],"stdout":"","error":null,"truncated":false,"max_steps":150}}],"start":0},"w12":{"key":"try6-1","hint":"The checks are the examples of the solution.","starter":"# Define is_long, letters_pipeline and letters_short here.\n","context":166,"session":"Return the number of letters in the words of text with more than 3 letters.\n\n>>> letters_pipeline(\"a list is a pair or it is nil\")\n8\n>>> letters_pipeline(\"to be or not to be\")\n0\n\nReturn the number of letters in the words of text with more than 3 letters.\n\n>>> letters_short(\"a list is a pair or it is nil\")\n8\n>>> letters_short(\"to be or not to be\")\n0\n","examples":[{"source":"letters_pipeline(\"a list is a pair or it is nil\")","want":"8"},{"source":"letters_pipeline(\"to be or not to be\")","want":"0"},{"source":"letters_short(\"a list is a pair or it is nil\")","want":"8"},{"source":"letters_short(\"to be or not to be\")","want":"0"}],"example":"letters_pipeline(\"a list is a pair or it is nil\")"},"w13":{"key":"try7-1","hint":"The checks are the examples of the solution.","starter":"# Define from_python and to_python here.\n","context":176,"session":"Return the linked list of the items of the Python list items.\n\n>>> from_python([1, 2, 3])\npair(1, pair(2, pair(3, nil)))\n>>> from_python([])\nnil\n\nReturn the Python list of the items of the linked list s.\n\n>>> to_python(llist(1, 2, 3))\n[1, 2, 3]\n>>> to_python(nil)\n[]\n","examples":[{"source":"from_python([1, 2, 3])","want":"pair(1, pair(2, pair(3, nil)))"},{"source":"from_python([])","want":"nil"},{"source":"to_python(llist(1, 2, 3))","want":"[1, 2, 3]"},{"source":"to_python(nil)","want":"[]"}],"example":"from_python([1, 2, 3])"},"w14":{"key":"self-check","hint":"Predict the display of each item, then check.","items":[{"label":"Item 1","code":"from sicp import pair, first, rest, nil, is_nil\n\ndef mystery(s):\n    if is_nil(s):\n        return nil\n    return pair(first(s) + 1, mystery(rest(s)))\n\nprint(mystery(pair(1, pair(5, nil))))","display":"pair(2, pair(6, nil))","error":null,"note":"\u003ccode>mystery\u003c/code> has the two cases of a function that builds a list. It returns the list of the items of its argument, each increased by 1."},{"label":"Item 2","code":"from sicp import pair, first, rest, nil\n\ntail = pair(2, pair(3, nil))\nlonger = pair(1, tail)\nother = pair(9, rest(longer))\nprint(first(rest(other)), rest(other) == tail, first(rest(rest(longer))))","display":"2 True 3","error":null,"note":"\u003ccode>rest(longer)\u003c/code> is the pair \u003ccode>tail\u003c/code> itself, so \u003ccode>other\u003c/code> shares its two pairs: the rest of \u003ccode>other\u003c/code> is \u003ccode>tail\u003c/code>. No pair was copied."},{"label":"Item 3","code":"tens = [10, 20, 30, 40, 50]\nprint(tens[1], tens[-1], tens[1:3], tens[:2] + tens[3:])","display":"20 50 [20, 30] [10, 20, 40, 50]","error":null,"note":"The slice \u003ccode>tens[1:3]\u003c/code> holds the items at positions 1 and 2. \u003ccode>tens[:2] + tens[3:]\u003c/code> is the list without the item at position 2."},{"label":"Item 4","code":"tally = 0\nfor k in range(2, 10, 3):\n    tally = tally + k\nprint(tally, k)","display":"15 8","error":null,"note":"\u003ccode>range(2, 10, 3)\u003c/code> holds 2, 5, and 8. After the loop, \u003ccode>k\u003c/code> is still bound to the last item."},{"label":"Item 5","code":"word = \"abstraction\"\nprint(word[0].upper() + word[1:4], len(word.split(\"t\")), \"-\".join(word[:3]))","display":"Abst 3 a-b-s","error":null,"note":"\u003ccode>word[1:4]\u003c/code> is \u003ccode>'bst'\u003c/code>. Splitting at the letter \u003ccode>t\u003c/code> gives the three pieces \u003ccode>'abs'\u003c/code>, \u003ccode>'rac'\u003c/code>, and \u003ccode>'ion'\u003c/code>. \u003ccode>join\u003c/code> puts \u003ccode>'-'\u003c/code> between the items of the string \u003ccode>'abs'\u003c/code>, which are its characters."},{"label":"Item 6","code":"pairs = [(1, \"a\"), (2, \"b\"), (3, \"c\")]\nprint([letter * n for n, letter in pairs if n != 2])","display":"['a', 'ccc']","error":null,"note":"The header unpacks each tuple into \u003ccode>n\u003c/code> and \u003ccode>letter\u003c/code>. The filter drops the second tuple, and \u003ccode>letter * n\u003c/code> repeats a string."},{"label":"Item 7","code":"from functools import reduce\n\nnumbers = [1, 2, 3, 4]\nprint(reduce(lambda a, b: a - b, numbers, 10))\nprint(list(map(lambda x: x * 10, filter(lambda x: x % 2 == 0, numbers))))","display":"0\n[20, 40]","error":null,"note":"\u003ccode>reduce\u003c/code> combines from the left, starting with 10: ((((10 - 1) - 2) - 3) - 4) is 0. In the second line, \u003ccode>filter\u003c/code> keeps 2 and 4, \u003ccode>map\u003c/code> multiplies them by 10, and \u003ccode>list\u003c/code> asks for the items."}]}},"runtime":{"base":"../assets/pyodide/"},"chunks":["from sicp import pair, first, rest, nil, is_nil\n","s = pair(1, pair(2, pair(3, nil)))\n","first(s)\n","rest(s)\n","first(rest(s))\n","first(rest(rest(s)))\n","rest(rest(rest(s)))\n","is_nil(rest(rest(rest(s))))\n","is_nil(s)\n","from sicp import llist\n","llist(1, 2, 3)\n","llist(1, 2, 3) == s\n","llist()\n","from sicp import show\n","show(s)\n","def length(s):\n    \"\"\"Return the number of items of the linked list s.\"\"\"\n    if is_nil(s):\n        return 0\n    return 1 + length(rest(s))\n","length(s)\n","length(nil)\n","def total(s):\n    \"\"\"Return the sum of the numbers of the linked list s.\"\"\"\n    if is_nil(s):\n        return 0\n    return first(s) + total(rest(s))\n\ndef item(s, k):\n    \"\"\"Return the item at position k of the linked list s.\n\n    The first item has position 0.\n    \"\"\"\n    if k == 0:\n        return first(s)\n    return item(rest(s), k - 1)\n","total(s)\n","item(s, 0)\n","item(s, 2)\n","item(s, 5)\n","def length_iter(s):\n    \"\"\"Return the number of items of the linked list s, with a loop.\"\"\"\n    count = 0\n    while not is_nil(s):\n        count = count + 1\n        s = rest(s)\n    return count\n\ndef integers(a, b):\n    \"\"\"Return the linked list of the integers from a to b, both included.\"\"\"\n    result = nil\n    while b >= a:\n        result = pair(b, result)\n        b = b - 1\n    return result\n","integers(3, 7)\n","length(integers(1, 200))\n","length_iter(integers(1, 100000))\n","def last(s):\n    \"\"\"Return the last item of the linked list s, which is not empty.\n\n    >>> last(llist(3, 1, 4))\n    4\n    >>> last(llist(7))\n    7\n    \"\"\"\n    if is_nil(rest(s)):\n        return first(s)\n    return last(rest(s))\n\ndef count(s, x):\n    \"\"\"Return the number of items of the linked list s that are equal to x.\n\n    >>> count(llist(1, 2, 1, 1), 1)\n    3\n    >>> count(llist(1, 2, 1, 1), 5)\n    0\n    >>> count(nil, 1)\n    0\n    \"\"\"\n    if is_nil(s):\n        return 0\n    if first(s) == x:\n        return 1 + count(rest(s), x)\n    return count(rest(s), x)\n","def scale(s, k):\n    \"\"\"Return the linked list of the numbers of s, each multiplied by k.\"\"\"\n    if is_nil(s):\n        return nil\n    return pair(first(s) * k, scale(rest(s), k))\n","scale(s, 10)\n","s\n","def append(s, t):\n    \"\"\"Return the linked list of the items of s, followed by the items of t.\"\"\"\n    if is_nil(s):\n        return t\n    return pair(first(s), append(rest(s), t))\n","append(llist(1, 2), llist(3, 4))\n","append(nil, llist(3, 4))\n","def reverse(s):\n    \"\"\"Return the linked list of the items of s in the opposite order.\"\"\"\n    result = nil\n    while not is_nil(s):\n        result = pair(first(s), result)\n        s = rest(s)\n    return result\n","reverse(llist(1, 2, 3, 4))\n","table = llist(llist(1, 2), llist(3, 4), llist(5, 6))\n","length(table)\n","first(rest(table))\n","show(table)\n","def squares(s):\n    \"\"\"Return the linked list of the squares of the numbers of s.\n\n    >>> squares(llist(1, 2, 3))\n    pair(1, pair(4, pair(9, nil)))\n    >>> squares(nil)\n    nil\n    \"\"\"\n    if is_nil(s):\n        return nil\n    return pair(first(s) * first(s), squares(rest(s)))\n\ndef evens(s):\n    \"\"\"Return the linked list of the even numbers of s.\n\n    >>> evens(llist(1, 2, 3, 4, 6))\n    pair(2, pair(4, pair(6, nil)))\n    >>> evens(llist(1, 3))\n    nil\n    \"\"\"\n    if is_nil(s):\n        return nil\n    if first(s) % 2 == 0:\n        return pair(first(s), evens(rest(s)))\n    return evens(rest(s))\n","def map_llist(f, s):\n    \"\"\"Return the linked list of f(x) for every item x of the linked list s.\"\"\"\n    if is_nil(s):\n        return nil\n    return pair(f(first(s)), map_llist(f, rest(s)))\n","def filter_llist(keep, s):\n    \"\"\"Return the linked list of the items x of s for which keep(x) is true.\"\"\"\n    if is_nil(s):\n        return nil\n    if keep(first(s)):\n        return pair(first(s), filter_llist(keep, rest(s)))\n    return filter_llist(keep, rest(s))\n","def reduce_llist(combine, s, start):\n    \"\"\"Combine start with the items of the linked list s, from left to right.\"\"\"\n    result = start\n    while not is_nil(s):\n        result = combine(result, first(s))\n        s = rest(s)\n    return result\n","from operator import add, mul\n","numbers = integers(1, 5)\n","map_llist(lambda x: x * x, numbers)\n","filter_llist(lambda x: x % 2 == 1, numbers)\n","reduce_llist(add, numbers, 0)\n","reduce_llist(mul, numbers, 1)\n","reduce_llist(lambda result, x: pair(x, result), numbers, nil)\n","odd = filter_llist(lambda x: x % 2 == 1, numbers)\n","reduce_llist(add, map_llist(lambda x: x * x, odd), 0)\n","digits = [3, 1, 4, 1, 5]\n","len(digits)\n","digits[0]\n","digits[4]\n","digits[-1]\n","digits[5]\n","digits[1:3]\n","digits[2:]\n","digits[:2]\n","digits[::2]\n","digits[::-1]\n","[0] + digits\n","[1, 2] * 3\n","4 in digits\n","7 in digits\n","digits[:2] + digits[2:] == digits\n","digits\n","rows = [[1, 2, 3], [4, 5, 6]]\n","len(rows)\n","rows[1]\n","rows[1][0]\n","def total_list(s):\n    \"\"\"Return the sum of the numbers of the list s.\"\"\"\n    if s == []:\n        return 0\n    return s[0] + total_list(s[1:])\n","total_list(digits)\n","def total_list(s):\n    \"\"\"Return the sum of the numbers of the list s.\"\"\"\n    result = 0\n    for x in s:\n        result = result + x\n    return result\n","total_list(digits)\n","def total_while(s):\n    \"\"\"Return the sum of the numbers of the list s, with a while loop.\"\"\"\n    result, i = 0, 0\n    while i \u003c len(s):\n        result, i = result + s[i], i + 1\n    return result\n","list(range(5))\n","list(range(2, 6))\n","list(range(1, 10, 3))\n","def factorial(n):\n    \"\"\"Return n!, the product of the integers from 1 to n.\"\"\"\n    result = 1\n    for k in range(1, n + 1):\n        result = result * k\n    return result\n","factorial(5)\n","def squares_list(s):\n    \"\"\"Return the list of the squares of the numbers of the list s.\"\"\"\n    result = []\n    for x in s:\n        result = result + [x * x]\n    return result\n","squares_list(digits)\n","def is_sorted(s):\n    \"\"\"Return True if no item of the list s is larger than the item after it.\"\"\"\n    for i in range(len(s) - 1):\n        if s[i] > s[i + 1]:\n            return False\n    return True\n","is_sorted([1, 1, 3, 4, 5])\n","is_sorted(digits)\n","def first_negative(s):\n    \"\"\"Return the first negative number of the list s, or None.\"\"\"\n    found = None\n    for x in s:\n        if x \u003c 0:\n            found = x\n            break\n    return found\n","first_negative([3, -1, 4, -1, 5])\n","for i, x in enumerate([\"a\", \"b\"]):\n    print(i, x)\n","for x, y in zip([1, 2, 3], [10, 20, 30]):\n    print(x + y)\n","def largest(s):\n    \"\"\"Return the largest number of the list s, which is not empty.\n\n    >>> largest([3, 1, 4, 1, 5])\n    5\n    >>> largest([-2, -7])\n    -2\n    \"\"\"\n    result = s[0]\n    for x in s[1:]:\n        if x > result:\n            result = x\n    return result\n\ndef positions(s, x):\n    \"\"\"Return the list of the positions at which x occurs in the list s.\n\n    >>> positions([3, 1, 4, 1, 5], 1)\n    [1, 3]\n    >>> positions([3, 1, 4, 1, 5], 9)\n    []\n    \"\"\"\n    result = []\n    for i in range(len(s)):\n        if s[i] == x:\n            result = result + [i]\n    return result\n","point = (3, 4)\n","len(point)\n","point[0]\n","x, y = point\n","y\n","point + (5, 6)\n","def smallest_and_largest(s):\n    \"\"\"Return the smallest and the largest number of the sequence s.\"\"\"\n    return min(s), max(s)\n","smallest_and_largest(digits)\n","low, high = smallest_and_largest(digits)\n","high - low\n","scores = [(\"Ada\", 90), (\"Alan\", 85), (\"Grace\", 95)]\n","for name, score in scores:\n    print(name, score)\n","word = \"python\"\n","len(word)\n","word[0]\n","word[-1]\n","word[1:4]\n","word[::-1]\n","word + \"s\"\n","\"th\" in word\n","def digit_sum(n):\n    \"\"\"Return the sum of the digits of the integer n, for n >= 0.\"\"\"\n    result = 0\n    for ch in str(n):\n        result = result + int(ch)\n    return result\n","str(2027)\n","int(\"2027\") + 1\n","digit_sum(2027)\n","\"Hello\".upper()\n","\"Hello\".lower()\n","\"to be or not to be\".split()\n","\"-\".join([\"2027\", \"09\", \"13\"])\n","\"banana\".replace(\"an\", \"AN\")\n","\"7\".isdigit()\n","\"x\".isalpha()\n","name, score = \"Ada\", 90\n","f\"{name} has {score} points\"\n","f\"{name} has {score + 5} points\"\n","f\"one third is about {1 / 3:.3f}\"\n","def count_of(s, x):\n    \"\"\"Return the number of items of the sequence s that are equal to x.\"\"\"\n    result = 0\n    for y in s:\n        if y == x:\n            result = result + 1\n    return result\n","count_of([1, 2, 1], 1)\n","count_of((1, 2, 1), 1)\n","count_of(\"banana\", \"a\")\n","count_of(range(10), 3)\n","def is_palindrome(text):\n    \"\"\"Return True if the string text reads the same backwards.\n\n    >>> is_palindrome(\"level\")\n    True\n    >>> is_palindrome(\"lever\")\n    False\n    >>> is_palindrome(\"\")\n    True\n    \"\"\"\n    return text == text[::-1]\n\ndef initials(phrase):\n    \"\"\"Return the first letters of the words of phrase, as capital letters.\n\n    >>> initials(\"structure and interpretation\")\n    'SAI'\n    >>> initials(\"list processing\")\n    'LP'\n    \"\"\"\n    result = \"\"\n    for word in phrase.split():\n        result = result + word[0].upper()\n    return result\n","[x * x for x in digits]\n","[x for x in digits if x > 2]\n","[x * x for x in digits if x > 2]\n","[k * k for k in range(1, 6)]\n","[ch.upper() for ch in \"abc\"]\n","[name for name, score in scores if score >= 90]\n","sum([k * k for k in range(1, 6)])\n","max([len(word) for word in \"to be or not to be\".split()])\n","any([x > 4 for x in digits])\n","all([x > 1 for x in digits])\n","sorted(digits)\n","[(i, j) for i in range(1, 4) for j in range(1, i)]\n","def lengths(words):\n    \"\"\"Return the list of the lengths of the strings of the list words.\n\n    >>> lengths([\"to\", \"be\", \"or\", \"not\"])\n    [2, 2, 2, 3]\n    >>> lengths([])\n    []\n    \"\"\"\n    return [len(word) for word in words]\n\ndef divisors(n):\n    \"\"\"Return the list of the positive integers that divide n, for n >= 1.\n\n    >>> divisors(12)\n    [1, 2, 3, 4, 6, 12]\n    >>> divisors(7)\n    [1, 7]\n    \"\"\"\n    return [d for d in range(1, n + 1) if n % d == 0]\n\ndef is_perfect(n):\n    \"\"\"Return True if n is the sum of its divisors that are smaller than n.\n\n    >>> is_perfect(6)\n    True\n    >>> is_perfect(28)\n    True\n    >>> is_perfect(12)\n    False\n    \"\"\"\n    return sum([d for d in divisors(n) if d \u003c n]) == n\n","def sum_odd_squares(n):\n    \"\"\"Return the sum of the squares of the odd integers from 1 to n.\"\"\"\n    result, k = 0, 1\n    while k \u003c= n:\n        if k % 2 == 1:\n            result = result + k * k\n        k = k + 1\n    return result\n\ndef even_fibs(n):\n    \"\"\"Return the list of the even numbers among F(0), ..., F(n).\"\"\"\n    result, k = [], 0\n    a, b = 0, 1\n    while k \u003c= n:\n        if a % 2 == 0:\n            result = result + [a]\n        a, b, k = b, a + b, k + 1\n    return result\n","sum_odd_squares(5)\n","even_fibs(10)\n","def map_list(f, s):\n    \"\"\"Return the list of f(x) for every item x of the sequence s.\"\"\"\n    return [f(x) for x in s]\n\ndef filter_list(keep, s):\n    \"\"\"Return the list of the items x of the sequence s for which keep(x) is true.\"\"\"\n    return [x for x in s if keep(x)]\n\ndef reduce_list(combine, s, start):\n    \"\"\"Combine start with the items of the sequence s, from left to right.\"\"\"\n    result = start\n    for x in s:\n        result = combine(result, x)\n    return result\n","from operator import add\n\ndef square(x):\n    \"\"\"Return the square of x.\"\"\"\n    return x * x\n\ndef is_odd(x):\n    \"\"\"Return True if the integer x is odd.\"\"\"\n    return x % 2 == 1\n\ndef is_even(x):\n    \"\"\"Return True if the integer x is even.\"\"\"\n    return x % 2 == 0\n\ndef fib(k):\n    \"\"\"Return the Fibonacci number F(k).\"\"\"\n    a, b = 0, 1\n    for _ in range(k):\n        a, b = b, a + b\n    return a\n\ndef sum_odd_squares(n):\n    \"\"\"Return the sum of the squares of the odd integers from 1 to n.\"\"\"\n    return reduce_list(add, map_list(square, filter_list(is_odd, range(1, n + 1))), 0)\n\ndef even_fibs(n):\n    \"\"\"Return the list of the even numbers among F(0), ..., F(n).\"\"\"\n    return filter_list(is_even, map_list(fib, range(n + 1)))\n","sum_odd_squares(5)\n","even_fibs(10)\n","from functools import reduce\n","list(map(square, [1, 2, 3]))\n","list(filter(is_odd, range(1, 6)))\n","reduce(add, [1, 9, 25], 0)\n","reduce(add, map(square, filter(is_odd, range(1, 6))), 0)\n","map(square, [1, 2, 3])\n","def sum_odd_squares(n):\n    \"\"\"Return the sum of the squares of the odd integers from 1 to n.\"\"\"\n    return sum([k * k for k in range(1, n + 1) if k % 2 == 1])\n\ndef even_fibs(n):\n    \"\"\"Return the list of the even numbers among F(0), ..., F(n).\"\"\"\n    return [fib(k) for k in range(n + 1) if fib(k) % 2 == 0]\n","sum_odd_squares(5)\n","even_fibs(10)\n","def letters_loop(text):\n    \"\"\"Return the number of letters in the words of text with more than 3 letters.\"\"\"\n    result = 0\n    for word in text.split():\n        if len(word) > 3:\n            result = result + len(word)\n    return result\n","letters_loop(\"a list is a pair or it is nil\")\n","def is_long(word):\n    \"\"\"Return True if the string word has more than 3 characters.\"\"\"\n    return len(word) > 3\n\ndef letters_pipeline(text):\n    \"\"\"Return the number of letters in the words of text with more than 3 letters.\n\n    >>> letters_pipeline(\"a list is a pair or it is nil\")\n    8\n    >>> letters_pipeline(\"to be or not to be\")\n    0\n    \"\"\"\n    return reduce_list(add, map_list(len, filter_list(is_long, text.split())), 0)\n\ndef letters_short(text):\n    \"\"\"Return the number of letters in the words of text with more than 3 letters.\n\n    >>> letters_short(\"a list is a pair or it is nil\")\n    8\n    >>> letters_short(\"to be or not to be\")\n    0\n    \"\"\"\n    return sum([len(word) for word in text.split() if len(word) > 3])\n","def is_prime(n):\n    \"\"\"Return True if the integer n is a prime number.\"\"\"\n    if n \u003c 2:\n        return False\n    d = 2\n    while d * d \u003c= n:\n        if n % d == 0:\n            return False\n        d = d + 1\n    return True\n\ndef prime_sum_pairs(n):\n    \"\"\"Return the list of (i, j, i + j) for 1 \u003c= j \u003c i \u003c= n with a prime sum.\"\"\"\n    return [(i, j, i + j)\n            for i in range(1, n + 1)\n            for j in range(1, i)\n            if is_prime(i + j)]\n","prime_sum_pairs(5)\n","def prime_sum_pairs_loop(n):\n    \"\"\"Return the list of (i, j, i + j) for 1 \u003c= j \u003c i \u003c= n with a prime sum.\"\"\"\n    result = []\n    for i in range(1, n + 1):\n        for j in range(1, i):\n            if is_prime(i + j):\n                result = result + [(i, j, i + j)]\n    return result\n","prime_sum_pairs_loop(5) == prime_sum_pairs(5)\n","reduce_llist(add, map_llist(square, filter_llist(is_odd, integers(1, 5))), 0)\n","reduce_list(add, map_list(square, filter_list(is_odd, range(1, 6))), 0)\n","from sicp import to_list\n","to_list(integers(1, 5))\n","[x * x for x in to_list(integers(1, 5))]\n","def from_python(items):\n    \"\"\"Return the linked list of the items of the Python list items.\n\n    >>> from_python([1, 2, 3])\n    pair(1, pair(2, pair(3, nil)))\n    >>> from_python([])\n    nil\n    \"\"\"\n    result = nil\n    for x in items[::-1]:\n        result = pair(x, result)\n    return result\n\ndef to_python(s):\n    \"\"\"Return the Python list of the items of the linked list s.\n\n    >>> to_python(llist(1, 2, 3))\n    [1, 2, 3]\n    >>> to_python(nil)\n    []\n    \"\"\"\n    result = []\n    while not is_nil(s):\n        result = result + [first(s)]\n        s = rest(s)\n    return result\n","from sicp import pair, first, rest, nil, is_nil\n\ndef mystery(s):\n    if is_nil(s):\n        return nil\n    return pair(first(s) + 1, mystery(rest(s)))\n\nprint(mystery(pair(1, pair(5, nil))))\n","from sicp import pair, first, rest, nil\n\ntail = pair(2, pair(3, nil))\nlonger = pair(1, tail)\nother = pair(9, rest(longer))\nprint(first(rest(other)), rest(other) == tail, first(rest(rest(longer))))\n","tens = [10, 20, 30, 40, 50]\nprint(tens[1], tens[-1], tens[1:3], tens[:2] + tens[3:])\n","tally = 0\nfor k in range(2, 10, 3):\n    tally = tally + k\nprint(tally, k)\n","word = \"abstraction\"\nprint(word[0].upper() + word[1:4], len(word.split(\"t\")), \"-\".join(word[:3]))\n","pairs = [(1, \"a\"), (2, \"b\"), (3, \"c\")]\nprint([letter * n for n, letter in pairs if n != 2])\n","from functools import reduce\n\nnumbers = [1, 2, 3, 4]\nprint(reduce(lambda a, b: a - b, numbers, 10))\nprint(list(map(lambda x: x * 10, filter(lambda x: x % 2 == 0, numbers))))\n","print(mystery(pair(1, pair(5, nil))))\n","print(first(rest(other)), rest(other) == tail, first(rest(rest(longer))))\n","print(tens[1], tens[-1], tens[1:3], tens[:2] + tens[3:])\n","print(tally, k)\n","print(word[0].upper() + word[1:4], len(word.split(\"t\")), \"-\".join(word[:3]))\n","print([letter * n for n, letter in pairs if n != 2])\n","print(reduce(lambda a, b: a - b, numbers, 10))\n","print(list(map(lambda x: x * 10, filter(lambda x: x % 2 == 0, numbers))))\n"]}</script>
+<script src="../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

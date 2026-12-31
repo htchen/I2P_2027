@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 7, problem 4: One-Line Lists</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 7 lecture</a>
+<a href="index.html">Week 7 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 7 · Practice · Problem 4 of 16</p>
+<h1>One-Line Lists</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 9 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Write each of the three functions with one list comprehension. The body of
+each function is a single <code>return</code> statement.</p>
+<ul>
+<li><code>multiples(n, k)</code> returns the list of the first <code>k</code> multiples of the
+integer <code>n</code>, starting with <code>n</code> itself: <code>n</code>, <code>2n</code>, <code>3n</code>, and so on, up to
+<code>kn</code>. <code>k</code> is 0 or more, and <code>n</code> may be zero or negative.</li>
+<li><code>long_words(words, n)</code> returns the list of the strings of the list <code>words</code>
+that have more than <code>n</code> characters, in their order.</li>
+<li><code>pairs_with_sum(n, total)</code> returns the list of all tuples <code>(i, j)</code> of
+integers with 1 &lt;= <code>i</code> &lt; <code>j</code> &lt;= <code>n</code> and <code>i</code> + <code>j</code> equal to <code>total</code>. The
+tuples are ordered by <code>i</code>.</li>
+</ul>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>The body of each required function must be a single <code>return</code> statement.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p03.html">← Problem 3</a>
+<a href="index.html">All Week 7 problems</a>
+<a href="p05.html">Problem 5 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week07/practice/p04.html","widgets":{"w1":{"id":"07-one-line-lists","points":2,"constraints":["one-expression"],"entry":["multiples","long_words","pairs_with_sum"],"provided":[],"starter":"def multiples(n, k):\n    \"\"\"Return the list n, 2n, 3n, ..., kn.\n\n    >>> multiples(3, 4)\n    [3, 6, 9, 12]\n    >>> multiples(7, 1)\n    [7]\n    >>> multiples(7, 0)\n    []\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef long_words(words, n):\n    \"\"\"Return the list of the strings of words that have more than n characters.\n\n    >>> long_words([\"to\", \"be\", \"or\", \"not\", \"to\", \"be\"], 2)\n    ['not']\n    >>> long_words([\"list\", \"of\", \"words\"], 1)\n    ['list', 'of', 'words']\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef pairs_with_sum(n, total):\n    \"\"\"Return the list of the tuples (i, j) with 1 \u003c= i \u003c j \u003c= n and i + j == total.\n\n    >>> pairs_with_sum(5, 6)\n    [(1, 5), (2, 4)]\n    >>> pairs_with_sum(4, 5)\n    [(1, 4), (2, 3)]\n    >>> pairs_with_sum(3, 10)\n    []\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"","tests":{"basic":[["multiples(3, 4)","[3, 6, 9, 12]"],["multiples(7, 1)","[7]"],["multiples(7, 0)","[]"],["long_words(['to', 'be', 'or', 'not', 'to', 'be'], 2)","['not']"],["long_words(['list', 'of', 'words'], 1)","['list', 'of', 'words']"],["pairs_with_sum(5, 6)","[(1, 5), (2, 4)]"],["pairs_with_sum(4, 5)","[(1, 4), (2, 3)]"],["pairs_with_sum(3, 10)","[]"]],"general":[["multiples(1, 5)","[1, 2, 3, 4, 5]"],["multiples(10, 3)","[10, 20, 30]"],["multiples(12, 6)","[12, 24, 36, 48, 60, 72]"],["long_words(['a', 'bb', 'ccc', 'dddd'], 2)","['ccc', 'dddd']"],["long_words(['a', 'bb', 'ccc', 'dddd'], 3)","['dddd']"],["long_words(['map', 'filter', 'reduce', 'map'], 3)","['filter', 'reduce']"],["long_words(['map', 'filter', 'map', 'filter'], 2)","['map', 'filter', 'map', 'filter']"],["pairs_with_sum(6, 7)","[(1, 6), (2, 5), (3, 4)]"],["pairs_with_sum(6, 6)","[(1, 5), (2, 4)]"],["pairs_with_sum(10, 11)","[(1, 10), (2, 9), (3, 8), (4, 7), (5, 6)]"],["pairs_with_sum(10, 19)","[(9, 10)]"],["pairs_with_sum(10, 15)","[(5, 10), (6, 9), (7, 8)]"]],"edge":[["multiples(0, 3)","[0, 0, 0]"],["multiples(-2, 3)","[-2, -4, -6]"],["multiples(5, 0)","[]"],["long_words([], 3)","[]"],["long_words(['', 'a', ''], 0)","['a']"],["long_words(['abc', 'abc'], 3)","[]"],["long_words(['abc', 'abcd'], 0)","['abc', 'abcd']"],["pairs_with_sum(1, 2)","[]"],["pairs_with_sum(2, 3)","[(1, 2)]"],["pairs_with_sum(5, 2)","[]"],["pairs_with_sum(5, 3)","[(1, 2)]"],["pairs_with_sum(5, 10)","[]"],["pairs_with_sum(5, 9)","[(4, 5)]"],["type(pairs_with_sum(4, 5)[0]) is tuple","True"],["result_and_output(lambda: multiples(2, 2))","([2, 4], '')"]],"advanced":[["multiples(10 ** 12, 3)","[1000000000000, 2000000000000, 3000000000000]"],["multiples(3, 500) == list(range(3, 1501, 3))","True"],["long_words(['x' * k for k in range(8)], 4)","['xxxxx', 'xxxxxx', 'xxxxxxx']"],["len(long_words(['ab', 'abc'] * 300, 2))","300"],["pairs_with_sum(100, 101) == [(i, 101 - i) for i in range(1, 51)]","True"],["pairs_with_sum(100, 150) == [(i, 150 - i) for i in range(50, 75)]","True"],["[len(pairs_with_sum(8, t)) for t in range(2, 17)]","[0, 1, 1, 2, 2, 3, 3, 4, 3, 3, 2, 2, 1, 1, 0]"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"multiples(3, 4)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

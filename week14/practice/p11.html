@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 14, problem 11: Where Is the Mistake?</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 14 lecture</a>
+<a href="index.html">Week 14 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 14 · Practice · Problem 11 of 16</p>
+<h1>Where Is the Mistake?</h1>
+<ul class="facts"><li>Intermediate</li><li>3 points</li><li>about 18 minutes</li></ul>
+</header>
+<div class="statement">
+<p>A message such as "unexpected )" says what is wrong with a text. A person
+who has to correct the text also wants to know where. An exception is an
+object, so it can carry that as an attribute.</p>
+<p>Define a class of exceptions <code>BracketError</code>, a subclass of <code>Exception</code>.
+<code>BracketError(message, position)</code> makes an exception <code>e</code> whose message is
+<code>message</code>, so that <code>str(e)</code> returns it, and whose attribute <code>e.position</code>
+is <code>position</code>. For that, give the class an <code>__init__</code> method that calls
+<code>Exception.__init__(self, message)</code> and then binds the attribute.</p>
+<p>Then write <code>check_brackets(text)</code>. The string <code>text</code> may have brackets of
+three kinds among its characters: <code>( )</code>, <code>[ ]</code>, and <code>{ }</code>. All the other
+characters do not matter. Each closing bracket must close the bracket
+that was opened last and is still open, and that must be a bracket of its
+own kind. If all the brackets of the text match in this way, the function
+returns the number of pairs.</p>
+<p>If not, it raises a <code>BracketError</code> for the first mistake, read from the
+left:</p>
+<ul>
+<li>A closing bracket comes when no bracket is open, or when the bracket
+that was opened last and is still open is of another kind. The message
+is <code>"unexpected "</code> and the closing bracket, as in <code>"unexpected ]"</code>. The
+position is the index of that closing bracket in the text.</li>
+<li>The text ends, and a bracket is still open. The message is
+<code>"unclosed "</code> and the open bracket that is nearest to the end of the
+text, as in <code>"unclosed ("</code>. The position is the index of that bracket.</li>
+</ul>
+<p>The text may be long, and its brackets may be nested many thousand deep.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p10.html">← Problem 10</a>
+<a href="index.html">All Week 14 problems</a>
+<a href="p12.html">Problem 12 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week14/practice/p11.html","widgets":{"w1":{"id":"14-where-is-the-mistake","points":3,"constraints":[],"entry":["BracketError","check_brackets"],"provided":[],"starter":"# Define the class BracketError here.\n\n\ndef check_brackets(text):\n    \"\"\"Return the number of pairs of brackets in the string text, if they match.\n\n    >>> check_brackets(\"f(a[1], {b: (c)})\")\n    4\n    >>> check_brackets(\"no brackets\")\n    0\n    >>> try:\n    ...     print(check_brackets(\"f(a[1)]\"))\n    ... except BracketError as e:\n    ...     print(e, \"at\", e.position)\n    unexpected ) at 5\n    >>> try:\n    ...     print(check_brackets(\"{ (a) [b\"))\n    ... except BracketError as e:\n    ...     print(e, \"at\", e.position)\n    unclosed [ at 6\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _report(text):\n    \"\"\"What check_brackets does with a text: the number of pairs, or the message and the\n    position of its BracketError.\"\"\"\n    try:\n        pairs = check_brackets(text)\n    except BracketError as problem:\n        return str(problem), problem.position\n    except Exception as problem:\n        return \"another class: \" + type(problem).__name__\n    return pairs\n\ndef _object():\n    \"\"\"The parts of a BracketError that is made by hand.\"\"\"\n    problem = BracketError(\"unexpected }\", 17)\n    return (str(problem), problem.position, isinstance(problem, Exception),\n            type(problem).__name__)\n\ndef _caught():\n    \"\"\"A BracketError is handled by a clause for Exception, and it is raised as an object\n    of the class itself.\"\"\"\n    try:\n        check_brackets(\"a)\")\n    except Exception as problem:\n        return type(problem) is BracketError, str(problem), problem.position\n    return \"no exception\"\n\ndef _two():\n    \"\"\"Two exceptions keep their own positions.\"\"\"\n    first, second = BracketError(\"one\", 1), BracketError(\"two\", 2)\n    return first.position, second.position, str(first), str(second)\n","tests":{"basic":[["check_brackets('f(a[1], {b: (c)})')","4"],["check_brackets('no brackets')","0"],["_report('f(a[1)]')","('unexpected )', 5)"],["_report('{ (a) [b')","('unclosed [', 6)"],["_object()","('unexpected }', 17, True, 'BracketError')"]],"general":[["check_brackets('()[]{}')","3"],["check_brackets('{[()()]}')","4"],["_report('(]')","('unexpected ]', 1)"],["_report('a + b)')","('unexpected )', 5)"],["_report('((a)')","('unclosed (', 0)"],["_report('(a (b')","('unclosed (', 3)"],["_report('[(])')","('unexpected ]', 2)"],["_caught()","(True, 'unexpected )', 1)"]],"edge":[["check_brackets('')","0"],["_report('}')","('unexpected }', 0)"],["_report('{')","('unclosed {', 0)"],["_report('([)]')","('unexpected )', 2)"],["_report('(()))(')","('unexpected )', 4)"],["_report('{[(')","('unclosed (', 2)"],["_report('( [ { } ]')","('unclosed (', 0)"],["_report('x[1] = y[2')","('unclosed [', 8)"],["_report(')(')","('unexpected )', 0)"],["_two()","(1, 2, 'one', 'two')"],["result_and_output(check_brackets, '([]{})')","(3, '')"]],"advanced":[["check_brackets('([{' * 20000 + '}])' * 20000)","60000"],["check_brackets('()[]{}' * 20000)","60000"],["_report('(' * 30000 + ')' * 29999 + ']')","('unexpected ]', 59999)"],["_report('[' * 5000 + '(' + ']' * 5000)","('unexpected ]', 5001)"],["_report('{}' * 4000 + '{' + '()' * 4000)","('unclosed {', 8000)"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"check_brackets(\"f(a[1], {b: (c)})\")"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

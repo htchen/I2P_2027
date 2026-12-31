@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 16, problem 14: Rows by a Rule</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 16 lecture</a>
+<a href="index.html">Week 16 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 16 · Practice · Problem 14 of 16</p>
+<h1>Rows by a Rule</h1>
+<ul class="facts"><li>Intermediate</li><li>3 points</li><li>about 25 minutes</li></ul>
+</header>
+<div class="statement">
+<p>In section 9 of the lecture a generator made the rows of a triangle from
+the top down: every row came from the row above it. Here the rule that
+makes a row is a parameter.</p>
+<p>A row is a string of stars and spaces. In the next row, what stands at a
+place depends on three places of the row above: the place to the left,
+the place straight above, and the place to the right. A place outside
+the row counts as a space. Three places that are a star or a space make
+eight cases, and a rule says for each case whether the new place gets a
+star.</p>
+<p>A rule is given as one integer from 0 to 255. Read the three places as a
+number in binary notation, with 1 for a star: the left place counts 4,
+the place above counts 2, and the right place counts 1. This number <code>k</code>
+is from 0 to 7. The new place gets a star if digit number <code>k</code> of the
+rule, in binary notation, is 1: that is, if <code>rule // 2 ** k % 2</code> is 1.</p>
+<p>For example, the rule 90 is 01011010 in binary notation. Its digits 1,
+3, 4, and 6 are 1, and these are the cases in which exactly one of the
+places to the left and to the right has a star.</p>
+<pre class="code" data-language="text"><code>left, above, right    * * *   * * .   * . *   * . .   . * *   . * .   . . *   . . .
+k                       7       6       5       4       3       2       1       0
+rule 90                 .       *       .       *       *       .       *       .</code></pre>
+<p>Write the generator function <code>automaton(rule, first)</code>. <code>first</code> is the
+first row, a string of stars and spaces that is not empty. The generator
+yields <code>first</code>, then the row that the rule makes from it, then the row
+that the rule makes from that one, and so on without end. Every row is
+as long as the first.</p>
+<p>The file gives you <code>take</code>, to look at the first rows.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not import anything.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p13.html">← Problem 13</a>
+<a href="index.html">All Week 16 problems</a>
+<a href="p15.html">Problem 15 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week16/practice/p14.html","widgets":{"w1":{"id":"16-rows-by-a-rule","points":3,"constraints":["no-imports"],"entry":["automaton"],"provided":["take"],"starter":"def take(n, iterable):\n    \"\"\"Return a list of the first n items of the iterable. (Given.)\"\"\"\n    return [item for _, item in zip(range(n), iterable)]\n\n\ndef automaton(rule, first):\n    \"\"\"Yield the row first, and then without end the row that the rule makes from the\n    row before.\n\n    >>> take(4, automaton(90, \"   *   \"))\n    ['   *   ', '  * *  ', ' *   * ', '* * * *']\n    >>> take(3, automaton(254, \"  *  \"))\n    ['  *  ', ' *** ', '*****']\n    >>> for row in take(5, automaton(30, \"    *    \")):\n    ...     print(row.rstrip())\n        *\n       ***\n      **  *\n     ** ****\n    **  *   *\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _at(rule, first, k):\n    \"\"\"The row number k (the first row has the number 0).\"\"\"\n    rows = automaton(rule, first)\n    for _ in range(k):\n        next(rows)\n    return next(rows)\n\ndef _one(rule, places):\n    \"\"\"The place below three places: the second row has the answer in its middle.\"\"\"\n    return take(2, automaton(rule, places))[1][1]\n\ndef _table(rule):\n    \"\"\"The answers of a rule for the eight cases, from * * * down to three spaces.\"\"\"\n    cases = [\"***\", \"** \", \"* *\", \"*  \", \" **\", \" * \", \"  *\", \"   \"]\n    return \"\".join([_one(rule, places) for places in cases])\n\ndef _is_generator():\n    \"\"\"automaton(...) runs nothing: it returns an iterator that is its own iterator.\"\"\"\n    rows = automaton(90, \" * \")\n    return iter(rows) is rows, next(rows), next(rows)\n\ndef _two():\n    \"\"\"Two generators do not disturb each other.\"\"\"\n    a, b = automaton(90, \"  *  \"), automaton(254, \"  *  \")\n    return take(2, a), take(3, b), next(a)\n\ndef _checks(rule, first, n):\n    \"\"\"After n rows: every row is a string of stars and spaces as long as the first.\"\"\"\n    rows = take(n, automaton(rule, first))\n    return len(rows), all(type(row) is str and len(row) == len(first)\n                          and row.replace(\"*\", \"\").replace(\" \", \"\") == \"\" for row in rows)\n\n_R30 = [\"    *    \", \"   ***   \", \"  **  *  \", \" ** **** \", \"**  *   *\"]\n\n_R110 = [\"       *\", \"      **\", \"     ***\", \"    ** *\", \"   *****\", \"  **   *\", \" ***  **\",\n         \"** * ***\"]\n\n_WIDE = \" \" * 31 + \"*\" + \" \" * 31\n","tests":{"basic":[["take(4, automaton(90, '   *   '))","['   *   ', '  * *  ', ' *   * ', '* * * *']"],["take(3, automaton(254, '  *  '))","['  *  ', ' *** ', '*****']"],["take(5, automaton(30, '    *    '))","['    *    ', '   ***   ', '  **  *  ', ' ** **** ', '**  *   *']"],["take(1, automaton(90, '   *   '))","['   *   ']"]],"general":[["take(8, automaton(110, '       *'))","['       *', '      **', '     ***', '    ** *', '   *****', '  **   *', ' ***  **', '** * ***']"],["take(3, automaton(204, ' ** * '))","[' ** * ', ' ** * ', ' ** * ']"],["take(4, automaton(170, '   **'))","['   **', '  ** ', ' **  ', '**   ']"],["take(4, automaton(240, '**   '))","['**   ', ' **  ', '  ** ', '   **']"],["take(3, automaton(0, '* * *'))","['* * *', '     ', '     ']"],["take(3, automaton(255, '     '))","['     ', '*****', '*****']"],["take(3, automaton(51, '*  * '))","['*  * ', ' ** *', '*  * ']"],["_table(90)","' * ** * '"],["_table(30)","'   **** '"],["_table(184)","'* ***   '"]],"edge":[["take(3, automaton(90, '*'))","['*', ' ', ' ']"],["take(3, automaton(1, ' '))","[' ', '*', ' ']"],["take(4, automaton(2, '  *'))","['  *', ' * ', '*  ', '   ']"],["take(3, automaton(16, '*  '))","['*  ', ' * ', '  *']"],["take(3, automaton(170, '*    '))","['*    ', '     ', '     ']"],["take(2, automaton(90, '* *'))","['* *', '   ']"],["take(2, automaton(128, '****'))","['****', ' ** ']"],["take(0, automaton(90, ' * '))","[]"],["_is_generator()","(True, ' * ', '* *')"],["_two()","(['  *  ', ' * * '], ['  *  ', ' *** ', '*****'], '*   *')"],["[_table(rule) for rule in [0, 255, 1, 128]]","['        ', '********', '       *', '*       ']"],["result_and_output(take, 2, automaton(90, ' * '))","([' * ', '* *'], '')"]],"advanced":[["_at(90, _WIDE, 31)","'* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *'"],["_at(90, _WIDE, 16)","'               *                               *               '"],["_at(90, _WIDE, 15)","'                * * * * * * * * * * * * * * * *                '"],["_checks(30, _WIDE, 300)","(300, True)"],["_at(30, _WIDE, 20).count('*')","21"],["_at(110, ' ' * 79 + '*', 60).count('*')","35"],["_at(184, '** *** *  *     ** ', 12)","'         * * * * * '"],["[_table(rule) == ''.join(['*' if rule // 2 ** k % 2 else ' ' for k in range(7, -1, -1)]) for rule in range(0, 256, 5)] == [True] * 52","True"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"take(4, automaton(90, \"   *   \"))"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 8, problem 2: Paving a Path</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 8 lecture</a>
+<a href="index.html">Week 8 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 8 · Practice · Problem 2 of 16</p>
+<h1>Paving a Path</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 7 minutes</li></ul>
+</header>
+<div class="statement">
+<p>A garden path is 1 stone wide and <code>n</code> units long. It is paved from one end
+to the other with stones of three kinds:</p>
+<ul>
+<li>a red stone, which is 1 unit long,</li>
+<li>a grey stone, which is 1 unit long,</li>
+<li>a long stone, which is 2 units long.</li>
+</ul>
+<p>There are as many stones of each kind as the path needs. Two pavings are
+different if, somewhere along the path, they have stones of different
+kinds. A path of length 2 can be paved in 5 ways: red red, red grey,
+grey red, grey grey, and long.</p>
+<p>Write <code>count_pavings(n)</code>, which returns the number of ways to pave a path
+of length <code>n</code>. <code>n</code> is a non-negative integer. A path of length 0 is paved
+in one way: with no stones at all.</p>
+<p>Design the recursion by the first stone of the path: say what the cases
+are, and what is left to pave in each of them. The hidden tests use paths
+up to length 12.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Your solution must be recursive.</li><li>Do not use loops or comprehensions.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p01.html">← Problem 1</a>
+<a href="index.html">All Week 8 problems</a>
+<a href="p03.html">Problem 3 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week08/practice/p02.html","widgets":{"w1":{"id":"08-paving-a-path","points":2,"constraints":["recursive","no-loops"],"entry":["count_pavings"],"provided":[],"starter":"def count_pavings(n):\n    \"\"\"Return the number of ways to pave a path of length n.\n\n    >>> count_pavings(1)\n    2\n    >>> count_pavings(2)\n    5\n    >>> count_pavings(3)\n    12\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"","tests":{"basic":[["count_pavings(1)","2"],["count_pavings(2)","5"],["count_pavings(3)","12"]],"general":[["count_pavings(4)","29"],["count_pavings(5)","70"],["count_pavings(6)","169"],["count_pavings(7)","408"],["count_pavings(8)","985"],["[count_pavings(n) for n in range(1, 6)]","[2, 5, 12, 29, 70]"]],"edge":[["count_pavings(0)","1"],["[count_pavings(n) for n in range(3)]","[1, 2, 5]"],["count_pavings(1) + count_pavings(0)","3"],["type(count_pavings(0)) is int","True"],["result_and_output(count_pavings, 3)","(12, '')"]],"advanced":[["count_pavings(9)","2378"],["count_pavings(10)","5741"],["count_pavings(11)","13860"],["count_pavings(12)","33461"],["count_pavings(12) - 2 * count_pavings(11)","5741"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"count_pavings(1)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

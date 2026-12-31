@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 7, problem 16: Eight Queens</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 7 lecture</a>
+<a href="index.html">Week 7 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 7 · Practice · Problem 16 of 16</p>
+<h1>Eight Queens</h1>
+<ul class="facts"><li>Challenging</li><li>3 points</li><li>about 40 minutes</li></ul>
+</header>
+<div class="statement">
+<p>A queen on a chessboard attacks every square in her row, in her column, and
+on her two diagonals. The eight queens puzzle asks for all the ways to put
+eight queens on a board of 8 rows and 8 columns so that no queen attacks
+another one. The same can be asked for <code>n</code> queens on a board of <code>n</code> rows and
+<code>n</code> columns.</p>
+<p>No two queens may stand in the same column, so a placement of queens in the
+first <code>k</code> columns is written as a list of <code>k</code> row numbers: item <code>c</code> of the
+list is the row of the queen in column <code>c</code>. Rows and columns are numbered
+from 0. For <code>n</code> = 4 the list <code>[1, 3, 0, 2]</code> is a solution:</p>
+<pre class="code" data-language="text"><code>. . Q .
+Q . . .
+. . . Q
+. Q . .</code></pre>
+<p>Write two functions.</p>
+<ul>
+<li><code>is_safe(rows, row)</code> takes a placement <code>rows</code> of queens in the first <code>k</code>
+columns and a row number. It returns <code>True</code> if a queen in the next column,
+column <code>k</code>, at the row <code>row</code> is attacked by none of the queens of <code>rows</code>,
+and <code>False</code> otherwise.</li>
+<li><code>queens(n)</code> returns the list of all solutions for <code>n</code> queens, in any
+order. Each solution is a list of <code>n</code> row numbers. <code>n</code> is 1 or more.</li>
+</ul>
+<p>Build the solutions column by column, as the nested mappings of the lecture
+do. Start with the only placement for no columns, the empty list. Then, for
+each column, extend every placement by every row that is safe. The hidden
+tests use boards with up to 6 rows, and the board with 8 rows. Trying all
+the 16777216 lists of 8 row numbers is too slow.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p15.html">← Problem 15</a>
+<a href="index.html">All Week 7 problems</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week07/practice/p16.html","widgets":{"w1":{"id":"07-eight-queens","points":3,"constraints":[],"entry":["is_safe","queens"],"provided":[],"starter":"# Define your helper functions here.\n\n\ndef is_safe(rows, row):\n    \"\"\"Return True if a queen at row in the next column is attacked by no queen of rows.\n\n    >>> is_safe([], 2)\n    True\n    >>> is_safe([1, 3], 0)\n    True\n    >>> is_safe([1, 3], 3)\n    False\n    >>> is_safe([1, 3], 2)\n    False\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef queens(n):\n    \"\"\"Return the list of all placements of n queens on a board of n rows and n\n    columns in which no queen attacks another one.\n\n    >>> sorted(queens(4))\n    [[1, 3, 0, 2], [2, 0, 3, 1]]\n    >>> queens(1)\n    [[0]]\n    >>> queens(3)\n    []\n    >>> len(queens(6))\n    4\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"from itertools import permutations\n\ndef _all(n):\n    \"\"\"All solutions for n queens, in increasing order: the permutations of the rows in\n    which no two queens share a diagonal.\"\"\"\n    return [list(p) for p in permutations(range(n))\n            if len({p[c] + c for c in range(n)}) == n and len({p[c] - c for c in range(n)}) == n]\n\ndef _safe_table(rows, n):\n    \"\"\"is_safe(rows, row) for every row of a board with n rows.\"\"\"\n    return [is_safe(list(rows), row) for row in range(n)]\n\ndef _well_formed(solutions, n):\n    \"\"\"True if solutions is a list of different lists of n row numbers.\"\"\"\n    return (type(solutions) is list\n            and all(type(s) is list and len(s) == n and all(type(r) is int and 0 \u003c= r \u003c n for r in s)\n                    for s in solutions)\n            and len({tuple(s) for s in solutions}) == len(solutions))\n\ndef _kept(rows, row):\n    \"\"\"Call is_safe on a copy of rows. Return the result, and whether the copy still\n    equals rows.\"\"\"\n    given = list(rows)\n    result = is_safe(given, row)\n    return result, given == rows\n","tests":{"basic":[["is_safe([], 2)","True"],["is_safe([1, 3], 0)","True"],["is_safe([1, 3], 3)","False"],["is_safe([1, 3], 2)","False"],["sorted(queens(4))","[[1, 3, 0, 2], [2, 0, 3, 1]]"],["queens(1)","[[0]]"],["queens(3)","[]"],["len(queens(6))","4"]],"general":[["is_safe([0], 0)","False"],["is_safe([0], 1)","False"],["is_safe([0], 2)","True"],["is_safe([3], 2)","False"],["is_safe([3], 1)","True"],["is_safe([1, 3], 1)","False"],["is_safe([1, 3, 0], 2)","True"],["is_safe([2, 0, 3], 1)","True"],["_safe_table([0, 2], 5)","[False, False, False, False, True]"],["_safe_table([0, 2, 4], 5)","[False, True, False, False, False]"],["_safe_table([4, 2], 6)","[True, False, False, False, False, True]"],["_safe_table([1, 3, 5], 6)","[True, False, True, False, False, False]"],["sorted(queens(5)) == _all(5)","True"],["sorted(queens(6))","[[1, 3, 5, 0, 2, 4], [2, 5, 1, 4, 0, 3], [3, 0, 4, 1, 5, 2], [4, 2, 0, 5, 3, 1]]"],["len(queens(5))","10"]],"edge":[["is_safe([], 0)","True"],["is_safe([], 7)","True"],["is_safe([5], 5)","False"],["is_safe([0, 0], 2)","False"],["is_safe([7, 0], 5)","False"],["is_safe([0, 7], 5)","True"],["is_safe([0, 4, 7, 5, 2, 6, 1], 3)","True"],["is_safe([0, 4, 7, 5, 2, 6, 1], 0)","False"],["is_safe([0, 4, 7, 5, 2, 6, 1], 7)","False"],["is_safe([2], 2) is False","True"],["is_safe([2], 0) is True","True"],["queens(2)","[]"],["_well_formed(queens(4), 4)","True"],["_kept([1, 3, 0], 2)","(True, True)"],["result_and_output(lambda: sorted(queens(4)))","([[1, 3, 0, 2], [2, 0, 3, 1]], '')"]],"advanced":[["[_safe_table(rows, 4) for rows in ([], [0], [1], [3], [1, 3], [2, 0], [0, 2])]","[[True, True, True, True], [False, False, True, True], [False, False, False, True], [True, True, False, False], [True, False, False, False], [False, False, False, True], [False, False, False, False]]"],["sorted(queens(6)) == _all(6)","True"],["_well_formed(queens(6), 6)","True"],["len(queens(8))","92"],["sorted(queens(8)) == _all(8)","True"],["sorted(queens(8))[0]","[0, 4, 7, 5, 2, 6, 1, 3]"],["sorted(queens(8))[-1]","[7, 3, 0, 2, 5, 1, 6, 4]"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"is_safe([], 2)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

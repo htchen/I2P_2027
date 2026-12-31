@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 12, problem 11: Merge Sorted Iterators</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 12 lecture</a>
+<a href="index.html">Week 12 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 12 · Practice · Problem 11 of 16</p>
+<h1>Merge Sorted Iterators</h1>
+<ul class="facts"><li>Intermediate</li><li>3 points</li><li>about 20 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Write the generator function <code>merge(a, b)</code>. <code>a</code> and <code>b</code> are iterables whose
+items come in increasing order: no item is smaller than the item before
+it. The generator yields all the items of both, in increasing order. An
+item that appears several times is yielded that many times. When an item
+of <code>a</code> and an item of <code>b</code> are equal, the item of <code>a</code> comes first.</p>
+<p>Each of the two may be an iterator without end, so the generator may not
+collect the items first. It keeps at most one item of each iterable that
+it has not yielded yet: when it has yielded <code>m</code> items it has asked the two
+iterables together for no more than <code>m + 2</code> items. When one iterable has
+no more items, the items of the other one follow.</p>
+<p>Plan before you write: what does the generator have to know to decide
+which item comes next, and how does it notice that an iterator is
+finished?</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not import anything.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p10.html">← Problem 10</a>
+<a href="index.html">All Week 12 problems</a>
+<a href="p12.html">Problem 12 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week12/practice/p11.html","widgets":{"w1":{"id":"12-merge-sorted-iterators","points":3,"constraints":["no-imports"],"entry":["merge"],"provided":[],"starter":"def merge(a, b):\n    \"\"\"Yield the items of two iterables in increasing order; each is in order already.\n\n    >>> list(merge([1, 4, 6], [2, 3, 7, 9]))\n    [1, 2, 3, 4, 6, 7, 9]\n    >>> list(merge(\"acf\", \"bde\"))\n    ['a', 'b', 'c', 'd', 'e', 'f']\n    >>> list(merge([1, 3, 3], [2, 3]))\n    [1, 2, 3, 3, 3]\n    >>> both = merge((3 * k for k in range(10 ** 9)), (5 * k for k in range(10 ** 9)))\n    >>> [next(both) for _ in range(8)]\n    [0, 0, 3, 5, 6, 9, 10, 12]\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"_END = [\"the end\"]\n\ndef _first(count, iterable):\n    \"\"\"The first count items of an iterable, or all of them if it has fewer, in a list.\"\"\"\n    reader = iter(iterable)\n    found = []\n    while len(found) \u003c count:\n        got = next(reader, _END)\n        if got is _END:\n            break\n        found.append(got)\n    return found\n\ndef _steps(log, start, step, limit):\n    \"\"\"start, start + step, start + 2 * step, ... without end. Each number is written\n    into log when it is handed over. A reader that asks for more than limit numbers is\n    stopped.\"\"\"\n    number, handed = start, 0\n    while True:\n        assert handed \u003c limit, \"the generator asked for more than %d items\" % limit\n        log.append(number)\n        yield number\n        number, handed = number + step, handed + 1\n\ndef _asked(m):\n    \"\"\"The last of the first m items of the even and the odd numbers together, and\n    whether the generator asked for no more than m + 2 numbers.\"\"\"\n    one, two = [], []\n    found = _first(m, merge(_steps(one, 0, 2, m + 3), _steps(two, 1, 2, m + 3)))\n    return found[-1], len(one) + len(two) \u003c= m + 2\n","tests":{"basic":[["list(merge([1, 4, 6], [2, 3, 7, 9]))","[1, 2, 3, 4, 6, 7, 9]"],["list(merge([1, 2], [3, 4]))","[1, 2, 3, 4]"],["list(merge('acf', 'bde'))","['a', 'b', 'c', 'd', 'e', 'f']"],["list(merge([1, 3, 3], [2, 3]))","[1, 2, 3, 3, 3]"],["_first(6, merge(_steps([], 0, 2, 9), _steps([], 1, 2, 9)))","[0, 1, 2, 3, 4, 5]"]],"general":[["list(merge([1, 3, 3], [2, 3, 4]))","[1, 2, 3, 3, 3, 4]"],["list(merge([1, 2], [1.0, 2.0]))","[1, 1.0, 2, 2.0]"],["list(merge([1.0], [1]))","[1.0, 1]"],["list(merge([5], [1, 2, 3, 9, 10]))","[1, 2, 3, 5, 9, 10]"],["_first(7, merge([2, 4, 100], _steps([], 1, 2, 10)))","[1, 2, 3, 4, 5, 7, 9]"],["_first(8, merge(_steps([], 0, 3, 9), _steps([], 0, 5, 9)))","[0, 0, 3, 5, 6, 9, 10, 12]"],["_asked(9)","(8, True)"],["list(merge([(1, 'a'), (3, 'c')], [(2, 'b')]))","[(1, 'a'), (2, 'b'), (3, 'c')]"],["list(merge(iter([1, 5]), iter([2, 3])))","[1, 2, 3, 5]"]],"edge":[["list(merge([], [1, 2]))","[1, 2]"],["list(merge([1, 2], []))","[1, 2]"],["(list(merge([], [])), list(merge([2], [1])))","([], [1, 2])"],["list(merge([1], [1]))","[1, 1]"],["list(merge([1, 1, 1], [1, 1]))","[1, 1, 1, 1, 1]"],["list(merge([-5, 0, 5], [-3, -1, 8]))","[-5, -3, -1, 0, 5, 8]"],["list(merge([0, 0], [0.0]))","[0, 0, 0.0]"],["list(merge([4, 5, 6], [1, 2, 3]))","[1, 2, 3, 4, 5, 6]"],["_first(5, merge([0], _steps([], 1, 1, 7)))","[0, 1, 2, 3, 4]"],["_first(4, merge(_steps([], 5, 5, 6), []))","[5, 10, 15, 20]"],["_asked(1)","(0, True)"],["result_and_output(list, merge([2], [1, 3]))","([1, 2, 3], '')"]],"advanced":[["list(merge(merge([1, 5], [2, 6]), [3, 4]))","[1, 2, 3, 4, 5, 6]"],["_first(10, merge(_steps([], 0, 2, 12), merge(_steps([], 1, 4, 12), _steps([], 3, 4, 12))))","[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]"],["_asked(3000)","(2999, True)"],["list(merge([1] * 30000, [1.0] * 2))[-3:]","[1, 1.0, 1.0]"],["sum(merge(range(0, 60000, 3), range(0, 60000, 5)))","959940000"],["list(merge(range(0, 100000, 2), range(1, 100000, 2))) == list(range(100000))","True"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"list(merge([1, 4, 6], [2, 3, 7, 9]))"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

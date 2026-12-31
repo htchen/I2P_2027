@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 12, problem 6: The Leading Items</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 12 lecture</a>
+<a href="index.html">Week 12 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 12 · Practice · Problem 6 of 16</p>
+<h1>The Leading Items</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 12 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Write the generator function <code>take_while(test, iterable)</code>. <code>test</code> is a
+function of one argument. The generator yields the items of the iterable in
+order, as long as <code>test(item)</code> is true. At the first item for which the
+test is false the generator ends: it yields neither that item nor any item
+after it, even one for which the test is true again.</p>
+<p>The iterable may be an iterator without end, so the generator works one
+item at a time. It calls <code>test</code> once for each item that it has asked for,
+and it asks for no item after the first one that fails the test.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not import anything.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p05.html">← Problem 5</a>
+<a href="index.html">All Week 12 problems</a>
+<a href="p07.html">Problem 7 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week12/practice/p06.html","widgets":{"w1":{"id":"12-the-leading-items","points":2,"constraints":["no-imports"],"entry":["take_while"],"provided":[],"starter":"def take_while(test, iterable):\n    \"\"\"Yield the items of the iterable up to the first one that fails the test.\n\n    >>> list(take_while(lambda x: x \u003c 10, [1, 4, 9, 16, 25, 4, 1]))\n    [1, 4, 9]\n    >>> \"\".join(take_while(lambda c: c != \" \", \"two words\"))\n    'two'\n    >>> list(take_while(lambda x: x % 2 == 0, [1, 2, 4]))\n    []\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"_END = [\"the end\"]\n\ndef _first(count, iterable):\n    \"\"\"The first count items of an iterable, or all of them if it has fewer, in a list.\"\"\"\n    reader = iter(iterable)\n    found = []\n    while len(found) \u003c count:\n        got = next(reader, _END)\n        if got is _END:\n            break\n        found.append(got)\n    return found\n\ndef _count_up(log, limit):\n    \"\"\"0, 1, 2, ... without end. Each number is written into log when it is handed over.\n    A reader that asks for more than limit numbers is stopped.\"\"\"\n    number = 0\n    while True:\n        assert number \u003c limit, \"the generator asked for more than %d items\" % limit\n        log.append(number)\n        yield number\n        number += 1\n\ndef _asked(bound):\n    \"\"\"The numbers 0, 1, 2, ... whose square is below the bound, and how many numbers the\n    generator asked for.\"\"\"\n    log = []\n    found = list(take_while(lambda x: x * x \u003c bound, _count_up(log, bound + 3)))\n    return found, len(log)\n\ndef _calls(bound, items):\n    \"\"\"The items below the bound that come first, and every argument of the test.\"\"\"\n    seen = []\n\n    def below(x):\n        seen.append(x)\n        return x \u003c bound\n\n    return list(take_while(below, items)), seen\n\ndef _parts(bound, items):\n    \"\"\"What makes the result an iterator: iter gives it back itself, and next works.\"\"\"\n    made = take_while(lambda x: x \u003c bound, items)\n    return iter(made) is made, next(made), next(made)\n\ndef _rest(bound, items):\n    \"\"\"The items below the bound that come first, read from an iterator, and what is left\n    in that iterator.\"\"\"\n    reader = iter(items)\n    found = list(take_while(lambda x: x \u003c bound, reader))\n    return found, list(reader)\n","tests":{"basic":[["list(take_while(lambda x: x \u003c 10, [1, 4, 9, 16, 25, 4, 1]))","[1, 4, 9]"],["list(take_while(lambda x: x % 2 == 0, [2, 4, 6, 7, 8]))","[2, 4, 6]"],["list(take_while(lambda c: c != ' ', 'two words'))","['t', 'w', 'o']"],["_first(4, take_while(lambda x: x \u003c 100, _count_up([], 6)))","[0, 1, 2, 3]"],["list(take_while(lambda x: x \u003c 3, (1, 2, 3, 1, 2)))","[1, 2]"]],"general":[["list(take_while(lambda x: x \u003c 5, _count_up([], 7)))","[0, 1, 2, 3, 4]"],["_asked(50)","([0, 1, 2, 3, 4, 5, 6, 7], 9)"],["_calls(3, [1, 2, 3, 4, 1])","([1, 2], [1, 2, 3])"],["_rest(5, [1, 2, 9, 3, 4])","([1, 2], [3, 4])"],["list(take_while(lambda s: len(s) \u003c 4, ['a', 'bb', 'ccc', 'dddd', 'e']))","['a', 'bb', 'ccc']"],["list(take_while(lambda x: x > 0, iter([5, 3, 0, 7])))","[5, 3]"],["list(take_while(lambda pair: pair[0] \u003c pair[1], zip([1, 2, 9, 4], [5, 5, 5, 5])))","[(1, 5), (2, 5)]"],["sum(take_while(lambda x: x \u003c 50, map(lambda k: k * k, _count_up([], 9))))","140"],["_first(2, take_while(lambda x: x \u003c 50, _count_up([], 4)))","[0, 1]"],["_parts(3, [1, 2, 3, 4])","(True, 1, 2)"]],"edge":[["(list(take_while(lambda x: x > 5, [1, 9])), list(take_while(lambda x: x > 5, [9, 1])))","([], [9])"],["list(take_while(lambda x: True, (1, 2, 3)))","[1, 2, 3]"],["(list(take_while(lambda x: True, [])), list(take_while(lambda x: True, [0])))","([], [0])"],["list(take_while(lambda x: x, [1, 2, 0, 3]))","[1, 2]"],["list(take_while(lambda x: x is None, [None, None, 0, None]))","[None, None]"],["_calls(10, [1, 2])","([1, 2], [1, 2])"],["_rest(5, [7, 1, 2])","([], [1, 2])"],["_asked(1)","([0], 2)"],["_first(1, take_while(lambda x: True, _count_up([], 2)))","[0]"],["result_and_output(list, take_while(lambda x: x \u003c 2, [1, 2, 1]))","([1], '')"]],"advanced":[["_first(3, take_while(lambda x: True, _count_up([], 4)))","[0, 1, 2]"],["list(take_while(lambda x: x \u003c 8, take_while(lambda x: x != 5, _count_up([], 7))))","[0, 1, 2, 3, 4]"],["_calls(500, range(0, 2000, 7))[1][-3:]","[490, 497, 504]"],["sum(take_while(lambda x: x \u003c 100000, _count_up([], 100001)))","4999950000"],["_asked(1000000)[1]","1001"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"list(take_while(lambda x: x \u003c 10, [1, 4, 9, 16, 25, 4, 1]))"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

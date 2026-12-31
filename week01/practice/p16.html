@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <title>Week 1, problem 16: Check Digit</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="../../assets/site.css?v=de119d71b4">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
 </head>
 <body data-python="eager">
 <header class="topbar"><nav class="topbar__inner" aria-label="Site">
@@ -51,7 +51,7 @@ beyond the left end of the number holds 0.</li>
 </footer>
 </div>
 <script type="application/json" id="page-data">{"page":"week01/practice/p16.html","widgets":{"w1":{"id":"01-check-digit","points":3,"constraints":["uses:digit","banned:str"],"entry":["digit","check_digit"],"provided":[],"starter":"def digit(n, k):\n    \"\"\"Return the digit of n that stands k places from the right end.\n\n    >>> digit(2027, 0)\n    7\n    >>> digit(2027, 3)\n    2\n    >>> digit(2027, 5)\n    0\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef check_digit(code):\n    \"\"\"Return the check digit of a six-digit product code.\n\n    >>> check_digit(123456)\n    1\n    >>> check_digit(17)\n    0\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"","tests":{"basic":[["digit(2027, 0)","7"],["digit(2027, 1)","2"],["check_digit(123456)","1"],["check_digit(111111)","8"]],"general":[["digit(907, 2)","9"],["digit(2027, 2)","0"],["check_digit(246810)","1"],["check_digit(987654)","9"],["check_digit(505050)","5"]],"edge":[["digit(2027, 5)","0"],["digit(5, 0)","5"],["check_digit(0)","0"],["check_digit(17)","0"],["check_digit(550000)","0"],["check_digit(24)","0"],["check_digit(999999)","2"]],"advanced":[["check_digit(1)","9"],["check_digit(10)","7"],["check_digit(100000)","7"],["check_digit(2027)","1"],["check_digit(50505)","5"],["digit(10 ** 20 + 3 * 10 ** 7, 7)","3"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"digit(2027, 0)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
-<script src="../../assets/python.js?v=de119d71b4"></script>
-<script src="../../assets/site.js?v=de119d71b4"></script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
 </body>
 </html>

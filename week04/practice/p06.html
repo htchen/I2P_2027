@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 4, problem 6: Binary Numerals</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 4 lecture</a>
+<a href="index.html">Week 4 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 4 · Practice · Problem 6 of 16</p>
+<h1>Binary Numerals</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 12 minutes</li></ul>
+</header>
+<div class="statement">
+<p>The binary numeral of 5 is 101, because 5 = 1 * 4 + 0 * 2 + 1 * 1. In this
+problem a binary numeral is written as an ordinary integer whose decimal
+digits are all 0 or 1: the integer one hundred and one stands for the
+numeral 101. Define two recursive functions.</p>
+<ul>
+<li><code>to_binary(n)</code> returns the binary numeral of the non-negative integer <code>n</code>,
+written in this way.</li>
+<li><code>from_binary(b)</code> goes the other way. <code>b</code> is a non-negative integer whose
+decimal digits are all 0 or 1. The function returns the number that has
+this binary numeral.</li>
+</ul>
+<p>Two facts help. The last binary digit of <code>n</code> is <code>n % 2</code>, and the binary
+digits before it are those of <code>n // 2</code>.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Your solution must be recursive.</li><li>Do not use loops or comprehensions.</li><li>Do not use <code>bin</code>.</li><li>Do not use <code>int</code>.</li><li>Do not use <code>str</code>.</li><li>Do not use <code>format</code>.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p05.html">← Problem 5</a>
+<a href="index.html">All Week 4 problems</a>
+<a href="p07.html">Problem 7 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week04/practice/p06.html","widgets":{"w1":{"id":"04-binary-numerals","points":2,"constraints":["recursive","no-loops","banned:bin","banned:int","banned:str","banned:format"],"entry":["to_binary","from_binary"],"provided":[],"starter":"def to_binary(n):\n    \"\"\"Return the binary numeral of n as an integer with the digits 0 and 1.\n\n    >>> to_binary(5)\n    101\n    >>> to_binary(2)\n    10\n    >>> to_binary(0)\n    0\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef from_binary(b):\n    \"\"\"Return the number whose binary numeral is b.\n\n    >>> from_binary(101)\n    5\n    >>> from_binary(10)\n    2\n    >>> from_binary(0)\n    0\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"","tests":{"basic":[["to_binary(5)","101"],["to_binary(2)","10"],["from_binary(101)","5"],["from_binary(10)","2"]],"general":[["to_binary(10)","1010"],["to_binary(37)","100101"],["to_binary(255)","11111111"],["to_binary(6)","110"],["from_binary(1010)","10"],["from_binary(100101)","37"],["from_binary(11111111)","255"],["from_binary(110)","6"]],"edge":[["to_binary(0)","0"],["to_binary(1)","1"],["from_binary(0)","0"],["from_binary(1)","1"],["to_binary(8)","1000"],["from_binary(1000)","8"],["to_binary(7)","111"],["from_binary(111)","7"],["result_and_output(to_binary, 5)","(101, '')"],["result_and_output(from_binary, 101)","(5, '')"]],"advanced":[["to_binary(2 ** 40)","10000000000000000000000000000000000000000"],["to_binary(2 ** 64 - 1)","1111111111111111111111111111111111111111111111111111111111111111"],["to_binary(123456789)","111010110111100110100010101"],["from_binary(10 ** 60)","1152921504606846976"],["from_binary((10 ** 70 - 1) // 9)","1180591620717411303423"],["from_binary(int(bin(987654321)[2:]))","987654321"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"to_binary(5)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

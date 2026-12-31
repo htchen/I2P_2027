@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 6, problem 6: Mixed Numbers</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 6 lecture</a>
+<a href="index.html">Week 6 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 6 · Practice · Problem 6 of 16</p>
+<h1>Mixed Numbers</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 12 minutes</li></ul>
+</header>
+<div class="statement">
+<p>A mixed number such as 3 1/2 writes a fraction as an integer plus a fraction
+between 0 and 1. The rational numbers of the lecture are given below:
+<code>make_rat</code>, <code>numer</code>, and <code>denom</code>, with a result in lowest terms and a
+positive denominator. Write three functions above the abstraction barrier.</p>
+<ul>
+<li><code>floor_rat(x)</code> returns the largest integer that is not greater than the
+rational number <code>x</code>. The result is an integer, not a rational number.</li>
+<li><code>fraction_part(x)</code> returns the rational number <code>x</code> minus <code>floor_rat(x)</code>.
+It is at least 0 and less than 1, also for a negative <code>x</code>.</li>
+<li><code>round_rat(x)</code> returns the integer that is nearest to <code>x</code>. A number that
+lies exactly halfway between two integers is rounded up: 5/2 becomes 3,
+and -5/2 becomes -2.</li>
+</ul>
+<p>Numerators and denominators may have more than 30 digits, so compute with
+integers, not with floats. Some of the hidden tests replace <code>make_rat</code>,
+<code>numer</code>, and <code>denom</code> by functions that store a rational number in another
+way, and then call your three functions.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Respect the abstraction barrier: only <code>make_rat</code>, <code>numer</code>, and <code>denom</code> may use <code>pair</code>, <code>first</code>, or <code>rest</code>.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p05.html">← Problem 5</a>
+<a href="index.html">All Week 6 problems</a>
+<a href="p07.html">Problem 7 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week06/practice/p06.html","widgets":{"w1":{"id":"06-mixed-numbers","points":2,"constraints":["barrier:pair,first,rest:make_rat,numer,denom"],"entry":["floor_rat","fraction_part","round_rat"],"provided":["gcd","make_rat","numer","denom"],"starter":"from sicp import pair, first, rest\n\n\ndef gcd(a, b):\n    \"\"\"Return the greatest common divisor of the non-negative integers a and b.\"\"\"\n    while b != 0:\n        a, b = b, a % b\n    return a\n\n\ndef make_rat(n, d):\n    \"\"\"Return the rational number n/d, for integers n and d with d not 0.\"\"\"\n    assert d != 0, \"the denominator of a rational number cannot be 0\"\n    g = gcd(abs(n), abs(d))\n    if d \u003c 0:\n        g = -g\n    return pair(n // g, d // g)\n\n\ndef numer(x):\n    \"\"\"Return the numerator of the rational number x.\"\"\"\n    return first(x)\n\n\ndef denom(x):\n    \"\"\"Return the denominator of the rational number x; it is positive.\"\"\"\n    return rest(x)\n\n\ndef floor_rat(x):\n    \"\"\"Return the largest integer that is not greater than the rational number x.\n\n    >>> floor_rat(make_rat(7, 2))\n    3\n    >>> floor_rat(make_rat(-7, 2))\n    -4\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef fraction_part(x):\n    \"\"\"Return the rational number x - floor_rat(x), which is in [0, 1).\n\n    >>> f = fraction_part(make_rat(7, 2))\n    >>> numer(f)\n    1\n    >>> denom(f)\n    2\n    >>> numer(fraction_part(make_rat(-7, 3)))\n    2\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef round_rat(x):\n    \"\"\"Return the integer nearest to the rational number x; halves go up.\n\n    >>> round_rat(make_rat(7, 3))\n    2\n    >>> round_rat(make_rat(5, 2))\n    3\n    >>> round_rat(make_rat(-5, 2))\n    -2\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"from math import gcd as _gcd\n\ndef _nd(x):\n    \"\"\"The numerator and the denominator, read with the selectors that are in use.\"\"\"\n    return (numer(x), denom(x))\n\ndef _part(n, d, which):\n    g = _gcd(abs(n), abs(d))\n    if d \u003c 0:\n        g = -g\n    return n // g if which == \"numer\" else d // g\n\ndef _other_make_rat(n, d):\n    \"\"\"Another representation: a function that keeps n and d as they were given\n    and reduces when a part is asked for.\"\"\"\n    assert d != 0\n    return lambda which: _part(n, d, which)\n\ndef _other():\n    \"\"\"Replace the functions below the barrier by the other representation.\"\"\"\n    globals().update(make_rat=_other_make_rat, numer=lambda x: x(\"numer\"),\n                     denom=lambda x: x(\"denom\"))\n    return True\n","tests":{"basic":[["floor_rat(make_rat(7, 2))","3"],["_nd(fraction_part(make_rat(7, 2)))","(1, 2)"],["round_rat(make_rat(7, 3))","2"],["round_rat(make_rat(5, 2))","3"],["floor_rat(make_rat(-7, 2))","-4"]],"general":[["floor_rat(make_rat(22, 7))","3"],["floor_rat(make_rat(-22, 7))","-4"],["_nd(fraction_part(make_rat(22, 7)))","(1, 7)"],["_nd(fraction_part(make_rat(-7, 3)))","(2, 3)"],["_nd(fraction_part(make_rat(17, 6)))","(5, 6)"],["round_rat(make_rat(8, 3))","3"],["round_rat(make_rat(-7, 3))","-2"],["round_rat(make_rat(-8, 3))","-3"],["round_rat(make_rat(99, 10))","10"],["round_rat(make_rat(-99, 10))","-10"],["floor_rat(make_rat(-1, 3))","-1"],["floor_rat(make_rat(-17, 6))","-3"],["_nd(fraction_part(make_rat(-22, 7)))","(6, 7)"],["_nd(fraction_part(make_rat(-17, 6)))","(1, 6)"],["round_rat(make_rat(7, 2))","4"],["round_rat(make_rat(-7, 2))","-3"],["round_rat(make_rat(9, 2))","5"],["round_rat(make_rat(-9, 2))","-4"]],"edge":[["floor_rat(make_rat(6, 2))","3"],["floor_rat(make_rat(0, 5))","0"],["floor_rat(make_rat(-1, 1000))","-1"],["floor_rat(make_rat(1, 1000))","0"],["_nd(fraction_part(make_rat(6, 2)))","(0, 1)"],["_nd(fraction_part(make_rat(-1, 1000)))","(999, 1000)"],["_nd(fraction_part(make_rat(-5, 1)))","(0, 1)"],["round_rat(make_rat(-5, 2))","-2"],["round_rat(make_rat(1, 2))","1"],["round_rat(make_rat(-1, 2))","0"],["round_rat(make_rat(3, 2))","2"],["round_rat(make_rat(-3, 2))","-1"],["round_rat(make_rat(4, 1))","4"],["round_rat(make_rat(0, 3))","0"],["result_and_output(floor_rat, make_rat(7, 2))","(3, '')"]],"advanced":[["_other() and floor_rat(make_rat(-22, 7))","-4"],["_other() and _nd(fraction_part(make_rat(-14, 6)))","(2, 3)"],["_other() and round_rat(make_rat(10, -4))","-2"],["floor_rat(make_rat(10 ** 30 + 1, 3))","333333333333333333333333333333"],["_nd(fraction_part(make_rat(10 ** 30 + 1, 3)))","(2, 3)"],["round_rat(make_rat(2 * 10 ** 30 + 1, 2))","1000000000000000000000000000001"],["round_rat(make_rat(-(2 * 10 ** 30 + 1), 2))","-1000000000000000000000000000000"],["floor_rat(make_rat(-(10 ** 40) - 1, 10 ** 20))","-100000000000000000001"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"floor_rat(make_rat(7, 2))"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

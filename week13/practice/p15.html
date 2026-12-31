@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 13, problem 15: Series without End</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 13 lecture</a>
+<a href="index.html">Week 13 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 13 · Practice · Problem 15 of 16</p>
+<h1>Series without End</h1>
+<ul class="facts"><li>Challenging</li><li>3 points</li><li>about 30 minutes</li></ul>
+</header>
+<div class="statement">
+<p>A stream of numbers <code>a0, a1, a2, ...</code> without end can stand for a <em>power
+series</em>, which is a polynomial that does not stop:</p>
+<pre class="code" data-language="text"><code>a0 + a1*x + a2*x^2 + a3*x^3 + ...</code></pre>
+<p>The numbers are its coefficients. Two series are added coefficient by
+coefficient, and that is <code>add_streams</code>. Write the two functions that
+multiply and divide.</p>
+<p><code>mul_series(s, t)</code> returns the series that is the product of the series
+<code>s</code> and <code>t</code>. As with polynomials, its coefficient at position <code>n</code> is the
+sum of all the products of a coefficient of <code>s</code> at a position <code>i</code> and a
+coefficient of <code>t</code> at a position <code>j</code> with <code>i + j = n</code>.</p>
+<p><code>invert_series(s)</code> returns the series <code>r</code> for which the product of <code>s</code> and
+<code>r</code> is the series 1, 0, 0, 0, ... The first coefficient of <code>s</code> is 1.</p>
+<p>Both functions must be lazy enough to stand in the definition of a stream
+by itself. When <code>m</code> coefficients of a result have been computed, no more
+than <code>m</code> coefficients of an argument have been computed. The hidden tests
+ask for 60 coefficients at most.</p>
+<p>The file gives you <code>take</code>, <code>add_streams</code>, and <code>scale_stream</code>. A way to
+find the two definitions: write <code>s</code> as its first coefficient plus <code>x</code>
+times the series of the rest of <code>s</code>, and multiply out.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p14.html">← Problem 14</a>
+<a href="index.html">All Week 13 problems</a>
+<a href="p16.html">Problem 16 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week13/practice/p15.html","widgets":{"w1":{"id":"13-series-without-end","points":3,"constraints":[],"entry":["mul_series","invert_series"],"provided":["take","add_streams","scale_stream"],"starter":"from sicp import stream, stream_first, stream_rest, empty_stream\n\n\ndef take(s, n):\n    \"\"\"Return the list of the first n items of the stream s, or of all its\n    items if it has fewer than n. (Given.)\"\"\"\n    items = []\n    while n > 0 and s is not empty_stream:\n        items.append(stream_first(s))\n        n = n - 1\n        if n > 0:\n            s = stream_rest(s)\n    return items\n\n\ndef add_streams(s, t):\n    \"\"\"Return the stream of the sums of the items of s and t at the same\n    positions. (Given.)\"\"\"\n    if s is empty_stream or t is empty_stream:\n        return empty_stream\n    return stream(stream_first(s) + stream_first(t),\n                  lambda: add_streams(stream_rest(s), stream_rest(t)))\n\n\ndef scale_stream(s, k):\n    \"\"\"Return the stream of the items of the stream s, each multiplied by k.\n    (Given.)\"\"\"\n    if s is empty_stream:\n        return empty_stream\n    return stream(stream_first(s) * k, lambda: scale_stream(stream_rest(s), k))\n\n\ndef mul_series(s, t):\n    \"\"\"Return the product of the series s and t.\n\n    >>> ones = stream(1, lambda: ones)\n    >>> take(mul_series(ones, ones), 6)\n    [1, 2, 3, 4, 5, 6]\n    >>> catalan = stream(1, lambda: mul_series(catalan, catalan))\n    >>> take(catalan, 8)\n    [1, 1, 2, 5, 14, 42, 132, 429]\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef invert_series(s):\n    \"\"\"Return the series whose product with the series s is 1, 0, 0, ... The\n    first coefficient of s is 1.\n\n    >>> zeros = stream(0, lambda: zeros)\n    >>> one_minus_x = stream(1, lambda: stream(-1, lambda: zeros))\n    >>> take(invert_series(one_minus_x), 5)\n    [1, 1, 1, 1, 1]\n    >>> ones = stream(1, lambda: ones)\n    >>> take(invert_series(ones), 5)\n    [1, -1, 0, 0, 0]\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _first(count, s):\n    \"\"\"The first count items of a stream in a list, or all of them if it has fewer.\"\"\"\n    found = []\n    while count > 0 and s is not empty_stream:\n        found.append(stream_first(s))\n        count -= 1\n        if count > 0:\n            s = stream_rest(s)\n    return found\n\ndef _item(s, position):\n    \"\"\"The item at a position of a stream.\"\"\"\n    while position > 0:\n        s = stream_rest(s)\n        position -= 1\n    return stream_first(s)\n\ndef _series(first, log=None, limit=70, k=0):\n    \"\"\"The series whose first coefficients are the numbers of the list first, with zeros\n    behind them without end. The position of a coefficient is written into log when it is\n    computed. A function that asks for more than limit coefficients is stopped.\"\"\"\n    if log is None:\n        log = []\n    assert len(log) \u003c limit, \"the function asked for more than %d coefficients\" % limit\n    log.append(k)\n    return stream(first[k] if k \u003c len(first) else 0,\n                  lambda: _series(first, log, limit, k + 1))\n\ndef _formula(f, log=None, limit=70, k=0):\n    \"\"\"The series whose coefficient at position k is f(k), with a log and a limit as in\n    _series.\"\"\"\n    if log is None:\n        log = []\n    assert len(log) \u003c limit, \"the function asked for more than %d coefficients\" % limit\n    log.append(k)\n    return stream(f(k), lambda: _formula(f, log, limit, k + 1))\n\ndef _needed(m):\n    \"\"\"The first m coefficients of a product, and how many coefficients of each of the two\n    series were computed. Each of the two stops after m coefficients.\"\"\"\n    one, two = [], []\n    product = mul_series(_series([1, 2, 3, 4, 5, 6, 7, 8], one, m), _formula(lambda k: 1, two, m))\n    return _first(m, product), len(one), len(two)\n\ndef _needed_for_inverse(m):\n    \"\"\"The first m coefficients of an inverse, and how many coefficients of the series\n    were computed. The series stops after m coefficients.\"\"\"\n    log = []\n    inverse = invert_series(_series([1, -1, -1], log, m))\n    return _first(m, inverse), len(log)\n\ndef _catalan(count):\n    \"\"\"The first numbers of a stream that is defined by itself with mul_series.\"\"\"\n    c = stream(1, lambda: mul_series(c, c))\n    return _first(count, c)\n","tests":{"basic":[["_first(6, mul_series(_formula(lambda k: 1), _formula(lambda k: 1)))","[1, 2, 3, 4, 5, 6]"],["_catalan(8)","[1, 1, 2, 5, 14, 42, 132, 429]"],["_first(5, invert_series(_series([1, -1])))","[1, 1, 1, 1, 1]"],["_first(5, invert_series(_formula(lambda k: 1)))","[1, -1, 0, 0, 0]"]],"general":[["_first(6, mul_series(_series([1, 1]), _series([1, 1])))","[1, 2, 1, 0, 0, 0]"],["_first(6, mul_series(_series([1, 2, 3]), _series([4, 5])))","[4, 13, 22, 15, 0, 0]"],["_first(7, mul_series(_formula(lambda k: 1), _formula(lambda k: k + 1)))","[1, 3, 6, 10, 15, 21, 28]"],["_first(6, mul_series(_formula(lambda k: 2 ** k), _formula(lambda k: 3 ** k)))","[1, 5, 19, 65, 211, 665]"],["_first(8, invert_series(_series([1, -2])))","[1, 2, 4, 8, 16, 32, 64, 128]"],["_first(10, invert_series(_series([1, -1, -1])))","[1, 1, 2, 3, 5, 8, 13, 21, 34, 55]"],["_first(7, invert_series(_series([1, -2, 1])))","[1, 2, 3, 4, 5, 6, 7]"],["_needed(5)","([1, 3, 6, 10, 15], 5, 5)"]],"edge":[["_first(6, mul_series(_series([1, -1]), _formula(lambda k: 1)))","[1, 0, 0, 0, 0, 0]"],["_first(6, mul_series(_series([0, 1]), _formula(lambda k: k + 1)))","[0, 1, 2, 3, 4, 5]"],["_first(7, mul_series(_series([0, 0, 5]), _series([1, 2, 3])))","[0, 0, 5, 10, 15, 0, 0]"],["_first(4, mul_series(_series([1, 2]), _series([1, 0.5])))","[1, 2.5, 1.0, 0.0]"],["_needed(1)","([1], 1, 1)"],["_needed(2)","([1, 3], 2, 2)"],["_first(6, invert_series(_series([1, 1])))","[1, -1, 1, -1, 1, -1]"],["_first(8, invert_series(_series([1, 0, -1])))","[1, 0, 1, 0, 1, 0, 1, 0]"],["_first(5, invert_series(_series([1, 0.5])))","[1, -0.5, 0.25, -0.125, 0.0625]"],["_needed_for_inverse(1)","([1], 1)"],["_needed_for_inverse(6)","([1, 1, 2, 3, 5, 8], 6)"],["result_and_output(_first, 3, mul_series(_series([1, 1]), _series([1, 1])))","([1, 2, 1], '')"]],"advanced":[["_first(8, invert_series(_series([1, 3, -2, 5])))","[1, -3, 11, -44, 169, -650, 2508, -9669]"],["_first(8, invert_series(invert_series(_series([1, 3, -2, 5]))))","[1, 3, -2, 5, 0, 0, 0, 0]"],["_first(8, mul_series(_series([1, 3, -2, 5]), invert_series(_series([1, 3, -2, 5]))))","[1, 0, 0, 0, 0, 0, 0, 0]"],["(_catalan(12)[8:], _catalan(41)[40])","([1430, 4862, 16796, 58786], 2622127042276492108820)"],["_item(mul_series(_formula(lambda k: k + 1), _formula(lambda k: k + 1)), 59)","37820"],["(_item(invert_series(_series([1, -1, -1])), 59), _item(invert_series(_series([1, -3, 2])), 49))","(1548008755920, 1125899906842623)"],["sum(_first(50, mul_series(_formula(lambda k: (-1) ** k * (k + 1)), _formula(lambda k: k * k))))","10725"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"ones = stream(1, lambda: ones)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

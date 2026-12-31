@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 12, problem 12: Runs, One at a Time</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 12 lecture</a>
+<a href="index.html">Week 12 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 12 · Practice · Problem 12 of 16</p>
+<h1>Runs, One at a Time</h1>
+<ul class="facts"><li>Intermediate</li><li>3 points</li><li>about 20 minutes</li></ul>
+</header>
+<div class="statement">
+<p>A <em>run</em> is a stretch of equal items that stand next to each other. The
+series 1, 1, 2, 2, 2, 3 has three runs: two times 1, three times 2, and
+one time 3.</p>
+<p>Write the generator function <code>runs(iterable)</code>. For every run it yields a
+tuple <code>(item, count)</code>: the first item of the run and the number of items
+in the run. Two items belong to one run if they are equal with <code>==</code>. A
+value that comes again later, after another value, starts a new run.</p>
+<p>The items may be any values, also <code>None</code>. The iterable may be an iterator
+without end, so the generator yields a run as soon as the run is over: at
+that moment it has asked for the items of the run and for one more item,
+and for nothing after that.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not import anything.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p11.html">← Problem 11</a>
+<a href="index.html">All Week 12 problems</a>
+<a href="p13.html">Problem 13 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week12/practice/p12.html","widgets":{"w1":{"id":"12-runs-one-at-a-time","points":3,"constraints":["no-imports"],"entry":["runs"],"provided":[],"starter":"def runs(iterable):\n    \"\"\"Yield (item, count) for each run of equal neighbours in the iterable.\n\n    >>> list(runs([1, 1, 2, 2, 2, 3]))\n    [(1, 2), (2, 3), (3, 1)]\n    >>> list(runs(\"aaabccaa\"))\n    [('a', 3), ('b', 1), ('c', 2), ('a', 2)]\n    >>> tens = runs(k // 10 for k in range(10 ** 9))\n    >>> next(tens), next(tens)\n    ((0, 10), (1, 10))\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"_END = [\"the end\"]\n\ndef _first(count, iterable):\n    \"\"\"The first count items of an iterable, or all of them if it has fewer, in a list.\"\"\"\n    reader = iter(iterable)\n    found = []\n    while len(found) \u003c count:\n        got = next(reader, _END)\n        if got is _END:\n            break\n        found.append(got)\n    return found\n\ndef _thirds(log, limit):\n    \"\"\"0, 0, 0, 1, 1, 1, 2, 2, 2, ... without end. Each number is written into log when it\n    is handed over. A reader that asks for more than limit numbers is stopped.\"\"\"\n    number = 0\n    while True:\n        assert number \u003c limit, \"the generator asked for more than %d items\" % limit\n        log.append(number // 3)\n        yield number // 3\n        number += 1\n\ndef _asked(m):\n    \"\"\"The first m runs of 0, 0, 0, 1, 1, 1, ..., and how many items were asked for.\"\"\"\n    log = []\n    found = _first(m, runs(_thirds(log, 3 * m + 2)))\n    return found, len(log)\n","tests":{"basic":[["list(runs([1, 1, 2, 2, 2, 3]))","[(1, 2), (2, 3), (3, 1)]"],["list(runs('aaabccaa'))","[('a', 3), ('b', 1), ('c', 2), ('a', 2)]"],["list(runs([7]))","[(7, 1)]"],["_first(3, runs(_thirds([], 11)))","[(0, 3), (1, 3), (2, 3)]"],["_first(2, runs(k // 10 for k in range(10 ** 9)))","[(0, 10), (1, 10)]"]],"general":[["list(runs([1, 1, 2, 1, 1]))","[(1, 2), (2, 1), (1, 2)]"],["list(runs([(1, 2), (1, 2), (2, 1)]))","[((1, 2), 2), ((2, 1), 1)]"],["list(runs(iter([4, 4, 4, 4])))","[(4, 4)]"],["list(runs(map(lambda x: x // 10, [1, 5, 12, 18, 30])))","[(0, 2), (1, 2), (3, 1)]"],["_asked(2)","([(0, 3), (1, 3)], 7)"],["list(runs(['to', 'to', 'be', 'be', 'be', 'to']))","[('to', 2), ('be', 3), ('to', 1)]"],["list(runs([5, 5, 6, 6, 6, 6, 7, 7]))","[(5, 2), (6, 4), (7, 2)]"],["[count for item, count in runs([1, 2, 2, 3, 3, 3])]","[1, 2, 3]"],["list(runs([[1], [1], [2]]))","[([1], 2), ([2], 1)]"]],"edge":[["(list(runs([])), list(runs([0])))","([], [(0, 1)])"],["list(runs([None, None, 1]))","[(None, 2), (1, 1)]"],["list(runs([None]))","[(None, 1)]"],["list(runs([1, 1.0, 2]))","[(1, 2), (2, 1)]"],["list(runs([0, 0, '', '']))","[(0, 2), ('', 2)]"],["list(runs([3, 1, 2]))","[(3, 1), (1, 1), (2, 1)]"],["list(runs([1, 2, 2]))","[(1, 1), (2, 2)]"],["list(runs([2, 2, 1]))","[(2, 2), (1, 1)]"],["(list(runs('')), list(runs('zz')))","([], [('z', 2)])"],["_asked(1)","([(0, 3)], 4)"],["result_and_output(list, runs([1, 1]))","([(1, 2)], '')"]],"advanced":[["_first(2, runs(_thirds([], 8)))","[(0, 3), (1, 3)]"],["list(runs(count for item, count in runs([5, 5, 6, 6, 7])))","[(2, 2), (1, 1)]"],["_asked(400)[1]","1201"],["len(list(runs(k % 2 for k in range(50000))))","50000"],["list(runs([9] * 60000 + [8]))","[(9, 60000), (8, 1)]"],["list(runs(k // 1000 for k in range(100000))) == [(k, 1000) for k in range(100)]","True"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"list(runs([1, 1, 2, 2, 2, 3]))"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>
