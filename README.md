@@ -2,7 +2,7 @@
 
 *Python Programming through the Structure and Interpretation of Computer Programs*
 
-**互動網站：** <https://htchen.github.io/I2P_2027/>。講義與練習題的互動版：不需安裝，直接在瀏覽器裡寫 Python 並立即檢查結果，抽象觀念配有可逐步播放的動態圖（目前提供 Week 01–03）。
+**互動網站：** <https://htchen.github.io/I2P_2027/>。講義與練習題的互動版：不需安裝，直接在瀏覽器裡寫 Python 並立即檢查結果，抽象觀念配有可逐步播放的動態圖（目前提供 Week 01–16）。
 
 ## 課程定位
 
@@ -29,19 +29,19 @@
 | [Week 01](week01/) | I | Expressions and Functions | — | [講義](week01/lectures/week01_lecture.md) · [範例](week01/examples/) · [練習](week01/practice/README.md) |
 | [Week 02](week02/) | I | Conditional Computation | — | [講義](week02/lectures/week02_lecture.md) · [範例](week02/examples/) · [練習](week02/practice/README.md) |
 | [Week 03](week03/) | I | Iteration | Exam 1（Week 01–02） | [講義](week03/lectures/week03_lecture.md) · [範例](week03/examples/) · [練習](week03/practice/README.md) |
-| [Week 04](week04/) | II | Recursion | Exam 2（Week 03） | 準備中 |
-| [Week 05](week05/) | II | Higher-Order Functions | Exam 3（Week 04） | 準備中 |
-| [Week 06](week06/) | III | Data Abstraction | Exam 4（Week 05） | 準備中 |
-| [Week 07](week07/) | III | Sequence Processing | — | 準備中 |
-| [Week 08](week08/) | III | Tree Recursion | Exam 5（Week 06–07） | 準備中 |
-| [Week 09](week09/) | III | Symbolic Computation | Exam 6（Week 08） | 準備中 |
-| [Week 10](week10/) | IV | State and Mutation | Exam 7（Week 09） | 準備中 |
-| [Week 11](week11/) | IV | Objects and Closures | — | 準備中 |
-| [Week 12](week12/) | IV | Iterators and Generators | Exam 8（Week 10–11） | 準備中 |
-| [Week 13](week13/) | V | Lazy Evaluation | — | 準備中 |
-| [Week 14](week14/) | V | Interpretation of Programs I；週末[一日黑客松](#一日黑客松) | Exam 9（Week 12–13） | 準備中 |
-| [Week 15](week15/) | V | Interpretation of Programs II | — | 準備中 |
-| [Week 16](week16/) | — | Review | Exam 10（Week 14–15） | 準備中 |
+| [Week 04](week04/) | II | Recursion | Exam 2（Week 03） | [講義](week04/lectures/week04_lecture.md) · [範例](week04/examples/) · [練習](week04/practice/README.md) |
+| [Week 05](week05/) | II | Higher-Order Functions | Exam 3（Week 04） | [講義](week05/lectures/week05_lecture.md) · [範例](week05/examples/) · [練習](week05/practice/README.md) |
+| [Week 06](week06/) | III | Data Abstraction | Exam 4（Week 05） | [講義](week06/lectures/week06_lecture.md) · [範例](week06/examples/) · [練習](week06/practice/README.md) |
+| [Week 07](week07/) | III | Sequence Processing | — | [講義](week07/lectures/week07_lecture.md) · [範例](week07/examples/) · [練習](week07/practice/README.md) |
+| [Week 08](week08/) | III | Tree Recursion | Exam 5（Week 06–07） | [講義](week08/lectures/week08_lecture.md) · [範例](week08/examples/) · [練習](week08/practice/README.md) |
+| [Week 09](week09/) | III | Symbolic Computation | Exam 6（Week 08） | [講義](week09/lectures/week09_lecture.md) · [範例](week09/examples/) · [練習](week09/practice/README.md) |
+| [Week 10](week10/) | IV | State and Mutation | Exam 7（Week 09） | [講義](week10/lectures/week10_lecture.md) · [範例](week10/examples/) · [練習](week10/practice/README.md) |
+| [Week 11](week11/) | IV | Objects and Closures | — | [講義](week11/lectures/week11_lecture.md) · [範例](week11/examples/) · [練習](week11/practice/README.md) |
+| [Week 12](week12/) | IV | Iterators and Generators | Exam 8（Week 10–11） | [講義](week12/lectures/week12_lecture.md) · [範例](week12/examples/) · [練習](week12/practice/README.md) |
+| [Week 13](week13/) | V | Lazy Evaluation | — | [講義](week13/lectures/week13_lecture.md) · [範例](week13/examples/) · [練習](week13/practice/README.md) |
+| [Week 14](week14/) | V | Interpretation of Programs I；週末[一日黑客松](#一日黑客松) | Exam 9（Week 12–13） | [講義](week14/lectures/week14_lecture.md) · [範例](week14/examples/) · [練習](week14/practice/README.md) |
+| [Week 15](week15/) | V | Interpretation of Programs II | — | [講義](week15/lectures/week15_lecture.md) · [範例](week15/examples/) · [練習](week15/practice/README.md) |
+| [Week 16](week16/) | — | Review | Exam 10（Week 14–15） | [講義](week16/lectures/week16_lecture.md) · [範例](week16/examples/) · [練習](week16/practice/README.md) |
 
 ## 一日黑客松
 

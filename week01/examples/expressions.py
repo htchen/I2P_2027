@@ -40,7 +40,8 @@ print("  sqrt(16)       =", sqrt(16))
 print()
 print("Nested call expressions")
 print("  add(mul(2, 3), 4)                          =", add(mul(2, 3), 4))
-print("  mul(add(2, mul(4, 6)), add(3, 5))          =", mul(add(2, mul(4, 6)), add(3, 5)))
+print("  mul(add(2, mul(4, 6)), add(3, 5))          =",
+      mul(add(2, mul(4, 6)), add(3, 5)))
 print("  mul(add(2, mul(4, 6)), add(add(3, 5), 7))  =",
       mul(add(2, mul(4, 6)), add(add(3, 5), 7)))
 print("  sub(100, mul(7, add(8, 4)))                =", sub(100, mul(7, add(8, 4))))

@@ -75,10 +75,12 @@ print("  circle_area(1)     =", circle_area(1))
 print("  ring_area(2, 1)    =", ring_area(2, 1))
 print("  hypotenuse(3, 4)   =", hypotenuse(3, 4))
 print("  distance(1, 1, 4, 5)                   =", distance(1, 1, 4, 5))
-print("  distance_with_local_names(1, 1, 4, 5)  =", distance_with_local_names(1, 1, 4, 5))
+print("  distance_with_local_names(1, 1, 4, 5)  =",
+      distance_with_local_names(1, 1, 4, 5))
 
 print()
 print("The same ring area without helper functions: correct, but harder to read")
 outer = 2
 inner = 1
-print("  pi * outer * outer - pi * inner * inner  =", pi * outer * outer - pi * inner * inner)
+print("  pi * outer * outer - pi * inner * inner  =",
+      pi * outer * outer - pi * inner * inner)
