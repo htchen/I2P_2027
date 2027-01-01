@@ -20,6 +20,9 @@
   Scheme, the language of SICP. They explain where the ideas come from. They
   are not examined.
 
+**Examinations.** There is no examination this week. Exam 1, in Week 3, covers
+this week and the next one.
+
 ---
 
 ## Learning objectives
@@ -51,7 +54,7 @@ By the end of this lecture, you should be able to:
 | 2 | How do we name things and build new operations? | Define functions and trace calls with frames |
 | 3 | How do we build programs from functions that we can trust? | Write, document, and test small functions |
 
-Each hour mixes explanation and live coding with about 15 minutes of short
+Each hour mixes explanation and live coding with about 10 minutes of short
 exercises called **Try it now**. Work through each one in the same way:
 
 1. predict the result on paper;
@@ -1388,3 +1391,6 @@ week's functions make decisions: they test a condition and choose what to
 compute. You will also see why `if` cannot be an ordinary function, and the
 reason is the rule you learned today: operands are evaluated before a
 function is applied.
+
+There is no examination next week. Exam 1, in Week 3, covers this week and the
+next one.

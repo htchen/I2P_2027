@@ -864,9 +864,9 @@ of mistakes that are hard to find.
 > `s = s + [x]` does not. For numbers, strings, and tuples the two forms
 > mean the same, because these values cannot change.
 
-> **Supporting.** The default value of a parameter is computed once, when
-> the `def` statement is executed (Week 5), and not at every call. If it is
-> a list, all calls share that one list:
+> **Supporting.** The default value of a parameter (Week 5) is computed
+> once, when the `def` statement is executed, and not at every call. If it
+> is a list, all calls share that one list:
 >
 > ```python
 > >>> def collect(x, items=[]):
@@ -1338,11 +1338,11 @@ def fib(n):
     return fib(n - 1) + fib(n - 2)
 ```
 
-Week 8 counted the calls of this function: 2692537 of them for `fib(30)`.
-The tree of calls is so large because it computes the same values again and
-again. `fib(28)` is computed twice, `fib(27)` three times, and `fib(1)`
-more than 800000 times. The tree of `fib(6)` shows it on a small scale: a
-box with a dashed border is a call that was made before.
+Week 8 counted the calls of this function with `fib_calls`. For `fib(30)`
+there are 2692537 of them. The tree of calls is so large because it computes
+the same values again and again. `fib(28)` is computed twice, `fib(27)` three
+times, and `fib(1)` more than 800000 times. The tree of `fib(6)` shows it on
+a small scale: a box with a dashed border is a call that was made before.
 
 <!-- figure: trace
 view: tree

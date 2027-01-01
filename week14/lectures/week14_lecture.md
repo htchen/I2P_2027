@@ -1041,7 +1041,7 @@ one to the other is **syntactic analysis**, or **parsing**, and Lisp
 calls it **reading**. The question in it is which closing parenthesis
 belongs to which opening one.
 
-Use wishful thinking (Week 4). Suppose we had a function
+Use wishful thinking (Week 6). Suppose we had a function
 `read_from(tokens)` that takes the tokens of *one* expression from the
 front of the list, removes them from the list, and returns the
 expression. What can it find at the front?
@@ -1101,8 +1101,8 @@ and the caller goes on with what follows them. The list is the state of
 the reading: it holds what has not been read yet.
 
 **The test of the loop.** `tokens[:1]` is the list of the first token,
-and it is the empty list when no token is left: a slice never raises an
-`IndexError` (Week 7). So when the tokens run out inside a combination,
+and it is the empty list when no token is left: a slice (Week 7) never
+raises an `IndexError`. So when the tokens run out inside a combination,
 the test is true once more, the next call of `read_from` finds the
 empty list, and its first lines raise the exception.
 
@@ -2102,6 +2102,9 @@ print(value(("+", 1, ("max", 2, 7, 3))), value(("max", ("+",), ("+", 1, 1))))
 ---
 
 ## Looking ahead
+
+There is no examination next week. Exam 10, in Week 16, covers this week
+and the next one.
 
 The calculator evaluates, and it cannot abstract: it has no names and no
 functions. Next week it gets both. `define` binds a name in an

@@ -698,6 +698,41 @@ the program, so this style is called **data-directed programming**. The
 star in `*args` collects further arguments and hands them on (Week 9). We
 need it in a moment.
 
+The figure fills a table with two entries and then asks for an area. Its
+two functions have names, so that the picture of the table can show
+them, and the picture has room for the beginning of a key only:
+`('area', 'c…` is the key `('area', 'circle')`. Follow `apply_generic`.
+It takes the tag of the shape, gets the function that the table holds
+for that tag, and calls it with the contents. Then choose the second
+run: the same `area` and the same `apply_generic` find the other
+function.
+
+<!-- figure: trace
+objects: yes
+function: attach_tag
+function: type_tag
+function: contents
+function: make_circle
+function: make_rectangle
+function: put
+function: get
+function: apply_generic
+function: area
+given: attach_tag, type_tag, contents, make_circle, make_rectangle
+program:
+    def circle_area(radius):
+        return 3.14159 * radius * radius
+
+    def rect_area(sides):
+        return sides[0] * sides[1]
+
+    OPERATIONS = {}
+    put("area", "circle", circle_area)
+    put("area", "rectangle", rect_area)
+run: print(area(make_rectangle(3, 4)))
+run: print(area(make_circle(1)))
+-->
+
 Now let the system grow in both directions. First a new kind of shape:
 
 ```python

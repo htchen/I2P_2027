@@ -22,6 +22,9 @@
   Scheme, the language of SICP. They explain where the ideas come from. They
   are not examined.
 
+**Examinations.** There is no examination this week. Exam 1, in Week 3, covers
+Week 1 and this week.
+
 ---
 
 ## Learning objectives
@@ -53,8 +56,8 @@ By the end of this lecture, you should be able to:
 | 2 | How does a program choose what to compute? | Design a case analysis with its examples first; simplify predicates |
 | 3 | Why is `if` not a function, and how do we know that every case is right? | Run an experiment on the order of evaluation; find inputs that expose bugs |
 
-As in Week 1, each hour has about 15 minutes of **Try it now** exercises.
-Predict on paper, run the code, and explain the result with a rule from these
+Each hour has about 15 minutes of **Try it now** exercises. As in Week 1,
+predict on paper, run the code, and explain the result with a rule from these
 notes. Open **Reveal solution** only after you have made an attempt.
 
 ---

@@ -574,7 +574,7 @@ knows nothing about them. `to_lisp` writes a value as the language
 writes it, so `True` becomes `true`.
 
 One line needs care. For Python `True` is an integer: `True + 1` is 2
-(Week 2). The small Lisp does not want that, so `is_number` says that a
+(Week 9). The small Lisp does not want that, so `is_number` says that a
 truth value is no number, and `(+ x true)` is an error. This is the
 first place where we see the language *underneath* an interpreter show
 through, and where the interpreter has to decide whether it lets that
@@ -856,9 +856,9 @@ operator: its value is the function `*`, and that function is applied.
 
 **What is true?** The rule says "if its value is not `false`". That is a
 decision about the language, and now it is ours to make. Python counts
-0, the empty string, and every empty collection as false (Week 2).
-Scheme counts one value as false, `false` itself, and everything else as
-true. We follow Scheme:
+0 and `None` as false (Week 2), and also the empty string and every
+empty collection. Scheme counts one value as false, `false` itself, and
+everything else as true. We follow Scheme:
 
 ```python
 >>> repl(["(if 0 1 2)", "(if (- x x) 1 2)", "(if false 1 2)", "(if (not 0) 1 2)"], env)
@@ -1360,7 +1360,7 @@ Write these functions in the small Lisp, and try them with `repl`.
 1. `(sum-to n)`, the sum 1 + 2 + … + n, which is 0 for n = 0.
 2. `(power b n)`, the number b multiplied n times by itself, for a whole
    number n that is not negative.
-3. `(fib n)`, the Fibonacci number of Week 4: `(fib 0)` is 0, `(fib 1)`
+3. `(fib n)`, the Fibonacci number of Week 8: `(fib 0)` is 0, `(fib 1)`
    is 1, and every later one is the sum of the two before it.
 
 How many frames does `(sum-to 3)` create?
@@ -1390,7 +1390,7 @@ lisp> (power 2 0.5)
 Error: too many nested calls
 ```
 
-These are the functions of Week 4 in another notation. The case
+These are the functions of Weeks 4 and 8 in another notation. The case
 analysis is an `if` form, and the recursive call stands inside the
 operand of a combination.
 
@@ -2049,6 +2049,30 @@ The same program, and another answer. The two rules have names.
 >
 > **Dynamic scope:** it is looked up in the environment from which the
 > function was *called*.
+
+The figure makes the frames of the experiment by hand. `g` is the
+global frame, and `call` is the frame of `(caller 5)`. The call of
+`show-n` gets a frame without bindings, and the figure makes that frame
+twice. `lexical` hangs under the frame in which `show-n` was created,
+and `dynamic` under the frame from which it was called. The one line of
+`lisp_apply` chooses between these two. Then `lookup` walks from each
+of them to its parent, and finds another `n`.
+
+<!-- figure: trace
+objects: yes
+class: LispError
+class: Frame
+given: Frame.__init__, Frame.define, Frame.__repr__
+program:
+    g = Frame(None)
+    g.define("n", 100)
+    call = Frame(g)
+    call.define("n", 5)
+    lexical = Frame(g)
+    dynamic = Frame(call)
+run: print(lexical.lookup("n"), dynamic.lookup("n"))
+start: 3
+-->
 
 With lexical scope you can see which binding a name refers to by
 reading the text of the program, outward from the place where the name

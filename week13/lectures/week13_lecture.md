@@ -77,9 +77,10 @@ first, then run the code. Open **Reveal solution** only after an attempt.
 ### 1. When is an expression evaluated?
 
 Week 1 gave the rule for a call expression: evaluate the operator and the
-operands, then apply the function to the arguments. Week 2 gave this rule
-a name, **applicative order**, and showed what follows from it. A function
-receives the values of all its operands, whether it needs them or not.
+operands, then apply the function to the arguments. It also gave the rule
+a name, **applicative order**, and Week 2 showed what follows from it. A
+function receives the values of all its operands, whether it needs them or
+not.
 
 ```python
 def loud(x):
@@ -286,7 +287,8 @@ evaluating 1
 1
 ```
 
-The two functions that failed in Week 2 work now:
+The function that failed in Week 2 works now, and so does a recursive
+function:
 
 ```python
 def reciprocal(x):
@@ -1665,6 +1667,30 @@ program is wrong. Paul computed the new balance from a 100 that was no
 longer true at the moment of the write. The steps of the two withdrawals
 were **interleaved**, and Peter's withdrawal was lost.
 
+The figure runs the four steps in this order. The two frames of
+`withdrawal` stay when the calls have returned, because `read` and
+`write` were created in them (Week 5), so Peter and Paul each have a
+`seen` of their own. Watch the two names `seen` and the balance of the
+account. When both have read, all three are 100. When Peter has
+written, the balance is 90, and Paul's `seen` is out of date.
+
+<!-- figure: trace
+objects: yes
+class: Account
+function: withdrawal
+given: __init__
+program:
+    shared = Account(100)
+    peter = withdrawal(shared, 10)
+    paul = withdrawal(shared, 25)
+    peter[0]()    # Peter reads
+    paul[0]()     # Paul reads
+    peter[1]()    # Peter writes
+    paul[1]()     # Paul writes
+run: print(shared.balance)
+start: 18
+-->
+
 Each person keeps the order of their own steps, because nobody writes
 before reading. That leaves six orders for the four steps.
 
@@ -2124,6 +2150,9 @@ print(from_stream, from_generator, lazy)
 ---
 
 ## Looking ahead
+
+Exam 9 takes place next week. It covers Weeks 12 and 13: iterators and
+generators, and lazy evaluation.
 
 This week we decided when an expression is evaluated, with `lambda:`
 written by hand in every place. The rule that Python itself follows was

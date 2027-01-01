@@ -255,7 +255,7 @@ pair, so pairs make lists and trees (Weeks 6 to 8). An expression can be
 an operand of an expression (Weeks 9 and 14). Whenever combinations can
 be combined again, small programs can describe large things. The word
 "closure" has a second meaning, the function with its environment of
-Week 5; that one returns in section 6.
+Week 5; that one returns in sections 4 and 6.
 
 **Return, do not print.** One rule of Week 1 carries this whole
 lecture. `beside` returns a picture, so its value can be used again.
@@ -2261,8 +2261,8 @@ memory that Python managed. The pairs, the trees, the reader, and the
 evaluator will all be there again.
 
 If you want to read on in the meantime, SICP has much that this course
-left out: programs that run at the same time (section 3.4), an
-evaluator with lazy evaluation (4.2), one that searches for answers
-(4.3), a language of logic (4.4), and in Chapter 5 the machine below
-the evaluator and a compiler for it. You have every tool that those
-chapters need.
+left out: the tools for programs that run at the same time (section
+3.4, where Week 13 stopped at the question), an evaluator with lazy
+evaluation (4.2), one that searches for answers (4.3), a language of
+logic (4.4), and in Chapter 5 the machine below the evaluator and a
+compiler for it. You have every tool that those chapters need.

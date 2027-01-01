@@ -1352,6 +1352,20 @@ value.** A process in which one call leads to two or more recursive calls is
 called *tree-recursive*. Some problems need such processes, and Week 8
 studies them. Here the second call was only an accident.
 
+The figure draws the calls. Three nines take 7 calls and four nines take
+15, and a box with a dashed border is a call that was made before with
+the same argument. The third run is `max_digit` for four nines: 4 calls,
+one below the other.
+
+<!-- figure: trace
+view: tree
+function: slow_max_digit
+function: max_digit
+run: print(slow_max_digit(999))
+run: print(slow_max_digit(9999))
+run: print(max_digit(9999))
+-->
+
 ---
 
 ## Summary

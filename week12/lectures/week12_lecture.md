@@ -2041,6 +2041,9 @@ c def
 
 ## Looking ahead
 
+There is no examination next week. Exam 9, in Week 14, covers this week
+and the next one.
+
 A generator computes its items on demand, and it can be read once. Next
 week keeps the first property and drops the second. A **stream** is a
 linked list whose rest is a promise: a function that computes the rest
