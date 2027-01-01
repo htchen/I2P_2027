@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 4, problem 17: Read and Predict: Halving</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 4 lecture</a>
+<a href="index.html">Week 4 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 4 · Practice · Problem 17 of 19</p>
+<h1>Read and Predict: Halving</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 8 minutes</li></ul>
+</header>
+<div class="statement">
+<p>This problem asks you to read a program, not to write one. The file below
+defines two functions, <code>halvings</code> and <code>halvings_iter</code>. Both are correct. Do
+not change them, and do not run them before you have your answers.</p>
+<p>Trace the call <code>halvings(20)</code> by hand: write down every call that is made
+and the value that it returns, as sections 2 and 8 of the lecture do for
+<code>factorial</code> and <code>fact_iter</code>. Then trace the call <code>halvings_iter(20, 0)</code> in
+the same way.</p>
+<p>Below the two functions, replace each <code>"?"</code> by an integer.</p>
+<p>For <code>halvings(20)</code>:</p>
+<ul>
+<li><code>value</code> is the value of the call.</li>
+<li><code>calls</code> is the number of calls of <code>halvings</code> that are made, with the first
+call, <code>halvings(20)</code>, included.</li>
+<li><code>waiting</code> is the number of those calls that are waiting for a value at the
+moment when the base case is reached.</li>
+<li><code>first_back</code> is the value that is returned first of all, by the call that
+finishes before every other call.</li>
+<li><code>inner</code> is the value that the call <code>halvings(5)</code> returns. It is one of the
+calls on the way.</li>
+</ul>
+<p>For <code>halvings_iter(20, 0)</code>:</p>
+<ul>
+<li><code>iter_value</code> is the value of the call.</li>
+<li><code>iter_calls</code> is the number of calls of <code>halvings_iter</code> that are made, with
+the first one included.</li>
+<li><code>iter_last_count</code> is the value of <code>count</code> in the last call that is made.</li>
+<li><code>iter_first_back</code> is the value that is returned first of all.</li>
+<li><code>iter_inner</code> is the value that the call <code>halvings_iter(5, 2)</code> returns. It
+is one of the calls on the way.</li>
+</ul>
+<p>The hidden tests say which of your answers are right. They do not say what
+the right answers are: trace once more. When all ten are right, compare
+<code>inner</code> with <code>iter_inner</code>. Their difference is the difference between a
+recursive process and an iterative process.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p16.html">← Problem 16</a>
+<a href="index.html">All Week 4 problems</a>
+<a href="p18.html">Problem 18 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week04/practice/p17.html","widgets":{"w1":{"id":"04-read-and-predict-halving","points":2,"constraints":[],"entry":["value","calls","waiting","first_back","inner","iter_value","iter_calls","iter_last_count","iter_first_back","iter_inner"],"provided":["halvings","halvings_iter"],"starter":"def halvings(n):\n    \"\"\"Return how many times the positive integer n is halved until 1 is left.\n\n    Halving drops the remainder: 5 halved is 2.\n\n    >>> halvings(8)\n    3\n    >>> halvings(1)\n    0\n    \"\"\"\n    if n == 1:\n        return 0\n    return 1 + halvings(n // 2)\n\n\ndef halvings_iter(n, count):\n    \"\"\"Return count plus the number of times that n is halved until 1 is left.\n\n    >>> halvings_iter(8, 0)\n    3\n    >>> halvings_iter(1, 7)\n    7\n    \"\"\"\n    if n == 1:\n        return count\n    return halvings_iter(n // 2, count + 1)\n\n\nvalue = \"?\"\ncalls = \"?\"\nwaiting = \"?\"\nfirst_back = \"?\"\ninner = \"?\"\n\niter_value = \"?\"\niter_calls = \"?\"\niter_last_count = \"?\"\niter_first_back = \"?\"\niter_inner = \"?\"\n","support":"_ANSWERS = {\n    \"value\": 4, \"calls\": 5, \"waiting\": 4, \"first_back\": 0, \"inner\": 2,\n    \"iter_value\": 4, \"iter_calls\": 5, \"iter_last_count\": 4, \"iter_first_back\": 4,\n    \"iter_inner\": 4,\n}\n\ndef _is_right(name, answer):\n    \"\"\"Return whether answer is the integer that the question called name asks for.\"\"\"\n    return type(answer) is int and answer == _ANSWERS[name]\n","tests":{"basic":[["_is_right(\"value\", value)","True"],["_is_right(\"iter_value\", iter_value)","True"],["_is_right(\"calls\", calls)","True"]],"general":[["_is_right(\"iter_calls\", iter_calls)","True"],["_is_right(\"waiting\", waiting)","True"],["_is_right(\"inner\", inner)","True"]],"edge":[["_is_right(\"first_back\", first_back)","True"],["_is_right(\"iter_last_count\", iter_last_count)","True"]],"advanced":[["_is_right(\"iter_first_back\", iter_first_back)","True"],["_is_right(\"iter_inner\", iter_inner)","True"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"halvings(8)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

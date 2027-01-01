@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 2, problem 17: Mock Exam, Problem 1: The Surface of a Box</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 2 lecture</a>
+<a href="index.html">Week 2 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 2 · Practice · Problem 17 of 20</p>
+<h1>Mock Exam, Problem 1: The Surface of a Box</h1>
+<ul class="facts"><li>Fundamental</li><li>2 points</li><li>about 10 minutes</li></ul>
+</header>
+<div class="statement">
+<p>A box has a width, a height, and a depth. Its surface is made of six
+rectangles, two of each kind: width by height, width by depth, and height
+by depth.</p>
+<p>Define two functions.</p>
+<ul>
+<li><code>rectangle_area(a, b)</code> returns the area of a rectangle with the sides <code>a</code>
+and <code>b</code>.</li>
+<li><code>box_surface(width, height, depth)</code> returns the area of the whole surface
+of the box. It must call <code>rectangle_area</code>.</li>
+</ul>
+<p>The arguments are non-negative numbers.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Your solution must use <code>rectangle_area</code>.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p16.html">← Problem 16</a>
+<a href="index.html">All Week 2 problems</a>
+<a href="p18.html">Problem 18 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week02/practice/p17.html","widgets":{"w1":{"id":"02-mock-exam-problem-1-the-surface-of-a-box","points":2,"constraints":["uses:rectangle_area"],"entry":["rectangle_area","box_surface"],"provided":[],"starter":"def rectangle_area(a, b):\n    \"\"\"Return the area of a rectangle with the sides a and b.\n\n    >>> rectangle_area(3, 4)\n    12\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n\n\ndef box_surface(width, height, depth):\n    \"\"\"Return the area of the surface of a box.\n\n    >>> box_surface(1, 2, 3)\n    22\n    >>> box_surface(2, 2, 2)\n    24\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"","tests":{"basic":[["rectangle_area(3, 4)","12"],["box_surface(1, 2, 3)","22"],["box_surface(2, 2, 2)","24"]],"general":[["rectangle_area(5, 7)","35"],["box_surface(3, 4, 5)","94"],["box_surface(10, 1, 1)","42"],["box_surface(6, 2, 9)","168"],["box_surface(7, 11, 13)","622"]],"edge":[["rectangle_area(0, 5)","0"],["box_surface(0, 0, 0)","0"],["box_surface(4, 0, 3)","24"],["box_surface(1, 1, 1)","6"],["rectangle_area(2.5, 4)","10.0"],["box_surface(0.5, 2, 4)","22.0"],["result_and_output(box_surface, 1, 2, 3)","(22, '')"]],"advanced":[["rectangle_area(10 ** 20, 10 ** 20)","10000000000000000000000000000000000000000"],["box_surface(123456, 654321, 111111)","334398867246"],["box_surface(10 ** 9, 10 ** 9, 10 ** 9)","6000000000000000000"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"rectangle_area(3, 4)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

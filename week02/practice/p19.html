@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 2, problem 19: Mock Exam, Problem 3: The Order of Three Digits</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 2 lecture</a>
+<a href="index.html">Week 2 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 2 · Practice · Problem 19 of 20</p>
+<h1>Mock Exam, Problem 3: The Order of Three Digits</h1>
+<ul class="facts"><li>Intermediate</li><li>3 points</li><li>about 25 minutes</li></ul>
+</header>
+<div class="statement">
+<p><code>n</code> is an integer from 100 to 999, so it has three digits. Write a function
+<code>digit_order(n)</code> that returns one of three strings:</p>
+<ul>
+<li><code>"increasing"</code> if every digit is larger than the digit to its left, as in
+159;</li>
+<li><code>"decreasing"</code> if every digit is smaller than the digit to its left, as
+in 720;</li>
+<li><code>"neither"</code> in every other case, as in 585 and in 447.</li>
+</ul>
+<p>Plan before you write. Small helper functions, each with one job, keep
+<code>digit_order</code> readable.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not use <code>str</code>.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p18.html">← Problem 18</a>
+<a href="index.html">All Week 2 problems</a>
+<a href="p20.html">Problem 20 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week02/practice/p19.html","widgets":{"w1":{"id":"02-mock-exam-problem-3-the-order-of-three-digits","points":3,"constraints":["banned:str"],"entry":["digit_order"],"provided":[],"starter":"# Define your helper functions here.\n\n\ndef digit_order(n):\n    \"\"\"Return \"increasing\", \"decreasing\", or \"neither\" for the three digits of n.\n\n    >>> digit_order(159)\n    'increasing'\n    >>> digit_order(720)\n    'decreasing'\n    >>> digit_order(585)\n    'neither'\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"","tests":{"basic":[["digit_order(159)","'increasing'"],["digit_order(720)","'decreasing'"],["digit_order(585)","'neither'"],["digit_order(123)","'increasing'"]],"general":[["digit_order(321)","'decreasing'"],["digit_order(468)","'increasing'"],["digit_order(864)","'decreasing'"],["digit_order(132)","'neither'"],["digit_order(213)","'neither'"],["digit_order(312)","'neither'"],["digit_order(231)","'neither'"]],"edge":[["digit_order(447)","'neither'"],["digit_order(744)","'neither'"],["digit_order(111)","'neither'"],["digit_order(100)","'neither'"],["digit_order(110)","'neither'"],["digit_order(899)","'neither'"],["digit_order(210)","'decreasing'"],["digit_order(789)","'increasing'"],["digit_order(999)","'neither'"],["result_and_output(digit_order, 159)","('increasing', '')"]],"advanced":[["digit_order(109)","'neither'"],["digit_order(890)","'neither'"],["digit_order(910)","'decreasing'"],["digit_order(129)","'increasing'"],["digit_order(990)","'neither'"],["digit_order(901)","'neither'"],["digit_order(654)","'decreasing'"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"digit_order(159)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

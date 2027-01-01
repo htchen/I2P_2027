@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 2, problem 20: Mock Exam, Problem 4: Two Circles</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 2 lecture</a>
+<a href="index.html">Week 2 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 2 · Practice · Problem 20 of 20</p>
+<h1>Mock Exam, Problem 4: Two Circles</h1>
+<ul class="facts"><li>Challenging</li><li>3 points</li><li>about 30 minutes</li></ul>
+</header>
+<div class="statement">
+<p>A circle is given by three integers: the coordinates <code>x</code> and <code>y</code> of its
+centre, and its radius <code>r</code>, which is positive.</p>
+<p>Write a function <code>common_points(x1, y1, r1, x2, y2, r2)</code> that returns the
+number of points that lie on both circles.</p>
+<p>If the two circles are the same circle, every point of one lies on the
+other, and the function returns <code>-1</code>. For two different circles, let d be
+the distance between the two centres:</p>
+<ul>
+<li>if d is equal to the sum of the radii, or to the difference of the radii,
+the circles touch: the result is 1;</li>
+<li>if d is smaller than the sum of the radii and larger than their
+difference, the circles cross: the result is 2;</li>
+<li>in every other case the circles have no common point: the result is 0.</li>
+</ul>
+<p>The difference of the radii is the larger radius minus the smaller one.
+The square of d is the sum of the squares of <code>x2 - x1</code> and <code>y2 - y1</code>.</p>
+<p>The result must be exact for coordinates of any size. So use integer
+arithmetic only: compare squares, and do not take a square root.</p>
+<p>Plan before you write.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not use <code>sqrt</code>.</li><li>Do not use <code>hypot</code>.</li><li>Do not use <code>dist</code>.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p19.html">← Problem 19</a>
+<a href="index.html">All Week 2 problems</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week02/practice/p20.html","widgets":{"w1":{"id":"02-mock-exam-problem-4-two-circles","points":3,"constraints":["banned:sqrt","banned:hypot","banned:dist"],"entry":["common_points"],"provided":[],"starter":"# Define your helper functions here.\n\n\ndef common_points(x1, y1, r1, x2, y2, r2):\n    \"\"\"Return how many points two circles have in common; -1 for the same circle.\n\n    >>> common_points(0, 0, 5, 8, 0, 5)\n    2\n    >>> common_points(0, 0, 2, 4, 0, 2)\n    1\n    >>> common_points(0, 0, 1, 5, 0, 1)\n    0\n    >>> common_points(0, 0, 3, 0, 0, 3)\n    -1\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"","tests":{"basic":[["common_points(0, 0, 5, 8, 0, 5)","2"],["common_points(0, 0, 2, 4, 0, 2)","1"],["common_points(0, 0, 1, 5, 0, 1)","0"],["common_points(0, 0, 3, 0, 0, 3)","-1"]],"general":[["common_points(0, 0, 5, 3, 4, 2)","2"],["common_points(1, 1, 5, 4, 5, 10)","1"],["common_points(0, 0, 10, 1, 1, 2)","0"],["common_points(-3, -4, 5, 0, 0, 5)","2"],["common_points(0, 0, 1, 0, 3, 2)","1"],["common_points(-5, 0, 3, 5, 0, 3)","0"],["common_points(6, 8, 11, 0, 0, 20)","2"]],"edge":[["common_points(2, 3, 4, 2, 3, 1)","0"],["common_points(0, 0, 2, 0, 0, 1)","0"],["common_points(-7, 2, 4, -7, 2, 4)","-1"],["common_points(4, 5, 10, 1, 1, 5)","1"],["common_points(6, 8, 10, 0, 0, 20)","1"],["common_points(6, 8, 9, 0, 0, 20)","0"],["common_points(0, 0, 5, 10, 1, 5)","0"],["common_points(0, 0, 5, 9, 4, 5)","2"],["common_points(0, 0, 10, 3, 3, 5)","0"],["common_points(0, 0, 10, 4, 4, 5)","2"],["result_and_output(common_points, 0, 0, 5, 8, 0, 5)","(2, '')"]],"advanced":[["common_points(0, 0, 10 ** 20, 2 * 10 ** 20, 0, 10 ** 20)","1"],["common_points(0, 0, 10 ** 20, 2 * 10 ** 20 + 1, 0, 10 ** 20)","0"],["common_points(0, 0, 10 ** 20, 2 * 10 ** 20 - 1, 0, 10 ** 20)","2"],["common_points(0, 0, 10 ** 20, 2 * 10 ** 20, 1, 10 ** 20)","0"],["common_points(0, 0, 3 * 10 ** 20, 10 ** 20, 0, 2 * 10 ** 20)","1"],["common_points(0, 0, 3 * 10 ** 20, 10 ** 20 - 1, 0, 2 * 10 ** 20)","0"],["common_points(0, 0, 3 * 10 ** 20, 10 ** 20 + 1, 0, 2 * 10 ** 20)","2"],["common_points(0, 0, 3 * 10 ** 20, 10 ** 20, 1, 2 * 10 ** 20)","2"],["common_points(10 ** 18, 10 ** 18, 7, 10 ** 18, 10 ** 18, 7)","-1"],["common_points(-10 ** 12, 10 ** 12, 13, -10 ** 12 + 5, 10 ** 12 + 12, 26)","1"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"common_points(0, 0, 5, 8, 0, 5)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>
