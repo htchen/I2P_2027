@@ -27,7 +27,7 @@
 | 週次 | Part | 主題 | 上機考試 | 教材 |
 |---|---|---|---|---|
 | [Week 01](week01/) | I | Expressions and Functions | — | [講義](week01/lectures/week01_lecture.md) · [範例](week01/examples/) · [練習](week01/practice/README.md) |
-| [Week 02](week02/) | I | Conditional Computation | — | [講義](week02/lectures/week02_lecture.md) · [範例](week02/examples/) · [練習](week02/practice/README.md) |
+| [Week 02](week02/) | I | Conditional Computation | — | [講義](week02/lectures/week02_lecture.md) · [範例](week02/examples/) · [練習](week02/practice/README.md) · [Lab](week02/lab/week02_lab.md) |
 | [Week 03](week03/) | I | Iteration | Exam 1（Week 01–02） | [講義](week03/lectures/week03_lecture.md) · [範例](week03/examples/) · [練習](week03/practice/README.md) |
 | [Week 04](week04/) | II | Recursion | Exam 2（Week 03） | [講義](week04/lectures/week04_lecture.md) · [範例](week04/examples/) · [練習](week04/practice/README.md) |
 | [Week 05](week05/) | II | Higher-Order Functions | Exam 3（Week 04） | [講義](week05/lectures/week05_lecture.md) · [範例](week05/examples/) · [練習](week05/practice/README.md) |
@@ -66,7 +66,7 @@
 | `lab/` | Lab 練習 |
 | `practice/` | 練習題（不計分）：每題一個檔案，題目敘述在檔案開頭 |
 
-講義、範例與練習題以英文撰寫，和上機考試使用的語言一致。練習題每週 16–18 題，分成和考試相同的四個難度，可不限次數練習，不列入成績。
+講義、範例與練習題以英文撰寫，和上機考試使用的語言一致。練習題每週 16–20 題，分成和考試相同的四個難度，可不限次數練習，不列入成績。
 
 第一次使用請先看 [SETUP.md](SETUP.md)：如何安裝 Python、執行範例，以及用 `python3 -m doctest` 檢查練習題。
 

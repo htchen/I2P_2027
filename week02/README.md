@@ -4,8 +4,8 @@ Part I · Elements of Programming
 
 - **Lecture notes:** [Week 2 Lecture Notes — Conditional Computation](lectures/week02_lecture.md)
 - **Examples:** [examples/](examples/) — `booleans.py`, `boundary_tests.py`, `conditionals.py`, `predicates.py`, `short_circuit.py`, `special_forms.py`
-- **Practice:** [16 problems](practice/README.md)
-- **Lab:** to be announced
+- **Practice:** [20 problems](practice/README.md)
+- **Lab:** [Week 2 Lab — A Mock Examination](lab/week02_lab.md)
 - **Examination:** none this week
 
 **Focus:** booleans and predicates, `and`/`or`/`not`, `if` statements and conditional expressions, case analysis, why `if` is a special form, testing boundaries.

@@ -18,7 +18,10 @@
   Problem 2; problems 11–14 are Intermediate, like Problem 3; and
   problems 15–16 are Challenging, like Problem 4. The minimum is
   problems 1–10. But Problems 3 and 4 of an examination carry 6 of its 10
-  points, so go on to problems 11–16 when you can. The
+  points, so go on to problems 11–16 when you can. Problems 17–19 ask
+  you to read, not to write: you trace two given functions by hand
+  (Fundamental), judge five given functions (Standard), and write a given
+  recursive process again as an iterative process (Intermediate). The
   [examples](../examples/) are complete programs that you can run and
   change.
 - **Review:** solve two earlier problems again, without looking at your old

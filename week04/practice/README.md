@@ -1,6 +1,6 @@
 # Week 4 Practice — Recursion
 
-16 ungraded problems. Work on as many as you can; the examinations use problems of the same style and the same four levels.
+19 ungraded problems. Work on as many as you can; the examinations use problems of the same style and the same four levels.
 
 ## How to work on a problem
 
@@ -42,6 +42,9 @@ Three rules hold for every problem, here and in the examinations:
 | 14 | [Binary GCD](#p14-binary-gcd) | Intermediate | 25 | [`p14_binary_gcd.py`](p14_binary_gcd.py) |
 | 15 | [Fast Fibonacci](#p15-fast-fibonacci) | Challenging | 30 | [`p15_fast_fibonacci.py`](p15_fast_fibonacci.py) |
 | 16 | [Sort the Digits](#p16-sort-the-digits) | Challenging | 30 | [`p16_sort_the_digits.py`](p16_sort_the_digits.py) |
+| 17 | [Read and Predict: Halving](#p17-read-and-predict-halving) | Fundamental | 8 | [`p17_read_and_predict_halving.py`](p17_read_and_predict_halving.py) |
+| 18 | [Read and Judge: Powers of Two](#p18-read-and-judge-powers-of-two) | Standard | 12 | [`p18_read_and_judge_powers_of_two.py`](p18_read_and_judge_powers_of_two.py) |
+| 19 | [Read and Rewrite: The Puzzle](#p19-read-and-rewrite-the-puzzle) | Intermediate | 20 | [`p19_read_and_rewrite_the_puzzle.py`](p19_read_and_rewrite_the_puzzle.py) |
 
 ---
 
@@ -777,6 +780,263 @@ def sort_digits(n):
     431
     >>> sort_digits(5)
     5
+    """
+    "*** YOUR CODE HERE ***"
+```
+
+---
+
+## P17. Read and Predict: Halving
+
+*Fundamental · about 8 minutes · [`p17_read_and_predict_halving.py`](p17_read_and_predict_halving.py)*
+
+This problem asks you to read a program, not to write one. The file below
+defines two functions, `halvings` and `halvings_iter`. Both are correct. Do
+not change them, and do not run them before you have your answers.
+
+Trace the call `halvings(20)` by hand: write down every call that is made
+and the value that it returns, as sections 2 and 8 of the lecture do for
+`factorial` and `fact_iter`. Then trace the call `halvings_iter(20, 0)` in
+the same way.
+
+Below the two functions, replace each `"?"` by an integer.
+
+For `halvings(20)`:
+
+- `value` is the value of the call.
+- `calls` is the number of calls of `halvings` that are made, with the first
+  call, `halvings(20)`, included.
+- `waiting` is the number of those calls that are waiting for a value at the
+  moment when the base case is reached.
+- `first_back` is the value that is returned first of all, by the call that
+  finishes before every other call.
+- `inner` is the value that the call `halvings(5)` returns. It is one of the
+  calls on the way.
+
+For `halvings_iter(20, 0)`:
+
+- `iter_value` is the value of the call.
+- `iter_calls` is the number of calls of `halvings_iter` that are made, with
+  the first one included.
+- `iter_last_count` is the value of `count` in the last call that is made.
+- `iter_first_back` is the value that is returned first of all.
+- `iter_inner` is the value that the call `halvings_iter(5, 2)` returns. It
+  is one of the calls on the way.
+
+The hidden tests say which of your answers are right. They do not say what
+the right answers are: trace once more. When all ten are right, compare
+`inner` with `iter_inner`. Their difference is the difference between a
+recursive process and an iterative process.
+
+```python
+def halvings(n):
+    """Return how many times the positive integer n is halved until 1 is left.
+
+    Halving drops the remainder: 5 halved is 2.
+
+    >>> halvings(8)
+    3
+    >>> halvings(1)
+    0
+    """
+    if n == 1:
+        return 0
+    return 1 + halvings(n // 2)
+
+
+def halvings_iter(n, count):
+    """Return count plus the number of times that n is halved until 1 is left.
+
+    >>> halvings_iter(8, 0)
+    3
+    >>> halvings_iter(1, 7)
+    7
+    """
+    if n == 1:
+        return count
+    return halvings_iter(n // 2, count + 1)
+
+
+value = "?"
+calls = "?"
+waiting = "?"
+first_back = "?"
+inner = "?"
+
+iter_value = "?"
+iter_calls = "?"
+iter_last_count = "?"
+iter_first_back = "?"
+iter_inner = "?"
+```
+
+---
+
+## P18. Read and Judge: Powers of Two
+
+*Standard · about 12 minutes · [`p18_read_and_judge_powers_of_two.py`](p18_read_and_judge_powers_of_two.py)*
+
+A *power of two* is one of the numbers 1, 2, 4, 8, 16, and so on: the number
+1, doubled any number of times. The file below defines five functions,
+`check_a` to `check_e`. Each of them is supposed to return whether the
+positive integer `n` is a power of two, and each of them passes its two
+examples. But only some of them are right for every positive integer.
+
+Read the five functions and judge them. Below the functions, replace each
+`"?"`:
+
+- if the function is right for every positive integer, by `None`;
+- if it is not, by the smallest positive integer for which the function
+  returns the wrong answer.
+
+`first_wrong_a` belongs to `check_a`, `first_wrong_b` to `check_b`, and so
+on. Do not change the five functions.
+
+Decide by reading first. Try 1, 2, 3, and 4 in your head, and ask what each
+line does with an odd number and with an even number. Then you may call the
+functions at the prompt, to test what you think.
+
+An integer for which the function is wrong, but which is not the smallest
+one, earns a part of the points.
+
+```python
+def check_a(n):
+    """Return whether the positive integer n is a power of two.
+
+    >>> check_a(16)
+    True
+    >>> check_a(64)
+    True
+    """
+    if n == 1:
+        return True
+    if n % 2 == 1:
+        return False
+    return check_a(n // 2)
+
+
+def check_b(n):
+    """Return whether the positive integer n is a power of two.
+
+    >>> check_b(16)
+    True
+    >>> check_b(64)
+    True
+    """
+    if n == 2:
+        return True
+    if n % 2 == 1:
+        return False
+    return check_b(n // 2)
+
+
+def check_c(n):
+    """Return whether the positive integer n is a power of two.
+
+    >>> check_c(16)
+    True
+    >>> check_c(64)
+    True
+    """
+    if n == 1:
+        return True
+    if n % 2 == 1:
+        return check_c(n - 1)
+    return check_c(n // 2)
+
+
+def check_d(n):
+    """Return whether the positive integer n is a power of two.
+
+    >>> check_d(16)
+    True
+    >>> check_d(64)
+    True
+    """
+    if n == 1:
+        return True
+    return n % 2 == 0 and check_d(n // 2)
+
+
+def check_e(n):
+    """Return whether the positive integer n is a power of two.
+
+    >>> check_e(16)
+    True
+    >>> check_e(64)
+    True
+    """
+    if n == 1:
+        return True
+    if n % 4 != 0:
+        return False
+    return check_e(n // 4)
+
+
+first_wrong_a = "?"
+first_wrong_b = "?"
+first_wrong_c = "?"
+first_wrong_d = "?"
+first_wrong_e = "?"
+```
+
+---
+
+## P19. Read and Rewrite: The Puzzle
+
+*Intermediate · about 20 minutes · [`p19_read_and_rewrite_the_puzzle.py`](p19_read_and_rewrite_the_puzzle.py)*
+
+The file below defines a function `puzzle`. It is correct, but neither its
+name nor its docstring says what it computes.
+
+Read it first. Trace `puzzle(1234)` by hand, and say in one sentence what
+the function does with the digits of `n`.
+
+Then write `puzzle_iter(n)`. It returns the same value as `puzzle(n)` for
+every non-negative integer `n`, but it describes an iterative process: use
+one helper function that has the state as its parameters and calls itself,
+as `fact_iter` does in the lecture. Every recursive call must be a tail
+call.
+
+In `puzzle` the subtractions are done on the way back. An iterative process
+has no way back, so a running total is not enough: decide what else the
+state must hold before you write.
+
+`n` has at most 60 digits.
+
+**Restrictions**
+
+- Your solution must be tail-recursive: a function calls itself, and it returns the value of every such call at once, with nothing left to do.
+- Do not use loops or comprehensions.
+- Do not use `str`.
+- Do not use `puzzle`.
+
+```python
+def puzzle(n):
+    """Return a number that is computed from the digits of n.
+
+    >>> puzzle(7)
+    7
+    >>> puzzle(52)
+    -3
+    """
+    if n < 10:
+        return n
+    return n % 10 - puzzle(n // 10)
+
+
+# Define your helper function here.
+
+
+def puzzle_iter(n):
+    """Return the value of puzzle(n), computed by an iterative process.
+
+    >>> puzzle_iter(7)
+    7
+    >>> puzzle_iter(52)
+    -3
+    >>> puzzle_iter(1234)
+    2
     """
     "*** YOUR CODE HERE ***"
 ```

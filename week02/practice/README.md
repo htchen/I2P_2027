@@ -1,6 +1,6 @@
 # Week 2 Practice — Conditional Computation
 
-16 ungraded problems. Work on as many as you can; the examinations use problems of the same style and the same four levels.
+20 ungraded problems. Work on as many as you can; the examinations use problems of the same style and the same four levels.
 
 ## How to work on a problem
 
@@ -42,6 +42,10 @@ Three rules hold for every problem, here and in the examinations:
 | 14 | [Taxi Fare](#p14-taxi-fare) | Intermediate | 20 | [`p14_taxi_fare.py`](p14_taxi_fare.py) |
 | 15 | [Next Day](#p15-next-day) | Challenging | 30 | [`p15_next_day.py`](p15_next_day.py) |
 | 16 | [Number of Solutions](#p16-number-of-solutions) | Challenging | 30 | [`p16_number_of_solutions.py`](p16_number_of_solutions.py) |
+| 17 | [Mock Exam, Problem 1: The Surface of a Box](#p17-mock-exam-problem-1-the-surface-of-a-box) | Fundamental | 10 | [`p17_mock_exam_problem_1_the_surface_of_a_box.py`](p17_mock_exam_problem_1_the_surface_of_a_box.py) |
+| 18 | [Mock Exam, Problem 2: Which Time Is Earlier?](#p18-mock-exam-problem-2-which-time-is-earlier) | Standard | 15 | [`p18_mock_exam_problem_2_which_time_is_earlier.py`](p18_mock_exam_problem_2_which_time_is_earlier.py) |
+| 19 | [Mock Exam, Problem 3: The Order of Three Digits](#p19-mock-exam-problem-3-the-order-of-three-digits) | Intermediate | 25 | [`p19_mock_exam_problem_3_the_order_of_three_digits.py`](p19_mock_exam_problem_3_the_order_of_three_digits.py) |
+| 20 | [Mock Exam, Problem 4: Two Circles](#p20-mock-exam-problem-4-two-circles) | Challenging | 30 | [`p20_mock_exam_problem_4_two_circles.py`](p20_mock_exam_problem_4_two_circles.py) |
 
 ---
 
@@ -641,6 +645,177 @@ def count_solutions(a, b, c):
     1
     >>> count_solutions(1, 0, 1)
     0
+    """
+    "*** YOUR CODE HERE ***"
+```
+
+---
+
+## P17. Mock Exam, Problem 1: The Surface of a Box
+
+*Fundamental · about 10 minutes · [`p17_mock_exam_problem_1_the_surface_of_a_box.py`](p17_mock_exam_problem_1_the_surface_of_a_box.py)*
+
+A box has a width, a height, and a depth. Its surface is made of six
+rectangles, two of each kind: width by height, width by depth, and height
+by depth.
+
+Define two functions.
+
+- `rectangle_area(a, b)` returns the area of a rectangle with the sides `a`
+  and `b`.
+- `box_surface(width, height, depth)` returns the area of the whole surface
+  of the box. It must call `rectangle_area`.
+
+The arguments are non-negative numbers.
+
+**Restrictions**
+
+- Your solution must use `rectangle_area`.
+
+```python
+def rectangle_area(a, b):
+    """Return the area of a rectangle with the sides a and b.
+
+    >>> rectangle_area(3, 4)
+    12
+    """
+    "*** YOUR CODE HERE ***"
+
+
+def box_surface(width, height, depth):
+    """Return the area of the surface of a box.
+
+    >>> box_surface(1, 2, 3)
+    22
+    >>> box_surface(2, 2, 2)
+    24
+    """
+    "*** YOUR CODE HERE ***"
+```
+
+---
+
+## P18. Mock Exam, Problem 2: Which Time Is Earlier?
+
+*Standard · about 15 minutes · [`p18_mock_exam_problem_2_which_time_is_earlier.py`](p18_mock_exam_problem_2_which_time_is_earlier.py)*
+
+A time of day is given by two integers: the hour, from 0 to 23, and the
+minute, from 0 to 59.
+
+Write a predicate `is_earlier(hour1, minute1, hour2, minute2)`. It returns
+`True` if the first time is earlier in the day than the second time, and
+`False` otherwise. A time is not earlier than itself.
+
+**Restrictions**
+
+- Do not use `if` statements or conditional expressions.
+
+```python
+def is_earlier(hour1, minute1, hour2, minute2):
+    """Return whether the time hour1:minute1 is earlier than hour2:minute2.
+
+    >>> is_earlier(9, 30, 14, 5)
+    True
+    >>> is_earlier(14, 5, 9, 30)
+    False
+    >>> is_earlier(9, 30, 9, 45)
+    True
+    >>> is_earlier(9, 30, 9, 30)
+    False
+    """
+    "*** YOUR CODE HERE ***"
+```
+
+---
+
+## P19. Mock Exam, Problem 3: The Order of Three Digits
+
+*Intermediate · about 25 minutes · [`p19_mock_exam_problem_3_the_order_of_three_digits.py`](p19_mock_exam_problem_3_the_order_of_three_digits.py)*
+
+`n` is an integer from 100 to 999, so it has three digits. Write a function
+`digit_order(n)` that returns one of three strings:
+
+- `"increasing"` if every digit is larger than the digit to its left, as in
+  159;
+- `"decreasing"` if every digit is smaller than the digit to its left, as
+  in 720;
+- `"neither"` in every other case, as in 585 and in 447.
+
+Plan before you write. Small helper functions, each with one job, keep
+`digit_order` readable.
+
+**Restrictions**
+
+- Do not use `str`.
+
+```python
+# Define your helper functions here.
+
+
+def digit_order(n):
+    """Return "increasing", "decreasing", or "neither" for the three digits of n.
+
+    >>> digit_order(159)
+    'increasing'
+    >>> digit_order(720)
+    'decreasing'
+    >>> digit_order(585)
+    'neither'
+    """
+    "*** YOUR CODE HERE ***"
+```
+
+---
+
+## P20. Mock Exam, Problem 4: Two Circles
+
+*Challenging · about 30 minutes · [`p20_mock_exam_problem_4_two_circles.py`](p20_mock_exam_problem_4_two_circles.py)*
+
+A circle is given by three integers: the coordinates `x` and `y` of its
+centre, and its radius `r`, which is positive.
+
+Write a function `common_points(x1, y1, r1, x2, y2, r2)` that returns the
+number of points that lie on both circles.
+
+If the two circles are the same circle, every point of one lies on the
+other, and the function returns `-1`. For two different circles, let d be
+the distance between the two centres:
+
+- if d is equal to the sum of the radii, or to the difference of the radii,
+  the circles touch: the result is 1;
+- if d is smaller than the sum of the radii and larger than their
+  difference, the circles cross: the result is 2;
+- in every other case the circles have no common point: the result is 0.
+
+The difference of the radii is the larger radius minus the smaller one.
+The square of d is the sum of the squares of `x2 - x1` and `y2 - y1`.
+
+The result must be exact for coordinates of any size. So use integer
+arithmetic only: compare squares, and do not take a square root.
+
+Plan before you write.
+
+**Restrictions**
+
+- Do not use `sqrt`.
+- Do not use `hypot`.
+- Do not use `dist`.
+
+```python
+# Define your helper functions here.
+
+
+def common_points(x1, y1, r1, x2, y2, r2):
+    """Return how many points two circles have in common; -1 for the same circle.
+
+    >>> common_points(0, 0, 5, 8, 0, 5)
+    2
+    >>> common_points(0, 0, 2, 4, 0, 2)
+    1
+    >>> common_points(0, 0, 1, 5, 0, 1)
+    0
+    >>> common_points(0, 0, 3, 0, 0, 3)
+    -1
     """
     "*** YOUR CODE HERE ***"
 ```
