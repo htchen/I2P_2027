@@ -749,11 +749,14 @@ def count_divisors_forever(n):
 
 Here `d` is updated only when it divides `n`. The call
 `count_divisors_forever(4)` never returns. This is an **infinite loop**.
-Press Ctrl-C to interrupt it; Python stops with the message
-`KeyboardInterrupt` and shows the line that it was executing.
+In a terminal, press Ctrl-C to interrupt it; Python stops with the message
+`KeyboardInterrupt` and shows the line that it was executing. The website
+stops such a program by itself. It says only that the program ran for too
+long, and it shows nothing of what the program printed.
 
-To see why a loop does not end, print the state variables as the first
-statement of the body. The program then draws its own state table. With
+To see why a loop does not end, look at the state in every pass. In a
+terminal, print the state variables as the first statement of the body. The
+program then draws its own state table. With
 `print("d =", d, "count =", count)`, the call above displays:
 
 ```text
@@ -764,7 +767,32 @@ d = 3 count = 2
 ...
 ```
 
-The state stops changing. That is the mark of a missing update.
+The state stops changing. That is the mark of a missing update. On the
+website, a live figure draws the same table:
+
+<!-- figure: trace
+view: table
+program:
+    def count_divisors_forever(n):
+        count = 0
+        d = 1
+        while d <= n:
+            if n % d == 0:
+                count += 1
+                d += 1
+        return count
+run: print(count_divisors_forever(2))
+-->
+
+The recorded run, for 2, ends, and its result is right: a bug does not show
+for every argument. Press **Edit the program**, change the 2 in the last line
+to 4, and press **Trace this program**. Then press **Forward** about twenty
+times: after pass 2 the rows stay the same. The figure stops after 1500
+steps. You can trace a loop of your own in the same way. Put your function
+in place of this one, with a small call in the last line.
+
+A correct loop that makes too many passes is stopped with the same words
+(section 16). In a figure, the state of such a loop changes in every pass.
 
 **Wrong initial value.** A product that starts at 0 stays 0, whatever it is
 multiplied by. A count that starts at 1 is one too large. Apply the test of
@@ -776,7 +804,7 @@ candidate has been examined (section 8).
 | Symptom | Likely cause | How to check |
 |---------|--------------|--------------|
 | The result is off by one step | `<` instead of `<=`, or a start at 0 instead of 1 | state table for the arguments 0, 1, and 2 |
-| The call never returns | an update is missing, or is indented under an `if` | print the state in every pass |
+| The call never returns | an update is missing, or is indented under an `if` | trace a small call in a live figure, or print the state in every pass |
 | The result is always 0, or far too large | wrong initial value | with no pass at all, is the initial value right? |
 | A search says "no" when the answer is "yes" | a `return` inside the loop that comes too early | which paths through the body end the call? |
 

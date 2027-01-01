@@ -955,6 +955,26 @@ passes it on as the first argument. `self` is no special word of the
 language. It is the name that Python programmers give to the first
 parameter of every method: the object that the method works on.
 
+So a method has one parameter more than its call has arguments in the
+parentheses:
+
+```text
+you write     acc.deposit(50)
+              1 argument
+Python calls  Account.deposit(acc, 50)
+              2 arguments
+the header    def deposit(self, amount):
+              2 parameters
+```
+
+A header without `self`, such as `def deposit(amount):`, has one parameter
+too few. Python still passes two arguments, the object in front of the dot
+and 50, and says so:
+`TypeError: Account.deposit() takes 1 positional argument but 2 were given`.
+You can try it in the figure of this section, further down: press **Edit
+the program**, take `self` out of the header of `deposit`, and press
+**Trace this program**.
+
 This is the third form of Hour 1, with a notation of its own.
 
 | A dictionary of state, and functions | A class |

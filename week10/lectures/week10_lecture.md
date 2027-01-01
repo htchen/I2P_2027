@@ -123,10 +123,45 @@ UnboundLocalError: cannot access local variable 'balance' ...
 
 The message goes on: the local variable `balance` "is not associated with a
 value". Why local? The rule of Week 1 says that an assignment statement
-binds a name **in the current frame**. The body of `withdraw` assigns to
-`balance`, so `balance` is a local name of `withdraw`, in the whole body.
-The right-hand side `balance - amount` then asks for the value of the local
-name, which has none yet. The global `balance` is never looked at.
+binds a name **in the current frame**. Python decides which names are local
+when it reads the definition, before any call: a name that the body assigns
+to is local, in the whole body. So the frame of `withdraw(25)` has a place
+for `balance` from the start, and the place is empty.
+
+```text
+Global frame
+    balance    100
+    withdraw   function withdraw(amount)
+
+withdraw(25)
+    amount     25
+    balance    no value yet
+```
+
+The right-hand side `balance - amount` asks for `balance`. The lookup finds
+the empty place in the local frame and stops there, with the error. It goes
+on to the global frame only for a name that has no place in the local frame.
+
+<!-- figure: trace
+view: frames
+program:
+    balance = 100
+
+    def remaining(amount):
+        return balance - amount
+
+    def withdraw(amount):
+        balance = balance - amount
+        return balance
+run: print(remaining(25))
+error: print(withdraw(25))
+-->
+
+The figure does not draw the empty place, so it has a second function for
+comparison: `remaining(amount)`, whose body is `return balance - amount`.
+Lines 4 and 7 evaluate the same expression. The body of `remaining` assigns
+nothing to `balance`, so the name is not local there, and the first run
+finds the global 100. The second run stops at line 7.
 
 Week 5 met the same wall from the other side. An inner function could
 *read* the names of an enclosing function, but an assignment in it would
@@ -674,10 +709,20 @@ binds `x` to another number.
 [1, 2, 3]
 ```
 
-The list `a` has changed, although no line mentions `a` after the first.
-The reason is an old rule: an assignment binds a name to a value, and it
-never copies the value. `b = a` gives the list a second name. The line
-`c = [1, 2, 3]` builds another list with equal items.
+The list `a` has changed, although no line mentions `a` after the first. In
+Week 1 an assignment to one name never touched another name. That is still
+true. Here is what differs:
+
+| After `b = a`, the line | What it does | `a` afterwards |
+|---|---|---|
+| `b = 10` (numbers, Week 1) | binds `b` to another value | unchanged |
+| `b = [7]` (lists) | the same: binds `b` to another list | unchanged |
+| `b.append(4)` (lists) | no assignment: it changes the list that both names lead to | changed |
+
+An assignment binds a name to a value, and it never copies the value. That
+was true in Week 1 too, but a number cannot change, so nobody could see it.
+`b = a` gives the list a second name. The line `c = [1, 2, 3]` builds
+another list with equal items.
 
 ```text
 a ──┐
@@ -719,7 +764,12 @@ program:
     d = a[:]
     d.pop()
 run: print(a is b, a is c, a is d)
+run: b = [7]
 -->
+
+The second run of the figure ends with `b = [7]`, the middle row of the
+table. At step 8 the names `a` and `b` stand at one list. At step 9 `b`
+stands at a new list, and the list of `a` is as it was.
 
 A slice makes a new list, so `a[:]`, the slice of everything, is a *copy*
 of the list: a second object with the same items. `list(a)` does the same.

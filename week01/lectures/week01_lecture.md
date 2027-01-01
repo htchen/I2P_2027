@@ -58,7 +58,7 @@ Each hour mixes explanation and live coding with about 10 minutes of short
 exercises called **Try it now**. Work through each one in the same way:
 
 1. predict the result on paper;
-2. type the code and run it;
+2. type the code and run it, or, on the website, press **Check** or **Run the checks**;
 3. explain the result with a rule from these notes.
 
 Only the question is visible at first. Open **Reveal solution** after you have
@@ -105,9 +105,8 @@ because by then you will know enough to direct it.
 
 ### 2. The interpreter
 
-Start the Python interpreter by typing `python3` in a terminal (see
-[SETUP.md](../../SETUP.md)). The prompt `>>>` means that Python is waiting.
-Type an expression and press Enter:
+The Python interpreter is the program that runs Python code. Its prompt `>>>`
+means that Python is waiting. Type an expression and press Enter:
 
 ```python
 >>> 42
@@ -121,7 +120,22 @@ waits again. This cycle is the *read-eval-print loop*. In these notes, a line
 that starts with `>>>` is something typed into the interpreter, and the line
 below it is what Python displays.
 
-To leave the interpreter, type `exit()`.
+**Where do you type?** The grey `>>>` blocks of these notes are text to read.
+You type in one of these places:
+
+| What you want to do | On the course website | On your own computer |
+|---------------------|-----------------------|----------------------|
+| evaluate one expression | the box **Try another expression** of a live figure; the first one is below | the prompt `>>>` |
+| call a function that you wrote | the **Interactive prompt** under the editor of an exercise or a practice problem | the prompt `>>>` |
+| watch a program run, line by line | **Edit the program** in a live figure that shows frames (from section 6 on) | a file, and a tool such as Python Tutor |
+
+<!-- figure: eval
+expr: 1 + 2
+-->
+
+The website needs no installation. On your own computer, follow
+[SETUP.md](../../SETUP.md): the command `python3` in a terminal starts the
+interpreter, and `exit()` leaves it.
 
 > **Lisp connection.** The read-eval-print loop comes from Lisp, the family of
 > languages that SICP uses. In Lisp the whole loop can be written as one
@@ -166,6 +180,10 @@ Numbers are combined with **operators**:
 Notice `8 / 2`: the operator `/` gives a float even when the division is
 exact. When a problem asks for an integer result, use `//`.
 
+Python is not the notation of mathematics. The multiplication sign is never
+left out: write `2 * (3 + 4)`, not `2(3 + 4)`. The power is `**`. The sign
+`^` is another operation, and Python gives no error for it: `2 ^ 10` is `8`.
+
 The pair `//` and `%` takes a number apart. For a non-negative integer `n`,
 `n % 10` is its last digit and `n // 10` is what remains when the last digit
 is removed:
@@ -184,7 +202,8 @@ for anything that repeats in a cycle.
 
 **Precedence.** When an expression has several operators, `**` is applied
 first, then `*`, `/`, `//`, and `%`, then `+` and `-`. Operators of the same
-level are applied from left to right. Parentheses override these rules.
+level are applied from left to right. Only `**` goes from right to left:
+`2 ** 3 ** 2` is `2 ** 9`. Parentheses override these rules.
 
 ```python
 >>> 1 + 2 * 3
@@ -200,6 +219,7 @@ expr: 1 + 2 * 3
 expr: (1 + 2) * 3
 expr: 10 - 4 - 3
 expr: 2 + 3 * 4 ** 2
+expr: 2 ** 3 ** 2
 -->
 
 > **Supporting.** A float is an approximation, because it is stored in a fixed
@@ -264,6 +284,8 @@ The most important kind of expression applies a **function** to some
 ```python
 >>> max(7.5, 9.5)
 9.5
+>>> min(3, 8, 5)
+3
 >>> pow(2, 10)
 1024
 >>> abs(-3)
@@ -293,10 +315,24 @@ use. An `import` statement makes a name from a module available:
 6
 ```
 
-The functions `add`, `sub`, and `mul` do the same work as the operators `+`,
-`-`, and `*`. So `add(2, 3)` and `2 + 3` are two ways to write one
-computation. We use the function form in the first two hours because it shows
-the structure of a computation more plainly.
+The functions `add`, `sub`, and `mul` do the same work as the signs `+`, `-`,
+and `*`. So `add(2, 3)` and `2 + 3` are two ways to write one computation:
+
+```text
+     add   (     2    ,    3    )
+   operator   operand   operand
+
+      2        +         3
+   operand  operator  operand
+```
+
+The word *operator* means the same in both: the part that says which function
+to use. In a call expression it stands in front; a sign stands between its
+operands. (In the `import` line, `operator` is only the name of the module
+that holds `add`, `sub`, and `mul`.) We use the function form in the first
+two hours because it shows the structure of a computation more plainly. In a
+practice problem write `2 + 3`: the names `add` and `mul` exist only after
+the `import` line, and a practice problem starts without it.
 
 **Nesting.** An operand can itself be a call expression:
 
@@ -340,7 +376,16 @@ below it.
 setup: from operator import add, sub, mul
 expr: mul(add(2, mul(4, 6)), add(3, 5))
 expr: add(mul(2, 3), 4)
+expr: (2 + 4 * 6) * (3 + 5)
+error: 2(3 + 4)
 -->
+
+The figure also evaluates `(2 + 4 * 6) * (3 + 5)`, the same computation
+written with signs: its tree has the same boxes with the same values, 24, 26,
+8 and 208. Its last expression is the product 2(3 + 4) as mathematics writes
+it. Python reads `2(3 + 4)` as a call expression whose operator is `2`. The
+number 2 is not a function, so the evaluation stops with
+`TypeError: 'int' object is not callable`. Write `2 * (3 + 4)`.
 
 Two words are easy to mix up. An **operand** is an expression, a piece of the
 program text. An **argument** is the value of an operand. In `add(mul(2, 3), 4)`
@@ -462,6 +507,13 @@ program:
     x = 10
     print(y)
 -->
+
+The figure runs the same lines as a program, and a program has no `>>>`. At
+the prompt, Python displays the value of every expression for you. In a
+program only `print` displays something (section 11), so the last line is
+`print(y)`. Try it: press **Edit the program**, change the last line to `y`,
+and press **Trace this program**. The line is evaluated, its value is
+dropped, and the output stays empty.
 
 **Functions are values too.** A name can be bound to a function, and a name
 means whatever it was bound to most recently:
@@ -624,7 +676,7 @@ The body runs later, each time the function is called.
 
 #### Try it now [Core live] — define three functions (5 minutes)
 
-1. Define `cube(x)`, which returns `x` multiplied by itself twice.
+1. Define `cube(x)`, which returns `x` times `x` times `x`.
 2. Define `sum_cubes(x, y)` using `cube`.
 3. Define `average(x, y)`, which returns the number halfway between `x` and
    `y`.
@@ -763,9 +815,26 @@ program:
     def square(x):
         return mul(x, x)
 
-    print(square(add(x, 4)))
+    result = square(add(x, 4))
+    print(result)
     print(x)
 -->
+
+Where does the return value go? Give it a name, so that you can see it
+arrive: `result = square(add(x, 4))`. A call is a part of a line, and that
+line cannot finish before the call has returned. In the figure this is line
+8. Here it is, moment by moment:
+
+```text
+step 4      result = square(add(x, 4))   line 8 is next to run
+            result = square(add(3, 4))   x is 3 in the global frame
+            result = square(7)           add is built in: no step
+steps 5-7   result = ......              line 8 waits for square(7)
+step 8      result = 49                  49 takes the call's place
+```
+
+The return value goes back to the line that made the call, and takes the
+place of the call there. A line that does nothing with the value loses it.
 
 There are two different names `x`. The operand `add(x, 4)` is evaluated in the
 global frame, where `x` is `3`, and gives `7`. Inside the body, `x` is found
@@ -807,9 +876,10 @@ Here `minutes` is local and `seconds_per_minute` is global.
 frames, one after the other: first one in which `x` is `3`, which returns `9`,
 and then one in which `x` is `9`, which returns `81`.
 
-> **Supporting.** Python Tutor (pythontutor.com) draws these frames for you,
-> step by step. Paste in a short program from these notes and press
-> *Visualize Execution*. Draw the frames by hand first, then compare.
+> **Supporting.** The live figures of the course website draw these frames
+> for any short program: press **Edit the program**, type your own lines, and
+> press **Trace this program**. Without the website, Python Tutor
+> (pythontutor.com) does the same. Draw the frames by hand first, then compare.
 
 #### Try it now [Core live] — count the frames (4 minutes)
 
@@ -1015,7 +1085,10 @@ TypeError: unsupported operand type(s) for +: 'NoneType' and 'int'
 
 `None` is a special value that means "nothing". A function that finishes
 without a `return` statement returns `None`. The interpreter displays the value
-of every expression you type, except when the value is `None`.
+of every expression you type, except when the value is `None`. It does so
+only at the prompt `>>>`. A program displays nothing but what it prints
+(section 6), and the checks of the website do not show even that. To see what
+your function returns, call it at the **Interactive prompt** under the editor.
 
 A function whose only job is to return a value computed from its arguments is
 a **pure function**: `square`, `add`, `max`. A function that also does
@@ -1044,6 +1117,19 @@ expr: print(print(1), print(2))
 **In this course, functions return their results.** Use `print` only when a
 problem asks for output. The practice problems and the examinations check the
 values that your functions return.
+
+Some hidden tests of a practice problem check both things at once. Such a
+test is written `result_and_output(square, 4)`. It calls `square(4)` and
+reports the value returned and the text printed (`\n` ends a printed line):
+
+```text
+expected (16, '')
+    returned 16, printed nothing
+got (16, '16\n')
+    returned 16, but also printed 16
+got (None, '16\n')
+    printed 16, and returned nothing
+```
 
 #### Try it now [Core live] — predict the display (4 minutes)
 
@@ -1116,7 +1202,8 @@ python3 -m doctest temperature.py
 
 No output means that every example gave the expected result. Add `-v` to see
 each example as it runs. If an example fails, Python shows what was expected
-and what it got.
+and what it got. On the website, the button **Run the examples** of a
+practice problem does this for the code in the editor.
 
 A useful order of work:
 
@@ -1131,8 +1218,26 @@ Steps 2 and 3 come before the body on purpose. They make you decide what the
 function should do before you write it. That is the first of the three
 abilities from the start of this lecture: saying exactly what you want.
 
-Every practice problem in this course is a file with a docstring, examples,
-and a place for your code. You work in exactly this cycle.
+Every practice problem in this course gives you a function with a docstring,
+examples, and a place for your code. You work in exactly this cycle.
+
+```text
+The problem gives you:
+    def half(x):
+        """Return one half of x."""
+        "*** YOUR CODE HERE ***"
+You hand in:
+    def half(x):
+        """Return one half of x."""
+        return x / 2
+```
+
+The line with the stars is a string that does nothing. It only marks the
+place. Replace the whole line, quotation marks included, with your own
+statements, indented like that line. The last one is usually a `return`.
+A problem may also list **restrictions**, such as "Do not use `str`". Some
+of them name features of later weeks. If you do not know the word, you are
+not using it.
 
 #### Try it now [Extension] — write the examples first (5 minutes)
 
@@ -1185,10 +1290,10 @@ ZeroDivisionError: division by zero
 
 | Error | Usual cause this week |
 |-------|-----------------------|
-| `NameError` | a misspelled name, or a name used before it was bound |
-| `TypeError` | the wrong number of arguments, or `None` used as a number because a function printed instead of returning |
+| `NameError` | a misspelled name, or a name used before it was bound; in a practice problem, `add` or `mul` without the `import` line |
+| `TypeError` | the wrong number of arguments; `None` used as a number because a function printed instead of returning; a product without `*`, such as `2(x + 1)` |
 | `ZeroDivisionError` | a divisor that evaluated to zero |
-| `SyntaxError` | a missing colon, comma, or parenthesis |
+| `SyntaxError` | a missing colon, comma, or parenthesis; a formula typed as in mathematics, such as `2x + 1`, or `f(x) = x * x` in place of a `def` statement |
 | `IndentationError` | a body that is not indented, or indented unevenly |
 
 The last two are reported before the program runs at all, because Python
@@ -1210,6 +1315,55 @@ Here the colon at the end of the header is missing. The wording of a message
 depends on the version of Python: versions before 3.10 report this error only
 as `invalid syntax`, and they do not suggest a correction for a misspelled
 name.
+
+**Which line?** The three dots in the sessions above stand for the lines that
+say *where*. Here is a whole message. In this program `cube` computes its
+result and does not return it:
+
+```text
+1  def cube(x):
+2      result = x * x * x
+3
+4  def sum_cubes(x, y):
+5      return cube(x) + cube(y)
+6
+7  print(sum_cubes(1, 2))
+
+Traceback (most recent call last):
+  File "<your code>", line 7, in <module>      <- line 7 waits
+    print(sum_cubes(1, 2))
+          ~~~~~~~~~^^^^^^
+  File "<your code>", line 5, in sum_cubes     <- Python stopped here,
+    return cube(x) + cube(y)
+           ~~~~~~~~^~~~~~~~~                   <- at the marked part
+TypeError: unsupported operand type(s) for +: 'NoneType' and 'NoneType'
+```
+
+<!-- figure: trace
+view: frames
+program:
+    def cube(x):
+        result = x * x * x
+
+    def sum_cubes(x, y):
+        return cube(x) + cube(y)
+error: print(sum_cubes(1, 2))
+start: 12
+-->
+
+Read from the bottom. The last line says *what* went wrong. The `File` lines
+say *where*: the lowest one is the line at which Python stopped, and the ones
+above it are the calls that were waiting, which are the frames of the figure.
+`<your code>` is the program in the editor (`<stdin>` is the prompt of a
+terminal), and `<module>` is the top level of the program, outside every
+function. The line at which Python stopped is not always the line with the
+mistake. The figure opens at the step of the error. Go back from there: at
+step 8 the frame of `cube(1)` holds `result` 1, and the call returns `None`.
+The mistake is in `cube`: it has no `return`.
+
+On the website, a failed test shows only the last line of the message. To
+see all of it, type the call of the test at the **Interactive prompt**. Or
+press **Edit the program** in this figure and put your own program there.
 
 An error message is not a judgment. It is the fastest information you can
 get about the difference between what you meant and what you wrote.

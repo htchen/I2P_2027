@@ -630,6 +630,18 @@ A **slice** selects a part of a list. `digits[a:b]` is the list of the items
 from position `a` up to position `b`, without the item at `b` itself. A
 missing bound means "from the start" or "to the end".
 
+```text
+index     0   1   2   3   4
+        +---+---+---+---+---+
+digits  | 3 | 1 | 4 | 1 | 5 |
+        +---+---+---+---+---+
+cut     0   1   2   3   4   5
+```
+
+An index names a box. The two numbers of a slice name cuts between the
+boxes: `digits[1:3]` is what lies between cut 1 and cut 3, the two items
+`[1, 4]`.
+
 ```python
 >>> digits[1:3]
 [1, 4]

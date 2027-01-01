@@ -166,10 +166,23 @@ factorial(3) returns 3 * 2, which is 6
 
 <!-- figure: trace
 view: frames
-function: factorial
+program:
+    def factorial(n):
+        if n == 0:
+            return 1
+        smaller = factorial(n - 1)
+        return n * smaller
 run: print(factorial(3))
 run: print(factorial(4))
 -->
+
+The figure writes the recursive case in two lines,
+`smaller = factorial(n - 1)` and `return n * smaller`. It is the same
+function, but the value of the recursive call now has a name, so that you
+can see it arrive. Every frame above the last one is waiting, and it has no
+`smaller` yet. At step 15 of the first run, `factorial(0)` returns 1 and
+three frames wait. At step 16 the 1 has arrived in the frame of
+`factorial(1)`, which goes on with its last line.
 
 Four things in this picture are worth remembering.
 
@@ -479,7 +492,27 @@ TypeError: unsupported operand type(s) for *: 'int' and 'NoneType'
 The recursive case computes the product and then throws it away. A function
 that ends without `return` returns `None`, so `forgetful_factorial(1)` is
 `None`. The call for 2 then tries to compute `2 * None`. Every case of a
-recursive function must return a value, the recursive case included.
+recursive function must return a value, the recursive case included. Here
+are the four calls of `forgetful_factorial(3)`:
+
+```text
+call for 3   waits at line 4
+call for 2   waits at line 4, gets None
+call for 1   line 4: 1 * 1, returns None
+call for 0   returns 1
+```
+
+<!-- figure: trace
+view: frames
+function: forgetful_factorial
+error: print(forgetful_factorial(3))
+start: 17
+-->
+
+The figure opens at the step of the error, in the call for 2. Go back one
+step: `forgetful_factorial(1)` returns `None`. The message names the line at
+which Python stopped. The value that it could not use came from the call
+below (Week 1, section 13).
 
 **Too deep, although correct.** The limit of about a thousand frames also
 stops functions that have no mistake at all:
@@ -602,8 +635,8 @@ A deferred operation is what a waiting frame still has to do.
 ### 8. The same value from an iterative process
 
 Last week's `fact_iter` kept three state variables and updated them in a
-loop. Its Lisp connection box showed the Scheme original, a procedure that
-calls itself. We can now write the Scheme original in Python:
+loop. SICP writes the same computation without a loop, as a procedure that
+calls itself. We can now write that version in Python:
 
 ```python
 def fact_iter(product, counter, max_count):
@@ -652,10 +685,9 @@ recursive call has returned.
   the recursive call at once.
 
 A call whose value is returned at once, as the value of the calling function,
-is a **tail call**. Last week's Lisp connection boxes said that such a call
-is in *tail position*. A function in which every recursive call is a tail
-call describes an iterative process. `has_digit` in section 5 was of this
-kind.
+is a **tail call**. Such a call is said to be in *tail position*. A function
+in which every recursive call is a tail call describes an iterative process.
+`has_digit` in section 5 was of this kind.
 
 | | `factorial(n)` | `fact_iter(1, 1, n)` |
 |---|---|---|
@@ -819,6 +851,40 @@ Traceback (most recent call last):
   ...
 RecursionError: maximum recursion depth exceeded
 ```
+
+Section 8 said that `fact_iter` defers nothing. This section says that every
+call waits. Both are true. Here are the calls of `fact_iter(1, 1, 4)` and of
+`factorial(4)`, with what each one returns to the call above it:
+
+```text
+fact_iter(1, 1, 4)    returns 24
+fact_iter(1, 2, 4)    returns 24
+fact_iter(2, 3, 4)    returns 24
+fact_iter(6, 4, 4)    returns 24
+fact_iter(24, 5, 4)   returns 24
+
+factorial(4)          returns 4 * 6
+factorial(3)          returns 3 * 2
+factorial(2)          returns 2 * 1
+factorial(1)          returns 1 * 1
+factorial(0)          returns 1
+```
+
+<!-- figure: trace
+view: tree
+function: fact_iter
+function: factorial
+run: print(fact_iter(1, 1, 4))
+run: print(factorial(4))
+start: 5
+-->
+
+The figure opens at step 5 of the first run: five calls have started and
+none has returned, so five frames exist. Step forward and read the second
+line of each box. A call of `fact_iter` returns the value that it received,
+because it has nothing left to do. A call of `factorial` still has a
+multiplication to do. That is the difference between the two kinds of
+process. The number of waiting calls is the same.
 
 The loop of Week 3 runs in one frame and has no such limit:
 

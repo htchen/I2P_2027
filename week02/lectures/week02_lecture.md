@@ -703,10 +703,12 @@ True
 False
 ```
 
-The interpreter displays a string value in quotation marks. `print` displays
-the text alone. Two strings are equal when they consist of exactly the same
-characters. For now we use a string only as a whole: we return it, print it,
-and compare it with `==`.
+The interpreter displays a string value in quotation marks, and it usually
+chooses single ones. `"even"` and `'even'` are two ways to write the same string:
+the quotation marks are not part of the text. `print` displays the text
+alone, as the fourth line of the session shows. Two strings are equal when
+they consist of exactly the same characters. For now we use a string only as
+a whole: we return it, print it, and compare it with `==`.
 
 ### 8. Designing a case analysis
 

@@ -1173,9 +1173,44 @@ function such as `summation` expects a function of one argument and we have
 a function of two: we fix the first argument and pass the rest. The last
 line of the session is 2 + 4 + 8 + 16.
 
+**Reading a chain of calls.** `curry2(add)(3)(4)` has three pairs of
+parentheses, so it makes three calls, from left to right. Each call has a
+value, and the next pair of parentheses is applied to that value:
+
+```text
+curry2(add)(3)(4)
+(lambda x: lambda y: add(x, y))(3)(4)   curry2(add) is a function
+(lambda y: add(3, y))(4)                applied to 3: again a function
+add(3, 4)                               applied to 4: a number
+7
+```
+
+<!-- figure: eval
+setup: from operator import add
+function: square
+function: successor
+function: make_adder
+function: compose
+function: twice
+function: curry2
+expand: yes
+expr: curry2(add)(3)(4)
+expr: curry2(add)(3)
+error: curry2(add)(3)(4)(5)
+-->
+
+The figure has two more expressions. `curry2(add)(3)` has one pair of
+parentheses too few: its value is a function, which the interpreter displays
+as `<function ...>`. `curry2(add)(3)(4)(5)` has one pair too many: it tries
+to apply the number 7, and stops with `'int' object is not callable`. So
+before each pair of parentheses, ask: is the thing in front of it a function
+or a number?
+
 #### Try it now [Core live] — predict five values (6 minutes)
 
-Write down the value of each expression, then check in the interpreter.
+Write down the value of each expression, then check. To see the steps of
+one of them, type it into the box **Try another expression** of the figure
+above.
 
 ```python
 make_adder(1)(make_adder(2)(3))
@@ -1205,9 +1240,15 @@ In the first line the operand `make_adder(2)(3)` is 5, and 1 is added to
 it. In the second line `square` is applied first: 16 + 3. The third line
 squares four times: 2, 4, 16, 256, 65536. The fourth is `max(3, 8)`.
 
-The last line is the hard one. `twice(twice)` is `compose(twice, twice)`:
-the function that maps `f` to `twice(twice(f))`. Applied to `successor` it
-gives the function that adds 4.
+The last line is the hard one. Read it from the left, one pair of
+parentheses at a time:
+
+```text
+twice(twice)(successor)(0)
+compose(twice, twice)(successor)(0)    twice(f) is compose(f, f)
+twice(twice(successor))(0)             compose(f, g)(x) is f(g(x))
+4                                      as section 10 showed
+```
 
 </details>
 
