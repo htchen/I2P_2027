@@ -14,8 +14,21 @@
   keep a table in a dictionary; make a tree recursion fast with a memo
   table.
 - **Practice:** work through the [Week 10 practice problems](../practice/README.md).
-  Problems 1–10 are the minimum. The [examples](../examples/) are complete
-  programs that you can run and change.
+  Their four levels are those of an examination: problems 1–5 are
+  Fundamental, like its Problem 1; problems 6–10 are Standard, like
+  Problem 2; problems 11–14 are Intermediate, like Problem 3; and
+  problems 15–16 are Challenging, like Problem 4. The minimum is
+  problems 1–10. But Problems 3 and 4 of an examination carry 6 of its 10
+  points, so go on to problems 11–16 when you can. The
+  [examples](../examples/) are complete programs that you can run and
+  change.
+- **Review:** solve two earlier problems again, without looking at your old
+  solutions:
+  [Make a Linear Function](../../week05/practice/README.md#p04-make-a-linear-function)
+  (Week 5, problem 4: a function that returns a function) and
+  [Paving a Path](../../week08/practice/README.md#p02-paving-a-path)
+  (Week 8, problem 2: a tree recursion that counts). On the website,
+  **Start over** gives the empty starter back.
 - **Supporting ideas:** the statement `global`, what `+=` does to a list,
   default values that are lists, and the way in which a dictionary finds a
   key are good to have seen. The distinction matters more: an assignment to

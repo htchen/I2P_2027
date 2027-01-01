@@ -17,8 +17,21 @@
   of states each do with time, and find the orders in which the steps of
   two activities on a shared object can happen.
 - **Practice:** work through the [Week 13 practice problems](../practice/README.md).
-  Problems 1–10 are the minimum. The [examples](../examples/) are complete
-  programs that you can run and change.
+  Their four levels are those of an examination: problems 1–5 are
+  Fundamental, like its Problem 1; problems 6–10 are Standard, like
+  Problem 2; problems 11–15 are Intermediate, like Problem 3; and
+  problems 16–17 are Challenging, like Problem 4. The minimum is
+  problems 1–10. But Problems 3 and 4 of an examination carry 6 of its 10
+  points, so go on to problems 11–17 when you can. The
+  [examples](../examples/) are complete programs that you can run and
+  change.
+- **Review:** solve two earlier problems again, without looking at your old
+  solutions:
+  [No Repeats in a Row](../../week07/practice/README.md#p06-no-repeats-in-a-row)
+  (Week 7, problem 6: building a linked list by recursion) and
+  [An Accumulator](../../week10/practice/README.md#p01-an-accumulator)
+  (Week 10, problem 1: a function that keeps a value between its calls). On
+  the website, **Start over** gives the empty starter back.
 - **Supporting ideas:** the sieve of Eratosthenes, the stream of the
   approximations of a square root, and the comparison of lists,
   generators, and streams are good to have seen. The idea behind them

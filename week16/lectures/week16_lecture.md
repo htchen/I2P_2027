@@ -14,11 +14,12 @@
   representation and leave the programs above it as they are; give an
   interpreter new primitives.
 - **Practice:** work through the [Week 16 practice problems](../practice/README.md).
-  Problems 1–10 look back at the five parts of the course, two problems
-  for each part. Problems 11–16 continue this lecture: more pictures,
-  rows on demand, a language for the turtle, and a compiler for a small
-  machine. The [examples](../examples/) are complete programs that you
-  can run and change.
+  Problems 1–10 look back at the five parts of the course, two problems for
+  each part. Problems 11–16 continue this lecture: more pictures, rows on
+  demand, a language for the turtle, and a compiler for a small machine. The
+  levels are the usual ones: problems 1–5 are Fundamental, 6–10 Standard,
+  11–14 Intermediate, and 15–16 Challenging. The [examples](../examples/)
+  are complete programs that you can run and change.
 - **Supporting ideas:** the turtle of section 8 and the C programs of
   section 13 are good to have seen. The idea behind the whole lecture
   matters more: a large program is built in layers, and every layer is a

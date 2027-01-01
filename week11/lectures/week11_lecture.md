@@ -14,8 +14,21 @@
   equality; extend a class by inheritance; build a linked list from
   objects and change it in place.
 - **Practice:** work through the [Week 11 practice problems](../practice/README.md).
-  Problems 1–11 are the minimum. The [examples](../examples/) are complete
-  programs that you can run and change.
+  Their four levels are those of an examination: problems 1–5 are
+  Fundamental, like its Problem 1; problems 6–11 are Standard, like
+  Problem 2; problems 12–16 are Intermediate, like Problem 3; and
+  problems 17–18 are Challenging, like Problem 4. The minimum is
+  problems 1–11. But Problems 3 and 4 of an examination carry 6 of its 10
+  points, so go on to problems 12–18 when you can. The
+  [examples](../examples/) are complete programs that you can run and
+  change.
+- **Review:** solve two earlier problems again, without looking at your old
+  solutions:
+  [A Triple Made of Functions](../../week06/practice/README.md#p09-a-triple-made-of-functions)
+  (Week 6, problem 9: compound data that is a function) and
+  [Horner's Rule](../../week09/practice/README.md#p04-horners-rule) (Week 9,
+  problem 4: building an expression with constructors). On the website,
+  **Start over** gives the empty starter back.
 - **Supporting ideas:** bound methods as values, the underscore of
   private names, `super()`, objects that can be called, and data classes
   are good to have seen. The idea behind them matters more: an object is some

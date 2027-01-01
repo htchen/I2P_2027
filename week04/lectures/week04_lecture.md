@@ -13,8 +13,20 @@
   recursive call with frames and with the substitution model; tell a
   recursive process from an iterative process.
 - **Practice:** work through the [Week 4 practice problems](../practice/README.md).
-  Problems 1–10 are the minimum. The [examples](../examples/) are complete
-  programs that you can run and change.
+  Their four levels are those of an examination: problems 1–5 are
+  Fundamental, like its Problem 1; problems 6–10 are Standard, like
+  Problem 2; problems 11–14 are Intermediate, like Problem 3; and
+  problems 15–16 are Challenging, like Problem 4. The minimum is
+  problems 1–10. But Problems 3 and 4 of an examination carry 6 of its 10
+  points, so go on to problems 11–16 when you can. The
+  [examples](../examples/) are complete programs that you can run and
+  change.
+- **Review:** solve two earlier problems again, without looking at your old
+  solutions: [Clock Parts](../../week01/practice/README.md#p08-clock-parts)
+  (Week 1, problem 8: floor division and remainder together) and
+  [Triangle Type](../../week02/practice/README.md#p07-triangle-type)
+  (Week 2, problem 7: a case analysis whose clauses are in the right order).
+  On the website, **Start over** gives the empty starter back.
 - **Supporting ideas:** the exact definition of the Θ notation, the theorem
   behind the step count of Euclid's algorithm, and mutual recursion matter
   less this week than writing and tracing recursive functions.

@@ -13,8 +13,23 @@
   `elif`, and `else` that covers every case in a correct order; explain why
   `if` cannot be an ordinary function.
 - **Practice:** work through the [Week 2 practice problems](../practice/README.md).
-  Problems 1–10 are the minimum. The [examples](../examples/) are complete
-  programs that you can run and change.
+  Their four levels are those of an examination: problems 1–5 are
+  Fundamental, like its Problem 1; problems 6–10 are Standard, like
+  Problem 2; problems 11–14 are Intermediate, like Problem 3; and
+  problems 15–16 are Challenging, like Problem 4. The minimum is
+  problems 1–10. But Problems 3 and 4 of an examination carry 6 of its 10
+  points, so go on to problems 11–16 when you can. The
+  [examples](../examples/) are complete programs that you can run and
+  change.
+- **Review:** solve two earlier problems again, without looking at your old
+  solutions:
+  [Ones and Tens](../../week01/practice/README.md#p04-ones-and-tens)
+  (Week 1, problem 4: the last digits of a number, with `//` and `%`) and
+  [Area of a Ring](../../week01/practice/README.md#p06-area-of-a-ring)
+  (Week 1, problem 6: a function that calls a helper function). On the
+  website, **Start over** gives the empty starter back. Solving an old
+  problem again after a week or more is what keeps it in your memory. The
+  notes of Weeks 2 to 15 name two each.
 - **Supporting ideas:** true and false values that are not booleans,
   De Morgan's laws, and the comparison of floats matter less this week than
   the evaluation rules and the design of a case analysis.

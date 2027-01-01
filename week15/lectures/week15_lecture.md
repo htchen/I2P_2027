@@ -14,8 +14,21 @@
   by evaluating its body in a new frame; write small programs in the
   language of the interpreter; tell lexical scope from dynamic scope.
 - **Practice:** work through the [Week 15 practice problems](../practice/README.md).
-  Problems 1–10 are the minimum. The [examples](../examples/) are complete
-  programs that you can run and change.
+  Their four levels are those of an examination: problems 1–5 are
+  Fundamental, like its Problem 1; problems 6–10 are Standard, like
+  Problem 2; problems 11–14 are Intermediate, like Problem 3; and
+  problems 15–16 are Challenging, like Problem 4. The minimum is
+  problems 1–10. But Problems 3 and 4 of an examination carry 6 of its 10
+  points, so go on to problems 11–16 when you can. The
+  [examples](../examples/) are complete programs that you can run and
+  change.
+- **Review:** solve two earlier problems again, without looking at your old
+  solutions: [A Gradebook](../../week11/practice/README.md#p04-a-gradebook)
+  (Week 11, problem 4: a class whose objects keep a dictionary) and
+  [The First Answer](../../week13/practice/README.md#p01-the-first-answer)
+  (Week 13, problem 1: calling functions without parameters, and no more of
+  them than needed). On the website, **Start over** gives the empty starter
+  back.
 - **Supporting ideas:** the checks inside the primitive functions,
   `begin`, `eval` as a function of the language, and the limit of the
   recursion are good to have seen. The idea behind them matters more: the

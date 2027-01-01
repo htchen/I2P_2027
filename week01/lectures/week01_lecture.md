@@ -11,7 +11,13 @@
   define a function with `def` and trace a call to it; tell `return` from
   `print`.
 - **Practice:** work through the [Week 1 practice problems](../practice/README.md).
-  Problems 1–10 are the minimum. The [examples](../examples/) are complete
+  An examination has four problems, one of each of four levels, and the
+  practice problems have the same levels: problems 1–5 are Fundamental, like
+  Problem 1 of an examination; problems 6–10 are Standard, like Problem 2;
+  problems 11–14 are Intermediate, like Problem 3; and problems 15–16 are
+  Challenging, like Problem 4. The minimum is problems 1–10. But
+  Problems 3 and 4 of an examination carry 6 of its 10 points, so go on to
+  problems 11–16 when you can. The [examples](../examples/) are complete
   programs that you can run and change.
 - **Supporting ideas:** the inexactness of floating-point numbers, the
   `operator` module, and the exact wording of error messages matter less this

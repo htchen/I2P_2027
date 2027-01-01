@@ -14,8 +14,21 @@
   `calc_eval` and `calc_apply`; write a read-eval-print loop that reports
   an error and goes on.
 - **Practice:** work through the [Week 14 practice problems](../practice/README.md).
-  Problems 1–10 are the minimum. The [examples](../examples/) are complete
-  programs that you can run and change.
+  Their four levels are those of an examination: problems 1–5 are
+  Fundamental, like its Problem 1; problems 6–10 are Standard, like
+  Problem 2; problems 11–14 are Intermediate, like Problem 3; and
+  problems 15–16 are Challenging, like Problem 4. The minimum is
+  problems 1–10. But Problems 3 and 4 of an examination carry 6 of its 10
+  points, so go on to problems 11–16 when you can. The
+  [examples](../examples/) are complete programs that you can run and
+  change.
+- **Review:** solve two earlier problems again, without looking at your old
+  solutions:
+  [Trees of Arithmetic](../../week08/practice/README.md#p08-trees-of-arithmetic)
+  (Week 8, problem 8: the value of an expression stored as a tree) and
+  [Measuring an Expression](../../week09/practice/README.md#p02-measuring-an-expression)
+  (Week 9, problem 2: a recursive function on an expression). On the
+  website, **Start over** gives the empty starter back.
 - **Supporting ideas:** the tree of Python's classes of exceptions, what
   `float` accepts as a number, a loop that reads from the keyboard, and
   a table of operators are good to have seen. The idea behind them

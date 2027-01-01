@@ -14,8 +14,21 @@
   generator expressions; write a recursive generator with `yield from`;
   make a class iterable with a method `__iter__`.
 - **Practice:** work through the [Week 12 practice problems](../practice/README.md).
-  Problems 1–10 are the minimum. The [examples](../examples/) are complete
-  programs that you can run and change.
+  Their four levels are those of an examination: problems 1–5 are
+  Fundamental, like its Problem 1; problems 6–10 are Standard, like
+  Problem 2; problems 11–14 are Intermediate, like Problem 3; and
+  problems 15–16 are Challenging, like Problem 4. The minimum is
+  problems 1–10. But Problems 3 and 4 of an examination carry 6 of its 10
+  points, so go on to problems 11–16 when you can. The
+  [examples](../examples/) are complete programs that you can run and
+  change.
+- **Review:** solve two earlier problems again, without looking at your old
+  solutions:
+  [Interleave Two Lists](../../week07/practice/README.md#p08-interleave-two-lists)
+  (Week 7, problem 8: walking through two lists with one index) and
+  [Reading a Tree](../../week08/practice/README.md#p03-reading-a-tree)
+  (Week 8, problem 3: recursive functions on a tree). On the website,
+  **Start over** gives the empty starter back.
 - **Supporting ideas:** the views of a dictionary, the module
   `itertools`, and a class with a method `__next__` are good to have
   seen. The idea behind them matters more: a series of values need not
