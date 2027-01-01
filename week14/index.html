@@ -870,7 +870,7 @@ character. Practice problems 10 and 15 do that.</p>
 one to the other is <strong>syntactic analysis</strong>, or <strong>parsing</strong>, and Lisp
 calls it <strong>reading</strong>. The question in it is which closing parenthesis
 belongs to which opening one.</p>
-<p>Use wishful thinking (Week 4). Suppose we had a function
+<p>Use wishful thinking (Week 6). Suppose we had a function
 <code>read_from(tokens)</code> that takes the tokens of <em>one</em> expression from the
 front of the list, removes them from the list, and returns the
 expression. What can it find at the front?</p>
@@ -922,8 +922,8 @@ When a recursive call returns, the tokens of its expression are gone,
 and the caller goes on with what follows them. The list is the state of
 the reading: it holds what has not been read yet.</p>
 <p><strong>The test of the loop.</strong> <code>tokens[:1]</code> is the list of the first token,
-and it is the empty list when no token is left: a slice never raises an
-<code>IndexError</code> (Week 7). So when the tokens run out inside a combination,
+and it is the empty list when no token is left: a slice (Week 7) never
+raises an <code>IndexError</code>. So when the tokens run out inside a combination,
 the test is true once more, the next call of <code>read_from</code> finds the
 empty list, and its first lines raise the exception.</p>
 <p><strong>The function calls itself</strong> for every part of a combination, because
@@ -1792,6 +1792,8 @@ the larger of 0 and 2.</li>
 </ul>
 </details>
 <h2 id="looking-ahead">Looking ahead</h2>
+<p>There is no examination next week. Exam 10, in Week 16, covers this week
+and the next one.</p>
 <p>The calculator evaluates, and it cannot abstract: it has no names and no
 functions. Next week it gets both. <code>define</code> binds a name in an
 environment, <code>lambda</code> makes a function that remembers the environment in

@@ -742,9 +742,9 @@ inside a function, <code>s += [x]</code> changes the list of the caller, and
 mean the same, because these values cannot change.</p>
 </blockquote>
 <blockquote class="note--supporting">
-<p><strong>Supporting.</strong> The default value of a parameter is computed once, when
-the <code>def</code> statement is executed (Week 5), and not at every call. If it is
-a list, all calls share that one list:</p>
+<p><strong>Supporting.</strong> The default value of a parameter (Week 5) is computed
+once, when the <code>def</code> statement is executed, and not at every call. If it
+is a list, all calls share that one list:</p>
 <pre class="code" data-language="python"><code><span class="tok-prompt">&gt;&gt;&gt; </span><span class="tok-kw">def</span> collect(x, items=[]):
 <span class="tok-prompt">... </span>    items.append(x)
 <span class="tok-prompt">... </span>    <span class="tok-kw">return</span> items
@@ -1108,11 +1108,11 @@ each test is one step.</p>
     <span class="tok-kw">if</span> n &lt; 2:
         <span class="tok-kw">return</span> n
     <span class="tok-kw">return</span> fib(n - 1) + fib(n - 2)</code></pre>
-<p>Week 8 counted the calls of this function: 2692537 of them for <code>fib(30)</code>.
-The tree of calls is so large because it computes the same values again and
-again. <code>fib(28)</code> is computed twice, <code>fib(27)</code> three times, and <code>fib(1)</code>
-more than 800000 times. The tree of <code>fib(6)</code> shows it on a small scale: a
-box with a dashed border is a call that was made before.</p>
+<p>Week 8 counted the calls of this function with <code>fib_calls</code>. For <code>fib(30)</code>
+there are 2692537 of them. The tree of calls is so large because it computes
+the same values again and again. <code>fib(28)</code> is computed twice, <code>fib(27)</code> three
+times, and <code>fib(1)</code> more than 800000 times. The tree of <code>fib(6)</code> shows it on
+a small scale: a box with a dashed border is a call that was made before.</p>
 <div class="slot" data-widget="trace" data-ref="w16"><pre class="code"><span class="tok-kw">def</span> fib(n):
     <span class="tok-kw">if</span> n &lt; 2:
         <span class="tok-kw">return</span> n
