@@ -1,5 +1,5 @@
-# Week 11 Practice - Problem 14 - Intermediate (about 20 minutes)
-# Check the examples:  python3 -m doctest p14_a_bank_of_accounts.py
+# Week 11 Practice - Problem 15 - Intermediate (about 20 minutes)
+# Check the examples:  python3 -m doctest p15_a_bank_of_accounts.py
 
 """
 # A Bank of Accounts

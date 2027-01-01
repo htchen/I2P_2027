@@ -1,5 +1,5 @@
-# Week 11 Practice - Problem 11 - Intermediate (about 20 minutes)
-# Check the examples:  python3 -m doctest p11_a_cycle_in_a_linked_list.py
+# Week 11 Practice - Problem 12 - Intermediate (about 20 minutes)
+# Check the examples:  python3 -m doctest p12_a_cycle_in_a_linked_list.py
 
 """
 # A Cycle in a Linked List

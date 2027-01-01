@@ -1,6 +1,6 @@
 # Week 13 Practice — Lazy Evaluation
 
-16 ungraded problems. Work on as many as you can; the examinations use problems of the same style and the same four levels.
+17 ungraded problems. Work on as many as you can; the examinations use problems of the same style and the same four levels.
 
 ## How to work on a problem
 
@@ -42,8 +42,9 @@ Three rules hold for every problem, here and in the examinations:
 | 12 | [Numbers with Small Factors](#p12-numbers-with-small-factors) | Intermediate | 22 | [`p12_numbers_with_small_factors.py`](p12_numbers_with_small_factors.py) |
 | 13 | [All the Pairs](#p13-all-the-pairs) | Intermediate | 20 | [`p13_all_the_pairs.py`](p13_all_the_pairs.py) |
 | 14 | [Every Word](#p14-every-word) | Intermediate | 22 | [`p14_every_word.py`](p14_every_word.py) |
-| 15 | [Series without End](#p15-series-without-end) | Challenging | 30 | [`p15_series_without_end.py`](p15_series_without_end.py) |
-| 16 | [Two Cubes, Two Ways](#p16-two-cubes-two-ways) | Challenging | 35 | [`p16_two_cubes_two_ways.py`](p16_two_cubes_two_ways.py) |
+| 15 | [Two People, One Account](#p15-two-people-one-account) | Intermediate | 25 | [`p15_two_people_one_account.py`](p15_two_people_one_account.py) |
+| 16 | [Series without End](#p16-series-without-end) | Challenging | 30 | [`p16_series_without_end.py`](p16_series_without_end.py) |
+| 17 | [Two Cubes, Two Ways](#p17-two-cubes-two-ways) | Challenging | 35 | [`p17_two_cubes_two_ways.py`](p17_two_cubes_two_ways.py) |
 
 ---
 
@@ -881,9 +882,127 @@ def words(letters):
 
 ---
 
-## P15. Series without End
+## P15. Two People, One Account
 
-*Challenging · about 30 minutes · [`p15_series_without_end.py`](p15_series_without_end.py)*
+*Intermediate · about 25 minutes · [`p15_two_people_one_account.py`](p15_two_people_one_account.py)*
+
+Two people share a bank account, and each of them does something with it.
+What a person does is not one step. A withdrawal reads the balance, and
+later it writes the new balance, and a step of the other person may come
+in between. The lecture found six orders for the steps of two
+withdrawals, and only two of them ended with the right balance. Write the
+program that tries every order, for any two activities.
+
+An activity is given as a function that takes an account and returns the
+steps of the activity on that account: a list of functions without
+parameters. The steps of one activity are called in the order of the
+list, and each step is called once. Making the steps changes nothing. The
+account changes only when a step is called. The class `Account` and the
+function `withdrawal` of the lecture are given.
+
+- `orders(m, n)` returns the list of all strings that consist of `m`
+  letters `"a"` and `n` letters `"b"`, in alphabetical order. Such a
+  string is one order for the steps of two activities with `m` and with
+  `n` steps: each `"a"` stands for the next step of the first activity,
+  and each `"b"` for the next step of the second.
+- `run(order, a_steps, b_steps)` calls the steps of the two lists in the
+  order that the string `order` gives. It returns `None`.
+- `outcomes(start, make_a, make_b)` tries every order of the steps of two
+  activities. For each order it makes a new account with the balance
+  `start`, gets the steps of both activities for this account with
+  `make_a(account)` and `make_b(account)`, and runs them in that order.
+  It returns a dictionary. Its keys are the balances that the account can
+  have at the end, and the value of a key is the number of orders that
+  end with this balance.
+
+An activity has the same number of steps for every account. It may have
+no steps at all, or more than two.
+
+**Restrictions**
+
+- Do not import anything.
+
+```python
+class Account:
+    """A bank account: an object with a balance that changes."""
+
+    def __init__(self, balance):
+        self.balance = balance
+
+    def withdraw(self, amount):
+        self.balance = self.balance - amount
+        return self.balance
+
+
+def withdrawal(account, amount):
+    """Return the two steps of a withdrawal as a list of two functions
+    without parameters. The first reads the balance of the account, and
+    the second writes the new balance."""
+    seen = 0
+
+    def read():
+        nonlocal seen
+        seen = account.balance
+
+    def write():
+        account.balance = seen - amount
+
+    return [read, write]
+
+
+def orders(m, n):
+    """Return the list of all strings of m letters "a" and n letters "b", in
+    alphabetical order.
+
+    >>> orders(1, 2)
+    ['abb', 'bab', 'bba']
+    >>> orders(2, 2)
+    ['aabb', 'abab', 'abba', 'baab', 'baba', 'bbaa']
+    >>> orders(0, 0)
+    ['']
+    """
+    "*** YOUR CODE HERE ***"
+
+
+def run(order, a_steps, b_steps):
+    """Call the steps of the lists a_steps and b_steps in the order that the
+    string order gives: each "a" calls the next step of a_steps, and each
+    "b" the next step of b_steps.
+
+    >>> account = Account(100)
+    >>> run("abab", withdrawal(account, 10), withdrawal(account, 25))
+    >>> account.balance
+    75
+    >>> account = Account(100)
+    >>> run("bbaa", withdrawal(account, 10), withdrawal(account, 25))
+    >>> account.balance
+    65
+    """
+    "*** YOUR CODE HERE ***"
+
+
+def outcomes(start, make_a, make_b):
+    """Return a dictionary of the balances that an account with the balance
+    start can have after the two activities, with the number of orders of
+    their steps that end with each balance.
+
+    >>> def peter(account):
+    ...     return withdrawal(account, 10)
+    >>> def paul(account):
+    ...     return withdrawal(account, 25)
+    >>> outcomes(100, peter, paul) == {65: 2, 75: 2, 90: 2}
+    True
+    >>> outcomes(100, peter, peter) == {80: 2, 90: 4}
+    True
+    """
+    "*** YOUR CODE HERE ***"
+```
+
+---
+
+## P16. Series without End
+
+*Challenging · about 30 minutes · [`p16_series_without_end.py`](p16_series_without_end.py)*
 
 A stream of numbers `a0, a1, a2, ...` without end can stand for a *power
 series*, which is a polynomial that does not stop:
@@ -976,9 +1095,9 @@ def invert_series(s):
 
 ---
 
-## P16. Two Cubes, Two Ways
+## P17. Two Cubes, Two Ways
 
-*Challenging · about 35 minutes · [`p16_two_cubes_two_ways.py`](p16_two_cubes_two_ways.py)*
+*Challenging · about 35 minutes · [`p17_two_cubes_two_ways.py`](p17_two_cubes_two_ways.py)*
 
 1729 is the smallest number that is the sum of two positive cubes in two
 different ways: it is 1 + 1728, and it is 729 + 1000. This problem finds

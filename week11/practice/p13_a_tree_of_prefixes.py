@@ -1,5 +1,5 @@
-# Week 11 Practice - Problem 12 - Intermediate (about 20 minutes)
-# Check the examples:  python3 -m doctest p12_a_tree_of_prefixes.py
+# Week 11 Practice - Problem 13 - Intermediate (about 20 minutes)
+# Check the examples:  python3 -m doctest p13_a_tree_of_prefixes.py
 
 """
 # A Tree of Prefixes

@@ -1,5 +1,5 @@
-# Week 13 Practice - Problem 16 - Challenging (about 35 minutes)
-# Check the examples:  python3 -m doctest p16_two_cubes_two_ways.py
+# Week 13 Practice - Problem 17 - Challenging (about 35 minutes)
+# Check the examples:  python3 -m doctest p17_two_cubes_two_ways.py
 
 """
 # Two Cubes, Two Ways

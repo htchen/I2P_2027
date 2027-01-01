@@ -713,6 +713,20 @@ This is the final form of `lisp_eval`. It has two new lines, and they
 come before the evaluation of the operator and the operands, because a
 special form decides for itself which of its parts are evaluated.
 
+The table is the table of operations of Week 11 once more. The operator
+of a combination is its tag, `SPECIAL_FORMS` holds one function for
+every tag, and `lisp_eval` looks the function up. Its text does not say
+which special forms there are. Every special form of this lecture will
+be one function and one entry, and none of them will need a change of
+`lisp_eval`.
+
+> **Lisp connection.** SICP writes its `eval` as a case analysis with one
+> clause for every kind of expression, "for clarity", and adds that most
+> Lisp systems dispatch on the type of an expression in the data-directed
+> style, so that a new kind of expression needs no change of `eval`.
+> Exercise 4.3 asks for that version and compares it with the `deriv` of
+> Exercise 2.73, which is a practice problem of Week 11.
+
 The read-eval-print loop is last week's, with the environment as one
 more argument:
 

@@ -1,5 +1,5 @@
-# Week 11 Practice - Problem 15 - Challenging (about 30 minutes)
-# Check the examples:  python3 -m doctest p15_classes_made_of_dictionaries.py
+# Week 11 Practice - Problem 17 - Challenging (about 30 minutes)
+# Check the examples:  python3 -m doctest p17_classes_made_of_dictionaries.py
 
 """
 # Classes Made of Dictionaries

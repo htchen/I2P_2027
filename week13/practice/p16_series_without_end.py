@@ -1,5 +1,5 @@
-# Week 13 Practice - Problem 15 - Challenging (about 30 minutes)
-# Check the examples:  python3 -m doctest p15_series_without_end.py
+# Week 13 Practice - Problem 16 - Challenging (about 30 minutes)
+# Check the examples:  python3 -m doctest p16_series_without_end.py
 
 """
 # Series without End

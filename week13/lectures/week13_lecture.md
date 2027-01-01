@@ -1,7 +1,7 @@
 # Week 13 Lecture Notes — Lazy Evaluation
 
-> Part V · Programs as Data · Reading: *SICP* 3.5.1–3.5.3; *Composing
-> Programs*, second edition, 4.2.10
+> Part V · Programs as Data · Reading: *SICP* 3.5.1–3.5.3, 3.5.5, and
+> 3.4.1; *Composing Programs*, second edition, 4.2.10
 
 ---
 
@@ -13,7 +13,9 @@
   which computes its value once; build a stream from a first item and a
   promised rest; write functions that take, map, and filter streams and do
   no more work than is asked for; define a stream without end, also one
-  that is defined by itself.
+  that is defined by itself; say what an object with state and a stream
+  of states each do with time, and find the orders in which the steps of
+  two activities on a shared object can happen.
 - **Practice:** work through the [Week 13 practice problems](../practice/README.md).
   Problems 1–10 are the minimum. The [examples](../examples/) are complete
   programs that you can run and change.
@@ -23,7 +25,8 @@
   matters more: a program can decide *when* an expression is evaluated,
   and a value can stand for a computation that has not been done yet.
 - **Lisp connection:** boxes marked *Lisp connection* show the Scheme of
-  SICP section 3.5, where streams come from. The boxes are not examined.
+  SICP section 3.5, where streams come from, and what SICP says about
+  time. The boxes are not examined.
 
 **Examinations.** There is no examination this week. Exam 9, in Week 14,
 covers Weeks 12 and 13: iterators and generators, and the material of this
@@ -47,10 +50,12 @@ By the end of this lecture, you should be able to:
    been computed after a series of calls.
 5. Write functions on streams that do no more work than is asked for:
    take some items, map, filter, and combine two streams.
-6. Define a stream without end, also one that is defined by itself, and
-   explain how its items are computed.
-7. Describe a computation as a stream of its states, and choose between a
-   list, a generator, and a stream.
+6. Define a stream without end, also one that is defined by itself,
+   explain how its items are computed, and choose between a list, a
+   generator, and a stream.
+7. Describe something that changes as a stream of its states, compare the
+   stream with an object that has state, and find the orders in which the
+   steps of two activities on a shared object can happen.
 
 ---
 
@@ -60,7 +65,7 @@ By the end of this lecture, you should be able to:
 |------|---------------|---------------------|
 | 1 | When is an expression evaluated? | Delay expressions with thunks, write a function that chooses what to evaluate, and write a promise |
 | 2 | How can a list be computed only as far as it is needed? | Build streams, and write functions that take, map, and filter them |
-| 3 | What can a stream without end describe? | Define the integers, the Fibonacci numbers, and the primes as streams, and a square root as a stream of approximations |
+| 3 | What can a stream without end describe? | Define the integers, the Fibonacci numbers, and the primes as streams, and a square root as a stream of approximations; compare an account as an object with an account as a stream |
 
 As before, each hour has short **Try it now** exercises. Predict on paper
 first, then run the code. Open **Reveal solution** only after an attempt.
@@ -1563,13 +1568,278 @@ Nothing changes in this program. Time has become a position in a stream.
 >   guesses)
 > ```
 >
-> The chapter ends with a comparison of its two halves (section 3.5.5). An
-> object with local state models a thing that changes in time, and the
-> order of the events then matters everywhere in the program. A stream
-> models the whole history of the thing as one value that never changes.
-> Both views are useful, and SICP shows that neither is enough alone.
+> The chapter ends with a comparison of its two halves, the objects with
+> state and the streams. That comparison is the next section.
 
-### 12. Lists, generators, and streams
+### 12. Two views of time
+
+The account now exists in two forms. Section 11 wrote it as a stream. Here
+it is once more as an object, in the manner of Week 11.
+
+```python
+class Account:
+    """A bank account: an object with a balance that changes."""
+    def __init__(self, balance):
+        self.balance = balance
+    def withdraw(self, amount):
+        self.balance = self.balance - amount
+        return self.balance
+```
+
+```python
+>>> shared = Account(100)
+>>> shared.withdraw(10)
+90
+>>> shared.withdraw(25)
+65
+>>> two_amounts = stream(10, lambda: stream(25, lambda: empty_stream))
+>>> take(balances(100, two_amounts), 3)
+[100, 90, 65]
+```
+
+The object holds the *present*. After the two calls its balance is 65, and
+the 100 and the 90 are gone. The stream holds the *history*: all three
+balances are items of one value, and none of them is ever replaced.
+
+As long as one person uses the account, the two forms say the same thing.
+Now let two people share it. Peter withdraws 10, and Paul withdraws 25.
+With the object this is easy to arrange. Both have a name for the same
+object (Week 10), and each calls `withdraw`. If Peter is first, the
+balances are 100, 90, 65. If Paul is first, they are 100, 75, 65. Which
+of the two happens is not written in the program. It is decided when the
+program runs, by who comes first.
+
+So far the end is the same, 65. But a withdrawal is not one step. The
+method reads the balance, and then it writes a new one. Let us write the
+two steps as two functions without parameters. They are thunks, as in
+Hour 1: each holds a piece of the work, and whoever holds the thunks
+decides when each piece is done.
+
+```python
+def withdrawal(account, amount):
+    """Return the two steps of a withdrawal as a list of two functions
+    without parameters. The first reads the balance of the account, and
+    the second writes the new balance."""
+    seen = 0
+    def read():
+        nonlocal seen
+        seen = account.balance
+    def write():
+        account.balance = seen - amount
+    return [read, write]
+```
+
+```python
+>>> shared = Account(100)
+>>> peter = withdrawal(shared, 10)
+>>> paul = withdrawal(shared, 25)
+>>> for step in [peter[0], peter[1], paul[0], paul[1]]:
+...     step()
+>>> shared.balance
+65
+```
+
+Peter read and wrote, and then Paul read and wrote. Now let the steps of
+the two come in another order.
+
+```python
+>>> shared = Account(100)
+>>> peter = withdrawal(shared, 10)
+>>> paul = withdrawal(shared, 25)
+>>> for step in [peter[0], paul[0], peter[1], paul[1]]:
+...     step()
+>>> shared.balance
+75
+```
+
+| Step | Peter | Paul | Balance |
+|---|---|---|---|
+| | | | 100 |
+| 1 | reads 100 | | 100 |
+| 2 | | reads 100 | 100 |
+| 3 | writes 100 − 10 | | 90 |
+| 4 | | writes 100 − 25 | 75 |
+
+The bank has paid out 35, and the account has lost 25. No line of the
+program is wrong. Paul computed the new balance from a 100 that was no
+longer true at the moment of the write. The steps of the two withdrawals
+were **interleaved**, and Peter's withdrawal was lost.
+
+Each person keeps the order of their own steps, because nobody writes
+before reading. That leaves six orders for the four steps.
+
+| The order of the steps | Final balance |
+|---|---|
+| Peter reads, Peter writes, Paul reads, Paul writes | 65 |
+| Paul reads, Paul writes, Peter reads, Peter writes | 65 |
+| Peter reads, Paul reads, Peter writes, Paul writes | 75 |
+| Paul reads, Peter reads, Peter writes, Paul writes | 75 |
+| Peter reads, Paul reads, Paul writes, Peter writes | 90 |
+| Paul reads, Peter reads, Paul writes, Peter writes | 90 |
+
+Two of the six are right. A program whose result depends on such an order
+has a **race**. A test runs the program once and sees one order, and the
+same test may see another order tomorrow. The number of orders grows
+fast: two activities of three steps each have 20, and two of ten steps
+each have 184,756. Nobody can try them all. One has to *reason* about
+them, and Week 10 said why that is hard: with state, the reader must
+follow time.
+
+#### Try it now [Core live] — three people, one account (6 minutes)
+
+Peter, Paul, and Mary share an account with a balance of 100. Peter
+deposits 10, Paul withdraws 20, and Mary withdraws half of what is in the
+account. Below, each of the three is a function from the old balance to
+the new one, and `after` applies a list of such functions in order.
+
+```python
+def after(balance, changes):
+    """Return the balance after each function of the list changes has been
+    applied to it, one after the other."""
+    for change in changes:
+        balance = change(balance)
+    return balance
+
+def deposit_10(balance):
+    return balance + 10
+
+def withdraw_20(balance):
+    return balance - 20
+
+def withdraw_half(balance):
+    return balance - balance // 2
+```
+
+First suppose that each of the three is one step, and that the three
+steps happen in some order. Predict what each of these lines displays.
+Which balances can the account have afterwards?
+
+```text
+>>> after(100, [deposit_10, withdraw_20, withdraw_half])
+>>> after(100, [deposit_10, withdraw_half, withdraw_20])
+>>> after(100, [withdraw_20, deposit_10, withdraw_half])
+>>> after(100, [withdraw_20, withdraw_half, deposit_10])
+>>> after(100, [withdraw_half, deposit_10, withdraw_20])
+>>> after(100, [withdraw_half, withdraw_20, deposit_10])
+```
+
+Then let each of the three be two steps: read the balance, then write the
+new one. Find an order of the six steps after which the balance is 110.
+
+<details>
+<summary>Reveal solution</summary>
+
+```python
+>>> after(100, [deposit_10, withdraw_20, withdraw_half])
+45
+>>> after(100, [deposit_10, withdraw_half, withdraw_20])
+35
+>>> after(100, [withdraw_20, deposit_10, withdraw_half])
+45
+>>> after(100, [withdraw_20, withdraw_half, deposit_10])
+50
+>>> after(100, [withdraw_half, deposit_10, withdraw_20])
+40
+>>> after(100, [withdraw_half, withdraw_20, deposit_10])
+40
+```
+
+Three steps have six orders, and the balance at the end is 35, 40, 45, or
+50. Each of these is a correct result, because each comes from doing the
+three things one after the other. Which of them the account gets is
+decided by who comes first.
+
+For the last question, let all three read first. Each of them sees 100.
+Then Paul writes 80, Mary writes 50, and Peter writes 110 last. The
+account holds 110, although 70 was paid out and only 10 was paid in. With
+two steps for each person, results appear that no order of whole
+withdrawals can give.
+
+</details>
+
+Does the stream escape this? `balances` contains no assignment, so there
+are no two steps for anybody to get between. But `balances` takes *one*
+stream of amounts, and Peter and Paul are two sources of amounts. Before
+the account can be computed, the two streams must be merged into one.
+
+```python
+>>> peter_first = stream(10, lambda: stream(25, lambda: empty_stream))
+>>> paul_first = stream(25, lambda: stream(10, lambda: empty_stream))
+>>> take(balances(100, peter_first), 3)
+[100, 90, 65]
+>>> take(balances(100, paul_first), 3)
+[100, 75, 65]
+```
+
+These are two different values, and both are possible histories of the
+account. Which of them is *the* history depends on who came first, and
+neither Peter's stream nor Paul's says so. Taking an amount from each in
+turns (problem 8 of the practice set) does not help. Paul may come once a
+year, and Peter cannot be made to wait for Paul. The merge must follow the
+order in which the requests really arrive. The time that the stream had
+removed is back, in the function that merges.
+
+Here are the two views side by side.
+
+| | An object with state | A stream of states |
+|---|---|---|
+| The program holds | the present | the whole history |
+| Time is | the order in which statements run | a position in the stream |
+| Equal expressions | can have different values | have the same value |
+| Two users | share the object, and their steps can interleave | must be merged into one stream, in some order |
+| Where the order matters | wherever the object is used | in the merge |
+
+Neither view makes time go away. The object puts it everywhere: every
+piece of code that touches the object must be read with the question what
+else may have happened in between. The stream puts it in one place. The
+merge has to know the order, and every other function is an ordinary
+function, which has the same value for the same arguments and can be
+tested with one call. That is the practical lesson. Shared state that
+changes cannot be avoided, because the world has accounts. A design can
+keep the part of the program that touches it small, and it can say where
+that part is.
+
+This weighs more when a program is not written by its reader. An AI
+system that writes a program usually delivers tests that pass. A test is
+one run, with one order of the steps. A race passes such a test, and it
+may pass it a thousand times. It is found by a reader who asks three
+questions. What is shared? Who can change it? What may happen between a
+read and the write that depends on it?
+
+> **Supporting.** Many AI chat systems are built in the stream view. The
+> model that answers has no memory of the conversation. The program
+> around it keeps the list of all messages so far, and it sends the whole
+> list with every request. Each answer is computed from that history, as
+> each balance in `balances` is computed from what came before. The
+> conversation is a value, so it can be stored, sent to another machine,
+> or continued from an earlier point. When two people write into one
+> conversation at the same time, their messages must be merged, and the
+> question of this section is back.
+
+> **Lisp connection.** SICP section 3.5.5 ends chapter 3 with this
+> comparison. Its account as a stream is our `balances`:
+>
+> ```scheme
+> (define (stream-withdraw balance amount-stream)
+>   (cons-stream
+>    balance
+>    (stream-withdraw (- balance (stream-car amount-stream))
+>                     (stream-cdr amount-stream))))
+> ```
+>
+> The book notes that this is a mathematical function with no assignment
+> in it, and that a user who types amounts and watches the balances sees
+> a system with state all the same. Then it lets Peter and Paul share an
+> account, and it finds the trouble in the merge: the need to merge the
+> inputs of different agents brings back the problems that the functional
+> style was meant to remove. The steps that interleave are the subject of
+> SICP section 3.4, *Concurrency: Time Is of the Essence*. The lost
+> withdrawal is its Figure 3.29, and the exercise above is its
+> Exercise 3.38. The section goes on to build the tools that make a read
+> and a write one step that nobody can get between. This course stops at
+> the question.
+
+### 13. Lists, generators, and streams
 
 There are now three ways to hold a series of values.
 
@@ -1640,6 +1910,14 @@ work is done.
 - A stream separates the description of a series from the decision how
   much of it to compute: the sieve describes all primes, and
   `sqrt_stream` describes all guesses. The user takes what is needed.
+- An **object with state** holds the present, and time is the order in
+  which the program runs. A **stream of states** holds the whole history
+  as one value that never changes. When two activities share an object,
+  their steps can **interleave**, and a result that depends on the order
+  is a **race**: a test sees one order of many. With streams the requests
+  of the two must be merged into one stream, and the merge has to know
+  the order. Neither view removes time. A design decides where the
+  program deals with it.
 
 ---
 
@@ -1717,19 +1995,6 @@ print(results, count)
 ```python
 from sicp import stream, stream_first, stream_rest
 
-def count_up(n):
-    return stream(n, lambda: count_up(n + 1))
-
-numbers = count_up(1)
-third = stream_rest(stream_rest(numbers))
-print(stream_first(third), numbers)
-```
-
-**6.**
-
-```python
-from sicp import stream, stream_first, stream_rest
-
 made = []
 
 def squares_from(n):
@@ -1743,7 +2008,7 @@ r = stream_first(stream_rest(sq))
 print(p, q, r, made)
 ```
 
-**7.**
+**6.**
 
 ```python
 from sicp import stream, stream_first, stream_rest
@@ -1759,6 +2024,32 @@ for _ in range(6):
     found.append(stream_first(walk))
     walk = stream_rest(walk)
 print(found)
+```
+
+**7.**
+
+```python
+class Till:
+    def __init__(self, coins):
+        self.coins = coins
+
+def taking(till, n):
+    seen = []
+    def read():
+        seen.append(till.coins)
+    def write():
+        till.coins = seen[0] - n
+    return [read, write]
+
+till = Till(50)
+ann = taking(till, 10)
+bob = taking(till, 20)
+for act in [ann[0], bob[0], bob[1], ann[1]]:
+    act()
+middle = till.coins
+for act in taking(till, 5):
+    act()
+print(middle, till.coins)
 ```
 
 **8.**
@@ -1793,12 +2084,12 @@ print(from_stream, from_generator, lazy)
 [13, 13, 13]
 >>> print(results, count)
 [None, None, None] [3]
->>> print(stream_first(third), numbers)
-3 stream(1, stream(2, stream(3, <promise>)))
 >>> print(p, q, r, made)
 4 9 4 [1, 2, 3]
 >>> print(found)
 [1, 3, 4, 7, 11, 18]
+>>> print(middle, till.coins)
+40 35
 >>> print(from_stream, from_generator, lazy)
 [2, 2] [1, 2] stream(1, stream(2, <promise>))
 ```
@@ -1814,14 +2105,16 @@ print(from_stream, from_generator, lazy)
 - Item 4: `work` returns `None`, so `value` stays `None`, and the test
   `value is None` is true at every call. The function `work` runs three
   times. A promise needs a flag of its own.
-- Item 5: two calls of `stream_rest` compute the second and the third
-  item. The display shows that the fourth has not been computed.
-- Item 6: the second call of `stream_rest(sq)` in the line for `q` and
+- Item 5: the second call of `stream_rest(sq)` in the line for `q` and
   the call in the line for `r` find the rest ready. `squares_from` runs
   once for each of the three items.
-- Item 7: after its first two items, each item of `puzzle` is the sum of
+- Item 6: after its first two items, each item of `puzzle` is the sum of
   the two items before it, as in `fibs`, but the series begins with 1 and
   3.
+- Item 7: Ann and Bob both read 50 before either of them writes. Bob
+  writes 30, and then Ann writes 40 over it, so the 20 coins that Bob
+  took are not counted. The third taking runs its two steps with nothing
+  in between, and it leaves 35.
 - Item 8: `stream_rest(lazy)` is the same stream each time, so both
   readings give 2. Each `next` moves the generator on. The stream shows
   what it has computed: two items.

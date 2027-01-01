@@ -1,5 +1,5 @@
-# Week 11 Practice - Problem 16 - Challenging (about 30 minutes)
-# Check the examples:  python3 -m doctest p16_a_deque.py
+# Week 11 Practice - Problem 18 - Challenging (about 30 minutes)
+# Check the examples:  python3 -m doctest p18_a_deque.py
 
 """
 # A Deque

@@ -1,6 +1,6 @@
 # Week 11 Practice — Objects and Closures
 
-16 ungraded problems. Work on as many as you can; the examinations use problems of the same style and the same four levels.
+18 ungraded problems. Work on as many as you can; the examinations use problems of the same style and the same four levels.
 
 ## How to work on a problem
 
@@ -36,12 +36,14 @@ Three rules hold for every problem, here and in the examinations:
 | 8 | [A Stack That Knows Its Minimum](#p08-a-stack-that-knows-its-minimum) | Standard | 15 | [`p08_a_stack_that_knows_its_minimum.py`](p08_a_stack_that_knows_its_minimum.py) |
 | 9 | [Reversing a Linked List in Place](#p09-reversing-a-linked-list-in-place) | Standard | 15 | [`p09_reversing_a_linked_list_in_place.py`](p09_reversing_a_linked_list_in_place.py) |
 | 10 | [Find and Fix: a Queue](#p10-find-and-fix-a-queue) | Standard | 15 | [`p10_find_and_fix_a_queue.py`](p10_find_and_fix_a_queue.py) |
-| 11 | [A Cycle in a Linked List](#p11-a-cycle-in-a-linked-list) | Intermediate | 20 | [`p11_a_cycle_in_a_linked_list.py`](p11_a_cycle_in_a_linked_list.py) |
-| 12 | [A Tree of Prefixes](#p12-a-tree-of-prefixes) | Intermediate | 20 | [`p12_a_tree_of_prefixes.py`](p12_a_tree_of_prefixes.py) |
-| 13 | [Expressions as Objects](#p13-expressions-as-objects) | Intermediate | 20 | [`p13_expressions_as_objects.py`](p13_expressions_as_objects.py) |
-| 14 | [A Bank of Accounts](#p14-a-bank-of-accounts) | Intermediate | 20 | [`p14_a_bank_of_accounts.py`](p14_a_bank_of_accounts.py) |
-| 15 | [Classes Made of Dictionaries](#p15-classes-made-of-dictionaries) | Challenging | 30 | [`p15_classes_made_of_dictionaries.py`](p15_classes_made_of_dictionaries.py) |
-| 16 | [A Deque](#p16-a-deque) | Challenging | 30 | [`p16_a_deque.py`](p16_a_deque.py) |
+| 11 | [Two Clocks, One Table](#p11-two-clocks-one-table) | Standard | 15 | [`p11_two_clocks_one_table.py`](p11_two_clocks_one_table.py) |
+| 12 | [A Cycle in a Linked List](#p12-a-cycle-in-a-linked-list) | Intermediate | 20 | [`p12_a_cycle_in_a_linked_list.py`](p12_a_cycle_in_a_linked_list.py) |
+| 13 | [A Tree of Prefixes](#p13-a-tree-of-prefixes) | Intermediate | 20 | [`p13_a_tree_of_prefixes.py`](p13_a_tree_of_prefixes.py) |
+| 14 | [Expressions as Objects](#p14-expressions-as-objects) | Intermediate | 20 | [`p14_expressions_as_objects.py`](p14_expressions_as_objects.py) |
+| 15 | [A Bank of Accounts](#p15-a-bank-of-accounts) | Intermediate | 20 | [`p15_a_bank_of_accounts.py`](p15_a_bank_of_accounts.py) |
+| 16 | [Derivatives from a Table](#p16-derivatives-from-a-table) | Intermediate | 25 | [`p16_derivatives_from_a_table.py`](p16_derivatives_from_a_table.py) |
+| 17 | [Classes Made of Dictionaries](#p17-classes-made-of-dictionaries) | Challenging | 30 | [`p17_classes_made_of_dictionaries.py`](p17_classes_made_of_dictionaries.py) |
+| 18 | [A Deque](#p18-a-deque) | Challenging | 30 | [`p18_a_deque.py`](p18_a_deque.py) |
 
 ---
 
@@ -765,9 +767,163 @@ class FixedQueue:
 
 ---
 
-## P11. A Cycle in a Linked List
+## P11. Two Clocks, One Table
 
-*Intermediate · about 20 minutes · [`p11_a_cycle_in_a_linked_list.py`](p11_a_cycle_in_a_linked_list.py)*
+*Standard · about 15 minutes · [`p11_two_clocks_one_table.py`](p11_two_clocks_one_table.py)*
+
+A program keeps times of day. Its functions are in a table of operations,
+as in the lecture: `put` enters the function for an operation and a kind
+of data, and `apply_generic` finds the function that belongs to the tag of
+a value and calls it with the contents of the value.
+
+One kind of time is there already. A time of the kind `"clock"` is a pair
+of hours and minutes, and `make_clock(7, 30)` is half past seven. The
+table has the operations `"hours"` and `"minutes"` for this kind. The
+functions `hours(time)`, `minutes(time)`, and `show(time)` work for every
+kind of time that has these two entries.
+
+Add a second kind of time and a new operation. Change nothing that is
+given.
+
+- A time of the kind `"count"` is one number, the minutes since midnight.
+  `make_count(450)` returns half past seven as a time of this kind.
+  `install_count()` enters the operations `"hours"` and `"minutes"` for
+  this kind.
+- The operation `"later"` takes a time and a number of minutes `k`, and
+  returns the time `k` minutes later, as a time of the same kind. A day
+  has 1440 minutes: after 23:59 comes 00:00. `k` may be negative, and it
+  may be longer than a day. `install_later()` enters this operation for
+  both kinds, and `later(time, k)` applies it to a time of any kind.
+
+A function in the table takes the contents of a time, without the tag, and
+then the other arguments of the operation.
+
+Each hidden test empties the table, calls `install_clock()`,
+`install_count()`, and `install_later()`, and then uses the table. Some
+tests also enter a third kind of time, which you have not seen, and your
+`later` must work for it. So `later` may not ask of which kind a time is.
+It leaves that to the table.
+
+```python
+OPERATIONS = {}
+
+
+def put(operation, tag, function):
+    """Enter the function for an operation and a kind of data into the table."""
+    OPERATIONS[(operation, tag)] = function
+
+
+def get(operation, tag):
+    """Return the function for an operation and a kind of data."""
+    return OPERATIONS[(operation, tag)]
+
+
+def attach_tag(tag, contents):
+    """Return a tagged value: the tag, and the contents behind it."""
+    return (tag, contents)
+
+
+def type_tag(datum):
+    """Return the tag of a tagged value."""
+    return datum[0]
+
+
+def contents(datum):
+    """Return the contents of a tagged value."""
+    return datum[1]
+
+
+def apply_generic(operation, datum, *args):
+    """Apply an operation to a tagged value: find the function for its kind
+    in the table, and call it with the contents and the other arguments."""
+    function = get(operation, type_tag(datum))
+    return function(contents(datum), *args)
+
+
+def make_clock(hours, minutes):
+    """Return a time of the kind "clock": a pair of hours and minutes."""
+    return attach_tag("clock", (hours, minutes))
+
+
+def install_clock():
+    """Enter the operations "hours" and "minutes" for the kind "clock"."""
+    put("hours", "clock", lambda pair: pair[0])
+    put("minutes", "clock", lambda pair: pair[1])
+
+
+def hours(time):
+    """Return the hours of a time of any kind, from 0 to 23."""
+    return apply_generic("hours", time)
+
+
+def minutes(time):
+    """Return the minutes of a time of any kind, from 0 to 59."""
+    return apply_generic("minutes", time)
+
+
+def show(time):
+    """Return a time of any kind as a text such as '07:30'."""
+    return f"{hours(time):02d}:{minutes(time):02d}"
+
+
+install_clock()
+
+
+def make_count(total):
+    """Return a time of the kind "count": the minutes since midnight.
+
+    >>> make_count(450)
+    ('count', 450)
+    """
+    "*** YOUR CODE HERE ***"
+
+
+def install_count():
+    """Enter the operations "hours" and "minutes" for the kind "count".
+
+    >>> install_count()
+    >>> hours(make_count(450)), minutes(make_count(450))
+    (7, 30)
+    >>> show(make_count(65)), show(make_clock(1, 5))
+    ('01:05', '01:05')
+    """
+    "*** YOUR CODE HERE ***"
+
+
+def install_later():
+    """Enter the operation "later" for the kinds "clock" and "count".
+
+    >>> install_count()
+    >>> install_later()
+    >>> get("later", "clock")((7, 30), 45)
+    ('clock', (8, 15))
+    >>> get("later", "count")(450, 45)
+    ('count', 495)
+    """
+    "*** YOUR CODE HERE ***"
+
+
+def later(time, k):
+    """Return the time k minutes after a time of any kind, as a time of the
+    same kind.
+
+    >>> install_count()
+    >>> install_later()
+    >>> later(make_clock(7, 30), 45)
+    ('clock', (8, 15))
+    >>> later(make_count(450), 45)
+    ('count', 495)
+    >>> show(later(make_clock(23, 50), 20)), show(later(make_count(10), -20))
+    ('00:10', '23:50')
+    """
+    "*** YOUR CODE HERE ***"
+```
+
+---
+
+## P12. A Cycle in a Linked List
+
+*Intermediate · about 20 minutes · [`p12_a_cycle_in_a_linked_list.py`](p12_a_cycle_in_a_linked_list.py)*
 
 With an assignment to `rest`, a linked list can be made to run into
 itself: the `rest` of its last link is one of its own links, and a walk
@@ -846,9 +1002,9 @@ def cycle_length(s):
 
 ---
 
-## P12. A Tree of Prefixes
+## P13. A Tree of Prefixes
 
-*Intermediate · about 20 minutes · [`p12_a_tree_of_prefixes.py`](p12_a_tree_of_prefixes.py)*
+*Intermediate · about 20 minutes · [`p13_a_tree_of_prefixes.py`](p13_a_tree_of_prefixes.py)*
 
 A collection of words can be kept in a tree in which every node stands
 for the letters on the way from the root to it. Words with the same
@@ -941,9 +1097,9 @@ class PrefixTree:
 
 ---
 
-## P13. Expressions as Objects
+## P14. Expressions as Objects
 
-*Intermediate · about 20 minutes · [`p13_expressions_as_objects.py`](p13_expressions_as_objects.py)*
+*Intermediate · about 20 minutes · [`p14_expressions_as_objects.py`](p14_expressions_as_objects.py)*
 
 In Week 9 an expression was a tuple, and one function, `deriv`, asked
 every expression what kind it was. With objects it is the other way
@@ -1099,9 +1255,9 @@ class Product(Expression):
 
 ---
 
-## P14. A Bank of Accounts
+## P15. A Bank of Accounts
 
-*Intermediate · about 20 minutes · [`p14_a_bank_of_accounts.py`](p14_a_bank_of_accounts.py)*
+*Intermediate · about 20 minutes · [`p15_a_bank_of_accounts.py`](p15_a_bank_of_accounts.py)*
 
 The classes `Account` and `CheckingAccount` below are the accounts of the
 lecture. A withdrawal returns the new balance, or the string
@@ -1217,9 +1373,215 @@ class Bank:
 
 ---
 
-## P15. Classes Made of Dictionaries
+## P16. Derivatives from a Table
 
-*Challenging · about 30 minutes · [`p15_classes_made_of_dictionaries.py`](p15_classes_made_of_dictionaries.py)*
+*Intermediate · about 25 minutes · [`p16_derivatives_from_a_table.py`](p16_derivatives_from_a_table.py)*
+
+The function `deriv` of Week 9 holds every rule of differentiation:
+
+```python
+def deriv(e, var):
+    if is_number(e):
+        return 0
+    if is_variable(e):
+        return 1 if e == var else 0
+    if is_sum(e):
+        return make_sum(deriv(addend(e), var), deriv(augend(e), var))
+    if is_product(e):
+        return make_sum(
+            make_product(multiplier(e), deriv(multiplicand(e), var)),
+            make_product(deriv(multiplier(e), var), multiplicand(e)))
+    if is_power(e):
+        return make_product(
+            make_product(exponent(e), make_power(base(e), exponent(e) - 1)),
+            deriv(base(e), var))
+    return error(f"deriv has no rule for {e}")
+```
+
+Whoever wants one more rule has to change this function. Take the rules
+out of it and keep them in a table of operations. A compound expression
+such as `("+", "x", 3)` is tagged data already: its operator is the tag,
+and its operands are the contents. The functions `put` and `get` of the
+lecture are given, and so are the functions on expressions and the three
+constructors that simplify.
+
+The table holds two operations, `"deriv"` and `"value"`, for every
+operator. A function in the table is called a rule here. It takes two
+arguments: the tuple of the operands of an expression, and the second
+argument of the operation.
+
+- `deriv(e, var)` returns the derivative of the expression `e` with respect
+  to the variable `var`. It keeps the cases for a number and for a
+  variable. For a compound expression it gets the rule
+  `get("deriv", operator(e))` and returns what the rule returns for
+  `operands(e)` and `var`.
+- `value(e, env)` returns the value of the expression `e`. The dictionary
+  `env` gives the value of every variable. The value of a number is the
+  number. For a compound expression `value` gets the rule
+  `get("value", operator(e))` and returns what it returns for
+  `operands(e)` and `env`.
+- `install_sums()` enters the two rules for the operator `"+"`,
+  `install_products()` the two rules for `"*"`, and `install_powers()` the
+  two rules for `"**"`. A sum and a product have two operands. A power has
+  a base, which is an expression, and an exponent, which is a number.
+
+Neither `deriv` nor `value` may name an operator. Each hidden test empties
+the table and calls the three install functions. Some tests then enter
+rules for an operator that you have not seen, or replace one of your
+rules, and your `deriv` and `value` must follow the table.
+
+The hidden tests do not look at the form of the result of `deriv`. They
+compute its value for several values of `x` and `y`, so every expression
+that is a correct derivative passes. The examples in the docstring of
+`deriv` show what a solution returns that builds every expression with
+the constructors.
+
+```python
+OPERATIONS = {}
+
+
+def put(operation, tag, function):
+    """Enter the function for an operation and a tag into the table."""
+    OPERATIONS[(operation, tag)] = function
+
+
+def get(operation, tag):
+    """Return the function for an operation and a tag."""
+    return OPERATIONS[(operation, tag)]
+
+
+def is_number(e):
+    """Return True if the expression e is a number."""
+    return isinstance(e, (int, float))
+
+
+def is_variable(e):
+    """Return True if the expression e is a variable."""
+    return isinstance(e, str)
+
+
+def compound(op, *args):
+    """Return the compound expression with the operator op and the operands args."""
+    return (op,) + args
+
+
+def operator(e):
+    """Return the operator of the compound expression e."""
+    return e[0]
+
+
+def operands(e):
+    """Return the tuple of the operands of the compound expression e."""
+    return e[1:]
+
+
+def make_sum(a, b):
+    """Return the sum of the expressions a and b, in a simple form."""
+    if a == 0:
+        return b
+    if b == 0:
+        return a
+    if is_number(a) and is_number(b):
+        return a + b
+    return compound("+", a, b)
+
+
+def make_product(a, b):
+    """Return the product of the expressions a and b, in a simple form."""
+    if a == 0 or b == 0:
+        return 0
+    if a == 1:
+        return b
+    if b == 1:
+        return a
+    if is_number(a) and is_number(b):
+        return a * b
+    return compound("*", a, b)
+
+
+def make_power(u, n):
+    """Return the expression u to the power of the number n, in a simple form."""
+    if n == 0:
+        return 1
+    if n == 1:
+        return u
+    if is_number(u):
+        return u ** n
+    return compound("**", u, n)
+
+
+def deriv(e, var):
+    """Return the derivative of the expression e with respect to the variable var.
+
+    >>> install_sums()
+    >>> install_products()
+    >>> install_powers()
+    >>> deriv(("+", ("**", "x", 2), ("*", 4, "x")), "x")
+    ('+', ('*', 2, 'x'), 4)
+    >>> deriv(("*", "x", "y"), "x")
+    'y'
+    >>> deriv(("**", ("+", "x", "y"), 3), "z")
+    0
+    """
+    "*** YOUR CODE HERE ***"
+
+
+def value(e, env):
+    """Return the value of the expression e. The dictionary env gives the
+    values of its variables.
+
+    >>> install_sums()
+    >>> install_products()
+    >>> install_powers()
+    >>> value(("+", ("**", "x", 2), ("*", 4, "x")), {"x": 3})
+    21
+    >>> value(("*", "x", ("+", "y", 1)), {"x": 2, "y": 5})
+    12
+    """
+    "*** YOUR CODE HERE ***"
+
+
+def install_sums():
+    """Enter the rules for the derivative and for the value of a sum.
+
+    >>> install_sums()
+    >>> get("deriv", "+")(("x", "y"), "x")
+    1
+    >>> get("value", "+")((3, 4), {})
+    7
+    """
+    "*** YOUR CODE HERE ***"
+
+
+def install_products():
+    """Enter the rules for the derivative and for the value of a product.
+
+    >>> install_products()
+    >>> get("deriv", "*")(("x", "y"), "x")
+    'y'
+    >>> get("value", "*")((3, 4), {})
+    12
+    """
+    "*** YOUR CODE HERE ***"
+
+
+def install_powers():
+    """Enter the rules for the derivative and for the value of a power.
+
+    >>> install_powers()
+    >>> get("deriv", "**")(("x", 3), "x")
+    ('*', 3, ('**', 'x', 2))
+    >>> get("value", "**")((2, 5), {})
+    32
+    """
+    "*** YOUR CODE HERE ***"
+```
+
+---
+
+## P17. Classes Made of Dictionaries
+
+*Challenging · about 30 minutes · [`p17_classes_made_of_dictionaries.py`](p17_classes_made_of_dictionaries.py)*
 
 The class statement is a convenience. Everything that it does can be
 done with dictionaries and functions, and doing it once by hand shows
@@ -1306,9 +1668,9 @@ def new(cls, *args):
 
 ---
 
-## P16. A Deque
+## P18. A Deque
 
-*Challenging · about 30 minutes · [`p16_a_deque.py`](p16_a_deque.py)*
+*Challenging · about 30 minutes · [`p18_a_deque.py`](p18_a_deque.py)*
 
 A deque (say "deck": a double-ended queue) is a sequence that takes items
 and gives them back at both of its ends. Write the class `Deque`.

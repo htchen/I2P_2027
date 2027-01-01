@@ -1611,10 +1611,12 @@ def picture_frame():
 
 That is a language of pictures. Nothing of the interpreter was
 changed: no line of the reader, of `lisp_eval`, or of `lisp_apply`.
-A table of nine entries was added. And because the interpreter
-already has `define`, `if`, and `lambda`, the new language has names,
-case analysis, recursion, and functions that return functions from its
-first minute:
+A table of nine entries was added. This is the growth by addition of
+Week 11: the interpreter is written against two tables, the special
+forms and the primitives, so a new language is a matter of new entries.
+And because the interpreter already has `define`, `if`, and `lambda`,
+the new language has names, case analysis, recursion, and functions that
+return functions from its first minute:
 
 ```python
 TRIANGLE = """
@@ -1993,8 +1995,8 @@ that remain. Look at them again, with the tools that you have now.
 | What remains | Tools of this course |
 |---|---|
 | **Saying exactly what you want** | a docstring with examples (Week 1); a case analysis that leaves nothing out (Week 2); the promises of a data type and its invariant (Week 6); the syntax and the meaning of a language (Week 14) |
-| **Judging whether the result is right** | the substitution model (Week 1) and the environment model (Weeks 5 and 10); the state table and the invariant of a loop (Week 3); the leap of faith (Week 4); tests on both sides of every boundary (Week 2); orders of growth (Week 4) |
-| **Taking a large problem apart** | functions as black boxes (Week 1); higher-order functions (Week 5); abstraction barriers (Week 6); sequences as interfaces (Week 7); objects (Week 11); generators and streams (Weeks 12 and 13); languages (Weeks 14 and 15) |
+| **Judging whether the result is right** | the substitution model (Week 1) and the environment model (Weeks 5 and 10); the state table and the invariant of a loop (Week 3); the leap of faith (Week 4); tests on both sides of every boundary (Week 2); orders of growth (Week 4); the question what is shared and in which orders its users can act (Weeks 10 and 13) |
+| **Taking a large problem apart** | functions as black boxes (Week 1); higher-order functions (Week 5); abstraction barriers (Week 6); sequences as interfaces (Week 7); objects and tables of operations (Week 11); generators and streams (Weeks 12 and 13); languages (Weeks 14 and 15) |
 
 None of these tools is a part of Python. Python was the notation in
 which you learned them, and they will be the same in C, in C++, and in

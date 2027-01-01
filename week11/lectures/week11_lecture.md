@@ -1,19 +1,20 @@
 # Week 11 Lecture Notes — Objects and Closures
 
-> Part IV · Modularity and State · Reading: *SICP* 2.4.3, 3.1.1, 3.3.1, and
-> 3.3.2; *Composing Programs* 2.3, 2.5, 2.6, and 2.7
+> Part IV · Modularity and State · Reading: *SICP* 2.4.2, 2.4.3, 3.1.1,
+> 3.3.1, and 3.3.2; *Composing Programs* 2.3, 2.5, 2.6, and 2.7
 
 ---
 
 ## Student route
 
-- **Core:** write an object as a function that answers messages; define a
+- **Core:** write an object as a function that answers messages; keep the
+  functions of several kinds of data in a table of operations; define a
   class with `__init__` and methods, and say what `self` is in a method
   call; say where Python finds an attribute; give a class a display and an
   equality; extend a class by inheritance; build a linked list from
   objects and change it in place.
 - **Practice:** work through the [Week 11 practice problems](../practice/README.md).
-  Problems 1–10 are the minimum. The [examples](../examples/) are complete
+  Problems 1–11 are the minimum. The [examples](../examples/) are complete
   programs that you can run and change.
 - **Supporting ideas:** bound methods as values, the underscore of
   private names, `super()`, objects that can be called, and data classes
@@ -22,7 +23,8 @@
   finds the function that belongs to the object.
 - **Lisp connection:** boxes marked *Lisp connection* show the message
   passing of SICP chapters 2 and 3, where an object is a procedure with
-  local state. They are not examined.
+  local state, and the table of operations of section 2.4.3. They are
+  not examined.
 
 **Examinations.** There is no examination this week. Exam 8, in Week 12,
 covers Week 10 and this week.
@@ -35,11 +37,14 @@ By the end of this lecture, you should be able to:
 
 1. Write an object as a function with local state that is told by a
    message what to do, and as a dictionary of functions.
-2. Define a class with `__init__` and methods, create instances of it, and
-   say what `self` is bound to in a method call.
-3. Say where Python finds an attribute: in the instance, then in its
-   class, then in the base classes. Tell an attribute of an instance from
-   an attribute of a class.
+2. Keep the functions of several kinds of data in a table of operations,
+   with tagged data and one function that looks an entry up, and say what
+   a new kind of data and a new operation cost with a case analysis,
+   with objects that dispatch, and with a table.
+3. Define a class with `__init__` and methods, create instances of it,
+   say what `self` is bound to in a method call, and say where Python
+   finds an attribute: in the instance, then in its class, then in the
+   base classes.
 4. Give a class a display, an equality, and operators with special
    methods, and so turn a data abstraction of Week 6 into a class.
 5. Extend a class by inheritance: add a method, override a method, and
@@ -56,7 +61,7 @@ By the end of this lecture, you should be able to:
 
 | Hour | Main question | In-class production |
 |------|---------------|---------------------|
-| 1 | How can a function be an object? | Write accounts and stacks that answer messages, with a dispatch function and with a dictionary |
+| 1 | How can a function be an object? | Write accounts and stacks that answer messages, with a dispatch function and with a dictionary, and a table of operations for tagged data |
 | 2 | What does the `class` statement add? | Define classes with attributes, methods, and special methods |
 | 3 | How do objects build on each other? | Extend a class by inheritance, and build linked lists and queues from objects |
 
@@ -598,10 +603,244 @@ rectangle *except* for its name.
 > types are often added, and which a system to which new operations are
 > often added?
 
+### 5. The table itself
+
+The table of section 4 was a picture on the page. A function with a case
+analysis was one column of it, and an object that dispatches was one row.
+A program can also hold the table *as a table*. Week 10 gave us the tool:
+a dictionary. Its keys are pairs of an operation and a kind of data, and
+its values are functions.
+
+The data must then say of which kind it is. Each value gets a label in
+front, its **tag**.
+
+```python
+def attach_tag(tag, contents):
+    """Return a tagged value: the tag, and the contents behind it."""
+    return (tag, contents)
+
+def type_tag(datum):
+    """Return the tag of a tagged value."""
+    return datum[0]
+
+def contents(datum):
+    """Return the contents of a tagged value."""
+    return datum[1]
+
+def make_circle(radius):
+    """Return a circle: a radius with the tag "circle"."""
+    return attach_tag("circle", radius)
+
+def make_rectangle(width, height):
+    """Return a rectangle: a width and a height with the tag "rectangle"."""
+    return attach_tag("rectangle", (width, height))
+```
+
+```python
+>>> make_circle(1)
+('circle', 1)
+>>> make_rectangle(3, 4)
+('rectangle', (3, 4))
+```
+
+The two makers have the names of section 4, and from here on they take
+their place. These shapes are plain data again, as the rational numbers
+of Week 6 were. They hold no function, and they answer no message. The
+functions go into the table.
+
+```python
+OPERATIONS = {}
+
+def put(operation, tag, function):
+    """Enter the function for an operation and a kind of data into the table."""
+    OPERATIONS[(operation, tag)] = function
+
+def get(operation, tag):
+    """Return the function for an operation and a kind of data."""
+    return OPERATIONS[(operation, tag)]
+
+put("area", "circle", lambda radius: 3.14159 * radius * radius)
+put("perimeter", "circle", lambda radius: 2 * 3.14159 * radius)
+put("area", "rectangle", lambda sides: sides[0] * sides[1])
+put("perimeter", "rectangle", lambda sides: 2 * (sides[0] + sides[1]))
+```
+
+One function reads the table, for every operation and for every kind of
+data.
+
+```python
+def apply_generic(operation, datum, *args):
+    """Apply an operation to a tagged value: find the function for its kind
+    in the table, and call it with the contents."""
+    function = get(operation, type_tag(datum))
+    return function(contents(datum), *args)
+
+def area(shape):
+    """Return the area of a shape of any kind."""
+    return apply_generic("area", shape)
+
+def perimeter(shape):
+    """Return the perimeter of a shape of any kind."""
+    return apply_generic("perimeter", shape)
+```
+
+```python
+>>> shapes = [make_rectangle(3, 4), make_circle(1), make_rectangle(2, 2)]
+>>> [area(shape) for shape in shapes]
+[12, 3.14159, 4]
+>>> perimeter(make_circle(1))
+6.28318
+```
+
+`area` has no cases, and a shape has no `dispatch`. `apply_generic` reads
+the tag of the datum, and the tag leads to the function. The data direct
+the program, so this style is called **data-directed programming**. The
+star in `*args` collects further arguments and hands them on (Week 9). We
+need it in a moment.
+
+Now let the system grow in both directions. First a new kind of shape:
+
+```python
+def make_square(side):
+    """Return a square: a side with the tag "square"."""
+    return attach_tag("square", side)
+
+put("area", "square", lambda side: side * side)
+put("perimeter", "square", lambda side: 4 * side)
+```
+
+Then a new operation, for all three kinds:
+
+```python
+put("scaled", "circle", lambda radius, k: make_circle(radius * k))
+put("scaled", "rectangle",
+    lambda sides, k: make_rectangle(sides[0] * k, sides[1] * k))
+put("scaled", "square", lambda side, k: make_square(side * k))
+
+def scaled(shape, k):
+    """Return a shape of the same kind, k times as large in every direction."""
+    return apply_generic("scaled", shape, k)
+```
+
+```python
+>>> area(make_square(3))
+9
+>>> scaled(make_rectangle(3, 4), 2)
+('rectangle', (6, 8))
+>>> area(scaled(make_square(3), 2))
+36
+```
+
+Count what had to be changed: nothing. The new kind is one constructor and
+two entries. The new operation is three entries and one small function.
+`area`, `perimeter`, `apply_generic`, and the entries of the other shapes
+stand as they were. Here are the three styles side by side.
+
+| | A new kind of data | A new operation |
+|---|---|---|
+| Functions with a case analysis (Week 9) | a new case in every function | one new function |
+| Objects that dispatch (section 4) | one new maker | a new case in every maker |
+| A table of operations | new entries | new entries |
+
+With the table, both directions are *additions*. SICP calls such a system
+**additive**: it grows by adding parts, and whoever adds a part changes
+none of the parts that are there. Two people can add two kinds of shape on
+the same day, and neither has to wait for the other.
+
+#### Try it now [Core live] — one more column, one more row (5 minutes)
+
+Add the operation `"corners"` for the three kinds of shape, with a
+function `corners(shape)`: a circle has 0 corners, and a rectangle and a
+square have 4. Then add the kind `"triangle"`. `make_triangle(a, b, c)`
+makes a triangle from its three sides, and the table gets the operations
+`"perimeter"` and `"corners"` for it. Which of the existing lines did you
+change? What does `area(make_triangle(3, 4, 5))` do?
+
+<details>
+<summary>Reveal solution</summary>
+
+```python
+put("corners", "circle", lambda radius: 0)
+put("corners", "rectangle", lambda sides: 4)
+put("corners", "square", lambda side: 4)
+
+def corners(shape):
+    """Return the number of corners of a shape of any kind."""
+    return apply_generic("corners", shape)
+
+def make_triangle(a, b, c):
+    """Return a triangle: three sides with the tag "triangle"."""
+    return attach_tag("triangle", (a, b, c))
+
+put("perimeter", "triangle", lambda sides: sum(sides))
+put("corners", "triangle", lambda sides: 3)
+```
+
+```python
+>>> kinds = [make_circle(1), make_square(2), make_triangle(3, 4, 5)]
+>>> [corners(shape) for shape in kinds]
+[0, 4, 3]
+>>> perimeter(make_triangle(3, 4, 5))
+12
+>>> area(make_triangle(3, 4, 5))
+Traceback (most recent call last):
+  ...
+KeyError: ('area', 'triangle')
+```
+
+No existing line was changed. The last call stops, because nobody has
+entered an area for triangles. The table has a hole, and nothing said so
+when the triangle was added.
+
+</details>
+
+So the table has its price.
+
+- **A hole shows only when the program runs into it.** A case analysis
+  stands in one place, and a reader can see which cases it has. The
+  entries of a table may be spread over many files.
+- **The table is state that the whole program shares** (Week 10). Any line
+  may call `put`, and a second `put` with the same key replaces the first
+  entry without a word.
+
+Python itself is built in this way. Every value carries its kind, and the
+kind holds the functions. In `3 + 4` and in `"ab" + "cd"` the same `+`
+leads to two different functions, and Python finds the right one by the
+kind of the operand. Python's word for the kind of a value is its
+*class*. A class holds one row of the table, the functions for one kind
+of data, and the next hour shows the statement that writes such a row.
+
+> **Lisp connection.** This is SICP section 2.4.3, *Data-Directed
+> Programming and Additivity*. The book takes `put` and `get` as given and
+> writes the one procedure that reads the table:
+>
+> ```scheme
+> (define (apply-generic op . args)
+>   (let ((type-tags (map type-tag args)))
+>     (let ((proc (get op type-tags)))
+>       (if proc
+>           (apply proc (map contents args))
+>           (error
+>             "No method for these types -- APPLY-GENERIC"
+>             (list op type-tags))))))
+>
+> (define (real-part z) (apply-generic 'real-part z))
+> ```
+>
+> Its example is a complex number in two representations, each written by
+> a different person. Each of the two *installs* a package of entries, and
+> neither reads the code of the other. `apply-generic` looks at the tags
+> of all its arguments, so an operation on two numbers of different kinds
+> can have an entry of its own. The book draws the table with the
+> operations at the side and the types at the top, so its rows are our
+> columns. Exercise 2.73 puts the `deriv` of Week 9 into such a table,
+> with the operator of an expression as its tag, and a practice problem of
+> this week does the same.
+
 ---
 ## Hour 2 — Classes
 
-### 5. The class statement
+### 6. The class statement
 
 Python has a statement of its own for making objects. Here is the account
 once more.
@@ -788,7 +1027,7 @@ of the same object would be called through `self`, as in `self.size()`.
 
 </details>
 
-### 6. Where Python finds an attribute
+### 7. Where Python finds an attribute
 
 A class can have attributes too. A name that is bound in the body of the
 class, outside the methods, belongs to the class.
@@ -977,7 +1216,7 @@ dog answers with its new name.
 
 </details>
 
-### 7. Objects that display and compare themselves
+### 8. Objects that display and compare themselves
 
 Week 6 built rational numbers from a constructor and two selectors,
 `make_rat`, `numer`, and `denom`, and wrote `add_rat`, `mul_rat`,
@@ -1063,7 +1302,7 @@ they are for lists (Week 10). `half == Rational(1, 2)` asks `__eq__`, which
 compares the parts. `half is Rational(1, 2)` asks whether the two are one
 object, and no method can change that answer.
 
-### 8. Operators are methods
+### 9. Operators are methods
 
 Week 6 added two rational numbers with `add_rat(x, y)`. With one more
 method, they can be added with `+`.
@@ -1228,7 +1467,7 @@ everybody who writes `v + w`.
 ---
 ## Hour 3 — Objects that build on each other
 
-### 9. Inheritance
+### 10. Inheritance
 
 A bank also has checking accounts. A checking account is an account in
 every way but one: each withdrawal costs a fee of 1. Copying the class
@@ -1283,7 +1522,7 @@ run: print(ch.deposit(20), ch.withdraw(30))
 
 The body of the new `withdraw` says: do what an account does, with the
 amount and the fee. `Account.withdraw` is the plain function of the base
-class, so the object has to be passed by hand, as in section 5. Writing
+class, so the object has to be passed by hand, as in section 6. Writing
 `self.withdraw(amount + self.fee)` here would be a mistake: the lookup
 would start at the object again, find `CheckingAccount.withdraw` again,
 and never stop. And the fee is `self.fee`, not `CheckingAccount.fee`, so
@@ -1402,7 +1641,7 @@ in one place.
 
 </details>
 
-### 10. Linked lists made of objects
+### 11. Linked lists made of objects
 
 Week 7 built linked lists from pairs: `pair(1, pair(2, pair(3, nil)))`.
 Those pairs could not change. A class with two attributes gives us a pair
@@ -1568,7 +1807,7 @@ run: print(s)
 > `first` and `rest`, and the four messages are the two dot expressions
 > and the two assignments to them.
 
-### 11. A queue
+### 12. A queue
 
 People wait in a **queue**: whoever came first is served first. A program
 that handles requests in the order of their arrival needs the same thing:
@@ -1744,7 +1983,7 @@ computing it, and costs the care of keeping it true.
 > queue as a procedure with local state, in the style of Hour 1, and
 > Exercise 3.23 for a queue that can add and remove at both ends.
 
-### 12. Trees made of objects
+### 13. Trees made of objects
 
 The trees of Week 8 become objects in the same way: a label, and a list of
 branches that are trees.
@@ -1813,7 +2052,7 @@ program:
 run: print(t)
 -->
 
-### 13. Closures and objects
+### 14. Closures and objects
 
 This lecture built the same account four times. Two of the forms are worth
 putting side by side: the function with local state of Hour 1, and the
@@ -1898,6 +2137,13 @@ that could not change.
   is a function with local state that answers **messages**:
   `acc("withdraw")(30)`. A dictionary of functions is the same object
   with a table in place of the chain of `if` statements.
+- A **table of operations** holds a function for every pair of an
+  operation and a kind of data. The data carry a **tag**, and
+  `apply_generic` looks the function up. This is **data-directed
+  programming**: a new kind of data and a new operation are new entries,
+  and nothing that exists changes. A function with cases is one column
+  of the table, an object that dispatches is one row, and a class is a
+  row that Python keeps.
 - A **class** describes a kind of object. Calling the class creates an
   **instance** and calls `__init__` with it. A **method** is a function
   of the class, and `obj.method(x)` calls it with `obj` as its first
@@ -1946,6 +2192,28 @@ print(seen)
 **2.**
 
 ```python
+TABLE = {}
+
+def put(operation, tag, function):
+    TABLE[(operation, tag)] = function
+
+def apply_generic(operation, datum):
+    return TABLE[(operation, datum[0])](datum[1])
+
+put("size", "word", lambda text: len(text))
+put("size", "pair", lambda parts: 2)
+put("double", "word", lambda text: ("word", text + text))
+put("size", "pair", lambda parts: len(parts[0]) + len(parts[1]))
+
+doubled = apply_generic("double", ("word", "ab"))
+things = [("word", "abc"), ("pair", ("ab", "c")), doubled]
+sizes = [apply_generic("size", thing) for thing in things]
+print(sizes, len(TABLE))
+```
+
+**3.**
+
+```python
 class Jar:
     def __init__(self, sweets):
         self.sweets = sweets
@@ -1960,7 +2228,7 @@ taken = red.take(3) + green.take(2)
 print(taken, red.sweets, blue.sweets, red is green)
 ```
 
-**3.**
+**4.**
 
 ```python
 class Cat:
@@ -1975,7 +2243,7 @@ Cat.lives = 7
 print(tom.lives, kit.lives, Cat.lives)
 ```
 
-**4.**
+**5.**
 
 ```python
 class Shelf:
@@ -1991,7 +2259,7 @@ top.add("CP")
 print(top.books, low.books)
 ```
 
-**5.**
+**6.**
 
 ```python
 class Money:
@@ -2009,7 +2277,7 @@ purse = coins[0] + coins[1]
 print(coins, purse, purse == Money(15), purse is Money(15))
 ```
 
-**6.**
+**7.**
 
 ```python
 class Animal:
@@ -2030,7 +2298,7 @@ calls = [Animal().speak(), Duck().speak(), Robot().speak()]
 print(calls, isinstance(Robot(), Animal))
 ```
 
-**7.**
+**8.**
 
 ```python
 class Link:
@@ -2048,7 +2316,7 @@ values = [chain.first, chain.rest.first, chain.rest.rest.first, tail.first]
 print(values)
 ```
 
-**8.**
+**9.**
 
 ```python
 class Wallet:
@@ -2074,6 +2342,8 @@ The last line of each item displays the following.
 ```python
 >>> print(seen)
 ['on', 'on', 'off', 'off']
+>>> print(sizes, len(TABLE))
+[3, 3, 4] 3
 >>> print(taken, red.sweets, blue.sweets, red is green)
 5 5 10 True
 >>> print(tom.lives, kit.lives, Cat.lives)
@@ -2092,26 +2362,30 @@ The last line of each item displays the following.
 
 - Item 1: each call of `make_light` has a frame with an `on` of its own.
   The lamp is pressed twice, and the torch is only looked at.
-- Item 2: `green` is a second name for the jar `red`, so both calls take
+- Item 2: the table has three entries, because the second `put` for the
+  size of a pair replaced the first. A pair now has the size of its two
+  parts together, 3. `"double"` returns tagged data again, the word
+  `"abab"`, and `"size"` finds its function by that tag.
+- Item 3: `green` is a second name for the jar `red`, so both calls take
   from one jar. `blue` is another jar, which started equal.
-- Item 3: `tom.lives = 8` gives the instance `tom` an attribute of its
+- Item 4: `tom.lives = 8` gives the instance `tom` an attribute of its
   own. The later change of the class attribute shows through `kit`, which
   has none.
-- Item 4: `append` changes the one list of the class, which every shelf
+- Item 5: `append` changes the one list of the class, which every shelf
   without a list of its own finds. The assignment `low.books = ...` gives
   `low` a new list, made by `+` from the list of the class at that moment;
   the later `"CP"` goes to the list of the class.
-- Item 5: the list is displayed with the `__repr__` of its items. `+`
+- Item 6: the list is displayed with the `__repr__` of its items. `+`
   calls `__add__`, which makes a new object, and `==` calls `__eq__`. The
   two objects with 15 cents are equal and are not one object.
-- Item 6: `speak` is found in `Animal` for a duck, and the `self.sound()`
+- Item 7: `speak` is found in `Animal` for a duck, and the `self.sound()`
   in it finds `Duck.sound`, because the lookup starts at the object. For
   a robot, `Robot.speak` runs first and then calls `speak` of the base
   classes by name; `sound` is found in `Duck`.
-- Item 7: `tail` names the second link, and its item becomes 20. The new
+- Item 8: `tail` names the second link, and its item becomes 20. The new
   link with 10 is put in front of it. Then the name `tail` moves on to the
   last link, which changes no link at all.
-- Item 8: `put` returns the wallet itself, so calls can follow each other,
+- Item 9: `put` returns the wallet itself, so calls can follow each other,
   and `same` is one more name for the wallet `mine`. After
   `yours.notes = mine.notes` the two wallets share one list, and the 50
   shows in both. The wallets are still two objects.
