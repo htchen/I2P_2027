@@ -659,6 +659,20 @@ else with a combination:</p>
 <p>This is the final form of <code>lisp_eval</code>. It has two new lines, and they
 come before the evaluation of the operator and the operands, because a
 special form decides for itself which of its parts are evaluated.</p>
+<p>The table is the table of operations of Week 11 once more. The operator
+of a combination is its tag, <code>SPECIAL_FORMS</code> holds one function for
+every tag, and <code>lisp_eval</code> looks the function up. Its text does not say
+which special forms there are. Every special form of this lecture will
+be one function and one entry, and none of them will need a change of
+<code>lisp_eval</code>.</p>
+<blockquote class="note--lisp">
+<p><strong>Lisp connection.</strong> SICP writes its <code>eval</code> as a case analysis with one
+clause for every kind of expression, "for clarity", and adds that most
+Lisp systems dispatch on the type of an expression in the data-directed
+style, so that a new kind of expression needs no change of <code>eval</code>.
+Exercise 4.3 asks for that version and compares it with the <code>deriv</code> of
+Exercise 2.73, which is a practice problem of Week 11.</p>
+</blockquote>
 <p>The read-eval-print loop is last week's, with the environment as one
 more argument:</p>
 <pre class="code" data-language="python"><code><span class="tok-kw">def</span> rep(line, env):

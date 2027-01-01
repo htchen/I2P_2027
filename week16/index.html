@@ -1400,10 +1400,12 @@ of. Give it the pictures of the first two hours:</p>
 <span class="tok-out">**</span></code></pre>
 <p>That is a language of pictures. Nothing of the interpreter was
 changed: no line of the reader, of <code>lisp_eval</code>, or of <code>lisp_apply</code>.
-A table of nine entries was added. And because the interpreter
-already has <code>define</code>, <code>if</code>, and <code>lambda</code>, the new language has names,
-case analysis, recursion, and functions that return functions from its
-first minute:</p>
+A table of nine entries was added. This is the growth by addition of
+Week 11: the interpreter is written against two tables, the special
+forms and the primitives, so a new language is a matter of new entries.
+And because the interpreter already has <code>define</code>, <code>if</code>, and <code>lambda</code>,
+the new language has names, case analysis, recursion, and functions that
+return functions from its first minute:</p>
 <pre class="code" data-language="python"><code>TRIANGLE = <span class="tok-str">"""
 (define (grow small)
   (above (beside (blank (quotient (+ (width small) 1) 2) 1) small)
@@ -1729,8 +1731,8 @@ that remain. Look at them again, with the tools that you have now.</p>
 <thead><tr><th>What remains</th><th>Tools of this course</th></tr></thead>
 <tbody>
 <tr><td><strong>Saying exactly what you want</strong></td><td>a docstring with examples (Week 1); a case analysis that leaves nothing out (Week 2); the promises of a data type and its invariant (Week 6); the syntax and the meaning of a language (Week 14)</td></tr>
-<tr><td><strong>Judging whether the result is right</strong></td><td>the substitution model (Week 1) and the environment model (Weeks 5 and 10); the state table and the invariant of a loop (Week 3); the leap of faith (Week 4); tests on both sides of every boundary (Week 2); orders of growth (Week 4)</td></tr>
-<tr><td><strong>Taking a large problem apart</strong></td><td>functions as black boxes (Week 1); higher-order functions (Week 5); abstraction barriers (Week 6); sequences as interfaces (Week 7); objects (Week 11); generators and streams (Weeks 12 and 13); languages (Weeks 14 and 15)</td></tr>
+<tr><td><strong>Judging whether the result is right</strong></td><td>the substitution model (Week 1) and the environment model (Weeks 5 and 10); the state table and the invariant of a loop (Week 3); the leap of faith (Week 4); tests on both sides of every boundary (Week 2); orders of growth (Week 4); the question what is shared and in which orders its users can act (Weeks 10 and 13)</td></tr>
+<tr><td><strong>Taking a large problem apart</strong></td><td>functions as black boxes (Week 1); higher-order functions (Week 5); abstraction barriers (Week 6); sequences as interfaces (Week 7); objects and tables of operations (Week 11); generators and streams (Weeks 12 and 13); languages (Weeks 14 and 15)</td></tr>
 </tbody>
 </table></div>
 <p>None of these tools is a part of Python. Python was the notation in
