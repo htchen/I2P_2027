@@ -868,6 +868,21 @@ the object stands in front, as the receiver of a message, and Python
 passes it on as the first argument. <code>self</code> is no special word of the
 language. It is the name that Python programmers give to the first
 parameter of every method: the object that the method works on.</p>
+<p>So a method has one parameter more than its call has arguments in the
+parentheses:</p>
+<pre class="code" data-language="text"><code>you write     acc.deposit(50)
+              1 argument
+Python calls  Account.deposit(acc, 50)
+              2 arguments
+the header    def deposit(self, amount):
+              2 parameters</code></pre>
+<p>A header without <code>self</code>, such as <code>def deposit(amount):</code>, has one parameter
+too few. Python still passes two arguments, the object in front of the dot
+and 50, and says so:
+<code>TypeError: Account.deposit() takes 1 positional argument but 2 were given</code>.
+You can try it in the figure of this section, further down: press <strong>Edit
+the program</strong>, take <code>self</code> out of the header of <code>deposit</code>, and press
+<strong>Trace this program</strong>.</p>
 <p>This is the third form of Hour 1, with a notation of its own.</p>
 <div class="table-scroll"><table class="grid">
 <thead><tr><th>A dictionary of state, and functions</th><th>A class</th></tr></thead>

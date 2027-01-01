@@ -583,10 +583,12 @@ number. A piece of text in quotation marks is a <strong>string</strong>:</p>
 <span class="tok-out">True</span>
 <span class="tok-prompt">&gt;&gt;&gt; </span><span class="tok-str">"even"</span> == <span class="tok-str">"Even"</span>
 <span class="tok-out">False</span></code></pre>
-<p>The interpreter displays a string value in quotation marks. <code>print</code> displays
-the text alone. Two strings are equal when they consist of exactly the same
-characters. For now we use a string only as a whole: we return it, print it,
-and compare it with <code>==</code>.</p>
+<p>The interpreter displays a string value in quotation marks, and it usually
+chooses single ones. <code>"even"</code> and <code>'even'</code> are two ways to write the same string:
+the quotation marks are not part of the text. <code>print</code> displays the text
+alone, as the fourth line of the session shows. Two strings are equal when
+they consist of exactly the same characters. For now we use a string only as
+a whole: we return it, print it, and compare it with <code>==</code>.</p>
 <h3 id="8-designing-a-case-analysis">8. Designing a case analysis</h3>
 <p>Writing <code>if</code> and <code>elif</code> is the easy part. The work is in choosing the cases.
 Take this task:</p>
