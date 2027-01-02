@@ -98,7 +98,9 @@ The final grade is determined by ten hands-on programming examinations, each acc
 | — | 閱讀、除錯及檢查 | — | 10 分鐘 |
 | **Total** | | **10** | **90 分鐘** |
 
-每題依 weighted test case groups（Basic、General、Edge cases、Advanced）部分給分。部分題目會限制實作方式，例如必須使用 recursion 或 higher-order functions，除了輸出結果之外也會檢查程式碼。
+每題依 weighted test case groups（Basic、General、Edge cases、Advanced）部分給分，同一組內逐筆測資計分。部分題目會限制實作方式，例如必須使用 recursion 或 higher-order functions，除了輸出結果之外也會檢查程式碼。
+
+考試時不能開啟任何資料（講義、書、自己的檔案、網站）；考場的電腦連不到外部網路，也不能搜尋。
 
 ## 核心原則
 

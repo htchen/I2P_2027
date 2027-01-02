@@ -21,10 +21,10 @@
   points, so go on to problems 11–16 when you can. The
   [examples](../examples/) are complete programs that you can run and
   change.
-- **Lab:** the [Week 2 lab](../lab/week02_lab.md) is a mock examination:
-  four new problems in 90 minutes, under the rules of an examination and
-  without a grade. They are problems 17–20 of the practice problems. Do not
-  open them before the lab.
+- **Lab:** the [Week 2 lab](../lab/week02_lab.md) is a mock examination on
+  the online judge: four new problems in 90 minutes, under the rules of an
+  examination and without a grade. The same problems are problems 17–20 of
+  the practice problems. Do not open them before the lab.
 - **Review:** solve two earlier problems again, without looking at your old
   solutions:
   [Ones and Tens](../../week01/practice/README.md#p04-ones-and-tens)
