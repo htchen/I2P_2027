@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 11, problem 20: Read and Judge: Booking a Room</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 11 lecture</a>
+<a href="index.html">Week 11 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 11 · Practice · Problem 20 of 20</p>
+<h1>Read and Judge: Booking a Room</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 15 minutes</li></ul>
+</header>
+<div class="statement">
+<p>A room is booked by the hour. A booking goes from the hour <code>start</code> to the
+hour <code>end</code>. Both are integers, and <code>0 &lt;= start &lt; end &lt;= 24</code>. Two bookings
+<em>overlap</em> if some time belongs to both of them. Bookings that only touch
+do not overlap: a booking from 9 to 11 and a booking from 11 to 13 can
+stand side by side, because the first ends when the second begins.</p>
+<p>The file below defines six classes, <code>RoomA</code> to <code>RoomF</code>. Each of them is
+supposed to be a room that works as follows.</p>
+<ul>
+<li>A new room has no bookings.</li>
+<li><code>room.book(start, end)</code> records the booking and returns <code>True</code>, if it
+overlaps no booking that this room has recorded. Otherwise it returns
+<code>False</code> and records nothing.</li>
+<li>Every room has bookings of its own.</li>
+</ul>
+<p>Each class passes the examples in its docstring. But only some of the
+classes are right.</p>
+<p>Read the six classes and judge them. Below the classes, replace each
+<code>"?"</code>:</p>
+<ul>
+<li>by <code>None</code>, if the class is right;</li>
+<li>by a script for which the class returns a wrong result, if it is not.</li>
+</ul>
+<p>A <em>script</em> is a list of calls, and it is played on two new rooms of the
+class, room 1 and room 2. A call is a tuple <code>(room, start, end)</code>: the call
+<code>(2, 13, 15)</code> stands for <code>book(13, 15)</code> on room 2. For the script
+<code>[(1, 9, 11), (2, 13, 15), (1, 10, 12)]</code> the right results are <code>True</code>,
+<code>True</code>, and <code>False</code>. A script has at most 3 calls.</p>
+<p><code>script_a</code> belongs to <code>RoomA</code>, <code>script_b</code> to <code>RoomB</code>, and so on. Do not
+change the classes.</p>
+<p>Decide by reading first. Ask what each class does with two bookings that
+touch, with a booking that lies inside another one or around it, after a
+booking that it has refused, and with two rooms. Then you may try the
+classes at the prompt, to test what you think.</p>
+<p>A script that shows a class to be wrong, but has more calls than it needs,
+earns a part of the points.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p19.html">← Problem 19</a>
+<a href="index.html">All Week 11 problems</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week11/practice/p20.html","widgets":{"w1":{"id":"11-read-and-judge-booking-a-room","points":2,"constraints":[],"entry":["script_a","script_b","script_c","script_d","script_e","script_f"],"provided":["RoomA","RoomB","RoomC","RoomD","RoomE","RoomF"],"starter":"class RoomA:\n    \"\"\"A room that is booked by the hour.\n\n    >>> room = RoomA()\n    >>> room.book(9, 11), room.book(10, 12), room.book(13, 15)\n    (True, False, True)\n    \"\"\"\n\n    def __init__(self):\n        self.bookings = []\n\n    def book(self, start, end):\n        \"\"\"Record the booking and return True, or return False and record nothing.\"\"\"\n        for first, last in self.bookings:\n            if not (end \u003c= first or last \u003c= start):\n                return False\n        self.bookings.append((start, end))\n        return True\n\n\nclass RoomB:\n    \"\"\"A room that is booked by the hour.\n\n    >>> room = RoomB()\n    >>> room.book(9, 11), room.book(10, 12), room.book(13, 15)\n    (True, False, True)\n    \"\"\"\n\n    def __init__(self):\n        self.bookings = []\n\n    def book(self, start, end):\n        \"\"\"Record the booking and return True, or return False and record nothing.\"\"\"\n        for first, last in self.bookings:\n            if start \u003c= last and first \u003c end:\n                return False\n        self.bookings.append((start, end))\n        return True\n\n\nclass RoomC:\n    \"\"\"A room that is booked by the hour.\n\n    >>> room = RoomC()\n    >>> room.book(9, 11), room.book(10, 12), room.book(13, 15)\n    (True, False, True)\n    \"\"\"\n    bookings = []\n\n    def book(self, start, end):\n        \"\"\"Record the booking and return True, or return False and record nothing.\"\"\"\n        for first, last in self.bookings:\n            if start \u003c last and first \u003c end:\n                return False\n        self.bookings.append((start, end))\n        return True\n\n\nclass RoomD:\n    \"\"\"A room that is booked by the hour.\n\n    >>> room = RoomD()\n    >>> room.book(9, 11), room.book(10, 12), room.book(13, 15)\n    (True, False, True)\n    \"\"\"\n\n    def __init__(self):\n        self.hours = []\n\n    def book(self, start, end):\n        \"\"\"Record the booking and return True, or return False and record nothing.\"\"\"\n        wanted = list(range(start, end))\n        if [hour for hour in wanted if hour in self.hours]:\n            return False\n        self.hours.extend(wanted)\n        return True\n\n\nclass RoomE:\n    \"\"\"A room that is booked by the hour.\n\n    >>> room = RoomE()\n    >>> room.book(9, 11), room.book(10, 12), room.book(13, 15)\n    (True, False, True)\n    \"\"\"\n\n    def __init__(self):\n        self.hours = []\n\n    def book(self, start, end):\n        \"\"\"Record the booking and return True, or return False and record nothing.\"\"\"\n        for hour in range(start, end):\n            if hour in self.hours:\n                return False\n            self.hours.append(hour)\n        return True\n\n\nclass RoomF:\n    \"\"\"A room that is booked by the hour.\n\n    >>> room = RoomF()\n    >>> room.book(9, 11), room.book(10, 12), room.book(13, 15)\n    (True, False, True)\n    \"\"\"\n\n    def __init__(self):\n        self.bookings = []\n\n    def book(self, start, end):\n        \"\"\"Record the booking and return True, or return False and record nothing.\"\"\"\n        for first, last in self.bookings:\n            if start \u003c= first \u003c end or start \u003c last \u003c= end:\n                return False\n        self.bookings.append((start, end))\n        return True\n\n\nscript_a = \"?\"\nscript_b = \"?\"\nscript_c = \"?\"\nscript_d = \"?\"\nscript_e = \"?\"\nscript_f = \"?\"\n","support":"_LONGEST = 3\n\ndef _classes():\n    \"\"\"Private copies of the six classes: a submission cannot change what the tests\n    judge. The classes are made anew for every script, so that no class remembers\n    an earlier script.\"\"\"\n\n    class RoomA:\n        def __init__(self):\n            self.bookings = []\n\n        def book(self, start, end):\n            for first, last in self.bookings:\n                if not (end \u003c= first or last \u003c= start):\n                    return False\n            self.bookings.append((start, end))\n            return True\n\n    class RoomB:\n        def __init__(self):\n            self.bookings = []\n\n        def book(self, start, end):\n            for first, last in self.bookings:\n                if start \u003c= last and first \u003c end:\n                    return False\n            self.bookings.append((start, end))\n            return True\n\n    class RoomC:\n        bookings = []\n\n        def book(self, start, end):\n            for first, last in self.bookings:\n                if start \u003c last and first \u003c end:\n                    return False\n            self.bookings.append((start, end))\n            return True\n\n    class RoomD:\n        def __init__(self):\n            self.hours = []\n\n        def book(self, start, end):\n            wanted = list(range(start, end))\n            if [hour for hour in wanted if hour in self.hours]:\n                return False\n            self.hours.extend(wanted)\n            return True\n\n    class RoomE:\n        def __init__(self):\n            self.hours = []\n\n        def book(self, start, end):\n            for hour in range(start, end):\n                if hour in self.hours:\n                    return False\n                self.hours.append(hour)\n            return True\n\n    class RoomF:\n        def __init__(self):\n            self.bookings = []\n\n        def book(self, start, end):\n            for first, last in self.bookings:\n                if start \u003c= first \u003c end or start \u003c last \u003c= end:\n                    return False\n            self.bookings.append((start, end))\n            return True\n\n    return {\"a\": RoomA, \"b\": RoomB, \"c\": RoomC, \"d\": RoomD, \"e\": RoomE, \"f\": RoomF}\n\n_SHORTEST = {\"b\": 2, \"c\": 2, \"e\": 3, \"f\": 2}\n\ndef _is_call(call):\n    if type(call) not in (tuple, list) or len(call) != 3:\n        return False\n    if not all([type(part) is int for part in call]):\n        return False\n    room, start, end = call\n    return room in (1, 2) and 0 \u003c= start \u003c end \u003c= 24\n\ndef _is_script(answer):\n    \"\"\"True for a list of at most _LONGEST calls (room, start, end).\"\"\"\n    return (type(answer) is list and len(answer) \u003c= _LONGEST\n            and all([_is_call(call) for call in answer]))\n\ndef _right(script):\n    \"\"\"The right results of a script, from a set of the taken hours of each room.\"\"\"\n    taken = {1: set(), 2: set()}\n    results = []\n    for room, start, end in script:\n        hours = set(range(start, end))\n        free = not (hours & taken[room])\n        if free:\n            taken[room] = taken[room] | hours\n        results.append(free)\n    return results\n\ndef _shows(letter, answer):\n    \"\"\"Return whether answer is a script for which the class returns a wrong result\n    or stops with an error.\"\"\"\n    if not _is_script(answer):\n        return False\n    room_class = _classes()[letter]\n    rooms = {1: room_class(), 2: room_class()}\n    try:\n        results = [rooms[room].book(start, end) for room, start, end in answer]\n    except Exception:\n        return True\n    return results != _right(answer)\n\ndef _judged(letter, answer):\n    \"\"\"Return whether answer is None for a right class, or a script that shows a wrong\n    class to be wrong.\"\"\"\n    if letter not in _SHORTEST:\n        return answer is None\n    return _shows(letter, answer)\n\ndef _shortest(letter, answer):\n    \"\"\"Return whether answer shows the class to be wrong and no shorter script does.\"\"\"\n    return _shows(letter, answer) and len(answer) == _SHORTEST[letter]\n","tests":{"basic":[["_judged(\"a\", script_a)","True"],["_judged(\"b\", script_b)","True"]],"general":[["_judged(\"c\", script_c)","True"],["_judged(\"d\", script_d)","True"],["_judged(\"f\", script_f)","True"]],"edge":[["_judged(\"e\", script_e)","True"],["_shortest(\"b\", script_b)","True"],["_shortest(\"f\", script_f)","True"]],"advanced":[["_shortest(\"c\", script_c)","True"],["_shortest(\"e\", script_e)","True"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":""}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

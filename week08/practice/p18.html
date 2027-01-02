@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 8, problem 18: Read and Judge: Full Trees</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 8 lecture</a>
+<a href="index.html">Week 8 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 8 · Practice · Problem 18 of 19</p>
+<h1>Read and Judge: Full Trees</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 15 minutes</li></ul>
+</header>
+<div class="statement">
+<p>A tree is <em>full</em> if every one of its nodes has either no branches or
+exactly two. A tree that is a single leaf is full. The file below defines
+six functions, <code>is_full_a</code> to <code>is_full_f</code>. Each of them is supposed to
+return whether the tree <code>t</code> is full, and each of them passes its two
+examples. But only some of them are right for every tree.</p>
+<p>Read the six functions and judge them. Below the functions, replace each
+<code>"?"</code>:</p>
+<ul>
+<li>by <code>None</code>, if the function is right for every tree;</li>
+<li>by a tree for which the function returns the wrong answer, if it is not.</li>
+</ul>
+<p><code>wrong_a</code> belongs to <code>is_full_a</code>, <code>wrong_b</code> to <code>is_full_b</code>, and so on. Do
+not change the six functions.</p>
+<p>Decide by reading first. Ask what each function returns for a single leaf,
+for a node with three or four branches, and for a tree in which only one
+branch breaks the rule. Then you may call the functions at the prompt, to
+test what you think.</p>
+<p>A tree of yours has at most 10 nodes, and its labels do not matter. For a
+function that is wrong, the tree with the fewest nodes earns all the
+points. A tree that shows the mistake but has more nodes than it needs
+earns a part of them.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p17.html">← Problem 17</a>
+<a href="index.html">All Week 8 problems</a>
+<a href="p19.html">Problem 19 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week08/practice/p18.html","widgets":{"w1":{"id":"08-read-and-judge-full-trees","points":2,"constraints":[],"entry":["wrong_a","wrong_b","wrong_c","wrong_d","wrong_e","wrong_f"],"provided":["is_full_a","is_full_b","is_full_c","is_full_d","is_full_e","is_full_f"],"starter":"from sicp import tree, branches, is_leaf\n\n\ndef is_full_a(t):\n    \"\"\"Return whether the tree t is full.\n\n    >>> is_full_a(tree(1, [tree(2), tree(3)]))\n    True\n    >>> is_full_a(tree(1, [tree(2), tree(3), tree(4)]))\n    False\n    \"\"\"\n    if is_leaf(t):\n        return True\n    if len(branches(t)) != 2:\n        return False\n    for b in branches(t):\n        if not is_full_a(b):\n            return False\n        return True\n\n\ndef is_full_b(t):\n    \"\"\"Return whether the tree t is full.\n\n    >>> is_full_b(tree(1, [tree(2), tree(3)]))\n    True\n    >>> is_full_b(tree(1, [tree(2), tree(3), tree(4)]))\n    False\n    \"\"\"\n    count = len(branches(t))\n    return (count == 0 or count == 2) and all([is_full_b(b) for b in branches(t)])\n\n\ndef is_full_c(t):\n    \"\"\"Return whether the tree t is full.\n\n    >>> is_full_c(tree(1, [tree(2), tree(3)]))\n    True\n    >>> is_full_c(tree(1, [tree(2), tree(3), tree(4)]))\n    False\n    \"\"\"\n    if len(branches(t)) != 2:\n        return False\n    return all([is_leaf(b) or is_full_c(b) for b in branches(t)])\n\n\ndef is_full_d(t):\n    \"\"\"Return whether the tree t is full.\n\n    >>> is_full_d(tree(1, [tree(2), tree(3)]))\n    True\n    >>> is_full_d(tree(1, [tree(2), tree(3), tree(4)]))\n    False\n    \"\"\"\n    if len(branches(t)) == 1 or len(branches(t)) > 2:\n        return False\n    for b in branches(t):\n        if not is_full_d(b):\n            return False\n    return True\n\n\ndef is_full_e(t):\n    \"\"\"Return whether the tree t is full.\n\n    >>> is_full_e(tree(1, [tree(2), tree(3)]))\n    True\n    >>> is_full_e(tree(1, [tree(2), tree(3), tree(4)]))\n    False\n    \"\"\"\n    if len(branches(t)) % 2 == 1:\n        return False\n    return all([is_full_e(b) for b in branches(t)])\n\n\ndef is_full_f(t):\n    \"\"\"Return whether the tree t is full.\n\n    >>> is_full_f(tree(1, [tree(2), tree(3)]))\n    True\n    >>> is_full_f(tree(1, [tree(2), tree(3), tree(4)]))\n    False\n    \"\"\"\n    if is_leaf(t):\n        return True\n    if len(branches(t)) != 2:\n        return False\n    for b in branches(t):\n        result = is_full_f(b)\n    return result\n\n\nwrong_a = \"?\"\nwrong_b = \"?\"\nwrong_c = \"?\"\nwrong_d = \"?\"\nwrong_e = \"?\"\nwrong_f = \"?\"\n","support":"from sicp import is_tree\n\ndef _is_full_a(t):\n    if is_leaf(t):\n        return True\n    if len(branches(t)) != 2:\n        return False\n    for b in branches(t):\n        if not _is_full_a(b):\n            return False\n        return True\n\ndef _is_full_b(t):\n    count = len(branches(t))\n    return (count == 0 or count == 2) and all([_is_full_b(b) for b in branches(t)])\n\ndef _is_full_c(t):\n    if len(branches(t)) != 2:\n        return False\n    return all([is_leaf(b) or _is_full_c(b) for b in branches(t)])\n\ndef _is_full_d(t):\n    if len(branches(t)) == 1 or len(branches(t)) > 2:\n        return False\n    for b in branches(t):\n        if not _is_full_d(b):\n            return False\n    return True\n\ndef _is_full_e(t):\n    if len(branches(t)) % 2 == 1:\n        return False\n    return all([_is_full_e(b) for b in branches(t)])\n\ndef _is_full_f(t):\n    if is_leaf(t):\n        return True\n    if len(branches(t)) != 2:\n        return False\n    for b in branches(t):\n        result = _is_full_f(b)\n    return result\n\n_FUNCTIONS = {\"a\": _is_full_a, \"b\": _is_full_b, \"c\": _is_full_c, \"d\": _is_full_d,\n              \"e\": _is_full_e, \"f\": _is_full_f}\n\n_FEWEST = {\"a\": 4, \"c\": 1, \"e\": 5, \"f\": 4}\n\n_MOST = 10\n\ndef _is_full(t):\n    \"\"\"Whether every node of the tree t has no branches or exactly two.\"\"\"\n    return len(branches(t)) in (0, 2) and all([_is_full(b) for b in branches(t)])\n\ndef _nodes(t):\n    \"\"\"The number of nodes of the tree t, or _MOST + 1 if it has more than _MOST.\"\"\"\n    count, waiting = 0, [t]\n    while waiting and count \u003c= _MOST:\n        count += 1\n        waiting.extend(branches(waiting.pop()))\n    return count\n\ndef _shows(letter, answer):\n    \"\"\"Return whether answer is a tree with at most _MOST nodes for which the\n    function returns a wrong result. An error is a wrong result.\"\"\"\n    if not is_tree(answer) or _nodes(answer) > _MOST:\n        return False\n    try:\n        result = _FUNCTIONS[letter](answer)\n    except Exception:\n        return True\n    return type(result) is not bool or result != _is_full(answer)\n\ndef _judged(letter, answer):\n    \"\"\"Return whether answer is None for a right function, or a tree that shows that\n    a wrong function is wrong.\"\"\"\n    if letter not in _FEWEST:\n        return answer is None\n    return _shows(letter, answer)\n\ndef _smallest(letter, answer):\n    \"\"\"Return whether answer shows that the function is wrong and no tree with fewer\n    nodes does.\"\"\"\n    return _shows(letter, answer) and _nodes(answer) == _FEWEST[letter]\n","tests":{"basic":[["_judged(\"b\", wrong_b)","True"],["_judged(\"d\", wrong_d)","True"]],"general":[["_judged(\"a\", wrong_a)","True"],["_judged(\"c\", wrong_c)","True"],["_judged(\"e\", wrong_e)","True"],["_judged(\"f\", wrong_f)","True"]],"edge":[["_smallest(\"c\", wrong_c)","True"],["_smallest(\"e\", wrong_e)","True"]],"advanced":[["_smallest(\"a\", wrong_a)","True"],["_smallest(\"f\", wrong_f)","True"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"is_full_a(tree(1, [tree(2), tree(3)]))"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

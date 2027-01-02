@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 7, problem 18: Read and Review: The Peaks of a List</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 7 lecture</a>
+<a href="index.html">Week 7 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 7 · Practice · Problem 18 of 19</p>
+<h1>Read and Review: The Peaks of a List</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 15 minutes</li></ul>
+</header>
+<div class="statement">
+<p>A <em>peak</em> of a list of numbers is an item that is larger than both of its
+neighbours. The first item and the last item have one neighbour only, so
+they are never peaks. The function <code>peaks</code> below returns a list of the
+peaks of a list, in their order. It is right.</p>
+<p>Six people have each changed <code>peaks</code>, and the results are <code>peaks_a</code> to
+<code>peaks_f</code>. Each of them says: "my version returns the same results." Read
+the six versions and review them. Below the functions, replace each <code>"?"</code>:</p>
+<ul>
+<li>by the string <code>"same"</code>, if the version returns the same list as <code>peaks</code>
+for every list of integers;</li>
+<li>by a list of integers for which the version and <code>peaks</code> return different
+lists, if it does not.</li>
+</ul>
+<p><code>change_a</code> belongs to <code>peaks_a</code>, <code>change_b</code> to <code>peaks_b</code>, and so on. Do
+not change the functions.</p>
+<p>Decide by reading first. Ask what each change does to a list with two
+equal neighbours, to a short list, and at the two ends of a list. Then you
+may call the functions at the prompt, to test what you think.</p>
+<p>A list of yours has at most 6 items. A list that shows the difference but
+is longer than it needs to be earns a part of the points.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p17.html">← Problem 17</a>
+<a href="index.html">All Week 7 problems</a>
+<a href="p19.html">Problem 19 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week07/practice/p18.html","widgets":{"w1":{"id":"07-read-and-review-the-peaks-of-a-list","points":2,"constraints":[],"entry":["change_a","change_b","change_c","change_d","change_e","change_f"],"provided":["peaks","peaks_a","peaks_b","peaks_c","peaks_d","peaks_e","peaks_f"],"starter":"def peaks(items):\n    \"\"\"Return a list of the items that are larger than both of their neighbours.\n\n    >>> peaks([1, 5, 2, 4, 3])\n    [5, 4]\n    >>> peaks([3, 2, 1])\n    []\n    \"\"\"\n    result = []\n    for k in range(1, len(items) - 1):\n        if items[k - 1] \u003c items[k] and items[k] > items[k + 1]:\n            result = result + [items[k]]\n    return result\n\n\ndef peaks_a(items):\n    \"\"\"A changed version of peaks: the loop visits every position.\"\"\"\n    result = []\n    for k in range(len(items)):\n        if 0 \u003c k \u003c len(items) - 1:\n            if items[k - 1] \u003c items[k] and items[k] > items[k + 1]:\n                result = result + [items[k]]\n    return result\n\n\ndef peaks_b(items):\n    \"\"\"A changed version of peaks: one comprehension.\"\"\"\n    return [items[k] for k in range(1, len(items) - 1)\n            if items[k - 1] \u003c items[k] > items[k + 1]]\n\n\ndef peaks_c(items):\n    \"\"\"A changed version of peaks: another comparison.\"\"\"\n    result = []\n    for k in range(1, len(items) - 1):\n        if items[k - 1] \u003c items[k] and items[k] >= items[k + 1]:\n            result = result + [items[k]]\n    return result\n\n\ndef peaks_d(items):\n    \"\"\"A changed version of peaks: the largest of three items.\"\"\"\n    result = []\n    for k in range(1, len(items) - 1):\n        if max(items[k - 1:k + 2]) == items[k] and items[k] != items[k + 1]:\n            result = result + [items[k]]\n    return result\n\n\ndef peaks_e(items):\n    \"\"\"A changed version of peaks: another end of the loop.\"\"\"\n    result = []\n    for k in range(1, len(items) - 2):\n        if items[k - 1] \u003c items[k] and items[k] > items[k + 1]:\n            result = result + [items[k]]\n    return result\n\n\ndef peaks_f(items):\n    \"\"\"A changed version of peaks: another start of the loop.\"\"\"\n    result = []\n    for k in range(len(items) - 1):\n        if items[k - 1] \u003c items[k] and items[k] > items[k + 1]:\n            result = result + [items[k]]\n    return result\n\n\nchange_a = \"?\"\nchange_b = \"?\"\nchange_c = \"?\"\nchange_d = \"?\"\nchange_e = \"?\"\nchange_f = \"?\"\n","support":"def _peaks(items):\n    result = []\n    for k in range(1, len(items) - 1):\n        if items[k - 1] \u003c items[k] and items[k] > items[k + 1]:\n            result = result + [items[k]]\n    return result\n\ndef _peaks_a(items):\n    result = []\n    for k in range(len(items)):\n        if 0 \u003c k \u003c len(items) - 1:\n            if items[k - 1] \u003c items[k] and items[k] > items[k + 1]:\n                result = result + [items[k]]\n    return result\n\ndef _peaks_b(items):\n    return [items[k] for k in range(1, len(items) - 1)\n            if items[k - 1] \u003c items[k] > items[k + 1]]\n\ndef _peaks_c(items):\n    result = []\n    for k in range(1, len(items) - 1):\n        if items[k - 1] \u003c items[k] and items[k] >= items[k + 1]:\n            result = result + [items[k]]\n    return result\n\ndef _peaks_d(items):\n    result = []\n    for k in range(1, len(items) - 1):\n        if max(items[k - 1:k + 2]) == items[k] and items[k] != items[k + 1]:\n            result = result + [items[k]]\n    return result\n\ndef _peaks_e(items):\n    result = []\n    for k in range(1, len(items) - 2):\n        if items[k - 1] \u003c items[k] and items[k] > items[k + 1]:\n            result = result + [items[k]]\n    return result\n\ndef _peaks_f(items):\n    result = []\n    for k in range(len(items) - 1):\n        if items[k - 1] \u003c items[k] and items[k] > items[k + 1]:\n            result = result + [items[k]]\n    return result\n\n_VERSIONS = {\"a\": _peaks_a, \"b\": _peaks_b, \"c\": _peaks_c, \"d\": _peaks_d,\n             \"e\": _peaks_e, \"f\": _peaks_f}\n\n_SHORTEST = {\"c\": 3, \"d\": 3, \"e\": 3, \"f\": 2}\n\ndef _shows(letter, answer):\n    \"\"\"Return whether answer is a list of at most 6 integers on which the version and\n    peaks return different lists.\"\"\"\n    if type(answer) is not list or len(answer) > 6:\n        return False\n    if not all([type(item) is int for item in answer]):\n        return False\n    return _VERSIONS[letter](list(answer)) != _peaks(list(answer))\n\ndef _reviewed(letter, answer):\n    \"\"\"Return whether answer is \"same\" for a version that changes nothing, or a list\n    that shows the difference for a version that changes something.\"\"\"\n    if letter not in _SHORTEST:\n        return type(answer) is str and answer == \"same\"\n    return _shows(letter, answer)\n\ndef _shortest(letter, answer):\n    \"\"\"Return whether answer shows the difference and no shorter list does.\"\"\"\n    return _shows(letter, answer) and len(answer) == _SHORTEST[letter]\n","tests":{"basic":[["_reviewed(\"e\", change_e)","True"],["_reviewed(\"c\", change_c)","True"]],"general":[["_reviewed(\"a\", change_a)","True"],["_reviewed(\"d\", change_d)","True"],["_reviewed(\"f\", change_f)","True"]],"edge":[["_reviewed(\"b\", change_b)","True"],["_shortest(\"c\", change_c)","True"],["_shortest(\"e\", change_e)","True"]],"advanced":[["_shortest(\"d\", change_d)","True"],["_shortest(\"f\", change_f)","True"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"peaks([1, 5, 2, 4, 3])"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

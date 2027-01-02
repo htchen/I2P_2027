@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 12, problem 17: Write the Tests: Splitting at a Separator</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 12 lecture</a>
+<a href="index.html">Week 12 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 12 · Practice · Problem 17 of 19</p>
+<h1>Write the Tests: Splitting at a Separator</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 12 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Somebody has written a generator function <code>split_at(iterable, separator)</code>.
+It should cut the series of items into pieces. Every item that is equal to
+<code>separator</code> ends a piece and begins the next one, and it belongs to no
+piece. The generator yields each piece as a list of its items, in order.
+So <code>split_at([1, 0, 2, 3], 0)</code> yields <code>[1]</code> and then <code>[2, 3]</code>.</p>
+<p>A series with <code>k</code> separators has <code>k + 1</code> pieces. A piece is empty if
+nothing stands before the first separator, between two separators, or
+after the last one, and the generator yields an empty list for it. A
+series without a separator is one piece.</p>
+<p>You do not see this function, and you do not write it. You write the tests
+that decide whether it is right.</p>
+<p>One test is one call of the given function <code>expect</code>. The call
+<code>expect([1, 0, 2, 3], 0, [[1], [2, 3]])</code> says: "for the series 1, 0, 2, 3
+and the separator 0, the right pieces are <code>[1]</code> and <code>[2, 3]</code>". You write
+the series as a list. The hidden tests hand an iterator over a copy of
+your list to the function, and they make a list of what it yields. Write
+your tests in the body of <code>my_tests</code>, at most 5 of them.</p>
+<p>The hidden tests try your tests on several versions of <code>split_at</code>. All of
+them are wrong: each yields wrong pieces, or stops with an error, for at
+least one series. Your tests <em>catch</em> a wrong version if one of them asks
+for a series for which the version is wrong. You earn points for every
+wrong version that your tests catch.</p>
+<p>So do not ask which series are typical. Ask where somebody who writes this
+generator could make a mistake. Think of the places where a separator can
+stand, of how many separators there are, and of the values of the items
+and of the separator. Then put your tests there.</p>
+<ul>
+<li>The first argument of <code>expect</code> is a list of at most 8 items, and each
+item is an integer or <code>None</code>. The second argument is an integer. The
+third argument is a list of the right pieces. A test that expects a
+wrong result catches nothing and costs points: it would reject a
+function that is right.</li>
+<li>Only your first 5 tests count. Of two tests with the same series and
+the same separator, only the first counts.</li>
+</ul>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p16.html">← Problem 16</a>
+<a href="index.html">All Week 12 problems</a>
+<a href="p18.html">Problem 18 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week12/practice/p17.html","widgets":{"w1":{"id":"12-write-the-tests-splitting-at-a-separator","points":2,"constraints":[],"entry":["my_tests"],"provided":["expect"],"starter":"def expect(items, separator, pieces):\n    \"\"\"Say that split_at(items, separator) should yield pieces. (Given.)\n\n    Here the function only displays the test. The hidden tests replace it\n    by a function that collects your tests.\n\n    >>> expect([1, 0, 2, 3], 0, [[1], [2, 3]])\n    [1, 0, 2, 3] cut at 0 should give [[1], [2, 3]]\n    >>> expect([4, 5, 0, 6], 0, [[4, 5], [6]])\n    [4, 5, 0, 6] cut at 0 should give [[4, 5], [6]]\n    \"\"\"\n    print(items, \"cut at\", separator, \"should give\", pieces)\n\n\ndef my_tests():\n    \"\"\"Test split_at: call expect once for each test, at most 5 times.\"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"_LIMIT = 5\n\n_LONGEST = 8\n\n_COLLECTED = []\n\ndef expect(items, separator, pieces):\n    \"\"\"Collect one test. This function replaces the given one. It keeps a copy of\n    the series, so that a later change of the list does not change the test.\"\"\"\n    if type(items) is list:\n        items = list(items)\n    _COLLECTED.append((items, separator, pieces))\n\ndef _right(items, separator):\n    \"\"\"The right pieces of a list: the slices between the places of the separator.\"\"\"\n    cuts = [place for place in range(len(items)) if items[place] == separator]\n    starts = [0] + [place + 1 for place in cuts]\n    return [items[start:end] for start, end in zip(starts, cuts + [len(items)])]\n\ndef _version_a(iterable, separator):          # every series: the last piece is missing\n    return _right(list(iterable), separator)[:-1]\n\ndef _version_b(iterable, separator):          # a series with a separator: the separator\n    pieces = _right(list(iterable), separator)          # stays at the end of its piece\n    return [piece + [separator] for piece in pieces[:-1]] + pieces[-1:]\n\ndef _version_c(iterable, separator):          # every series but the empty one: it asks\n    reader = iter(iterable)                   # whether the separator is in the iterator,\n    separator in reader                       # and that reads the items up to there\n    return _right(list(reader), separator)\n\ndef _version_d(iterable, separator):          # the separator is 0, and the series holds\n    items = list(iterable)                    # it: a 0 is never taken for a separator\n    if separator == 0:\n        return [items]\n    return _right(items, separator)\n\ndef _version_e(iterable, separator):          # two separators or more: it cuts at the\n    items = list(iterable)                    # first one only\n    if separator not in items:\n        return [items]\n    place = items.index(separator)\n    return [items[:place], items[place + 1:]]\n\ndef _version_f(iterable, separator):          # no separator: it yields nothing\n    items = list(iterable)\n    if separator not in items:\n        return []\n    return _right(items, separator)\n\ndef _version_g(iterable, separator):          # a piece is empty: it is left out\n    return [piece for piece in _right(list(iterable), separator) if piece]\n\ndef _version_h(iterable, separator):          # the series begins with a separator: the\n    items = list(iterable)                    # separators at the beginning are skipped\n    while items and items[0] == separator:\n        items.pop(0)\n    return _right(items, separator)\n\ndef _version_i(iterable, separator):          # the series ends with a separator: that\n    items = list(iterable)                    # separator is taken off\n    if items and items[-1] == separator:\n        items.pop()\n    return _right(items, separator)\n\ndef _version_j(iterable, separator):          # two separators in a row: they count as\n    pieces = _right(list(iterable), separator)          # one\n    return pieces[:1] + [piece for piece in pieces[1:-1] if piece] + pieces[1:][-1:]\n\ndef _version_k(iterable, separator):          # the empty series: it yields nothing\n    items = list(iterable)\n    if not items:\n        return []\n    return _right(items, separator)\n\ndef _version_l(iterable, separator):          # an item is None: the series ends there\n    items = list(iterable)\n    if None in items:\n        items = items[:items.index(None)]\n    return _right(items, separator)\n\ndef _version_m(iterable, separator):          # the separator is not 0, and the series\n    return _right(list(iterable), 0)          # holds it or a 0: it cuts at 0\n\n_WRONG = {\"A\": _version_a, \"B\": _version_b, \"C\": _version_c, \"D\": _version_d,\n          \"E\": _version_e, \"F\": _version_f, \"G\": _version_g, \"H\": _version_h,\n          \"I\": _version_i, \"J\": _version_j, \"K\": _version_k, \"L\": _version_l,\n          \"M\": _version_m}\n\ndef _is_series(items):\n    \"\"\"True for a list of at most _LONGEST items that are integers or None.\"\"\"\n    return (type(items) is list and len(items) \u003c= _LONGEST\n            and all([item is None or type(item) is int for item in items]))\n\ndef _same(pieces, other):\n    \"\"\"True for two lists of lists with the same items of the same types.\"\"\"\n    if type(pieces) is not list or type(other) is not list or len(pieces) != len(other):\n        return False\n    for piece, right in zip(pieces, other):\n        if type(piece) is not list or len(piece) != len(right):\n            return False\n        if not all([type(x) is type(y) and x == y for x, y in zip(piece, right)]):\n            return False\n    return True\n\ndef _counted():\n    \"\"\"Run my_tests. Return the tests that count: the first _LIMIT of them, and of\n    two tests with the same series and the same separator the first.\"\"\"\n    del _COLLECTED[:]\n    my_tests()\n    tests = []\n    for items, separator, pieces in _COLLECTED[:_LIMIT]:\n        again = [1 for earlier, cut, _ in tests\n                 if type(earlier) is type(items) and earlier == items\n                 and type(cut) is type(separator) and cut == separator]\n        if not again:\n            tests.append((items, separator, pieces))\n    return tests\n\ndef _is_allowed(test):\n    return _is_series(test[0]) and type(test[1]) is int\n\ndef _is_right(test):\n    items, separator, pieces = test\n    return _is_allowed(test) and _same(pieces, _right(items, separator))\n\ndef _fails(version, test):\n    \"\"\"True if the version, with an iterator over a copy of the series, yields other\n    pieces than the test expects, or stops with an error.\"\"\"\n    try:\n        pieces = list(version(iter(list(test[0])), test[1]))\n    except Exception:\n        return True\n    return not _same(pieces, test[2])\n\ndef _sound():\n    \"\"\"Return True if my_tests makes a test and every test that counts is right.\n    Otherwise return a sentence that says what is wrong.\"\"\"\n    tests = _counted()\n    if not tests:\n        return \"my_tests makes no test\"\n    for number, test in enumerate(tests, 1):\n        if not _is_allowed(test):\n            return (\"test %d: the first argument must be a list of at most %d items \"\n                    \"that are integers or None, and the second an integer\"\n                    % (number, _LONGEST))\n        if not _is_right(test):\n            return \"test %d expects a wrong result\" % number\n    return True\n\ndef _catches(letter):\n    \"\"\"Return True if a right test of my_tests fails for this wrong version.\n    Otherwise return a sentence that says so.\"\"\"\n    version = _WRONG[letter]\n    for test in _counted():\n        if _is_right(test) and _fails(version, test):\n            return True\n    return \"wrong version %s passes all your tests\" % letter\n","tests":{"basic":[["_sound()","True"],["_catches(\"A\")","True"],["_catches(\"B\")","True"],["_catches(\"C\")","True"],["_catches(\"D\")","True"]],"general":[["_catches(\"E\")","True"],["_catches(\"F\")","True"],["_catches(\"G\")","True"]],"edge":[["_catches(\"H\")","True"],["_catches(\"I\")","True"],["_catches(\"J\")","True"],["_catches(\"K\")","True"]],"advanced":[["_catches(\"L\")","True"],["_catches(\"M\")","True"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"expect([1, 0, 2, 3], 0, [[1], [2, 3]])"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

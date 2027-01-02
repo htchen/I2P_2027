@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 6, problem 18: Read and Rewrite: The Segment Puzzle</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 6 lecture</a>
+<a href="index.html">Week 6 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 6 · Practice · Problem 18 of 18</p>
+<h1>Read and Rewrite: The Segment Puzzle</h1>
+<ul class="facts"><li>Intermediate</li><li>3 points</li><li>about 20 minutes</li></ul>
+</header>
+<div class="statement">
+<p>The file below defines points, line segments, and a function <code>puzzle</code> that
+takes a segment and returns a segment. The points are the points of the
+lecture. A segment is stored in another way than in the lecture: read
+<code>make_segment</code>, <code>start_segment</code>, and <code>end_segment</code> to see how.</p>
+<p><code>puzzle</code> is correct, but it reaches below the abstraction barrier: it takes
+a segment apart with <code>first</code> and <code>rest</code>, and it builds its result with
+<code>pair</code>. Neither its name nor its docstring says what it computes.</p>
+<p>Read it first. Work out by hand what <code>puzzle</code> returns for the segment from
+(2, 1) to (5, 3), and say in one sentence what the function does with a
+segment.</p>
+<p>Then write <code>puzzle_above(s)</code>. For every segment <code>s</code> whose points have
+integer coordinates, it returns a segment with the same start and the same
+end as <code>puzzle(s)</code>. But it stays above the barrier: it uses <code>make_point</code>,
+<code>x_point</code>, <code>y_point</code>, <code>make_segment</code>, <code>start_segment</code>, and <code>end_segment</code>,
+and it uses neither <code>pair</code>, <code>first</code>, <code>rest</code>, nor <code>puzzle</code>. A helper
+function of your own must stay above the barrier too.</p>
+<p><code>puzzle</code> works on the parts of a pair. Above the barrier you have only the
+start and the end of a segment, so a copy with other names is not enough:
+decide what the start and the end of the result are before you write.</p>
+<p>Some of the hidden tests replace the six functions by functions that store
+points and segments in another way, and then call <code>puzzle_above</code>.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Respect the abstraction barrier: only <code>make_point</code>, <code>x_point</code>, <code>y_point</code>, <code>make_segment</code>, <code>start_segment</code>, <code>end_segment</code>, and <code>puzzle</code> may use <code>pair</code>, <code>first</code>, or <code>rest</code>.</li><li>Do not use <code>puzzle</code>.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p17.html">← Problem 17</a>
+<a href="index.html">All Week 6 problems</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week06/practice/p18.html","widgets":{"w1":{"id":"06-read-and-rewrite-the-segment-puzzle","points":3,"constraints":["barrier:pair,first,rest:make_point,x_point,y_point,make_segment,start_segment,end_segment,puzzle","banned:puzzle"],"entry":["puzzle_above"],"provided":["make_point","x_point","y_point","make_segment","start_segment","end_segment","print_segment","puzzle"],"starter":"from sicp import pair, first, rest\n\n\ndef make_point(x, y):\n    \"\"\"Return the point with the coordinates x and y. (Given.)\"\"\"\n    return pair(x, y)\n\n\ndef x_point(p):\n    \"\"\"Return the x coordinate of the point p. (Given.)\"\"\"\n    return first(p)\n\n\ndef y_point(p):\n    \"\"\"Return the y coordinate of the point p. (Given.)\"\"\"\n    return rest(p)\n\n\ndef make_segment(start, end):\n    \"\"\"Return the line segment from the point start to the point end. (Given.)\"\"\"\n    return pair(start, pair(x_point(end) - x_point(start),\n                            y_point(end) - y_point(start)))\n\n\ndef start_segment(s):\n    \"\"\"Return the point at which the segment s starts. (Given.)\"\"\"\n    return first(s)\n\n\ndef end_segment(s):\n    \"\"\"Return the point at which the segment s ends. (Given.)\"\"\"\n    return make_point(x_point(first(s)) + first(rest(s)),\n                      y_point(first(s)) + rest(rest(s)))\n\n\ndef print_segment(s):\n    \"\"\"Print the start and the end of the segment s. (Given.)\n\n    >>> print_segment(make_segment(make_point(1, 2), make_point(4, 6)))\n    (1, 2) to (4, 6)\n    \"\"\"\n    a, b = start_segment(s), end_segment(s)\n    print(\"(\", x_point(a), \", \", y_point(a), \") to (\",\n          x_point(b), \", \", y_point(b), \")\", sep=\"\")\n\n\ndef puzzle(s):\n    \"\"\"Return a segment that is computed from the segment s. (Given.)\n\n    >>> print_segment(puzzle(make_segment(make_point(1, 2), make_point(4, 6))))\n    (1, 2) to (-3, 5)\n    >>> print_segment(puzzle(make_segment(make_point(0, 0), make_point(2, 0))))\n    (0, 0) to (0, 2)\n    \"\"\"\n    return pair(first(s), pair(-rest(rest(s)), first(rest(s))))\n\n\ndef puzzle_above(s):\n    \"\"\"Return the segment puzzle(s), computed above the abstraction barrier.\n\n    >>> print_segment(puzzle_above(make_segment(make_point(1, 2), make_point(4, 6))))\n    (1, 2) to (-3, 5)\n    >>> print_segment(puzzle_above(make_segment(make_point(0, 0), make_point(2, 0))))\n    (0, 0) to (0, 2)\n    >>> print_segment(puzzle_above(make_segment(make_point(2, 1), make_point(5, 3))))\n    (2, 1) to (0, 4)\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _segment(x1, y1, x2, y2):\n    \"\"\"The segment from (x1, y1) to (x2, y2), made with the constructors in use.\"\"\"\n    return make_segment(make_point(x1, y1), make_point(x2, y2))\n\ndef _ends(s):\n    \"\"\"The start and the end of the segment s, read with the selectors in use.\"\"\"\n    a, b = start_segment(s), end_segment(s)\n    return ((x_point(a), y_point(a)), (x_point(b), y_point(b)))\n\ndef _other_make_point(x, y):\n    \"\"\"A point that is a function: it answers a request for one coordinate.\"\"\"\n    return lambda request: {\"x\": x, \"y\": y}[request]\n\ndef _other_make_segment(start, end):\n    \"\"\"A segment that is a function: it answers a request for one of its points.\"\"\"\n    return lambda request: {\"start\": start, \"end\": end}[request]\n\ndef _other():\n    \"\"\"Replace the functions below the barrier by another representation.\"\"\"\n    globals().update(make_point=_other_make_point,\n                     x_point=lambda p: p(\"x\"), y_point=lambda p: p(\"y\"),\n                     make_segment=_other_make_segment,\n                     start_segment=lambda s: s(\"start\"),\n                     end_segment=lambda s: s(\"end\"))\n    return True\n","tests":{"basic":[["_ends(puzzle_above(_segment(1, 2, 4, 6)))","((1, 2), (-3, 5))"],["_ends(puzzle_above(_segment(0, 0, 2, 0)))","((0, 0), (0, 2))"],["_ends(puzzle_above(_segment(2, 1, 5, 3)))","((2, 1), (0, 4))"],["_ends(puzzle_above(_segment(0, 0, 3, 1)))","((0, 0), (-1, 3))"]],"general":[["_ends(puzzle_above(_segment(3, 4, 7, 9)))","((3, 4), (-2, 8))"],["_ends(puzzle_above(_segment(0, 0, 4, 7)))","((0, 0), (-7, 4))"],["_ends(puzzle_above(_segment(5, 1, 2, 8)))","((5, 1), (-2, -2))"],["_ends(puzzle_above(_segment(0, 0, -3, 5)))","((0, 0), (-5, -3))"],["_ends(puzzle_above(_segment(6, 6, 1, 2)))","((6, 6), (10, 1))"],["_ends(puzzle_above(_segment(0, 0, 6, -2)))","((0, 0), (2, 6))"],["_ends(puzzle_above(_segment(2, 9, 8, 3)))","((2, 9), (8, 15))"],["_ends(puzzle_above(_segment(0, 0, -4, -9)))","((0, 0), (9, -4))"]],"edge":[["_ends(puzzle_above(_segment(4, 4, 4, 4)))","((4, 4), (4, 4))"],["_ends(puzzle_above(_segment(0, 0, 0, 5)))","((0, 0), (-5, 0))"],["_ends(puzzle_above(_segment(3, 2, 8, 2)))","((3, 2), (3, 7))"],["_ends(puzzle_above(_segment(-4, -1, -1, -5)))","((-4, -1), (0, 2))"],["_ends(puzzle_above(_segment(7, 3, 7, -6)))","((7, 3), (16, 3))"],["_ends(puzzle_above(_segment(0, 0, -7, 0)))","((0, 0), (0, -7))"],["_ends(puzzle_above(_segment(0, 0, -6, -6)))","((0, 0), (6, -6))"],["result_and_output(lambda: _ends(puzzle_above(_segment(8, 5, 6, 9))))","(((8, 5), (4, 3)), '')"]],"advanced":[["_other() and _ends(puzzle_above(_segment(5, 7, 9, 8)))","((5, 7), (4, 11))"],["_other() and _ends(puzzle_above(_segment(0, 0, 8, 3)))","((0, 0), (-3, 8))"],["_other() and _ends(puzzle_above(_segment(-2, 6, -7, -1)))","((-2, 6), (5, 1))"],["_other() and _ends(puzzle_above(puzzle_above(_segment(1, 2, 4, 6))))","((1, 2), (-2, -2))"],["_ends(puzzle_above(puzzle_above(puzzle_above(_segment(0, 0, 5, 2)))))","((0, 0), (2, -5))"],["_ends(puzzle_above(_segment(10 ** 20, 10 ** 20 + 1, 10 ** 20 + 3, 10 ** 20 - 4)))","((100000000000000000000, 100000000000000000001), (100000000000000000005, 100000000000000000004))"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"print_segment(make_segment(make_point(1, 2), make_point(4, 6)))"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

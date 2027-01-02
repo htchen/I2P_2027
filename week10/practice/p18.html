@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 10, problem 18: Read and Review: The Rows in Order</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 10 lecture</a>
+<a href="index.html">Week 10 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 10 · Practice · Problem 18 of 19</p>
+<h1>Read and Review: The Rows in Order</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 15 minutes</li></ul>
+</header>
+<div class="statement">
+<p>A <em>table</em> is a list of rows, and a row is a list of integers. The function
+<code>sorted_rows</code> below returns a table with the rows of a table, each row in
+increasing order. It is right, and it is careful: the list that it
+returns and every row in it are new lists, and it does not change its
+argument.</p>
+<p>Six people have each changed <code>sorted_rows</code>, and the results are
+<code>sorted_rows_a</code> to <code>sorted_rows_f</code>. Each of them says: "my version returns
+the same results." In this problem a version <em>returns the same results</em>
+if all of this is true for every table:</p>
+<ul>
+<li>the value that it returns is equal to the value that <code>sorted_rows</code>
+returns;</li>
+<li>after the call, the table is as it was before the call;</li>
+<li>the list that it returns is a new list, and so is every row in it:
+none of them is the table itself or a row of the table.</li>
+</ul>
+<p>Read the six versions and review them. Below the functions, replace each
+<code>"?"</code>:</p>
+<ul>
+<li>by the string <code>"same"</code>, if the version returns the same results for
+every table;</li>
+<li>by a table for which it does not: for this table, one of the three
+sentences above is false.</li>
+</ul>
+<p><code>change_a</code> belongs to <code>sorted_rows_a</code>, <code>change_b</code> to <code>sorted_rows_b</code>, and
+so on. Do not change the functions.</p>
+<p>Decide by reading first. Ask of each version which lists it makes, which
+lists it changes, and to which lists it only gives another name. Then you
+may call the functions at the prompt, to test what you think: <code>==</code> tells
+whether two lists are equal, and <code>is</code> whether they are the same list.</p>
+<p>A table of yours has at most 3 rows, and a row has at most 3 integers. A
+table that shows the difference but is larger than it needs to be earns a
+part of the points. The size of a table is the number of its rows plus
+the number of its integers: the size of <code>[[2, 1], []]</code> is 4.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p17.html">← Problem 17</a>
+<a href="index.html">All Week 10 problems</a>
+<a href="p19.html">Problem 19 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week10/practice/p18.html","widgets":{"w1":{"id":"10-read-and-review-the-rows-in-order","points":2,"constraints":[],"entry":["change_a","change_b","change_c","change_d","change_e","change_f"],"provided":["sorted_rows","sorted_rows_a","sorted_rows_b","sorted_rows_c","sorted_rows_d","sorted_rows_e","sorted_rows_f"],"starter":"def sorted_rows(table):\n    \"\"\"Return a new table with new rows: the rows of table, each in increasing order.\n\n    >>> sorted_rows([[3, 1, 2], [5, 4]])\n    [[1, 2, 3], [4, 5]]\n    >>> sorted_rows([[2, 2, 1], [], [7]])\n    [[1, 2, 2], [], [7]]\n    \"\"\"\n    result = []\n    for row in table:\n        result.append(sorted(row))\n    return result\n\n\ndef sorted_rows_a(table):\n    \"\"\"A changed version of sorted_rows: the method sort, and then a copy of the row.\"\"\"\n    result = []\n    for row in table:\n        row.sort()\n        result.append(row[:])\n    return result\n\n\ndef sorted_rows_b(table):\n    \"\"\"A changed version of sorted_rows: a copy of the table, and then row by row.\"\"\"\n    result = table[:]\n    for k in range(len(result)):\n        result[k] = sorted(result[k])\n    return result\n\n\ndef sorted_rows_c(table):\n    \"\"\"A changed version of sorted_rows: the integers of a row pass through a set.\"\"\"\n    result = []\n    for row in table:\n        result.append(sorted(set(row)))\n    return result\n\n\ndef sorted_rows_d(table):\n    \"\"\"A changed version of sorted_rows: an empty table needs no work.\"\"\"\n    if table == []:\n        return table\n    return [sorted(row) for row in table]\n\n\ndef sorted_rows_e(table):\n    \"\"\"A changed version of sorted_rows: a copy of the row, and then the method sort.\"\"\"\n    result = []\n    for row in table:\n        new = row[:]\n        new.sort()\n        result.append(new)\n    return result\n\n\ndef sorted_rows_f(table):\n    \"\"\"A changed version of sorted_rows: a short row is in order already.\"\"\"\n    result = []\n    for row in table:\n        if len(row) \u003c 2:\n            result.append(row)\n        else:\n            result.append(sorted(row))\n    return result\n\n\nchange_a = \"?\"\nchange_b = \"?\"\nchange_c = \"?\"\nchange_d = \"?\"\nchange_e = \"?\"\nchange_f = \"?\"\n","support":"def _sorted_rows(table):\n    result = []\n    for row in table:\n        result.append(sorted(row))\n    return result\n\ndef _sorted_rows_a(table):\n    result = []\n    for row in table:\n        row.sort()\n        result.append(row[:])\n    return result\n\ndef _sorted_rows_b(table):\n    result = table[:]\n    for k in range(len(result)):\n        result[k] = sorted(result[k])\n    return result\n\ndef _sorted_rows_c(table):\n    result = []\n    for row in table:\n        result.append(sorted(set(row)))\n    return result\n\ndef _sorted_rows_d(table):\n    if table == []:\n        return table\n    return [sorted(row) for row in table]\n\ndef _sorted_rows_e(table):\n    result = []\n    for row in table:\n        new = row[:]\n        new.sort()\n        result.append(new)\n    return result\n\ndef _sorted_rows_f(table):\n    result = []\n    for row in table:\n        if len(row) \u003c 2:\n            result.append(row)\n        else:\n            result.append(sorted(row))\n    return result\n\n_VERSIONS = {\"a\": _sorted_rows_a, \"b\": _sorted_rows_b, \"c\": _sorted_rows_c,\n             \"d\": _sorted_rows_d, \"e\": _sorted_rows_e, \"f\": _sorted_rows_f}\n\n_SHORTEST = {\"a\": 3, \"c\": 3, \"d\": 0, \"f\": 1}\n\ndef _is_table(value):\n    \"\"\"Return whether value is a table of at most 3 rows of at most 3 integers.\"\"\"\n    if type(value) is not list or len(value) > 3:\n        return False\n    for row in value:\n        if type(row) is not list or len(row) > 3:\n            return False\n        if not all([type(item) is int for item in row]):\n            return False\n    return True\n\ndef _size(table):\n    return len(table) + sum([len(row) for row in table])\n\ndef _shows(letter, answer):\n    \"\"\"Return whether answer is a table for which the version does not return the same\n    results as sorted_rows: another value, a table that has changed, or a list of the\n    table in the result. The version works on a copy of the answer.\"\"\"\n    if not _is_table(answer):\n        return False\n    table = [list(row) for row in answer]\n    result = _VERSIONS[letter](table)\n    if result != _sorted_rows([list(row) for row in answer]):\n        return True\n    if table != answer:\n        return True\n    old = [table] + table\n    new = [result] + [row for row in result]\n    return any([one is other for one in new for other in old])\n\ndef _reviewed(letter, answer):\n    \"\"\"Return whether answer is \"same\" for a version that changes nothing, or a table\n    that shows the difference for a version that changes something.\"\"\"\n    if letter not in _SHORTEST:\n        return type(answer) is str and answer == \"same\"\n    return _shows(letter, answer)\n\ndef _shortest(letter, answer):\n    \"\"\"Return whether answer shows the difference and no smaller table does.\"\"\"\n    return _shows(letter, answer) and _size(answer) == _SHORTEST[letter]\n","tests":{"basic":[["_reviewed(\"a\", change_a)","True"],["_reviewed(\"c\", change_c)","True"],["_reviewed(\"b\", change_b)","True"]],"general":[["_reviewed(\"f\", change_f)","True"],["_reviewed(\"d\", change_d)","True"],["_reviewed(\"e\", change_e)","True"]],"edge":[["_shortest(\"a\", change_a)","True"],["_shortest(\"c\", change_c)","True"]],"advanced":[["_shortest(\"f\", change_f)","True"],["_shortest(\"d\", change_d)","True"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"sorted_rows([[3, 1, 2], [5, 4]])"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

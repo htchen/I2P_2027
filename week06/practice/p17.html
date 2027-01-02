@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 6, problem 17: Write the Tests: Minutes before a Time of Day</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 6 lecture</a>
+<a href="index.html">Week 6 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 6 · Practice · Problem 17 of 18</p>
+<h1>Write the Tests: Minutes before a Time of Day</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 15 minutes</li></ul>
+</header>
+<div class="statement">
+<p>A time of day, such as 09:50, is a value of the data type of the lecture:
+<code>make_time(h, m)</code> makes it, and <code>hours</code> and <code>minutes</code> return its parts. The
+three functions are given below.</p>
+<p>Somebody has written a function <code>time_before(t, k)</code>. It takes a time of
+day <code>t</code> and an integer <code>k</code> from 0 to 1440, which is the number of minutes
+of one day. It should return the time of day that comes <code>k</code> minutes before
+<code>t</code>. That time may lie on the day before. The result is a time of day
+again, with hours from 0 to 23 and minutes from 0 to 59.</p>
+<p>You do not see this function, and you do not write it. You write the tests
+that decide whether it is right.</p>
+<p>One test is one call of the given function <code>expect</code>. The call
+<code>expect(make_time(9, 50), 20, make_time(9, 30))</code> says: "20 minutes before
+09:50, the right result is 09:30". Write your tests in the body of
+<code>my_tests</code>, at most 5 of them.</p>
+<p>The hidden tests try your tests on several versions of <code>time_before</code>. All
+of them are wrong: each returns a wrong result for at least one time of
+day and one number of minutes. Your tests <em>catch</em> a wrong version if one
+of them asks for a time of day and a number of minutes for which the
+version is wrong. You earn points for every wrong version that your tests
+catch.</p>
+<p>So do not ask which times are typical. Ask where somebody who writes this
+function could make a mistake. Think of the hour that changes, of the day
+that changes, and of the results that stand just at such a change. Then
+put your tests there.</p>
+<ul>
+<li>The first argument of <code>expect</code> is a time of day, the second is an
+integer from 0 to 1440, and the third is the right result for the two,
+which is a time of day too. A test that expects a wrong result catches
+nothing and costs points: it would reject a function that is right.</li>
+<li>Make every time of day with <code>make_time(h, m)</code>, for an integer <code>h</code> from 0
+to 23 and an integer <code>m</code> from 0 to 59. Your tests stay above the
+abstraction barrier: do not use <code>pair</code>, <code>first</code>, or <code>rest</code> in them. The
+hidden tests read your times with <code>hours</code> and <code>minutes</code>.</li>
+<li>Only your first 5 tests count. Of two tests for the same time of day and
+the same number of minutes, only the first counts.</li>
+</ul>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Respect the abstraction barrier: only <code>make_time</code>, <code>hours</code>, and <code>minutes</code> may use <code>pair</code>, <code>first</code>, or <code>rest</code>.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p16.html">← Problem 16</a>
+<a href="index.html">All Week 6 problems</a>
+<a href="p18.html">Problem 18 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week06/practice/p17.html","widgets":{"w1":{"id":"06-write-the-tests-minutes-before-a-time-of-day","points":2,"constraints":["barrier:pair,first,rest:make_time,hours,minutes"],"entry":["my_tests"],"provided":["make_time","hours","minutes","expect"],"starter":"from sicp import pair, first, rest\n\n\ndef make_time(h, m):\n    \"\"\"Return the time of day h:m, for 0 \u003c= h \u003c 24 and 0 \u003c= m \u003c 60. (Given.)\"\"\"\n    return pair(h, m)\n\n\ndef hours(t):\n    \"\"\"Return the hours of the time of day t. (Given.)\"\"\"\n    return first(t)\n\n\ndef minutes(t):\n    \"\"\"Return the minutes of the time of day t. (Given.)\"\"\"\n    return rest(t)\n\n\ndef expect(t, k, result):\n    \"\"\"Say that time_before(t, k) should return the time of day result. (Given.)\n\n    Here the function only displays the test. The hidden tests replace it\n    by a function that collects your tests.\n\n    >>> expect(make_time(9, 50), 20, make_time(9, 30))\n    20 minutes before 09:50 should give 09:30\n    >>> expect(make_time(7, 45), 15, make_time(7, 30))\n    15 minutes before 07:45 should give 07:30\n    \"\"\"\n    print(k, \" minutes before \",\n          hours(t) // 10, hours(t) % 10, \":\", minutes(t) // 10, minutes(t) % 10,\n          \" should give \",\n          hours(result) // 10, hours(result) % 10, \":\",\n          minutes(result) // 10, minutes(result) % 10, sep=\"\")\n\n\ndef my_tests():\n    \"\"\"Test time_before: call expect once for each test, at most 5 times.\"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"_LIMIT = 5\n\n_DAY = 1440\n\n_COLLECTED = []\n\ndef expect(t, k, result):\n    \"\"\"Collect one test. This function replaces the given one.\"\"\"\n    _COLLECTED.append((t, k, result))\n\ndef _parts(t):\n    \"\"\"Return (hours, minutes) of t, read with the selectors, or None if t is no\n    time of day for them.\"\"\"\n    try:\n        h, m = hours(t), minutes(t)\n    except Exception:\n        return None\n    if type(h) is int and type(m) is int:\n        return (h, m)\n    return None\n\ndef _right(h, m, k):\n    \"\"\"The time of day k minutes before h:m, as (hours, minutes).\"\"\"\n    total = (h * 60 + m - k) % _DAY\n    return (total // 60, total % 60)\n\ndef _version_a(h, m, k):\n    \"\"\"The result is the time k minutes after t.\"\"\"\n    total = h * 60 + m + k\n    return (total // 60 % 24, total % 60)\n\ndef _version_b(h, m, k):\n    \"\"\"The hours never change.\"\"\"\n    return (h, m - k)\n\ndef _version_c(h, m, k):\n    \"\"\"Hours and minutes are computed apart, and no hour is borrowed.\"\"\"\n    h = (h - k // 60) % 24\n    m = (m - k % 60) % 60\n    return (h, m)\n\ndef _version_d(h, m, k):\n    \"\"\"One hour is borrowed at most.\"\"\"\n    m = m - k\n    if m \u003c 0:\n        m = m + 60\n        h = h - 1\n    return (h % 24, m)\n\ndef _version_e(h, m, k):\n    \"\"\"The day never changes: the hours may become negative.\"\"\"\n    total = h * 60 + m - k\n    return (total // 60, total % 60)\n\ndef _version_f(h, m, k):\n    \"\"\"00:00 becomes 24:00.\"\"\"\n    total = h * 60 + m - k\n    if total \u003c= 0:\n        total = total + _DAY\n    return (total // 60, total % 60)\n\ndef _version_g(h, m, k):\n    \"\"\"A full hour becomes the hour before with 60 minutes.\"\"\"\n    h = h - k // 60\n    m = m - k % 60\n    if m \u003c= 0:\n        m = m + 60\n        h = h - 1\n    return (h % 24, m)\n\ndef _version_h(h, m, k):\n    \"\"\"The hours are brought into the range from 0 to 23 before an hour is borrowed.\"\"\"\n    h = (h - k // 60) % 24\n    m = m - k % 60\n    if m \u003c 0:\n        m = m + 60\n        h = h - 1\n    return (h, m)\n\ndef _version_i(h, m, k):\n    \"\"\"A time on the day before is counted back from 24:00, hours and minutes apart.\"\"\"\n    total = h * 60 + m - k\n    if total \u003c 0:\n        back = -total\n        return (23 - back // 60, 60 - back % 60)\n    return (total // 60, total % 60)\n\n_WRONG = {\"A\": _version_a, \"B\": _version_b, \"C\": _version_c, \"D\": _version_d,\n          \"E\": _version_e, \"F\": _version_f, \"G\": _version_g, \"H\": _version_h,\n          \"I\": _version_i}\n\ndef _is_allowed(start, k):\n    \"\"\"True for the parts of a time of day and an integer k from 0 to _DAY.\"\"\"\n    return (start is not None and 0 \u003c= start[0] \u003c 24 and 0 \u003c= start[1] \u003c 60\n            and type(k) is int and 0 \u003c= k \u003c= _DAY)\n\ndef _counted():\n    \"\"\"Run my_tests. Return the tests that count, each as (start, k, result) with\n    the parts of the two times: the first _LIMIT of them, and of two tests for the\n    same time of day and the same k the first.\"\"\"\n    del _COLLECTED[:]\n    my_tests()\n    tests = []\n    for t, k, result in _COLLECTED[:_LIMIT]:\n        start = _parts(t)\n        again = [1 for earlier in tests\n                 if _is_allowed(start, k) and earlier[0] == start\n                 and type(earlier[1]) is int and earlier[1] == k]\n        if not again:\n            tests.append((start, k, _parts(result)))\n    return tests\n\ndef _is_right(test):\n    start, k, result = test\n    return _is_allowed(start, k) and result == _right(start[0], start[1], k)\n\ndef _fails(version, test):\n    \"\"\"True if the version returns another result than the test expects, or stops\n    with an error.\"\"\"\n    start, k, result = test\n    try:\n        got = version(start[0], start[1], k)\n    except Exception:\n        return True\n    return got != result\n\ndef _sound():\n    \"\"\"Return True if my_tests makes a test and every test that counts is right.\n    Otherwise return a sentence that says what is wrong.\"\"\"\n    tests = _counted()\n    if not tests:\n        return \"my_tests makes no test\"\n    for number, test in enumerate(tests, 1):\n        if not _is_allowed(test[0], test[1]):\n            return (\"test %d: the first argument must be a time of day made with \"\n                    \"make_time, and the second an integer from 0 to %d\" % (number, _DAY))\n        if test[2] is None:\n            return \"test %d: the result must be a time of day made with make_time\" % number\n        if not _is_right(test):\n            return \"test %d expects a wrong result\" % number\n    return True\n\ndef _catches(letter):\n    \"\"\"Return True if a right test of my_tests fails for this wrong version.\n    Otherwise return a sentence that says so.\"\"\"\n    version = _WRONG[letter]\n    for test in _counted():\n        if _is_right(test) and _fails(version, test):\n            return True\n    return \"wrong version %s passes all your tests\" % letter\n","tests":{"basic":[["_sound()","True"],["_catches(\"A\")","True"],["_catches(\"B\")","True"]],"general":[["_catches(\"C\")","True"],["_catches(\"D\")","True"],["_catches(\"E\")","True"]],"edge":[["_catches(\"F\")","True"],["_catches(\"G\")","True"]],"advanced":[["_catches(\"H\")","True"],["_catches(\"I\")","True"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"expect(make_time(9, 50), 20, make_time(9, 30))"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

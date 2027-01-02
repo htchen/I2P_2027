@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 8, problem 17: Write the Tests: The Nearest Leaf</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 8 lecture</a>
+<a href="index.html">Week 8 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 8 · Practice · Problem 17 of 19</p>
+<h1>Write the Tests: The Nearest Leaf</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 15 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Somebody has written a function <code>nearest_leaf(t)</code>. It takes a tree and
+should return the number of steps from the root down to the nearest leaf.
+One step leads from a node to one of its branches. A tree that is a single
+leaf gives 0.</p>
+<p>You do not see this function, and you do not write it. You write the tests
+that decide whether it is right.</p>
+<p>One test is one call of the given function <code>expect</code>. The call
+<code>expect(tree(1, [tree(2), tree(3)]), 1)</code> says: "for this tree, the right
+result is 1". Write your tests in the body of <code>my_tests</code>, at most 5 of them.</p>
+<p>The hidden tests try your tests on several versions of <code>nearest_leaf</code>. All
+of them are wrong: each returns a wrong result, or stops with an error, for
+at least one tree. Your tests <em>catch</em> a wrong version if one of them asks
+for a tree for which the version is wrong. You earn points for every wrong
+version that your tests catch.</p>
+<p>So do not ask which trees are typical. Ask where somebody who writes this
+function could make a mistake. Think of the number of branches of a node,
+of the branch below which the nearest leaf hangs, and of how far down it
+hangs. Then put your tests there.</p>
+<ul>
+<li>The first argument of <code>expect</code> is a tree with at most 8 nodes, and the
+second is the right result for that tree. The labels do not matter. A
+test that expects a wrong result catches nothing and costs points: it
+would reject a function that is right.</li>
+<li>Only your first 5 tests count. Two trees have the same shape if they
+differ in their labels only. Of two tests for trees of the same shape,
+only the first counts.</li>
+</ul>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p16.html">← Problem 16</a>
+<a href="index.html">All Week 8 problems</a>
+<a href="p18.html">Problem 18 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week08/practice/p17.html","widgets":{"w1":{"id":"08-write-the-tests-the-nearest-leaf","points":2,"constraints":[],"entry":["my_tests"],"provided":["expect"],"starter":"from sicp import tree\n\n\ndef expect(t, result):\n    \"\"\"Say that nearest_leaf(t) should return result. (Given.)\n\n    Here the function only displays the test. The hidden tests replace it\n    by a function that collects your tests.\n\n    >>> expect(tree(1, [tree(2), tree(3)]), 1)\n    tree(1, [tree(2), tree(3)]) should give 1\n    >>> expect(tree(1, [tree(2), tree(3), tree(4)]), 1)\n    tree(1, [tree(2), tree(3), tree(4)]) should give 1\n    \"\"\"\n    print(t, \"should give\", result)\n\n\ndef my_tests():\n    \"\"\"Test nearest_leaf: call expect once for each test, at most 5 times.\"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"from sicp import branches, is_leaf, is_tree\n\n_LIMIT = 5\n\n_MOST = 8\n\n_COLLECTED = []\n\ndef expect(t, result):\n    \"\"\"Collect one test. This function replaces the given one.\"\"\"\n    _COLLECTED.append((t, result))\n\ndef _right(t):\n    \"\"\"The number of steps from the root of t down to the nearest leaf.\"\"\"\n    if is_leaf(t):\n        return 0\n    return 1 + min([_right(b) for b in branches(t)])\n\ndef _height(t):\n    \"\"\"The number of steps from the root of t down to the lowest leaf.\"\"\"\n    if is_leaf(t):\n        return 0\n    return 1 + max([_height(b) for b in branches(t)])\n\ndef _version_a(t):          # every tree: it counts the nodes, not the steps\n    if is_leaf(t):\n        return 1\n    return 1 + min([_version_a(b) for b in branches(t)])\n\ndef _version_b(t):          # a node has one branch, or three or more\n    if is_leaf(t):\n        return 0\n    left, right = branches(t)\n    return 1 + min(_version_b(left), _version_b(right))\n\ndef _version_c(t):          # the leaves are not all equally far from the root\n    if is_leaf(t):\n        return 0\n    return 1 + max([_version_c(b) for b in branches(t)])\n\ndef _version_d(t):          # the nearest leaf is two steps away or more\n    if is_leaf(t):\n        return 0\n    best = 0\n    for b in branches(t):\n        best = min(best, _version_d(b))\n    return 1 + best\n\ndef _version_e(t):          # the way down the first branches is not a shortest\n    if is_leaf(t):          # way to a leaf\n        return 0\n    for b in branches(t):\n        return 1 + _version_e(b)\n\ndef _version_f(t):          # the way down the last branches is not a shortest\n    if is_leaf(t):          # way to a leaf\n        return 0\n    for b in branches(t):\n        steps = 1 + _version_f(b)\n    return steps\n\ndef _version_g(t):          # the tree is a single leaf\n    return 1 + min([0 if is_leaf(b) else _version_g(b) for b in branches(t)])\n\ndef _version_h(t):          # the nearest leaf is three steps away or more\n    if is_leaf(t):\n        return 0\n    if any([is_leaf(b) for b in branches(t)]):\n        return 1\n    return 2\n\ndef _version_i(t):          # every shortest way to a leaf goes through a branch\n    if is_leaf(t):          # that is neither the first nor the last of its node\n        return 0\n    return 1 + min(_version_i(branches(t)[0]), _version_i(branches(t)[-1]))\n\ndef _version_j(t):          # every branch of the root holds a leaf that is\n    if is_leaf(t):          # farther away than the nearest leaf of the tree\n        return 0\n    return 1 + min([_height(b) for b in branches(t)])\n\ndef _version_k(t):          # the way down the first branches, as far as a node\n    if is_leaf(t):          # with a leaf among its branches, is not a shortest way\n        return 0\n    if any([is_leaf(b) for b in branches(t)]):\n        return 1\n    return 1 + _version_k(branches(t)[0])\n\n_WRONG = {\"A\": _version_a, \"B\": _version_b, \"C\": _version_c, \"D\": _version_d,\n          \"E\": _version_e, \"F\": _version_f, \"G\": _version_g, \"H\": _version_h,\n          \"I\": _version_i, \"J\": _version_j, \"K\": _version_k}\n\ndef _nodes(t):\n    \"\"\"The number of nodes of the tree t, or _MOST + 1 if it has more than _MOST.\"\"\"\n    count, waiting = 0, [t]\n    while waiting and count \u003c= _MOST:\n        count += 1\n        waiting.extend(branches(waiting.pop()))\n    return count\n\ndef _is_allowed(t):\n    \"\"\"True for a tree with at most _MOST nodes.\"\"\"\n    return is_tree(t) and _nodes(t) \u003c= _MOST\n\ndef _shape(t):\n    \"\"\"The shape of the tree t: its branches without the labels.\"\"\"\n    return tuple([_shape(b) for b in branches(t)])\n\ndef _counted():\n    \"\"\"Run my_tests. Return the tests that count: the first _LIMIT of them, and of\n    two tests for trees of the same shape the first.\"\"\"\n    del _COLLECTED[:]\n    my_tests()\n    tests, shapes = [], []\n    for t, result in _COLLECTED[:_LIMIT]:\n        if _is_allowed(t):\n            if _shape(t) in shapes:\n                continue\n            shapes.append(_shape(t))\n        tests.append((t, result))\n    return tests\n\ndef _is_right(test):\n    t, result = test\n    return _is_allowed(t) and type(result) is int and result == _right(t)\n\ndef _fails(version, test):\n    \"\"\"True if the version returns another result than the test expects, or stops\n    with an error.\"\"\"\n    try:\n        result = version(test[0])\n    except Exception:\n        return True\n    return type(result) is not int or result != test[1]\n\ndef _sound():\n    \"\"\"Return True if my_tests makes a test and every test that counts is right.\n    Otherwise return a sentence that says what is wrong.\"\"\"\n    tests = _counted()\n    if not tests:\n        return \"my_tests makes no test\"\n    for number, test in enumerate(tests, 1):\n        if not _is_allowed(test[0]):\n            return (\"test %d: the first argument must be a tree with at most %d nodes\"\n                    % (number, _MOST))\n        if not _is_right(test):\n            return \"test %d expects a wrong result\" % number\n    return True\n\ndef _catches(letter):\n    \"\"\"Return True if a right test of my_tests fails for this wrong version.\n    Otherwise return a sentence that says so.\"\"\"\n    version = _WRONG[letter]\n    for test in _counted():\n        if _is_right(test) and _fails(version, test):\n            return True\n    return \"wrong version %s passes all your tests\" % letter\n","tests":{"basic":[["_sound()","True"],["_catches(\"A\")","True"],["_catches(\"B\")","True"]],"general":[["_catches(\"C\")","True"],["_catches(\"D\")","True"],["_catches(\"E\")","True"],["_catches(\"F\")","True"]],"edge":[["_catches(\"G\")","True"],["_catches(\"H\")","True"]],"advanced":[["_catches(\"I\")","True"],["_catches(\"J\")","True"],["_catches(\"K\")","True"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"expect(tree(1, [tree(2), tree(3)]), 1)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 7, problem 17: Write the Tests: The Second Largest Value</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 7 lecture</a>
+<a href="index.html">Week 7 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 7 · Practice · Problem 17 of 19</p>
+<h1>Write the Tests: The Second Largest Value</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 15 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Somebody has written a function <code>second_largest(items)</code>. It takes a list
+of integers that holds at least two different values. It should return the
+second largest of these values: the largest value of the list that is
+smaller than its largest item. A value counts once, however often it is in
+the list.</p>
+<p>You do not see this function, and you do not write it. You write the tests
+that decide whether it is right.</p>
+<p>One test is one call of the given function <code>expect</code>. The call
+<code>expect([2, 3, 1], 2)</code> says: "for the list <code>[2, 3, 1]</code>, the right result
+is 2". Write your tests in the body of <code>my_tests</code>, at most 5 of them.</p>
+<p>The hidden tests try your tests on several versions of <code>second_largest</code>.
+All of them are wrong: each returns a wrong result, or stops with an
+error, for at least one list. Your tests <em>catch</em> a wrong version if one of
+them asks for a list for which the version is wrong. You earn points for
+every wrong version that your tests catch.</p>
+<p>So do not ask which lists are typical. Ask where somebody who writes this
+function could make a mistake. Think of the values of the items, of how
+often a value is in the list, and of the places where the items stand.
+Then put your tests there.</p>
+<ul>
+<li>The first argument of <code>expect</code> is a list of at most 6 integers that
+holds at least two different values, and the second is the right result
+for that list. A test that expects a wrong result catches nothing and
+costs points: it would reject a function that is right.</li>
+<li>Only your first 5 tests count. Of two tests for the same list, only the
+first counts.</li>
+</ul>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p16.html">← Problem 16</a>
+<a href="index.html">All Week 7 problems</a>
+<a href="p18.html">Problem 18 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week07/practice/p17.html","widgets":{"w1":{"id":"07-write-the-tests-the-second-largest-value","points":2,"constraints":[],"entry":["my_tests"],"provided":["expect"],"starter":"def expect(items, result):\n    \"\"\"Say that second_largest(items) should return result. (Given.)\n\n    Here the function only displays the test. The hidden tests replace it\n    by a function that collects your tests.\n\n    >>> expect([2, 3, 1], 2)\n    [2, 3, 1] should give 2\n    >>> expect([4, 9, 2], 4)\n    [4, 9, 2] should give 4\n    \"\"\"\n    print(items, \"should give\", result)\n\n\ndef my_tests():\n    \"\"\"Test second_largest: call expect once for each test, at most 5 times.\"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"_LIMIT = 5\n\n_LONGEST = 6\n\n_COLLECTED = []\n\ndef expect(items, result):\n    \"\"\"Collect one test. This function replaces the given one. It keeps a copy of\n    a list, so that a later change of the list does not change the test.\"\"\"\n    if type(items) is list:\n        items = list(items)\n    _COLLECTED.append((items, result))\n\ndef _right(items):\n    \"\"\"The second largest of the different values of the list items.\"\"\"\n    return sorted(set(items))[-2]\n\ndef _version_a(items):          # every list\n    return max(items)\n\ndef _version_b(items):          # the second smallest item is not the right result\n    return sorted(items)[1]\n\ndef _version_c(items):          # the largest value is in the list more than once\n    return sorted(items)[-2]\n\ndef _version_d(items):          # the second largest value is negative\n    best = max(items)\n    second = 0\n    for x in items:\n        if second \u003c x \u003c best:\n            second = x\n    return second\n\ndef _version_e(items):          # three different values or more, and the second\n    best = items[0]             # largest stands only before the first largest item\n    second = min(items)\n    for x in items[1:]:\n        if x > best:\n            best = x\n        elif second \u003c x \u003c best:\n            second = x\n    return second\n\ndef _version_f(items):          # three different values or more, and the second\n    best = items[0]             # largest stands only after the first largest item\n    second = min(items)\n    for x in items[1:]:\n        if x > best:\n            best, second = x, best\n    return second\n\ndef _version_g(items):          # the first item is the largest\n    best = max(items)\n    second = items[0]\n    for x in items:\n        if second \u003c x \u003c best:\n            second = x\n    return second\n\ndef _version_h(items):          # the largest value stands at the end and nowhere else\n    best = items[0]\n    for k in range(1, len(items) - 1):\n        if items[k] > best:\n            best = items[k]\n    return max([x for x in items if x \u003c best])\n\ndef _version_i(items):          # the list holds two different values and no more\n    ordered = sorted(items)\n    different = [ordered[k] for k in range(1, len(ordered))\n                 if ordered[k] != ordered[k - 1]]\n    return different[-2]\n\ndef _version_j(items):          # every item is negative\n    best = 0\n    for x in items:\n        if x > best:\n            best = x\n    return max([x for x in items if x \u003c best])\n\ndef _version_k(items):          # the largest value is in the list three times or more\n    ordered = sorted(items)\n    if ordered[-2] == ordered[-1]:\n        return ordered[-3]\n    return ordered[-2]\n\ndef _version_l(items):          # two largest items with a smaller item between them\n    kept = [items[0]]\n    for x in items[1:]:\n        if x != kept[-1]:\n            kept = kept + [x]\n    return sorted(kept)[-2]\n\n_WRONG = {\"A\": _version_a, \"B\": _version_b, \"C\": _version_c, \"D\": _version_d,\n          \"E\": _version_e, \"F\": _version_f, \"G\": _version_g, \"H\": _version_h,\n          \"I\": _version_i, \"J\": _version_j, \"K\": _version_k, \"L\": _version_l}\n\ndef _is_allowed(items):\n    \"\"\"True for a list of at most _LONGEST integers that holds two different values.\"\"\"\n    return (type(items) is list and len(items) \u003c= _LONGEST\n            and all([type(x) is int for x in items]) and len(set(items)) >= 2)\n\ndef _counted():\n    \"\"\"Run my_tests. Return the tests that count: the first _LIMIT of them, and of\n    two tests for the same list the first.\"\"\"\n    del _COLLECTED[:]\n    my_tests()\n    tests = []\n    for items, result in _COLLECTED[:_LIMIT]:\n        again = [1 for earlier, _ in tests\n                 if type(earlier) is type(items) and earlier == items]\n        if not again:\n            tests.append((items, result))\n    return tests\n\ndef _is_right(test):\n    items, result = test\n    return _is_allowed(items) and type(result) is int and result == _right(items)\n\ndef _fails(version, test):\n    \"\"\"True if the version returns another result than the test expects for a copy of\n    its list, or stops with an error.\"\"\"\n    try:\n        result = version(list(test[0]))\n    except Exception:\n        return True\n    return type(result) is not int or result != test[1]\n\ndef _sound():\n    \"\"\"Return True if my_tests makes a test and every test that counts is right.\n    Otherwise return a sentence that says what is wrong.\"\"\"\n    tests = _counted()\n    if not tests:\n        return \"my_tests makes no test\"\n    for number, test in enumerate(tests, 1):\n        if not _is_allowed(test[0]):\n            return (\"test %d: the first argument must be a list of at most %d integers \"\n                    \"with two different values\" % (number, _LONGEST))\n        if not _is_right(test):\n            return \"test %d expects a wrong result\" % number\n    return True\n\ndef _catches(letter):\n    \"\"\"Return True if a right test of my_tests fails for this wrong version.\n    Otherwise return a sentence that says so.\"\"\"\n    version = _WRONG[letter]\n    for test in _counted():\n        if _is_right(test) and _fails(version, test):\n            return True\n    return \"wrong version %s passes all your tests\" % letter\n","tests":{"basic":[["_sound()","True"],["_catches(\"A\")","True"],["_catches(\"B\")","True"]],"general":[["_catches(\"C\")","True"],["_catches(\"D\")","True"],["_catches(\"E\")","True"],["_catches(\"F\")","True"]],"edge":[["_catches(\"G\")","True"],["_catches(\"H\")","True"],["_catches(\"I\")","True"],["_catches(\"J\")","True"]],"advanced":[["_catches(\"K\")","True"],["_catches(\"L\")","True"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"expect([2, 3, 1], 2)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

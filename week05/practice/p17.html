@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 5, problem 17: Write the Tests: Where a Function Is Smallest</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 5 lecture</a>
+<a href="index.html">Week 5 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 5 · Practice · Problem 17 of 17</p>
+<h1>Write the Tests: Where a Function Is Smallest</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 15 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Somebody has written a function <code>where_smallest(f, a, b)</code>. It takes a
+function <code>f</code> of one argument and two integers <code>a</code> and <code>b</code>, with <code>a</code> not
+greater than <code>b</code>. For every integer from <code>a</code> to <code>b</code>, <code>f</code> returns an
+integer. The function should return the integer from <code>a</code> to <code>b</code> for which
+<code>f</code> returns the smallest value. If several integers give the smallest
+value, the result is the smallest of these integers. The values of <code>f</code> may
+be negative, and they may fall and rise several times between <code>a</code> and <code>b</code>.</p>
+<p>You do not see this function, and you do not write it. You write the tests
+that decide whether it is right.</p>
+<p>One test is one call of the given function <code>expect</code>. The call
+<code>expect(lambda x: (x - 3) * (x - 3), 0, 5, 3)</code> says: "for this function
+and the integers from 0 to 5, the right result is 3". Write your tests in
+the body of <code>my_tests</code>, at most 6 of them. As the first argument you may
+use the given functions <code>square</code> and <code>opposite</code>, a <code>lambda</code> expression,
+or a function that you define yourself.</p>
+<p>The hidden tests try your tests on several versions of <code>where_smallest</code>.
+All of them are wrong: each returns a wrong result for at least one
+function and one range of integers. Your tests <em>catch</em> a wrong version if
+one of them asks for a function and a range for which the version is
+wrong. You earn points for every wrong version that your tests catch.</p>
+<p>So do not ask which functions are typical. Ask where somebody who writes
+this function could make a mistake. Think of the place in the range where
+the smallest value stands, of a value that occurs more than once, and of
+the shortest range. Then put your tests there.</p>
+<ul>
+<li>The first argument of <code>expect</code> is a function that returns an integer for
+every integer from <code>a</code> to <code>b</code>. The second and the third are the integers
+<code>a</code> and <code>b</code>, from -50 to 50, with <code>a</code> not greater than <code>b</code>. The fourth
+is the right result for the three. A test that expects a wrong result
+catches nothing and costs points: it would reject a function that is
+right.</li>
+<li>Only your first 6 tests count. Of two tests with the same <code>a</code>, the same
+<code>b</code>, and the same values of the function from <code>a</code> to <code>b</code>, only the first
+counts.</li>
+</ul>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p16.html">← Problem 16</a>
+<a href="index.html">All Week 5 problems</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week05/practice/p17.html","widgets":{"w1":{"id":"05-write-the-tests-where-a-function-is-smallest","points":2,"constraints":[],"entry":["my_tests"],"provided":["square","opposite","expect"],"starter":"def square(x):\n    \"\"\"Return the square of x. (Given.)\"\"\"\n    return x * x\n\n\ndef opposite(x):\n    \"\"\"Return the opposite of x. (Given.)\"\"\"\n    return -x\n\n\ndef expect(f, a, b, result):\n    \"\"\"Say that where_smallest(f, a, b) should return result. (Given.)\n\n    Here the function only displays the test. The hidden tests replace it\n    by a function that collects your tests.\n\n    >>> expect(lambda x: (x - 3) * (x - 3), 0, 5, 3)\n    from 0 to 5 the smallest value should be at 3\n    >>> expect(lambda x: (x - 2) * (x - 2), 0, 9, 2)\n    from 0 to 9 the smallest value should be at 2\n    \"\"\"\n    print(\"from\", a, \"to\", b, \"the smallest value should be at\", result)\n\n\ndef my_tests():\n    \"\"\"Test where_smallest: call expect once for each test, at most 6 times.\"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"_LIMIT = 6\n\n_BOUND = 50\n\n_COLLECTED = []\n\ndef expect(f, a, b, result):\n    \"\"\"Collect one test. This function replaces the given one.\"\"\"\n    _COLLECTED.append((f, a, b, result))\n\ndef _table(f, a, b):\n    \"\"\"Return the values f(a), ..., f(b) in a tuple, or None if f, a and b are not\n    allowed in a test.\"\"\"\n    if not (type(a) is int and type(b) is int and -_BOUND \u003c= a \u003c= b \u003c= _BOUND):\n        return None\n    if not callable(f):\n        return None\n    try:\n        values = tuple([f(k) for k in range(a, b + 1)])\n    except Exception:\n        return None\n    if [value for value in values if type(value) is not int]:\n        return None\n    return values\n\ndef _right(a, values):\n    \"\"\"The smallest of the integers a, a + 1, ... whose value is the smallest.\"\"\"\n    return a + values.index(min(values))\n\ndef _version_a(a, values):\n    \"\"\"The smallest value is returned, not the integer that gives it.\"\"\"\n    return min(values)\n\ndef _version_b(a, values):\n    \"\"\"The integer that gives the largest value is returned.\"\"\"\n    return a + values.index(max(values))\n\ndef _version_c(a, values):\n    \"\"\"Only a and b are examined.\"\"\"\n    if values[0] \u003c= values[-1]:\n        return a\n    return a + len(values) - 1\n\ndef _version_d(a, values):\n    \"\"\"The place is counted from a, which counts as 0.\"\"\"\n    return values.index(min(values))\n\ndef _version_e(a, values):\n    \"\"\"The value that is nearest to 0 is taken for the smallest.\"\"\"\n    sizes = [abs(value) for value in values]\n    return a + sizes.index(min(sizes))\n\ndef _version_f(a, values):\n    \"\"\"b is not examined.\"\"\"\n    front = values[:-1] or values\n    return a + front.index(min(front))\n\ndef _version_g(a, values):\n    \"\"\"a is not examined, unless it is the only integer: a loop that walks down from b\n    and ends one step early.\"\"\"\n    if len(values) == 1:\n        return a\n    back = values[1:]\n    return a + 1 + back.index(min(back))\n\ndef _version_h(a, values):\n    \"\"\"Of several integers with the smallest value, the largest is returned.\"\"\"\n    turned = values[::-1]\n    return a + len(values) - 1 - turned.index(min(turned))\n\ndef _version_i(a, values):\n    \"\"\"A range of one integer is refused.\"\"\"\n    if len(values) \u003c 2:\n        return None\n    return a + values.index(min(values))\n\ndef _version_j(a, values):\n    \"\"\"The search ends where the values stop falling for the first time.\"\"\"\n    k = 0\n    while k + 1 \u003c len(values) and values[k + 1] \u003c values[k]:\n        k = k + 1\n    return a + k\n\ndef _version_k(a, values):\n    \"\"\"Every value is compared with the value before it, not with the smallest so far.\"\"\"\n    place = 0\n    for k in range(1, len(values)):\n        if values[k] \u003c values[k - 1]:\n            place = k\n    return a + place\n\n_WRONG = {\"A\": _version_a, \"B\": _version_b, \"C\": _version_c, \"D\": _version_d,\n          \"E\": _version_e, \"F\": _version_f, \"G\": _version_g, \"H\": _version_h,\n          \"I\": _version_i, \"J\": _version_j, \"K\": _version_k}\n\ndef _counted():\n    \"\"\"Run my_tests. Return the tests that count, each as (a, values, result): the\n    first _LIMIT of them, and of two tests with the same a and the same values the\n    first. The values are None if the test is not allowed.\"\"\"\n    del _COLLECTED[:]\n    my_tests()\n    tests = []\n    for f, a, b, result in _COLLECTED[:_LIMIT]:\n        values = _table(f, a, b)\n        again = [1 for earlier in tests\n                 if values is not None and earlier[0] == a and earlier[1] == values]\n        if not again:\n            tests.append((a, values, result))\n    return tests\n\ndef _is_right(test):\n    a, values, result = test\n    return values is not None and type(result) is int and result == _right(a, values)\n\ndef _fails(version, test):\n    \"\"\"True if the version returns another result than the test expects, or stops\n    with an error.\"\"\"\n    try:\n        result = version(test[0], test[1])\n    except Exception:\n        return True\n    return type(result) is not int or result != test[2]\n\ndef _sound():\n    \"\"\"Return True if my_tests makes a test and every test that counts is right.\n    Otherwise return a sentence that says what is wrong.\"\"\"\n    tests = _counted()\n    if not tests:\n        return \"my_tests makes no test\"\n    for number, test in enumerate(tests, 1):\n        if test[1] is None:\n            return (\"test %d: a and b must be integers from -%d to %d with a not \"\n                    \"greater than b, and the function must return an integer for \"\n                    \"every integer from a to b\" % (number, _BOUND, _BOUND))\n        if not _is_right(test):\n            return \"test %d expects a wrong result\" % number\n    return True\n\ndef _catches(letter):\n    \"\"\"Return True if a right test of my_tests fails for this wrong version.\n    Otherwise return a sentence that says so.\"\"\"\n    version = _WRONG[letter]\n    for test in _counted():\n        if _is_right(test) and _fails(version, test):\n            return True\n    return \"wrong version %s passes all your tests\" % letter\n","tests":{"basic":[["_sound()","True"],["_catches(\"A\")","True"],["_catches(\"B\")","True"],["_catches(\"C\")","True"]],"general":[["_catches(\"D\")","True"],["_catches(\"E\")","True"],["_catches(\"F\")","True"],["_catches(\"G\")","True"]],"edge":[["_catches(\"H\")","True"],["_catches(\"I\")","True"]],"advanced":[["_catches(\"J\")","True"],["_catches(\"K\")","True"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"expect(lambda x: (x - 3) * (x - 3), 0, 5, 3)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

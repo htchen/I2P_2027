@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 9, problem 18: Read and Rewrite: A Puzzle on Expressions</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 9 lecture</a>
+<a href="index.html">Week 9 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 9 · Practice · Problem 18 of 18</p>
+<h1>Read and Rewrite: A Puzzle on Expressions</h1>
+<ul class="facts"><li>Intermediate</li><li>3 points</li><li>about 25 minutes</li></ul>
+</header>
+<div class="statement">
+<p>An expression is a number, a variable, or a compound expression, as in
+the lecture. The file below defines a function <code>puzzle</code> on expressions.
+It is correct, but neither its name nor its docstring says what it
+computes. It is also written for one representation only: it takes the
+tuples apart with indexes and slices, and it puts new tuples together by
+hand.</p>
+<p>Read it first. Trace <code>puzzle(("+", ("+", "a", "b"), "c"))</code> by hand. Then
+ask what the function does with other operators, and with expressions
+that are nested more deeply, and say in two sentences what it computes.</p>
+<p>Then write <code>puzzle_above(e)</code>. It returns the same expression as
+<code>puzzle(e)</code> for every expression <code>e</code>, but it stays above the abstraction
+barrier. It tells the kinds of expression apart with <code>is_number</code>,
+<code>is_variable</code>, and <code>is_compound</code>, it takes a compound expression apart
+with <code>operator</code> and <code>operands</code>, and it makes every compound expression
+with <code>compound</code>. Your function has no index and no slice, and it does
+not call <code>puzzle</code>.</p>
+<p>Most of the hidden tests replace the six given functions by those of
+another representation, in which a compound expression is not a tuple,
+and they look at your result there. <code>operands</code> returns a tuple of
+the operands in both representations.</p>
+<p>The operators of the hidden tests are <code>+</code>, <code>*</code>, <code>-</code>, <code>/</code>, and <code>max</code>, and
+every operation has one operand or more. The expressions are nested at
+most 40 deep.</p>
+</div>
+<h2 class="section-label">Restrictions</h2>
+<ul class="restrictions"><li>Do not use indexing or slicing.</li><li>Do not use <code>puzzle</code>.</li></ul>
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p17.html">← Problem 17</a>
+<a href="index.html">All Week 9 problems</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week09/practice/p18.html","widgets":{"w1":{"id":"09-read-and-rewrite-a-puzzle-on-expressions","points":3,"constraints":["no-subscripts","banned:puzzle"],"entry":["puzzle_above"],"provided":["is_number","is_variable","is_compound","compound","operator","operands","puzzle"],"starter":"def is_number(e):\n    \"\"\"Return True if the expression e is a number.\"\"\"\n    return isinstance(e, (int, float))\n\n\ndef is_variable(e):\n    \"\"\"Return True if the expression e is a variable.\"\"\"\n    return isinstance(e, str)\n\n\ndef is_compound(e):\n    \"\"\"Return True if the expression e is a compound expression.\"\"\"\n    return isinstance(e, tuple)\n\n\ndef compound(op, *args):\n    \"\"\"Return the compound expression with the operator op and the operands args.\"\"\"\n    return (op,) + args\n\n\ndef operator(e):\n    \"\"\"Return the operator of the compound expression e.\"\"\"\n    return e[0]\n\n\ndef operands(e):\n    \"\"\"Return the tuple of the operands of the compound expression e.\"\"\"\n    return e[1:]\n\n\ndef puzzle(e):\n    \"\"\"Return an expression that is computed from the expression e.\n\n    >>> puzzle((\"+\", (\"+\", \"a\", \"b\"), \"c\"))\n    ('+', 'a', 'b', 'c')\n    >>> puzzle((\"*\", 2, (\"+\", \"x\", 1)))\n    ('*', 2, ('+', 'x', 1))\n    \"\"\"\n    if not isinstance(e, tuple):\n        return e\n    result = e[:1]\n    rest = e[1:]\n    while rest != ():\n        first = puzzle(rest[0])\n        rest = rest[1:]\n        if e[0] in (\"+\", \"*\") and isinstance(first, tuple) and first[0] == e[0]:\n            result = result + first[1:]\n        else:\n            result = result + (first,)\n    return result\n\n\ndef puzzle_above(e):\n    \"\"\"Return the expression that puzzle(e) returns, and stay above the barrier.\n\n    >>> puzzle_above((\"+\", (\"+\", \"a\", \"b\"), \"c\"))\n    ('+', 'a', 'b', 'c')\n    >>> puzzle_above((\"*\", 2, (\"+\", \"x\", 1)))\n    ('*', 2, ('+', 'x', 1))\n    \"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"def _other():\n    \"\"\"Replace the six given functions by those of another representation: a compound\n    expression is a list of its operands with the operator behind them.\"\"\"\n    globals().update(\n        is_number=lambda e: isinstance(e, (int, float)),\n        is_variable=lambda e: isinstance(e, str),\n        is_compound=lambda e: isinstance(e, list),\n        compound=lambda op, *args: list(args) + [op],\n        operator=lambda e: e[-1],\n        operands=lambda e: tuple(e[:-1]))\n    return True\n\ndef _moved(e):\n    \"\"\"The expression e in the other representation.\"\"\"\n    if isinstance(e, tuple):\n        return [_moved(part) for part in e[1:]] + [e[0]]\n    return e\n\ndef _back(e):\n    \"\"\"An expression of the other representation, in the form of the lecture. A tuple\n    is not an expression there: it comes back as a list, which no test expects.\"\"\"\n    if isinstance(e, list) and e != []:\n        return (e[-1],) + tuple([_back(part) for part in e[:-1]])\n    if isinstance(e, (list, tuple)):\n        return [\"not an expression\", list(e)]\n    return e\n\ndef _through(e):\n    \"\"\"What puzzle_above returns for the expression e in the other representation. The\n    test writes e in the form of the lecture and sees the result in that form.\"\"\"\n    _other()\n    return _back(puzzle_above(_moved(e)))\n\ndef _right_chain(op, n):\n    \"\"\"n operations, each inside the next on the right: (op 1 (op 1 ... (op 1 x))).\"\"\"\n    e = \"x\"\n    for _ in range(n):\n        e = (op, 1, e)\n    return e\n\ndef _left_chain(op, n):\n    \"\"\"n operations, each inside the next on the left: (op (op ... (op x 2) 2) 2).\"\"\"\n    e = \"x\"\n    for _ in range(n):\n        e = (op, e, 2)\n    return e\n\ndef _mixed_chain(n):\n    \"\"\"n operations, a sum and a product in turn: (+ 1 (* 2 (+ 1 (* 2 ... x)))).\"\"\"\n    e = \"x\"\n    for k in range(n):\n        if k % 2 == 0:\n            e = (\"*\", 2, e)\n        else:\n            e = (\"+\", 1, e)\n    return e\n","tests":{"basic":[["puzzle_above(('+', ('+', 'a', 'b'), 'c'))","('+', 'a', 'b', 'c')"],["puzzle_above(('*', ('*', 2, 'x'), 'y'))","('*', 2, 'x', 'y')"],["_through(('+', 'a', ('+', 'b', 'c')))","('+', 'a', 'b', 'c')"],["_through(('*', 2, ('*', 'x', 'y'), ('+', 'x', 1)))","('*', 2, 'x', 'y', ('+', 'x', 1))"]],"general":[["puzzle_above(('*', ('+', 'x', ('+', 'y', 1)), ('*', 2, ('*', 'x', 'y'))))","('*', ('+', 'x', 'y', 1), 2, 'x', 'y')"],["_through(('-', ('+', ('+', 'a', 'b'), 'c'), ('-', ('-', 'd', 'e'), 'f')))","('-', ('+', 'a', 'b', 'c'), ('-', ('-', 'd', 'e'), 'f'))"],["_through(('+', ('+', ('+', 'a', 'b'), 'c'), 'd'))","('+', 'a', 'b', 'c', 'd')"],["_through(('+', ('*', 'a', 'b'), ('+', 'c', ('*', 'd', ('*', 'e', 'f')))))","('+', ('*', 'a', 'b'), 'c', ('*', 'd', 'e', 'f'))"],["_through(('max', ('+', 1, ('+', 2, 3)), ('max', 4, 5)))","('max', ('+', 1, 2, 3), ('max', 4, 5))"],["_through(('*', ('+', 'a', ('+', 'b', 'c')), ('+', ('+', 'a', 'b'), 'c')))","('*', ('+', 'a', 'b', 'c'), ('+', 'a', 'b', 'c'))"]],"edge":[["[puzzle_above('x'), puzzle_above(7), puzzle_above(('+', ('+', 1, 2), 3))]","['x', 7, ('+', 1, 2, 3)]"],["[_through(('+', ('+', 'a', 'b'))), _through(('-', ('-', ('*', 'x', ('*', 'y', 'z')))))]","[('+', 'a', 'b'), ('-', ('-', ('*', 'x', 'y', 'z')))]"],["[_through('x'), _through(2.5), _through(('*', ('*', 2, 3), 4))]","['x', 2.5, ('*', 2, 3, 4)]"],["_through(('/', ('/', 'a', 'b'), ('/', 'c', ('*', ('*', 'd', 'e'), 'f'))))","('/', ('/', 'a', 'b'), ('/', 'c', ('*', 'd', 'e', 'f')))"],["_through(('+', ('*', ('+', 'a', ('+', 'b', 'c')), 2), 'd'))","('+', ('*', ('+', 'a', 'b', 'c'), 2), 'd')"],["_through(('+', ('+', ('+', 'a', 'b'), ('*', ('+', 'c', 'd'), 'e')), 'f'))","('+', 'a', 'b', ('*', ('+', 'c', 'd'), 'e'), 'f')"],["[_through(('*', ('*', 'x'))), _through(('+', ('+', ('+', 0)), ('+', 0, 0)))]","[('*', 'x'), ('+', 0, 0, 0)]"]],"advanced":[["_through(('+', ('+', 'a', 'b', 'c'), ('+', 'd', 'e'), 'f', ('*', ('*', 'g', 'h'), ('*', 'i', 'j'))))","('+', 'a', 'b', 'c', 'd', 'e', 'f', ('*', 'g', 'h', 'i', 'j'))"],["_through(_right_chain('+', 30))","('+', 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 'x')"],["_through(_left_chain('*', 30))","('*', 'x', 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2)"],["[_through(_left_chain('-', 6)) == _left_chain('-', 6), _through(('-', _left_chain('+', 6)))]","[True, ('-', ('+', 'x', 2, 2, 2, 2, 2, 2))]"],["[_through(_mixed_chain(21)) == _mixed_chain(21), _through(('+', 1, _mixed_chain(20)))]","[True, ('+', 1, 1, ('*', 2, ('+', 1, ('*', 2, ('+', 1, ('*', 2, ('+', 1, ('*', 2, ('+', 1, ('*', 2, ('+', 1, ('*', 2, ('+', 1, ('*', 2, ('+', 1, ('*', 2, ('+', 1, ('*', 2, ('+', 1, ('*', 2, 'x'))))))))))))))))))))]"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"puzzle((\"+\", (\"+\", \"a\", \"b\"), \"c\"))"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

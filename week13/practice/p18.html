@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 13, problem 18: Write the Tests: The Common Start</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 13 lecture</a>
+<a href="index.html">Week 13 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 13 · Practice · Problem 18 of 20</p>
+<h1>Write the Tests: The Common Start</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 15 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Somebody has written a function <code>common_start(s, t)</code>. It takes two streams
+of integers and should return the stream of the items with which both of
+them begin: the first item of <code>s</code> if <code>t</code> begins with an equal item, then
+the second item of <code>s</code> if the second item of <code>t</code> is equal to it, and so
+on. The result ends before the first position at which the two streams
+have different items, or at which one of them has no item. Each of the
+streams may be <code>empty_stream</code>, and one of them may have no end.</p>
+<p>You do not see this function, and you do not write it. You write the tests
+that decide whether it is right.</p>
+<p>One test is one call of the given function <code>expect</code>, and in a test a list
+stands for a stream. The call <code>expect([1, 2, 3], [1, 2, 5], [1, 2])</code> says:
+"for the stream of the items 1, 2, 3 and the stream of the items 1, 2, 5,
+the right result is the stream of the items 1 and 2". A stream without end
+has the string <code>"..."</code> as the last item of its list: <code>[4, 5, "..."]</code> is
+the stream 4, 5, 6, 7, and so on, which counts on from the last integer of
+the list. Write your tests in the body of <code>my_tests</code>, at most 7 of them.</p>
+<p>The hidden tests make the streams from your lists and try your tests on
+several versions of <code>common_start</code>. All of them are wrong: for at least
+one pair of streams, each of them returns a stream with other items than
+the right ones, stops with an error, or never finishes. Your tests <em>catch</em>
+a wrong version if one of them asks for a pair of streams for which the
+version is wrong. You earn points for every wrong version that your tests
+catch.</p>
+<p>So do not ask which streams are typical. Ask where somebody who writes
+this function could make a mistake. Think of the place where the two
+streams differ, of the stream that ends first, and of a stream without
+items or without end. Then put your tests there.</p>
+<ul>
+<li>The first two arguments of <code>expect</code> are lists of at most 6 items. The
+items are integers. The last item of one of the two lists, but not of
+both, may be the string <code>"..."</code>, with at least one integer before it.</li>
+<li>The third argument is the list of all the items of the right result,
+which always has an end. A test that expects a wrong result catches
+nothing and costs points: it would reject a function that is right.</li>
+<li>Only your first 7 tests count. Of two tests for the same two streams,
+only the first counts.</li>
+</ul>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p17.html">← Problem 17</a>
+<a href="index.html">All Week 13 problems</a>
+<a href="p19.html">Problem 19 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week13/practice/p18.html","widgets":{"w1":{"id":"13-write-the-tests-the-common-start","points":2,"constraints":[],"entry":["my_tests"],"provided":["expect"],"starter":"def expect(s, t, result):\n    \"\"\"Say that common_start should return the stream of the items of the\n    list result, for the two streams that the lists s and t stand for.\n    (Given.)\n\n    Here the function only displays the test. The hidden tests replace it\n    by a function that collects your tests.\n\n    >>> expect([1, 2, 3], [1, 2, 5], [1, 2])\n    [1, 2, 3] and [1, 2, 5] should give [1, 2]\n    >>> expect([4, 4, 6, 8], [4, 4, 7, 9], [4, 4])\n    [4, 4, 6, 8] and [4, 4, 7, 9] should give [4, 4]\n    \"\"\"\n    print(s, \"and\", t, \"should give\", result)\n\n\ndef my_tests():\n    \"\"\"Test common_start: call expect once for each test, at most 7 times.\"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"from sicp import stream, stream_first, stream_rest, empty_stream\n\n_LIMIT = 7\n\n_LONGEST = 6\n\n_PATIENCE = 50\n\n_COLLECTED = []\n\ndef expect(s, t, result):\n    \"\"\"Collect one test. This function replaces the given one.\"\"\"\n    _COLLECTED.append((s, t, result))\n\ndef _has_no_end(items):\n    \"\"\"Whether a list stands for a stream without end: its last item is \"...\".\"\"\"\n    return len(items) > 0 and type(items[-1]) is str and items[-1] == \"...\"\n\ndef _is_stream_list(value):\n    \"\"\"Whether value is a list that stands for a stream: at most 6 items, all of\n    them integers, but the last one may be the string \"...\" behind an integer.\"\"\"\n    if type(value) is not list or len(value) > _LONGEST:\n        return False\n    numbers = value\n    if _has_no_end(value):\n        numbers = value[:-1]\n        if len(numbers) == 0:\n            return False\n    return all([type(item) is int for item in numbers])\n\ndef _is_test(test):\n    \"\"\"Whether the arguments of a test are as the statement allows them.\"\"\"\n    one, two, result = test\n    if not (_is_stream_list(one) and _is_stream_list(two) and _is_stream_list(result)):\n        return False\n    return not _has_no_end(result) and not (_has_no_end(one) and _has_no_end(two))\n\ndef _begin(items, count):\n    \"\"\"The first count items of the stream that a list stands for, or all its items\n    if it has fewer.\"\"\"\n    if not _has_no_end(items):\n        return items[:count]\n    numbers = items[:-1]\n    while len(numbers) \u003c count:\n        numbers = numbers + [numbers[-1] + 1]\n    return numbers[:count]\n\ndef _right(one, two):\n    \"\"\"The items of the right result for the streams of two lists, of which one at\n    most has no end. It is computed with lists: a stream that ends has 6 items at\n    most, so 7 items of the other one are enough.\"\"\"\n    a, b = _begin(one, _LONGEST + 1), _begin(two, _LONGEST + 1)\n    k = 0\n    while k \u003c len(a) and k \u003c len(b) and a[k] == b[k]:\n        k += 1\n    return a[:k]\n\ndef _counting(n, left):\n    \"\"\"The stream n, n + 1, n + 2, ... A function that asks for more than left of\n    its items is stopped.\"\"\"\n    stopped = \"more than %d items of a stream without end were asked for\" % _PATIENCE\n    assert left > 0, stopped\n    return stream(n, lambda: _counting(n + 1, left - 1))\n\ndef _stream_for(items, k=0):\n    \"\"\"The stream that a list stands for. An item is computed when it is asked for.\"\"\"\n    if k == len(items):\n        return empty_stream\n    if k == len(items) - 1 and _has_no_end(items):\n        return _counting(items[k - 1] + 1, _PATIENCE)\n    return stream(items[k], lambda: _stream_for(items, k + 1))\n\ndef _first(count, s):\n    \"\"\"The first count items of a stream in a list, or all of them if it has fewer.\"\"\"\n    found = []\n    while count > 0 and s is not empty_stream:\n        found.append(stream_first(s))\n        count -= 1\n        if count > 0:\n            s = stream_rest(s)\n    return found\n\ndef _all(s):\n    \"\"\"The list of all the items of a stream. It never returns for a stream without\n    end.\"\"\"\n    found = []\n    while s is not empty_stream:\n        found.append(stream_first(s))\n        s = stream_rest(s)\n    return found\n\ndef _version_a(s, t):          # the streams differ before one ends: it compares nothing\n    if s is empty_stream or t is empty_stream:\n        return empty_stream\n    return stream(stream_first(s), lambda: _version_a(stream_rest(s), stream_rest(t)))\n\ndef _version_b(s, t):          # it compares every item of s with the first item of t\n    if s is empty_stream or t is empty_stream or stream_first(s) != stream_first(t):\n        return empty_stream\n    return stream(stream_first(s), lambda: _version_b(stream_rest(s), t))\n\ndef _version_c(s, t):          # equal items at one position behind the first difference\n    while (s is not empty_stream and t is not empty_stream\n           and stream_first(s) != stream_first(t)):\n        s, t = stream_rest(s), stream_rest(t)\n    if s is empty_stream or t is empty_stream:\n        return empty_stream\n    return stream(stream_first(s), lambda: _version_c(stream_rest(s), stream_rest(t)))\n\ndef _version_d(s, t):          # the first items differ: the first item of s is kept\n    if s is empty_stream or t is empty_stream:\n        return empty_stream\n\n    def others():\n        a, b = stream_rest(s), stream_rest(t)\n        if a is empty_stream or b is empty_stream or stream_first(a) != stream_first(b):\n            return empty_stream\n        return _version_d(a, b)\n\n    return stream(stream_first(s), others)\n\ndef _version_e(s, t):          # both end behind the same common item: it is lost\n    if s is empty_stream or t is empty_stream or stream_first(s) != stream_first(t):\n        return empty_stream\n    if stream_rest(s) is empty_stream and stream_rest(t) is empty_stream:\n        return empty_stream\n    return stream(stream_first(s), lambda: _version_e(stream_rest(s), stream_rest(t)))\n\ndef _version_f(s, t):          # one of the two streams has no item: an error\n    if stream_first(s) != stream_first(t):\n        return empty_stream\n\n    def others():\n        a, b = stream_rest(s), stream_rest(t)\n        if a is empty_stream or b is empty_stream:\n            return empty_stream\n        return _version_f(a, b)\n\n    return stream(stream_first(s), others)\n\ndef _version_g(s, t):          # one of the two streams has no end: it never finishes\n    a, b = _all(s), _all(t)\n    k = 0\n    while k \u003c len(a) and k \u003c len(b) and a[k] == b[k]:\n        k += 1\n    return _stream_for(a[:k])\n\ndef _version_h(s, t):          # s ends first, behind one or more common items: an error\n    if s is empty_stream or t is empty_stream or stream_first(s) != stream_first(t):\n        return empty_stream\n\n    def others():\n        a, b = stream_rest(s), stream_rest(t)\n        if b is empty_stream or stream_first(a) != stream_first(b):\n            return empty_stream\n        return _version_h(a, b)\n\n    return stream(stream_first(s), others)\n\ndef _version_i(s, t):          # t ends first, behind one or more common items: an error\n    if s is empty_stream or t is empty_stream or stream_first(s) != stream_first(t):\n        return empty_stream\n\n    def others():\n        a, b = stream_rest(s), stream_rest(t)\n        if a is empty_stream or stream_first(a) != stream_first(b):\n            return empty_stream\n        return _version_i(a, b)\n\n    return stream(stream_first(s), others)\n\n_WRONG = {\"A\": _version_a, \"B\": _version_b, \"C\": _version_c, \"D\": _version_d,\n          \"E\": _version_e, \"F\": _version_f, \"G\": _version_g, \"H\": _version_h,\n          \"I\": _version_i}\n\ndef _result(version, one, two, count):\n    \"\"\"The first count items of version(s, t) for the streams of two lists, or the\n    string \"error\" if the version stops with an error.\"\"\"\n    try:\n        return _first(count, version(_stream_for(one), _stream_for(two)))\n    except Exception:\n        return \"error\"\n\ndef _counted():\n    \"\"\"Run my_tests. Return the tests that count: the first _LIMIT of them, and of\n    two tests for the same two streams the first.\"\"\"\n    del _COLLECTED[:]\n    my_tests()\n    tests = []\n    for one, two, result in _COLLECTED[:_LIMIT]:\n        again = [1 for a, b, _ in tests if repr((a, b)) == repr((one, two))]\n        if not again:\n            tests.append((one, two, result))\n    return tests\n\ndef _is_right(test):\n    return _is_test(test) and test[2] == _right(test[0], test[1])\n\ndef _sound():\n    \"\"\"Return True if my_tests makes a test and every test that counts is right.\n    Otherwise return a sentence that says what is wrong.\"\"\"\n    tests = _counted()\n    if not tests:\n        return \"my_tests makes no test\"\n    for number, test in enumerate(tests, 1):\n        if not _is_test(test):\n            return \"test %d: the lists are not as the statement allows them\" % number\n        if not _is_right(test):\n            return \"test %d expects a wrong result\" % number\n    return True\n\ndef _catches(letter):\n    \"\"\"Return True if a right test of my_tests fails for this wrong version.\n    Otherwise return a sentence that says so.\"\"\"\n    version = _WRONG[letter]\n    for test in _counted():\n        if _is_right(test):\n            one, two, result = test\n            if _result(version, one, two, len(result) + 1) != result:\n                return True\n    return \"wrong version %s passes all your tests\" % letter\n","tests":{"basic":[["_sound()","True"],["_catches(\"A\")","True"],["_catches(\"B\")","True"]],"general":[["_catches(\"C\")","True"],["_catches(\"D\")","True"],["_catches(\"E\")","True"]],"edge":[["_catches(\"F\")","True"],["_catches(\"G\")","True"]],"advanced":[["_catches(\"H\")","True"],["_catches(\"I\")","True"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"expect([1, 2, 3], [1, 2, 5], [1, 2])"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

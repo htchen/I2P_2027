@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 14, problem 17: Write the Tests: The Time of Day</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 14 lecture</a>
+<a href="index.html">Week 14 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 14 · Practice · Problem 17 of 18</p>
+<h1>Write the Tests: The Time of Day</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 15 minutes</li></ul>
+</header>
+<div class="statement">
+<p>A time of day is written as <code>hh:mm</code>: two digits for the hour, a colon, and
+two digits for the minute, and nothing else. A digit is one of the
+characters <code>0</code> to <code>9</code>. The hour is from 00 to 23, and the minute is from 00
+to 59.</p>
+<p>Somebody has written a function <code>parse_time(text)</code>. It takes a string. If
+the string is a time of day, the function should return the number of
+minutes since midnight, an integer: 450 for <code>"07:30"</code>. For every other
+string it should raise a <code>ValueError</code>. You do not see this function, and
+you do not write it. You write the tests that decide whether it is right.</p>
+<p>One test is one call of the given function <code>expect</code>. The call
+<code>expect("07:30", 450)</code> says: "for the text <code>07:30</code>, the right result is
+450". A test can also expect the exception. The call
+<code>expect("noon", "ValueError")</code> says: "for the text <code>noon</code>, the function
+must raise a <code>ValueError</code>". Write your tests in the body of <code>my_tests</code>, at
+most 10 of them.</p>
+<p>The hidden tests try your tests on several versions of <code>parse_time</code>. All
+of them are wrong. For at least one text, each of them does something that
+a right function does not do: it returns another number, it returns a
+value where it should raise a <code>ValueError</code>, it raises a <code>ValueError</code> for a
+time of day, or it raises an exception of another class. Your tests
+<em>catch</em> a wrong version if one of them asks for a text at which the
+version is wrong. You earn points for every wrong version that your tests
+catch.</p>
+<p>So do not ask which texts are typical. Ask where somebody who writes this
+function could make a mistake, and put your tests there.</p>
+<ul>
+<li>The first argument of <code>expect</code> is a string of at most 8 characters. The
+second is the right result for it: an integer, or the string
+<code>"ValueError"</code>; the class <code>ValueError</code> is taken for that string. A test
+that expects a wrong result catches nothing and costs points: it would
+reject a function that is right.</li>
+<li>Only your first 10 tests count. Of two tests for the same text, only the
+first counts.</li>
+</ul>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p16.html">← Problem 16</a>
+<a href="index.html">All Week 14 problems</a>
+<a href="p18.html">Problem 18 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week14/practice/p17.html","widgets":{"w1":{"id":"14-write-the-tests-the-time-of-day","points":2,"constraints":[],"entry":["my_tests"],"provided":["expect"],"starter":"def expect(text, result):\n    \"\"\"Say that parse_time(text) should return result, or that it should\n    raise a ValueError if result is the string \"ValueError\". (Given.)\n\n    Here the function only displays the test. The hidden tests replace it\n    by a function that collects your tests.\n\n    >>> expect(\"07:30\", 450)\n    parse_time('07:30') should return 450\n    >>> expect(\"noon\", \"ValueError\")\n    parse_time('noon') should raise a ValueError\n    \"\"\"\n    if result == \"ValueError\" or result is ValueError:\n        print(f\"parse_time({text!r}) should raise a ValueError\")\n    else:\n        print(f\"parse_time({text!r}) should return {result}\")\n\n\ndef my_tests():\n    \"\"\"Test parse_time: call expect once for each test, at most 10 times.\"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"_LIMIT = 10\n\n_LONGEST = 8\n\n_COLLECTED = []\n\ndef expect(text, result):\n    \"\"\"Collect one test. This function replaces the given one. The class ValueError\n    is taken for the string \"ValueError\".\"\"\"\n    if result is ValueError:\n        result = \"ValueError\"\n    _COLLECTED.append((text, result))\n\n_DIGITS = \"0123456789\"\n\ndef _two_digits(part):\n    return len(part) == 2 and part[0] in _DIGITS and part[1] in _DIGITS\n\ndef _right(text):\n    \"\"\"What a right parse_time does with a text: the minutes since midnight that it\n    returns, or the string \"ValueError\" for a text that is no time of day.\"\"\"\n    if (len(text) == 5 and text[2] == \":\" and _two_digits(text[:2])\n            and _two_digits(text[3:]) and text[:2] \u003c= \"23\" and text[3:] \u003c= \"59\"):\n        return 60 * int(text[:2]) + int(text[3:])\n    return \"ValueError\"\n\ndef _parts(text):\n    \"\"\"The hour and the minute of a text of the form hh:mm, as two integers that are\n    not yet checked against 23 and 59. Every other text raises a ValueError.\"\"\"\n    if not (len(text) == 5 and text[2] == \":\" and _two_digits(text[:2])\n            and _two_digits(text[3:])):\n        raise ValueError(\"no time of day: \" + text)\n    return int(text[:2]), int(text[3:])\n\ndef _version_a(text):          # every time whose hour and minute are different numbers\n    hours, minutes = _parts(text)\n    if hours > 23 or minutes > 59:\n        raise ValueError(text)\n    return 60 * minutes + hours\n\ndef _version_b(text):          # every text that is no time of day: it returns None\n    try:\n        hours, minutes = _parts(text)\n    except ValueError:\n        return None\n    if hours > 23 or minutes > 59:\n        return None\n    return 60 * hours + minutes\n\ndef _version_c(text):          # the hours 24 to 99, with a minute from 00 to 59\n    hours, minutes = _parts(text)\n    if minutes > 59:\n        raise ValueError(text)\n    return 60 * hours + minutes\n\ndef _version_d(text):          # the minutes 60 to 99, with an hour from 00 to 23\n    hours, minutes = _parts(text)\n    if hours > 23:\n        raise ValueError(text)\n    return 60 * hours + minutes\n\ndef _version_e(text):          # one digit where two belong: 7:30, 07:5, 7:5\n    pieces = text.split(\":\")\n    if len(pieces) != 2:\n        raise ValueError(text)\n    for piece in pieces:\n        if len(piece) not in (1, 2):\n            raise ValueError(text)\n        if not all(c in _DIGITS for c in piece):\n            raise ValueError(text)\n    hours, minutes = int(pieces[0]), int(pieces[1])\n    if hours > 23 or minutes > 59:\n        raise ValueError(text)\n    return 60 * hours + minutes\n\ndef _version_f(text):          # texts of fewer than three characters: an IndexError\n    if text[2] != \":\":\n        raise ValueError(text)\n    hours, minutes = _parts(text)\n    if hours > 23 or minutes > 59:\n        raise ValueError(text)\n    return 60 * hours + minutes\n\ndef _version_g(text):          # the hour 24, with a minute from 00 to 59\n    hours, minutes = _parts(text)\n    if hours > 24 or minutes > 59:\n        raise ValueError(text)\n    return 60 * hours + minutes\n\ndef _version_h(text):          # the minute 60, with an hour from 00 to 23\n    hours, minutes = _parts(text)\n    if hours > 23 or minutes > 60:\n        raise ValueError(text)\n    return 60 * hours + minutes\n\ndef _version_i(text):          # the hour 23: a ValueError\n    hours, minutes = _parts(text)\n    if hours >= 23 or minutes > 59:\n        raise ValueError(text)\n    return 60 * hours + minutes\n\ndef _version_j(text):          # the minute 59: a ValueError\n    hours, minutes = _parts(text)\n    if hours > 23 or minutes >= 59:\n        raise ValueError(text)\n    return 60 * hours + minutes\n\ndef _version_k(text):          # the hour 00: a ValueError\n    hours, minutes = _parts(text)\n    if hours \u003c 1 or hours > 23 or minutes > 59:\n        raise ValueError(text)\n    return 60 * hours + minutes\n\ndef _version_l(text):          # 24:00 alone, which it takes for the end of the day\n    if text == \"24:00\":\n        return 1440\n    hours, minutes = _parts(text)\n    if hours > 23 or minutes > 59:\n        raise ValueError(text)\n    return 60 * hours + minutes\n\ndef _version_m(text):          # no colon, or more than a colon, in the middle: 0730\n    if len(text) \u003c 4 or not _two_digits(text[:2]) or not _two_digits(text[-2:]):\n        raise ValueError(text)\n    hours, minutes = int(text[:2]), int(text[-2:])\n    if hours > 23 or minutes > 59:\n        raise ValueError(text)\n    return 60 * hours + minutes\n\ndef _version_n(text):          # a sign or a space where a digit belongs: -1:30, 07: 5\n    if len(text) != 5 or text[2] != \":\":\n        raise ValueError(text)\n    hours, minutes = int(text[:2]), int(text[3:])\n    if hours > 23 or minutes > 59:\n        raise ValueError(text)\n    return 60 * hours + minutes\n\n_WRONG = {\"A\": _version_a, \"B\": _version_b, \"C\": _version_c, \"D\": _version_d,\n          \"E\": _version_e, \"F\": _version_f, \"G\": _version_g, \"H\": _version_h,\n          \"I\": _version_i, \"J\": _version_j, \"K\": _version_k, \"L\": _version_l,\n          \"M\": _version_m, \"N\": _version_n}\n\ndef _is_text(value):\n    return type(value) is str and len(value) \u003c= _LONGEST\n\ndef _is_result(value):\n    return type(value) is int or (type(value) is str and value == \"ValueError\")\n\ndef _same(one, two):\n    \"\"\"Whether two results are the same: equal integers, or the same string.\"\"\"\n    return type(one) is type(two) and one == two\n\ndef _raised(function, *arguments):\n    \"\"\"The class and the message of the exception that a call raises.\"\"\"\n    try:\n        value = function(*arguments)\n    except Exception as problem:\n        return type(problem).__name__, str(problem)\n    return \"no exception\", value\n\ndef _passes(version, test):\n    \"\"\"Whether a version does with the text of a test what the test expects.\"\"\"\n    text, result = test\n    kind, value = _raised(version, text)\n    if kind == \"no exception\":\n        return type(result) is int and _same(value, result)\n    return type(result) is str and kind == result\n\ndef _counted():\n    \"\"\"Run my_tests. Return the tests that count: the first _LIMIT of them, and of\n    two tests for the same text the first.\"\"\"\n    del _COLLECTED[:]\n    my_tests()\n    tests = []\n    for text, result in _COLLECTED[:_LIMIT]:\n        again = [1 for earlier, _ in tests\n                 if type(earlier) is type(text) and earlier == text]\n        if not again:\n            tests.append((text, result))\n    return tests\n\ndef _is_right(test):\n    text, result = test\n    return _is_text(text) and _same(result, _right(text))\n\ndef _sound():\n    \"\"\"Return True if my_tests makes a test and every test that counts is right.\n    Otherwise return a sentence that says what is wrong.\"\"\"\n    tests = _counted()\n    if not tests:\n        return \"my_tests makes no test\"\n    for number, test in enumerate(tests, 1):\n        if not _is_text(test[0]):\n            return \"test %d: the text must be a string of at most 8 characters\" % number\n        if not _is_result(test[1]):\n            return (\"test %d: the result must be an integer or the string ValueError\"\n                    % number)\n        if not _is_right(test):\n            return \"test %d expects a wrong result\" % number\n    return True\n\ndef _catches(letter):\n    \"\"\"Return True if a right test of my_tests fails for this wrong version.\n    Otherwise return a sentence that says so.\"\"\"\n    version = _WRONG[letter]\n    for test in _counted():\n        if _is_right(test) and not _passes(version, test):\n            return True\n    return \"wrong version %s passes all your tests\" % letter\n","tests":{"basic":[["_sound()","True"],["_catches(\"A\")","True"],["_catches(\"B\")","True"]],"general":[["_catches(\"C\")","True"],["_catches(\"D\")","True"],["_catches(\"E\")","True"],["_catches(\"F\")","True"]],"edge":[["_catches(\"G\")","True"],["_catches(\"H\")","True"],["_catches(\"I\")","True"],["_catches(\"J\")","True"],["_catches(\"K\")","True"]],"advanced":[["_catches(\"L\")","True"],["_catches(\"M\")","True"],["_catches(\"N\")","True"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"expect(\"07:30\", 450)"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

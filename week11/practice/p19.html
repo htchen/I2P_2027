@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 11, problem 19: Write the Tests: A Car Park</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 11 lecture</a>
+<a href="index.html">Week 11 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 11 · Practice · Problem 19 of 20</p>
+<h1>Write the Tests: A Car Park</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 15 minutes</li></ul>
+</header>
+<div class="statement">
+<p>Somebody has written a class <code>CarPark</code>. It should work as follows.</p>
+<ul>
+<li><code>CarPark(places)</code> makes an empty car park with that many places. The
+places are numbered from 1.</li>
+<li><code>park.enter(car)</code> lets a car in. The car gets the free place with the
+lowest number, and the method returns that number. If no place is free,
+or if the car is in the car park already, the method returns 0 and
+nothing changes.</li>
+<li><code>park.leave(car)</code> lets a car out. Its place becomes free, and the method
+returns the number of that place. If the car is not in the car park, the
+method returns 0 and nothing changes.</li>
+<li><code>park.free()</code> returns the number of free places.</li>
+</ul>
+<p>A car is a string, such as <code>"a"</code>. Every car park has cars of its own.</p>
+<p>You do not see this class, and you do not write it. You write the tests
+that decide whether it is right.</p>
+<p>One test is one call of the given function <code>expect</code>. Its first argument is
+a <em>script</em>, a list of steps. Its second argument is a list of the right
+results, one for each step. The call
+<code>expect([("new", 3), ("enter", "a"), ("enter", "b")], [None, 1, 2])</code> says:
+"make a car park with 3 places, let the car a in, and let the car b in;
+the right results are <code>None</code>, 1, and 2". A step is one of these tuples.</p>
+<ul>
+<li><code>("new", places)</code> makes a new car park. Its result is <code>None</code>. Every
+script begins with this step.</li>
+<li><code>("enter", car)</code>, <code>("leave", car)</code>, and <code>("free",)</code> call a method of the
+car park that was made last. Mind the comma in <code>("free",)</code>.</li>
+</ul>
+<p>A script may hold more steps <code>("new", places)</code>. Each of them makes another
+car park, and the steps that follow are calls of that car park.</p>
+<p>Write your tests in the body of <code>my_tests</code>, at most 7 of them.</p>
+<p>The hidden tests try your tests on several versions of <code>CarPark</code>. All of
+them are wrong: each returns a wrong result, or stops with an error, for
+at least one script. Your tests <em>catch</em> a wrong version if one of them is
+a script for which the version is wrong. You earn points for every wrong
+version that your tests catch.</p>
+<p>So do not ask which scripts are typical. Ask where somebody who writes
+this class could make a mistake. Every sentence of the description
+promises something: what a method returns when nothing changes, which
+place a car gets after other cars have left, and that a car park has cars
+of its own. Then put your tests there.</p>
+<ul>
+<li>A script has at most 6 steps, and <code>places</code> is an integer from 1 to 9.
+The second argument of <code>expect</code> is a list with one result for each step.
+A test that expects a wrong result catches nothing and costs points: it
+would reject a class that is right.</li>
+<li>Only your first 7 tests count. Of two tests with the same script, only
+the first counts.</li>
+</ul>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p18.html">← Problem 18</a>
+<a href="index.html">All Week 11 problems</a>
+<a href="p20.html">Problem 20 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week11/practice/p19.html","widgets":{"w1":{"id":"11-write-the-tests-a-car-park","points":2,"constraints":[],"entry":["my_tests"],"provided":["expect"],"starter":"def expect(script, results):\n    \"\"\"Say that the steps of script should return results. (Given.)\n\n    Here the function only displays the test. The hidden tests replace it\n    by a function that collects your tests.\n\n    >>> expect([(\"new\", 3), (\"enter\", \"a\"), (\"enter\", \"b\")], [None, 1, 2])\n    [('new', 3), ('enter', 'a'), ('enter', 'b')] should give [None, 1, 2]\n    >>> expect([(\"new\", 3), (\"enter\", \"a\"), (\"free\",)], [None, 1, 2])\n    [('new', 3), ('enter', 'a'), ('free',)] should give [None, 1, 2]\n    \"\"\"\n    print(script, \"should give\", results)\n\n\ndef my_tests():\n    \"\"\"Test CarPark: call expect once for each test, at most 7 times.\"\"\"\n    \"*** YOUR CODE HERE ***\"\n","support":"_LIMIT = 7\n\n_STEPS = 6\n\n_COLLECTED = []\n\ndef expect(script, results):\n    \"\"\"Collect one test. This function replaces the given one. It keeps copies of\n    the two lists, so that a later change of a list does not change the test.\"\"\"\n    if type(script) is list:\n        script = list(script)\n    if type(results) is list:\n        results = list(results)\n    _COLLECTED.append((script, results))\n\nclass _CarPark:\n    \"\"\"A right car park. It has a list with one entry for each place: the car that\n    stands there, or None.\"\"\"\n\n    def __init__(self, places):\n        self.cars = [None] * places\n\n    def enter(self, car):\n        if car in self.cars or None not in self.cars:\n            return 0\n        place = self.cars.index(None)\n        self.cars[place] = car\n        return place + 1\n\n    def leave(self, car):\n        if car not in self.cars:\n            return 0\n        place = self.cars.index(car)\n        self.cars[place] = None\n        return place + 1\n\n    def free(self):\n        return self.cars.count(None)\n\nclass _VersionA(_CarPark):        # every car that comes in or goes out:\n    def enter(self, car):         # the places are numbered from 0\n        if car in self.cars or None not in self.cars:\n            return 0\n        place = self.cars.index(None)\n        self.cars[place] = car\n        return place\n\n    def leave(self, car):\n        if car not in self.cars:\n            return 0\n        place = self.cars.index(car)\n        self.cars[place] = None\n        return place\n\nclass _VersionB(_CarPark):        # free(), unless as many places are free as\n    def free(self):               # taken: it counts the cars\n        return len(self.cars) - self.cars.count(None)\n\nclass _VersionC(_CarPark):        # a car that is in comes in again while a place\n    def enter(self, car):         # is free: it gets a second place\n        if None not in self.cars:\n            return 0\n        place = self.cars.index(None)\n        self.cars[place] = car\n        return place + 1\n\nclass _VersionD(_CarPark):        # a car that is not in goes out: an error\n    def leave(self, car):\n        place = self.cars.index(car)\n        self.cars[place] = None\n        return place + 1\n\nclass _VersionE(_CarPark):        # a car comes in after a car has gone out:\n    def __init__(self, places):   # no place is given twice\n        _CarPark.__init__(self, places)\n        self.given = 0\n\n    def enter(self, car):\n        if car in self.cars or self.given == len(self.cars):\n            return 0\n        self.cars[self.given] = car\n        self.given = self.given + 1\n        return self.given\n\nclass _VersionF(_CarPark):        # free() after a car has gone out:\n    def __init__(self, places):   # the number only goes down\n        _CarPark.__init__(self, places)\n        self.left = places\n\n    def enter(self, car):\n        place = _CarPark.enter(self, car)\n        if place > 0:\n            self.left = self.left - 1\n        return place\n\n    def free(self):\n        return self.left\n\nclass _VersionG(_CarPark):        # a car that has gone out comes in again or goes\n    def __init__(self, places):   # out again: the car park still knows its place\n        _CarPark.__init__(self, places)\n        self.known = {}\n\n    def enter(self, car):\n        if car in self.known:\n            return 0\n        place = _CarPark.enter(self, car)\n        if place > 0:\n            self.known[car] = place\n        return place\n\n    def leave(self, car):\n        _CarPark.leave(self, car)\n        return self.known.get(car, 0)\n\nclass _VersionH(_CarPark):        # a new car comes to a full car park:\n    def enter(self, car):         # it gets one more place\n        if car in self.cars:\n            return 0\n        if None not in self.cars:\n            self.cars.append(None)\n        place = self.cars.index(None)\n        self.cars[place] = car\n        return place + 1\n\nclass _VersionI(_CarPark):        # a new car comes when one place is free:\n    def enter(self, car):         # the last place is never given\n        if self.cars.count(None) == 1:\n            return 0\n        return _CarPark.enter(self, car)\n\nclass _VersionJ(_CarPark):        # the car in the place with the highest number\n    def leave(self, car):         # goes out: the search ends one place too early\n        for place in range(len(self.cars) - 1):\n            if self.cars[place] == car:\n                self.cars[place] = None\n                return place + 1\n        return 0\n\nclass _VersionK:                  # a second car park, when the first holds a car:\n    cars = {}                     # all car parks share their cars\n\n    def __init__(self, places):\n        self.places = places\n\n    def enter(self, car):\n        if car in self.cars or len(self.cars) >= self.places:\n            return 0\n        place = 1\n        while place in self.cars.values():\n            place = place + 1\n        self.cars[car] = place\n        return place\n\n    def leave(self, car):\n        if car not in self.cars:\n            return 0\n        return self.cars.pop(car)\n\n    def free(self):\n        return self.places - len(self.cars)\n\nclass _VersionL(_CarPark):        # a car comes in when a place is free below a\n    def enter(self, car):         # place that is taken: it gets the number of\n        if car in self.cars or None not in self.cars:      # cars and one more\n            return 0\n        place = len(self.cars) - self.cars.count(None)\n        self.cars[self.cars.index(None)] = car\n        return place + 1\n\nclass _VersionM(_CarPark):        # a car comes in when two places are free and the\n    def __init__(self, places):   # higher one was freed last: it gets that one\n        _CarPark.__init__(self, places)\n        self.freed = []\n\n    def enter(self, car):\n        if car in self.cars or None not in self.cars:\n            return 0\n        place = self.cars.index(None)\n        if self.freed:\n            place = self.freed.pop()\n        self.cars[place] = car\n        return place + 1\n\n    def leave(self, car):\n        place = _CarPark.leave(self, car)\n        if place > 0:\n            self.freed.append(place - 1)\n        return place\n\nclass _VersionN(_VersionM):       # a car comes in when two places are free and the\n    def enter(self, car):         # higher one was freed first: it gets that one\n        if car in self.cars or None not in self.cars:\n            return 0\n        place = self.cars.index(None)\n        if self.freed:\n            place = self.freed.pop(0)\n        self.cars[place] = car\n        return place + 1\n\n_WRONG = {\"A\": _VersionA, \"B\": _VersionB, \"C\": _VersionC, \"D\": _VersionD,\n          \"E\": _VersionE, \"F\": _VersionF, \"G\": _VersionG, \"H\": _VersionH,\n          \"I\": _VersionI, \"J\": _VersionJ, \"K\": _VersionK, \"L\": _VersionL,\n          \"M\": _VersionM, \"N\": _VersionN}\n\ndef _is_step(step):\n    if type(step) is not tuple or not step:\n        return False\n    if step[0] == \"new\":\n        return len(step) == 2 and type(step[1]) is int and 1 \u003c= step[1] \u003c= 9\n    if step[0] in (\"enter\", \"leave\"):\n        return len(step) == 2 and type(step[1]) is str\n    return step == (\"free\",)\n\ndef _is_script(script):\n    \"\"\"True for a list of at most _STEPS steps that begins with a step \"new\".\"\"\"\n    return (type(script) is list and 1 \u003c= len(script) \u003c= _STEPS\n            and all([_is_step(step) for step in script]) and script[0][0] == \"new\")\n\ndef _play(park_class, script):\n    \"\"\"Play a script on new car parks of one class. Return a list of what the steps\n    returned. A step that stops with an error gives the string \"error\", and the\n    script ends there. The version that keeps its cars in the class starts every\n    script with no cars.\"\"\"\n    _VersionK.cars = {}\n    results = []\n    park = None\n    for step in script:\n        try:\n            if step[0] == \"new\":\n                park = park_class(step[1])\n                results.append(None)\n            elif step[0] == \"enter\":\n                results.append(park.enter(step[1]))\n            elif step[0] == \"leave\":\n                results.append(park.leave(step[1]))\n            else:\n                results.append(park.free())\n        except Exception:\n            results.append(\"error\")\n            break\n    return results\n\ndef _same(one, other):\n    \"\"\"True for two lists with the same items of the same types.\"\"\"\n    return (type(one) is list and type(other) is list and len(one) == len(other)\n            and all([type(x) is type(y) and x == y for x, y in zip(one, other)]))\n\ndef _counted():\n    \"\"\"Run my_tests. Return the tests that count: the first _LIMIT of them, and of\n    two tests with the same script the first.\"\"\"\n    del _COLLECTED[:]\n    my_tests()\n    tests = []\n    for script, results in _COLLECTED[:_LIMIT]:\n        again = [1 for earlier, _ in tests\n                 if type(earlier) is type(script) and earlier == script]\n        if not again:\n            tests.append((script, results))\n    return tests\n\ndef _is_right(test):\n    script, results = test\n    return _is_script(script) and _same(results, _play(_CarPark, script))\n\ndef _sound():\n    \"\"\"Return True if my_tests makes a test and every test that counts is right.\n    Otherwise return a sentence that says what is wrong.\"\"\"\n    tests = _counted()\n    if not tests:\n        return \"my_tests makes no test\"\n    for number, test in enumerate(tests, 1):\n        script, results = test\n        if not _is_script(script):\n            return (\"test %d: the script must be a list of at most %d steps that \"\n                    \"begins with a step 'new'\" % (number, _STEPS))\n        if type(results) is not list or len(results) != len(script):\n            return (\"test %d: the second argument must be a list with one result \"\n                    \"for each step\" % number)\n        if not _is_right(test):\n            return \"test %d expects a wrong result\" % number\n    return True\n\ndef _catches(letter):\n    \"\"\"Return True if a right test of my_tests fails for this wrong version.\n    Otherwise return a sentence that says so.\"\"\"\n    for test in _counted():\n        if _is_right(test) and not _same(test[1], _play(_WRONG[letter], test[0])):\n            return True\n    return \"wrong version %s passes all your tests\" % letter\n","tests":{"basic":[["_sound()","True"],["_catches(\"A\")","True"],["_catches(\"B\")","True"]],"general":[["_catches(\"C\")","True"],["_catches(\"D\")","True"],["_catches(\"E\")","True"],["_catches(\"F\")","True"],["_catches(\"G\")","True"]],"edge":[["_catches(\"H\")","True"],["_catches(\"I\")","True"],["_catches(\"J\")","True"],["_catches(\"K\")","True"]],"advanced":[["_catches(\"L\")","True"],["_catches(\"M\")","True"],["_catches(\"N\")","True"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"expect([(\"new\", 3), (\"enter\", \"a\"), (\"enter\", \"b\")], [None, 1, 2])"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

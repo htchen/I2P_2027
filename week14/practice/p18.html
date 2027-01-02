@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 14, problem 18: Read and Judge: A Ratio in a Text</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 14 lecture</a>
+<a href="index.html">Week 14 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 14 · Practice · Problem 18 of 18</p>
+<h1>Read and Judge: A Ratio in a Text</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 15 minutes</li></ul>
+</header>
+<div class="statement">
+<p>A <em>ratio</em> is a text with exactly one slash, such as <code>3/4</code>, in which <code>int</code>
+accepts the part before the slash and the part after it, and in which the
+number after the slash is not 0. The file below defines five functions,
+<code>ratio_a</code> to <code>ratio_e</code>. Each of them takes a string and is supposed to do
+this:</p>
+<ul>
+<li>if the string is a ratio, return the first number divided by the
+second, which is 0.75 for <code>"3/4"</code>;</li>
+<li>for every other string, raise a <code>ValueError</code> with the message
+<code>no ratio</code>.</li>
+</ul>
+<p>Each of the five passes its two examples. But only some of them are right
+for every string.</p>
+<p>All five call <code>text.split("/")</code>, which cuts a text at every slash:
+<code>"3/4".split("/")</code> is <code>["3", "4"]</code>, <code>"34".split("/")</code> is <code>["34"]</code>, and
+<code>"3/4/5".split("/")</code> is <code>["3", "4", "5"]</code>.</p>
+<p>Read the five functions and judge them. Below the functions, replace each
+<code>"?"</code>:</p>
+<ul>
+<li>if the function is right for every string, by <code>None</code>;</li>
+<li>if it is not, by a string for which the function does not do what it is
+supposed to do: it returns another value, it returns a value where it
+should raise the <code>ValueError</code>, or it raises another exception.</li>
+</ul>
+<p><code>wrong_a</code> belongs to <code>ratio_a</code>, <code>wrong_b</code> to <code>ratio_b</code>, and so on. Do not
+change the five functions.</p>
+<p>Decide by reading first. For every operation that can fail, ask which
+exception it raises, and whether a clause of the <code>try</code> statement around it
+handles an exception of that class. Then you may call the functions at the
+prompt, to test what you think.</p>
+<p>Your string has at most 10 characters. A string for which the function is
+wrong, but which is not one of the shortest such strings, earns a part of
+the points.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p17.html">← Problem 17</a>
+<a href="index.html">All Week 14 problems</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week14/practice/p18.html","widgets":{"w1":{"id":"14-read-and-judge-a-ratio-in-a-text","points":2,"constraints":[],"entry":["wrong_a","wrong_b","wrong_c","wrong_d","wrong_e"],"provided":["ratio_a","ratio_b","ratio_c","ratio_d","ratio_e"],"starter":"def ratio_a(text):\n    \"\"\"Return the value of the ratio that the string text shows.\n\n    >>> ratio_a(\"3/4\")\n    0.75\n    >>> ratio_a(\"x/4\")\n    Traceback (most recent call last):\n        ...\n    ValueError: no ratio\n    \"\"\"\n    parts = text.split(\"/\")\n    if len(parts) != 2:\n        raise ValueError(\"no ratio\")\n    try:\n        return int(parts[0]) / int(parts[1])\n    except (ValueError, ZeroDivisionError):\n        raise ValueError(\"no ratio\")\n\n\ndef ratio_b(text):\n    \"\"\"Return the value of the ratio that the string text shows.\n\n    >>> ratio_b(\"3/4\")\n    0.75\n    >>> ratio_b(\"x/4\")\n    Traceback (most recent call last):\n        ...\n    ValueError: no ratio\n    \"\"\"\n    try:\n        top, bottom = text.split(\"/\")\n        top, bottom = int(top), int(bottom)\n    except ValueError:\n        raise ValueError(\"no ratio\")\n    return top / bottom\n\n\ndef ratio_c(text):\n    \"\"\"Return the value of the ratio that the string text shows.\n\n    >>> ratio_c(\"3/4\")\n    0.75\n    >>> ratio_c(\"x/4\")\n    Traceback (most recent call last):\n        ...\n    ValueError: no ratio\n    \"\"\"\n    parts = text.split(\"/\")\n    try:\n        return int(parts[0]) / int(parts[1])\n    except (ValueError, IndexError, ZeroDivisionError):\n        raise ValueError(\"no ratio\")\n\n\ndef ratio_d(text):\n    \"\"\"Return the value of the ratio that the string text shows.\n\n    >>> ratio_d(\"3/4\")\n    0.75\n    >>> ratio_d(\"x/4\")\n    Traceback (most recent call last):\n        ...\n    ValueError: no ratio\n    \"\"\"\n    try:\n        top, bottom = text.split(\"/\")\n        return int(top) / int(bottom)\n    except (ValueError, ZeroDivisionError):\n        raise ValueError(\"no ratio\")\n\n\ndef ratio_e(text):\n    \"\"\"Return the value of the ratio that the string text shows.\n\n    >>> ratio_e(\"3/4\")\n    0.75\n    >>> ratio_e(\"x/4\")\n    Traceback (most recent call last):\n        ...\n    ValueError: no ratio\n    \"\"\"\n    parts = text.split(\"/\")\n    try:\n        top, bottom = int(parts[0]), int(parts[1])\n    except ValueError:\n        raise ValueError(\"no ratio\")\n    if len(parts) > 2 or bottom == 0:\n        raise ValueError(\"no ratio\")\n    return top / bottom\n\n\nwrong_a = \"?\"\nwrong_b = \"?\"\nwrong_c = \"?\"\nwrong_d = \"?\"\nwrong_e = \"?\"\n","support":"def _ratio_a(text):\n    parts = text.split(\"/\")\n    if len(parts) != 2:\n        raise ValueError(\"no ratio\")\n    try:\n        return int(parts[0]) / int(parts[1])\n    except (ValueError, ZeroDivisionError):\n        raise ValueError(\"no ratio\")\n\ndef _ratio_b(text):\n    try:\n        top, bottom = text.split(\"/\")\n        top, bottom = int(top), int(bottom)\n    except ValueError:\n        raise ValueError(\"no ratio\")\n    return top / bottom\n\ndef _ratio_c(text):\n    parts = text.split(\"/\")\n    try:\n        return int(parts[0]) / int(parts[1])\n    except (ValueError, IndexError, ZeroDivisionError):\n        raise ValueError(\"no ratio\")\n\ndef _ratio_d(text):\n    try:\n        top, bottom = text.split(\"/\")\n        return int(top) / int(bottom)\n    except (ValueError, ZeroDivisionError):\n        raise ValueError(\"no ratio\")\n\ndef _ratio_e(text):\n    parts = text.split(\"/\")\n    try:\n        top, bottom = int(parts[0]), int(parts[1])\n    except ValueError:\n        raise ValueError(\"no ratio\")\n    if len(parts) > 2 or bottom == 0:\n        raise ValueError(\"no ratio\")\n    return top / bottom\n\n_FUNCTIONS = {\"a\": _ratio_a, \"b\": _ratio_b, \"c\": _ratio_c, \"d\": _ratio_d, \"e\": _ratio_e}\n\n_LONGEST = 10\n\n_SHORTEST = {\"b\": 3, \"c\": 4, \"e\": 1}\n\ndef _integer(part):\n    \"\"\"The integer that a string shows, or None if int does not accept the string.\"\"\"\n    try:\n        return int(part)\n    except ValueError:\n        return None\n\ndef _wanted(text):\n    \"\"\"What a right function does with a string: the class and the message of the\n    exception that it raises, or \"no exception\" and the value that it returns.\"\"\"\n    cut = text.find(\"/\")\n    if cut >= 0 and text.find(\"/\", cut + 1) \u003c 0:\n        top, bottom = _integer(text[:cut]), _integer(text[cut + 1:])\n        if top is not None and bottom is not None and bottom != 0:\n            return \"no exception\", top / bottom\n    return \"ValueError\", \"no ratio\"\n\ndef _raised(function, *arguments):\n    \"\"\"The class and the message of the exception that a call raises.\"\"\"\n    try:\n        value = function(*arguments)\n    except Exception as problem:\n        return type(problem).__name__, str(problem)\n    return \"no exception\", value\n\ndef _shows(letter, answer):\n    \"\"\"Return whether answer is a string of at most 10 characters for which the\n    function does not do what a right function does.\"\"\"\n    if type(answer) is not str or len(answer) > _LONGEST:\n        return False\n    return _raised(_FUNCTIONS[letter], answer) != _wanted(answer)\n\ndef _judged(letter, answer):\n    \"\"\"Return whether answer is None for a right function, or a string that shows\n    that a wrong one is wrong.\"\"\"\n    if letter not in _SHORTEST:\n        return answer is None\n    return _shows(letter, answer)\n\ndef _shortest(letter, answer):\n    \"\"\"Return whether answer shows that the function is wrong and no shorter string\n    does.\"\"\"\n    return _shows(letter, answer) and len(answer) == _SHORTEST[letter]\n\ndef _told_apart(right, wrong, answer_right, answer_wrong):\n    \"\"\"Return whether a right function and a wrong one that is written like it are\n    both judged as they are.\"\"\"\n    return _judged(right, answer_right) and _judged(wrong, answer_wrong)\n","tests":{"basic":[["_judged(\"a\", wrong_a)","True"],["_judged(\"b\", wrong_b)","True"]],"general":[["_judged(\"d\", wrong_d)","True"],["_judged(\"c\", wrong_c)","True"],["_judged(\"e\", wrong_e)","True"]],"edge":[["_shortest(\"b\", wrong_b)","True"],["_shortest(\"c\", wrong_c)","True"],["_shortest(\"e\", wrong_e)","True"]],"advanced":[["_told_apart(\"a\", \"c\", wrong_a, wrong_c)","True"],["_told_apart(\"d\", \"b\", wrong_d, wrong_b)","True"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"ratio_a(\"3/4\")"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>

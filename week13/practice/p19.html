@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;self&#x27; &#x27;wasm-unsafe-eval&#x27;; style-src &#x27;self&#x27;; img-src &#x27;self&#x27; data:; connect-src &#x27;self&#x27;; worker-src blob:; child-src blob:; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Week 13, problem 19: Read and Review: A Stream without Repeats</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/site.css?v=a1e9dd6ccf">
+</head>
+<body data-python="eager">
+<header class="topbar"><nav class="topbar__inner" aria-label="Site">
+<a class="topbar__home" href="../../index.html">Introduction to Programming (in Python)</a>
+<a href="../index.html">Week 13 lecture</a>
+<a href="index.html">Week 13 practice</a>
+</nav></header>
+<div class="page">
+<p class="runtime" id="runtime" data-state="idle" role="status"><span class="runtime__dot" aria-hidden="true"></span><span class="runtime__text"></span> <button type="button" class="link-button" id="runtime-start" hidden>Start Python now</button></p>
+<noscript><p class="runtime">The exercises and the figures of this page need JavaScript. The text can be read without it.</p></noscript>
+<header class="masthead">
+<p class="eyebrow">Week 13 · Practice · Problem 19 of 20</p>
+<h1>Read and Review: A Stream without Repeats</h1>
+<ul class="facts"><li>Standard</li><li>2 points</li><li>about 15 minutes</li></ul>
+</header>
+<div class="statement">
+<p>The function <code>no_repeats</code> below takes a stream and returns the stream of
+its items without every item that is equal to the item before it: from 3,
+3, 5, 3, 3 it makes 3, 5, 3. It is right, and it is lazy: it asks for a
+rest of its argument only when somebody asks for a rest of its result.</p>
+<p>Six people have each changed <code>no_repeats</code>, and the results are
+<code>no_repeats_a</code> to <code>no_repeats_f</code>. Each of them says: "my version returns
+the same results." Read the six versions and review them.</p>
+<p>In your answers a list stands for a stream. The list <code>[3, 3, 5]</code> is the
+stream of the items 3, 3, and 5, which ends behind 5. The last item of a
+list may be the string <code>"stop"</code>: <code>[3, 5, "stop"]</code> is a stream that begins
+with 3 and 5 and cannot go on behind 5. Whoever asks for the rest behind 5
+is stopped by an error, as with <code>stream(5, lambda: 1 / 0)</code>. At least one
+integer stands before <code>"stop"</code>.</p>
+<p>Think of a reader who calls a function with a stream, takes the first
+item of the result, asks for the rest, takes its first item, and so on,
+until the result ends or an error stops the reader. Two functions return
+<em>the same results</em> for a stream if this reader gets the same items from
+both, and is stopped by an error behind the same number of items, or is
+not stopped by one at all. So the items are not all that counts: a version
+that asks for a rest of its argument earlier than <code>no_repeats</code> does can
+stop the reader earlier.</p>
+<p>Below the functions, replace each <code>"?"</code>:</p>
+<ul>
+<li>by the string <code>"same"</code>, if the version returns the same results as
+<code>no_repeats</code> for every stream that such a list stands for;</li>
+<li>by a list that stands for a stream for which the version and
+<code>no_repeats</code> return different results, if it does not.</li>
+</ul>
+<p><code>change_a</code> belongs to <code>no_repeats_a</code>, <code>change_b</code> to <code>no_repeats_b</code>, and so
+on. Do not change the functions.</p>
+<p>Decide by reading first. Ask what each change does to a stream without
+items, to a stream with equal items, and to a rest that nobody has asked
+for. Then you may call the functions at the prompt, to test what you
+think.</p>
+<p>A list of yours has at most 5 items, and <code>"stop"</code> counts as one of them.
+A list that shows the difference but is longer than it needs to be earns a
+part of the points. The file gives you <code>take</code> and <code>stream_filter</code>.</p>
+</div>
+
+<div class="slot" data-widget="problem" data-ref="w1"></div>
+<nav class="pager" aria-label="More"><a href="p18.html">← Problem 18</a>
+<a href="index.html">All Week 13 problems</a>
+<a href="p20.html">Problem 20 →</a></nav>
+<footer class="colophon">
+<p>Python runs inside your browser tab (Pyodide 314.0.8, which is CPython 3.14 compiled to WebAssembly). Nothing you type is sent to a server. Your work is saved in this browser only; the <a href="../../index.html#saved-work">home page</a> has a button that removes it.</p>
+</footer>
+</div>
+<script type="application/json" id="page-data">{"page":"week13/practice/p19.html","widgets":{"w1":{"id":"13-read-and-review-a-stream-without-repeats","points":2,"constraints":[],"entry":["change_a","change_b","change_c","change_d","change_e","change_f"],"provided":["take","stream_filter","no_repeats","no_repeats_a","no_repeats_b","no_repeats_c","no_repeats_d","no_repeats_e","no_repeats_f"],"starter":"from sicp import stream, stream_first, stream_rest, empty_stream\n\n\ndef take(s, n):\n    \"\"\"Return the list of the first n items of the stream s, or of all its\n    items if it has fewer than n. (Given.)\"\"\"\n    items = []\n    while n > 0 and s is not empty_stream:\n        items.append(stream_first(s))\n        n = n - 1\n        if n > 0:\n            s = stream_rest(s)\n    return items\n\n\ndef stream_filter(keep, s):\n    \"\"\"Return the stream of the items x of the stream s for which keep(x)\n    is true. (Given.)\"\"\"\n    while s is not empty_stream and not keep(stream_first(s)):\n        s = stream_rest(s)\n    if s is empty_stream:\n        return empty_stream\n    return stream(stream_first(s), lambda: stream_filter(keep, stream_rest(s)))\n\n\ndef no_repeats(s):\n    \"\"\"Return the stream of the items of the stream s, without every item\n    that is equal to the item before it.\n\n    >>> s = stream(3, lambda: stream(3, lambda: stream(5, lambda: empty_stream)))\n    >>> take(no_repeats(s), 6)\n    [3, 5]\n    >>> stopped = stream(7, lambda: 1 / 0)\n    >>> stream_first(no_repeats(stopped))\n    7\n    \"\"\"\n    if s is empty_stream:\n        return empty_stream\n    x = stream_first(s)\n\n    def others():\n        t = stream_rest(s)\n        while t is not empty_stream and stream_first(t) == x:\n            t = stream_rest(t)\n        return no_repeats(t)\n\n    return stream(x, others)\n\n\ndef no_repeats_a(s):\n    \"\"\"A changed version of no_repeats: the loop is in a function of its own.\"\"\"\n    def skip(t):\n        while t is not empty_stream and stream_first(t) == x:\n            t = stream_rest(t)\n        return t\n\n    if s is empty_stream:\n        return empty_stream\n    x = stream_first(s)\n    return stream(x, lambda: no_repeats_a(skip(stream_rest(s))))\n\n\ndef no_repeats_b(s):\n    \"\"\"A changed version of no_repeats: the loop is before the return statement.\"\"\"\n    if s is empty_stream:\n        return empty_stream\n    x = stream_first(s)\n    t = stream_rest(s)\n    while t is not empty_stream and stream_first(t) == x:\n        t = stream_rest(t)\n    return stream(x, lambda: no_repeats_b(t))\n\n\ndef no_repeats_c(s):\n    \"\"\"A changed version of no_repeats: an if statement for the loop.\"\"\"\n    if s is empty_stream:\n        return empty_stream\n    x = stream_first(s)\n\n    def others():\n        t = stream_rest(s)\n        if t is not empty_stream and stream_first(t) == x:\n            t = stream_rest(t)\n        return no_repeats_c(t)\n\n    return stream(x, others)\n\n\ndef no_repeats_d(s):\n    \"\"\"A changed version of no_repeats: the end is looked for behind the loop.\"\"\"\n    x = stream_first(s)\n\n    def others():\n        t = stream_rest(s)\n        while t is not empty_stream and stream_first(t) == x:\n            t = stream_rest(t)\n        if t is empty_stream:\n            return empty_stream\n        return no_repeats_d(t)\n\n    return stream(x, others)\n\n\ndef no_repeats_e(s):\n    \"\"\"A changed version of no_repeats: an item is compared with the one before.\"\"\"\n    if s is empty_stream:\n        return empty_stream\n\n    def others():\n        before, t = s, stream_rest(s)\n        while t is not empty_stream and stream_first(t) == stream_first(before):\n            before, t = t, stream_rest(t)\n        return no_repeats_e(t)\n\n    return stream(stream_first(s), others)\n\n\ndef no_repeats_f(s):\n    \"\"\"A changed version of no_repeats: a filter for the loop.\"\"\"\n    if s is empty_stream:\n        return empty_stream\n    x = stream_first(s)\n\n    def others():\n        return no_repeats_f(stream_filter(lambda y: y != x, stream_rest(s)))\n\n    return stream(x, others)\n\n\nchange_a = \"?\"\nchange_b = \"?\"\nchange_c = \"?\"\nchange_d = \"?\"\nchange_e = \"?\"\nchange_f = \"?\"\n","support":"def _filter(keep, s):\n    while s is not empty_stream and not keep(stream_first(s)):\n        s = stream_rest(s)\n    if s is empty_stream:\n        return empty_stream\n    return stream(stream_first(s), lambda: _filter(keep, stream_rest(s)))\n\ndef _no_repeats(s):\n    if s is empty_stream:\n        return empty_stream\n    x = stream_first(s)\n\n    def others():\n        t = stream_rest(s)\n        while t is not empty_stream and stream_first(t) == x:\n            t = stream_rest(t)\n        return _no_repeats(t)\n\n    return stream(x, others)\n\ndef _no_repeats_a(s):\n    def skip(t):\n        while t is not empty_stream and stream_first(t) == x:\n            t = stream_rest(t)\n        return t\n\n    if s is empty_stream:\n        return empty_stream\n    x = stream_first(s)\n    return stream(x, lambda: _no_repeats_a(skip(stream_rest(s))))\n\ndef _no_repeats_b(s):\n    if s is empty_stream:\n        return empty_stream\n    x = stream_first(s)\n    t = stream_rest(s)\n    while t is not empty_stream and stream_first(t) == x:\n        t = stream_rest(t)\n    return stream(x, lambda: _no_repeats_b(t))\n\ndef _no_repeats_c(s):\n    if s is empty_stream:\n        return empty_stream\n    x = stream_first(s)\n\n    def others():\n        t = stream_rest(s)\n        if t is not empty_stream and stream_first(t) == x:\n            t = stream_rest(t)\n        return _no_repeats_c(t)\n\n    return stream(x, others)\n\ndef _no_repeats_d(s):\n    x = stream_first(s)\n\n    def others():\n        t = stream_rest(s)\n        while t is not empty_stream and stream_first(t) == x:\n            t = stream_rest(t)\n        if t is empty_stream:\n            return empty_stream\n        return _no_repeats_d(t)\n\n    return stream(x, others)\n\ndef _no_repeats_e(s):\n    if s is empty_stream:\n        return empty_stream\n\n    def others():\n        before, t = s, stream_rest(s)\n        while t is not empty_stream and stream_first(t) == stream_first(before):\n            before, t = t, stream_rest(t)\n        return _no_repeats_e(t)\n\n    return stream(stream_first(s), others)\n\ndef _no_repeats_f(s):\n    if s is empty_stream:\n        return empty_stream\n    x = stream_first(s)\n\n    def others():\n        return _no_repeats_f(_filter(lambda y: y != x, stream_rest(s)))\n\n    return stream(x, others)\n\n_VERSIONS = {\"a\": _no_repeats_a, \"b\": _no_repeats_b, \"c\": _no_repeats_c,\n             \"d\": _no_repeats_d, \"e\": _no_repeats_e, \"f\": _no_repeats_f}\n\n_LONGEST = 5\n\n_SHORTEST = {\"b\": 2, \"c\": 3, \"d\": 0, \"f\": 3}\n\ndef _is_stream_list(answer):\n    \"\"\"Whether answer is a list that stands for a stream: at most 5 items, all of\n    them integers, but the last one may be the string \"stop\" behind an integer.\"\"\"\n    if type(answer) is not list or len(answer) > _LONGEST:\n        return False\n    numbers = answer\n    if len(answer) > 1 and type(answer[-1]) is str and answer[-1] == \"stop\":\n        numbers = answer[:-1]\n    return all([type(item) is int for item in numbers])\n\ndef _stream_for(items, k=0):\n    \"\"\"The stream that a list stands for. Its rest behind the last integer is\n    empty_stream, or cannot be computed if the list ends with \"stop\".\"\"\"\n    if k == len(items):\n        return empty_stream\n    assert type(items[k]) is int, \"this stream cannot go on\"\n    return stream(items[k], lambda: _stream_for(items, k + 1))\n\ndef _read(function, items):\n    \"\"\"What a reader gets from function(the stream for items): the items one after\n    the other, and then \"end\", or \"error\" where an error stops the reader.\"\"\"\n    got = []\n    try:\n        s = function(_stream_for(items))\n        while s is not empty_stream and len(got) \u003c= _LONGEST:\n            got.append(stream_first(s))\n            s = stream_rest(s)\n    except Exception:\n        return got + [\"error\"]\n    return got + [\"end\"]\n\ndef _shows(letter, answer):\n    \"\"\"Return whether answer is a list that stands for a stream for which the\n    version and no_repeats return different results.\"\"\"\n    if not _is_stream_list(answer):\n        return False\n    return _read(_VERSIONS[letter], list(answer)) != _read(_no_repeats, list(answer))\n\ndef _reviewed(letter, answer):\n    \"\"\"Return whether answer is \"same\" for a version that changes nothing, or a list\n    that shows the difference for a version that changes something.\"\"\"\n    if letter not in _SHORTEST:\n        return type(answer) is str and answer == \"same\"\n    return _shows(letter, answer)\n\ndef _shortest(letter, answer):\n    \"\"\"Return whether answer shows the difference and no shorter list does.\"\"\"\n    return _shows(letter, answer) and len(answer) == _SHORTEST[letter]\n","tests":{"basic":[["_reviewed(\"c\", change_c)","True"],["_reviewed(\"f\", change_f)","True"]],"general":[["_reviewed(\"a\", change_a)","True"],["_reviewed(\"b\", change_b)","True"],["_reviewed(\"d\", change_d)","True"]],"edge":[["_reviewed(\"e\", change_e)","True"],["_shortest(\"c\", change_c)","True"],["_shortest(\"f\", change_f)","True"]],"advanced":[["_shortest(\"b\", change_b)","True"],["_shortest(\"d\", change_d)","True"]]},"weights":{"basic":0.2,"general":0.3,"edge":0.3,"advanced":0.2},"time_limit":3.0,"example":"s = stream(3, lambda: stream(3, lambda: stream(5, lambda: empty_stream)))"}},"runtime":{"base":"../../assets/pyodide/"}}</script>
+<script src="../../assets/python.js?v=a1e9dd6ccf"></script>
+<script src="../../assets/site.js?v=a1e9dd6ccf"></script>
+</body>
+</html>
