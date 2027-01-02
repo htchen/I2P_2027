@@ -79,6 +79,7 @@ The final grade is determined by ten hands-on programming examinations, each acc
 - Depending on the number of enrolled students, examinations may be conducted in two separate sessions. Different but comparable sets of problems may be used across sessions, targeting the same learning objectives and comparable levels of difficulty.
 - A substantial collection of ungraded programming exercises will be provided throughout the semester to help students develop their programming skills and prepare for the examinations.
 - All examination problems are presented in English.
+- Examinations are closed-book: no lecture notes, books, personal files, or websites may be opened. The examination computers are disconnected from external networks, so online search is not available.
 - The use of generative AI tools is prohibited during examinations.
 - There is no final project.
 - An optional one-day team hackathon (up to three students per team) on creating a new programming language is held on the weekend of Week 14. The use of generative AI tools is encouraged during the hackathon. It is not graded, but teams that complete their language and give a 5–7 minute presentation on the day receive 1–5 bonus points. Presentations take place in five parallel groups, and the top two teams from each group give a 10-minute final presentation.

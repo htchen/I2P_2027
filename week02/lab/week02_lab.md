@@ -59,7 +59,11 @@ An examination has four problems, one of each level, and lasts 90 minutes.
   own, and no websites. The computers are cut off from outside networks, so
   you cannot search either.
 
-Part 1 of this lab has the same rules.
+Part 1 of this lab has the same rules, with one difference: the network is
+not cut off. The lab uses an honour system: you keep the rules yourself.
+Open nothing, not even the course website. Do not search, and do not use
+AI. Only a score that you earn under the rules tells you what to expect in
+Exam 1.
 
 ## How to use the 90 minutes
 
