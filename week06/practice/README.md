@@ -1,6 +1,6 @@
 # Week 6 Practice — Data Abstraction
 
-16 ungraded problems. Work on as many as you can; the examinations use problems of the same style and the same four levels.
+18 ungraded problems. Work on as many as you can; the examinations use problems of the same style and the same four levels.
 
 ## How to work on a problem
 
@@ -44,6 +44,8 @@ Three rules hold for every problem, here and in the examinations:
 | 14 | [Days between Dates](#p14-days-between-dates) | Intermediate | 25 | [`p14_days_between_dates.py`](p14_days_between_dates.py) |
 | 15 | [The Closest Fraction](#p15-the-closest-fraction) | Challenging | 30 | [`p15_the_closest_fraction.py`](p15_the_closest_fraction.py) |
 | 16 | [Powers of Anything](#p16-powers-of-anything) | Challenging | 30 | [`p16_powers_of_anything.py`](p16_powers_of_anything.py) |
+| 17 | [Write the Tests: Minutes before a Time of Day](#p17-write-the-tests-minutes-before-a-time-of-day) | Standard | 15 | [`p17_write_the_tests_minutes_before_a_time_of_day.py`](p17_write_the_tests_minutes_before_a_time_of_day.py) |
+| 18 | [Read and Rewrite: The Segment Puzzle](#p18-read-and-rewrite-the-segment-puzzle) | Intermediate | 20 | [`p18_read_and_rewrite_the_segment_puzzle.py`](p18_read_and_rewrite_the_segment_puzzle.py) |
 
 ---
 
@@ -1568,6 +1570,208 @@ def fib(n):
     0
     >>> fib(90)
     2880067194370816120
+    """
+    "*** YOUR CODE HERE ***"
+```
+
+---
+
+## P17. Write the Tests: Minutes before a Time of Day
+
+*Standard · about 15 minutes · [`p17_write_the_tests_minutes_before_a_time_of_day.py`](p17_write_the_tests_minutes_before_a_time_of_day.py)*
+
+A time of day, such as 09:50, is a value of the data type of the lecture:
+`make_time(h, m)` makes it, and `hours` and `minutes` return its parts. The
+three functions are given below.
+
+Somebody has written a function `time_before(t, k)`. It takes a time of
+day `t` and an integer `k` from 0 to 1440, which is the number of minutes
+of one day. It should return the time of day that comes `k` minutes before
+`t`. That time may lie on the day before. The result is a time of day
+again, with hours from 0 to 23 and minutes from 0 to 59.
+
+You do not see this function, and you do not write it. You write the tests
+that decide whether it is right.
+
+One test is one call of the given function `expect`. The call
+`expect(make_time(9, 50), 20, make_time(9, 30))` says: "20 minutes before
+09:50, the right result is 09:30". Write your tests in the body of
+`my_tests`, at most 5 of them.
+
+The hidden tests try your tests on several versions of `time_before`. All
+of them are wrong: each returns a wrong result for at least one time of
+day and one number of minutes. Your tests *catch* a wrong version if one
+of them asks for a time of day and a number of minutes for which the
+version is wrong. You earn points for every wrong version that your tests
+catch.
+
+So do not ask which times are typical. Ask where somebody who writes this
+function could make a mistake. Think of the hour that changes, of the day
+that changes, and of the results that stand just at such a change. Then
+put your tests there.
+
+- The first argument of `expect` is a time of day, the second is an
+  integer from 0 to 1440, and the third is the right result for the two,
+  which is a time of day too. A test that expects a wrong result catches
+  nothing and costs points: it would reject a function that is right.
+- Make every time of day with `make_time(h, m)`, for an integer `h` from 0
+  to 23 and an integer `m` from 0 to 59. Your tests stay above the
+  abstraction barrier: do not use `pair`, `first`, or `rest` in them. The
+  hidden tests read your times with `hours` and `minutes`.
+- Only your first 5 tests count. Of two tests for the same time of day and
+  the same number of minutes, only the first counts.
+
+**Restrictions**
+
+- Respect the abstraction barrier: only `make_time`, `hours`, and `minutes` may use `pair`, `first`, or `rest`.
+
+```python
+from sicp import pair, first, rest
+
+
+def make_time(h, m):
+    """Return the time of day h:m, for 0 <= h < 24 and 0 <= m < 60. (Given.)"""
+    return pair(h, m)
+
+
+def hours(t):
+    """Return the hours of the time of day t. (Given.)"""
+    return first(t)
+
+
+def minutes(t):
+    """Return the minutes of the time of day t. (Given.)"""
+    return rest(t)
+
+
+def expect(t, k, result):
+    """Say that time_before(t, k) should return the time of day result. (Given.)
+
+    Here the function only displays the test. The hidden tests replace it
+    by a function that collects your tests.
+
+    >>> expect(make_time(9, 50), 20, make_time(9, 30))
+    20 minutes before 09:50 should give 09:30
+    >>> expect(make_time(7, 45), 15, make_time(7, 30))
+    15 minutes before 07:45 should give 07:30
+    """
+    print(k, " minutes before ",
+          hours(t) // 10, hours(t) % 10, ":", minutes(t) // 10, minutes(t) % 10,
+          " should give ",
+          hours(result) // 10, hours(result) % 10, ":",
+          minutes(result) // 10, minutes(result) % 10, sep="")
+
+
+def my_tests():
+    """Test time_before: call expect once for each test, at most 5 times."""
+    "*** YOUR CODE HERE ***"
+```
+
+---
+
+## P18. Read and Rewrite: The Segment Puzzle
+
+*Intermediate · about 20 minutes · [`p18_read_and_rewrite_the_segment_puzzle.py`](p18_read_and_rewrite_the_segment_puzzle.py)*
+
+The file below defines points, line segments, and a function `puzzle` that
+takes a segment and returns a segment. The points are the points of the
+lecture. A segment is stored in another way than in the lecture: read
+`make_segment`, `start_segment`, and `end_segment` to see how.
+
+`puzzle` is correct, but it reaches below the abstraction barrier: it takes
+a segment apart with `first` and `rest`, and it builds its result with
+`pair`. Neither its name nor its docstring says what it computes.
+
+Read it first. Work out by hand what `puzzle` returns for the segment from
+(2, 1) to (5, 3), and say in one sentence what the function does with a
+segment.
+
+Then write `puzzle_above(s)`. For every segment `s` whose points have
+integer coordinates, it returns a segment with the same start and the same
+end as `puzzle(s)`. But it stays above the barrier: it uses `make_point`,
+`x_point`, `y_point`, `make_segment`, `start_segment`, and `end_segment`,
+and it uses neither `pair`, `first`, `rest`, nor `puzzle`. A helper
+function of your own must stay above the barrier too.
+
+`puzzle` works on the parts of a pair. Above the barrier you have only the
+start and the end of a segment, so a copy with other names is not enough:
+decide what the start and the end of the result are before you write.
+
+Some of the hidden tests replace the six functions by functions that store
+points and segments in another way, and then call `puzzle_above`.
+
+**Restrictions**
+
+- Respect the abstraction barrier: only `make_point`, `x_point`, `y_point`, `make_segment`, `start_segment`, `end_segment`, and `puzzle` may use `pair`, `first`, or `rest`.
+- Do not use `puzzle`.
+
+```python
+from sicp import pair, first, rest
+
+
+def make_point(x, y):
+    """Return the point with the coordinates x and y. (Given.)"""
+    return pair(x, y)
+
+
+def x_point(p):
+    """Return the x coordinate of the point p. (Given.)"""
+    return first(p)
+
+
+def y_point(p):
+    """Return the y coordinate of the point p. (Given.)"""
+    return rest(p)
+
+
+def make_segment(start, end):
+    """Return the line segment from the point start to the point end. (Given.)"""
+    return pair(start, pair(x_point(end) - x_point(start),
+                            y_point(end) - y_point(start)))
+
+
+def start_segment(s):
+    """Return the point at which the segment s starts. (Given.)"""
+    return first(s)
+
+
+def end_segment(s):
+    """Return the point at which the segment s ends. (Given.)"""
+    return make_point(x_point(first(s)) + first(rest(s)),
+                      y_point(first(s)) + rest(rest(s)))
+
+
+def print_segment(s):
+    """Print the start and the end of the segment s. (Given.)
+
+    >>> print_segment(make_segment(make_point(1, 2), make_point(4, 6)))
+    (1, 2) to (4, 6)
+    """
+    a, b = start_segment(s), end_segment(s)
+    print("(", x_point(a), ", ", y_point(a), ") to (",
+          x_point(b), ", ", y_point(b), ")", sep="")
+
+
+def puzzle(s):
+    """Return a segment that is computed from the segment s. (Given.)
+
+    >>> print_segment(puzzle(make_segment(make_point(1, 2), make_point(4, 6))))
+    (1, 2) to (-3, 5)
+    >>> print_segment(puzzle(make_segment(make_point(0, 0), make_point(2, 0))))
+    (0, 0) to (0, 2)
+    """
+    return pair(first(s), pair(-rest(rest(s)), first(rest(s))))
+
+
+def puzzle_above(s):
+    """Return the segment puzzle(s), computed above the abstraction barrier.
+
+    >>> print_segment(puzzle_above(make_segment(make_point(1, 2), make_point(4, 6))))
+    (1, 2) to (-3, 5)
+    >>> print_segment(puzzle_above(make_segment(make_point(0, 0), make_point(2, 0))))
+    (0, 0) to (0, 2)
+    >>> print_segment(puzzle_above(make_segment(make_point(2, 1), make_point(5, 3))))
+    (2, 1) to (0, 4)
     """
     "*** YOUR CODE HERE ***"
 ```

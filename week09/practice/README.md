@@ -1,6 +1,6 @@
 # Week 9 Practice — Symbolic Computation
 
-16 ungraded problems. Work on as many as you can; the examinations use problems of the same style and the same four levels.
+18 ungraded problems. Work on as many as you can; the examinations use problems of the same style and the same four levels.
 
 ## How to work on a problem
 
@@ -44,6 +44,8 @@ Three rules hold for every problem, here and in the examinations:
 | 14 | [The Code of Every Symbol](#p14-the-code-of-every-symbol) | Intermediate | 18 | [`p14_the_code_of_every_symbol.py`](p14_the_code_of_every_symbol.py) |
 | 15 | [The Coefficients of a Polynomial](#p15-the-coefficients-of-a-polynomial) | Challenging | 30 | [`p15_the_coefficients_of_a_polynomial.py`](p15_the_coefficients_of_a_polynomial.py) |
 | 16 | [Formulas as People Write Them](#p16-formulas-as-people-write-them) | Challenging | 30 | [`p16_formulas_as_people_write_them.py`](p16_formulas_as_people_write_them.py) |
+| 17 | [Write the Tests: Removing from an Ordered Set](#p17-write-the-tests-removing-from-an-ordered-set) | Standard | 15 | [`p17_write_the_tests_removing_from_an_ordered_set.py`](p17_write_the_tests_removing_from_an_ordered_set.py) |
+| 18 | [Read and Rewrite: A Puzzle on Expressions](#p18-read-and-rewrite-a-puzzle-on-expressions) | Intermediate | 25 | [`p18_read_and_rewrite_a_puzzle_on_expressions.py`](p18_read_and_rewrite_a_puzzle_on_expressions.py) |
 
 ---
 
@@ -1800,4 +1802,166 @@ def deriv(e, var):
             make_product(multiplier(e), deriv(multiplicand(e), var)),
             make_product(deriv(multiplier(e), var), multiplicand(e)))
     return error(f"deriv has no rule for {e}")
+```
+
+---
+
+## P17. Write the Tests: Removing from an Ordered Set
+
+*Standard · about 15 minutes · [`p17_write_the_tests_removing_from_an_ordered_set.py`](p17_write_the_tests_removing_from_an_ordered_set.py)*
+
+A set of integers is stored as an *ordered set*, as in the lecture: a list
+of its elements in increasing order, in which no element stands twice.
+
+Somebody has written a function `remove_ordered(x, s)`. It takes an
+integer `x` and an ordered set `s`, and it should return the ordered set
+of the elements of `s` without `x`. If `x` is not an element of `s`, the
+result has the elements of `s`. You do not see this function, and you do
+not write it. You write the tests that decide whether it is right.
+
+One test is one call of the given function `expect`. The call
+`expect(3, [1, 3, 5], [1, 5])` says: "for the integer 3 and the set
+`[1, 3, 5]`, the right result is `[1, 5]`". Write your tests in the body
+of `my_tests`, at most 7 of them.
+
+The hidden tests try your tests on several versions of `remove_ordered`.
+All of them are wrong: each returns a wrong result, or stops with an
+error, for at least one integer and one set. Your tests *catch* a wrong
+version if one of them asks for arguments at which the version is wrong.
+You earn points for every wrong version that your tests catch.
+
+So do not ask which arguments are typical. Ask where somebody who writes
+this function could make a mistake, and put your tests there. The set is
+in order: think of the places at which `x` can stand in this order, and
+of the sets that the function must be able to take.
+
+- The first argument of `expect` is an integer. The second is an ordered
+  set of at most 6 integers, which may be empty, and the third is the
+  right result for these two arguments. A test that expects a wrong
+  result catches nothing and costs points: it would reject a function
+  that is right.
+- Only your first 7 tests count. Of two tests with the same integer and
+  the same set, only the first counts.
+
+```python
+def expect(x, s, result):
+    """Say that remove_ordered(x, s) should return result. (Given.)
+
+    Here the function only displays the test. The hidden tests replace it
+    by a function that collects your tests.
+
+    >>> expect(3, [1, 3, 5], [1, 5])
+    without 3 the set [1, 3, 5] should give [1, 5]
+    >>> expect(6, [2, 4, 6, 8], [2, 4, 8])
+    without 6 the set [2, 4, 6, 8] should give [2, 4, 8]
+    """
+    print("without", x, "the set", s, "should give", result)
+
+
+def my_tests():
+    """Test remove_ordered: call expect once for each test, at most 7 times."""
+    "*** YOUR CODE HERE ***"
+```
+
+---
+
+## P18. Read and Rewrite: A Puzzle on Expressions
+
+*Intermediate · about 25 minutes · [`p18_read_and_rewrite_a_puzzle_on_expressions.py`](p18_read_and_rewrite_a_puzzle_on_expressions.py)*
+
+An expression is a number, a variable, or a compound expression, as in
+the lecture. The file below defines a function `puzzle` on expressions.
+It is correct, but neither its name nor its docstring says what it
+computes. It is also written for one representation only: it takes the
+tuples apart with indexes and slices, and it puts new tuples together by
+hand.
+
+Read it first. Trace `puzzle(("+", ("+", "a", "b"), "c"))` by hand. Then
+ask what the function does with other operators, and with expressions
+that are nested more deeply, and say in two sentences what it computes.
+
+Then write `puzzle_above(e)`. It returns the same expression as
+`puzzle(e)` for every expression `e`, but it stays above the abstraction
+barrier. It tells the kinds of expression apart with `is_number`,
+`is_variable`, and `is_compound`, it takes a compound expression apart
+with `operator` and `operands`, and it makes every compound expression
+with `compound`. Your function has no index and no slice, and it does
+not call `puzzle`.
+
+Most of the hidden tests replace the six given functions by those of
+another representation, in which a compound expression is not a tuple,
+and they look at your result there. `operands` returns a tuple of
+the operands in both representations.
+
+The operators of the hidden tests are `+`, `*`, `-`, `/`, and `max`, and
+every operation has one operand or more. The expressions are nested at
+most 40 deep.
+
+**Restrictions**
+
+- Do not use indexing or slicing.
+- Do not use `puzzle`.
+
+```python
+def is_number(e):
+    """Return True if the expression e is a number."""
+    return isinstance(e, (int, float))
+
+
+def is_variable(e):
+    """Return True if the expression e is a variable."""
+    return isinstance(e, str)
+
+
+def is_compound(e):
+    """Return True if the expression e is a compound expression."""
+    return isinstance(e, tuple)
+
+
+def compound(op, *args):
+    """Return the compound expression with the operator op and the operands args."""
+    return (op,) + args
+
+
+def operator(e):
+    """Return the operator of the compound expression e."""
+    return e[0]
+
+
+def operands(e):
+    """Return the tuple of the operands of the compound expression e."""
+    return e[1:]
+
+
+def puzzle(e):
+    """Return an expression that is computed from the expression e.
+
+    >>> puzzle(("+", ("+", "a", "b"), "c"))
+    ('+', 'a', 'b', 'c')
+    >>> puzzle(("*", 2, ("+", "x", 1)))
+    ('*', 2, ('+', 'x', 1))
+    """
+    if not isinstance(e, tuple):
+        return e
+    result = e[:1]
+    rest = e[1:]
+    while rest != ():
+        first = puzzle(rest[0])
+        rest = rest[1:]
+        if e[0] in ("+", "*") and isinstance(first, tuple) and first[0] == e[0]:
+            result = result + first[1:]
+        else:
+            result = result + (first,)
+    return result
+
+
+def puzzle_above(e):
+    """Return the expression that puzzle(e) returns, and stay above the barrier.
+
+    >>> puzzle_above(("+", ("+", "a", "b"), "c"))
+    ('+', 'a', 'b', 'c')
+    >>> puzzle_above(("*", 2, ("+", "x", 1)))
+    ('*', 2, ('+', 'x', 1))
+    """
+    "*** YOUR CODE HERE ***"
 ```

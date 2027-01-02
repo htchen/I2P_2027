@@ -1,6 +1,6 @@
 # Week 8 Practice — Tree Recursion
 
-16 ungraded problems. Work on as many as you can; the examinations use problems of the same style and the same four levels.
+19 ungraded problems. Work on as many as you can; the examinations use problems of the same style and the same four levels.
 
 ## How to work on a problem
 
@@ -44,6 +44,9 @@ Three rules hold for every problem, here and in the examinations:
 | 14 | [Balanced Parentheses](#p14-balanced-parentheses) | Intermediate | 20 | [`p14_balanced_parentheses.py`](p14_balanced_parentheses.py) |
 | 15 | [Hanoi with Adjacent Pegs](#p15-hanoi-with-adjacent-pegs) | Challenging | 25 | [`p15_hanoi_with_adjacent_pegs.py`](p15_hanoi_with_adjacent_pegs.py) |
 | 16 | [Every Tree with n Nodes](#p16-every-tree-with-n-nodes) | Challenging | 30 | [`p16_every_tree_with_n_nodes.py`](p16_every_tree_with_n_nodes.py) |
+| 17 | [Write the Tests: The Nearest Leaf](#p17-write-the-tests-the-nearest-leaf) | Standard | 15 | [`p17_write_the_tests_the_nearest_leaf.py`](p17_write_the_tests_the_nearest_leaf.py) |
+| 18 | [Read and Judge: Full Trees](#p18-read-and-judge-full-trees) | Standard | 15 | [`p18_read_and_judge_full_trees.py`](p18_read_and_judge_full_trees.py) |
+| 19 | [Read and Extend: A Tree of Words](#p19-read-and-extend-a-tree-of-words) | Intermediate | 25 | [`p19_read_and_extend_a_tree_of_words.py`](p19_read_and_extend_a_tree_of_words.py) |
 
 ---
 
@@ -983,4 +986,382 @@ def all_trees(n):
 
 
 # Define your helper functions here.
+```
+
+---
+
+## P17. Write the Tests: The Nearest Leaf
+
+*Standard · about 15 minutes · [`p17_write_the_tests_the_nearest_leaf.py`](p17_write_the_tests_the_nearest_leaf.py)*
+
+Somebody has written a function `nearest_leaf(t)`. It takes a tree and
+should return the number of steps from the root down to the nearest leaf.
+One step leads from a node to one of its branches. A tree that is a single
+leaf gives 0.
+
+You do not see this function, and you do not write it. You write the tests
+that decide whether it is right.
+
+One test is one call of the given function `expect`. The call
+`expect(tree(1, [tree(2), tree(3)]), 1)` says: "for this tree, the right
+result is 1". Write your tests in the body of `my_tests`, at most 5 of them.
+
+The hidden tests try your tests on several versions of `nearest_leaf`. All
+of them are wrong: each returns a wrong result, or stops with an error, for
+at least one tree. Your tests *catch* a wrong version if one of them asks
+for a tree for which the version is wrong. You earn points for every wrong
+version that your tests catch.
+
+So do not ask which trees are typical. Ask where somebody who writes this
+function could make a mistake. Think of the number of branches of a node,
+of the branch below which the nearest leaf hangs, and of how far down it
+hangs. Then put your tests there.
+
+- The first argument of `expect` is a tree with at most 8 nodes, and the
+  second is the right result for that tree. The labels do not matter. A
+  test that expects a wrong result catches nothing and costs points: it
+  would reject a function that is right.
+- Only your first 5 tests count. Two trees have the same shape if they
+  differ in their labels only. Of two tests for trees of the same shape,
+  only the first counts.
+
+```python
+from sicp import tree
+
+
+def expect(t, result):
+    """Say that nearest_leaf(t) should return result. (Given.)
+
+    Here the function only displays the test. The hidden tests replace it
+    by a function that collects your tests.
+
+    >>> expect(tree(1, [tree(2), tree(3)]), 1)
+    tree(1, [tree(2), tree(3)]) should give 1
+    >>> expect(tree(1, [tree(2), tree(3), tree(4)]), 1)
+    tree(1, [tree(2), tree(3), tree(4)]) should give 1
+    """
+    print(t, "should give", result)
+
+
+def my_tests():
+    """Test nearest_leaf: call expect once for each test, at most 5 times."""
+    "*** YOUR CODE HERE ***"
+```
+
+---
+
+## P18. Read and Judge: Full Trees
+
+*Standard · about 15 minutes · [`p18_read_and_judge_full_trees.py`](p18_read_and_judge_full_trees.py)*
+
+A tree is *full* if every one of its nodes has either no branches or
+exactly two. A tree that is a single leaf is full. The file below defines
+six functions, `is_full_a` to `is_full_f`. Each of them is supposed to
+return whether the tree `t` is full, and each of them passes its two
+examples. But only some of them are right for every tree.
+
+Read the six functions and judge them. Below the functions, replace each
+`"?"`:
+
+- by `None`, if the function is right for every tree;
+- by a tree for which the function returns the wrong answer, if it is not.
+
+`wrong_a` belongs to `is_full_a`, `wrong_b` to `is_full_b`, and so on. Do
+not change the six functions.
+
+Decide by reading first. Ask what each function returns for a single leaf,
+for a node with three or four branches, and for a tree in which only one
+branch breaks the rule. Then you may call the functions at the prompt, to
+test what you think.
+
+A tree of yours has at most 10 nodes, and its labels do not matter. For a
+function that is wrong, the tree with the fewest nodes earns all the
+points. A tree that shows the mistake but has more nodes than it needs
+earns a part of them.
+
+```python
+from sicp import tree, branches, is_leaf
+
+
+def is_full_a(t):
+    """Return whether the tree t is full.
+
+    >>> is_full_a(tree(1, [tree(2), tree(3)]))
+    True
+    >>> is_full_a(tree(1, [tree(2), tree(3), tree(4)]))
+    False
+    """
+    if is_leaf(t):
+        return True
+    if len(branches(t)) != 2:
+        return False
+    for b in branches(t):
+        if not is_full_a(b):
+            return False
+        return True
+
+
+def is_full_b(t):
+    """Return whether the tree t is full.
+
+    >>> is_full_b(tree(1, [tree(2), tree(3)]))
+    True
+    >>> is_full_b(tree(1, [tree(2), tree(3), tree(4)]))
+    False
+    """
+    count = len(branches(t))
+    return (count == 0 or count == 2) and all([is_full_b(b) for b in branches(t)])
+
+
+def is_full_c(t):
+    """Return whether the tree t is full.
+
+    >>> is_full_c(tree(1, [tree(2), tree(3)]))
+    True
+    >>> is_full_c(tree(1, [tree(2), tree(3), tree(4)]))
+    False
+    """
+    if len(branches(t)) != 2:
+        return False
+    return all([is_leaf(b) or is_full_c(b) for b in branches(t)])
+
+
+def is_full_d(t):
+    """Return whether the tree t is full.
+
+    >>> is_full_d(tree(1, [tree(2), tree(3)]))
+    True
+    >>> is_full_d(tree(1, [tree(2), tree(3), tree(4)]))
+    False
+    """
+    if len(branches(t)) == 1 or len(branches(t)) > 2:
+        return False
+    for b in branches(t):
+        if not is_full_d(b):
+            return False
+    return True
+
+
+def is_full_e(t):
+    """Return whether the tree t is full.
+
+    >>> is_full_e(tree(1, [tree(2), tree(3)]))
+    True
+    >>> is_full_e(tree(1, [tree(2), tree(3), tree(4)]))
+    False
+    """
+    if len(branches(t)) % 2 == 1:
+        return False
+    return all([is_full_e(b) for b in branches(t)])
+
+
+def is_full_f(t):
+    """Return whether the tree t is full.
+
+    >>> is_full_f(tree(1, [tree(2), tree(3)]))
+    True
+    >>> is_full_f(tree(1, [tree(2), tree(3), tree(4)]))
+    False
+    """
+    if is_leaf(t):
+        return True
+    if len(branches(t)) != 2:
+        return False
+    for b in branches(t):
+        result = is_full_f(b)
+    return result
+
+
+wrong_a = "?"
+wrong_b = "?"
+wrong_c = "?"
+wrong_d = "?"
+wrong_e = "?"
+wrong_f = "?"
+```
+
+---
+
+## P19. Read and Extend: A Tree of Words
+
+*Intermediate · about 25 minutes · [`p19_read_and_extend_a_tree_of_words.py`](p19_read_and_extend_a_tree_of_words.py)*
+
+The program below keeps a set of words in a tree. Every node of the tree
+has a letter, and the letters on the way from the root down to a node
+spell the beginning of a word. A node is marked if a word ends there. The
+program makes such trees, answers questions about their words, and
+displays them.
+
+Read the program. Then add one function to it, `matches(t, pattern)`,
+which belongs to the questions about a word tree. It returns a list of the
+words of the word tree `t` that fit the pattern, in alphabetical order.
+
+A pattern is a string of small letters and question marks. A word fits a
+pattern if it has as many letters as the pattern has characters, and if
+it has the letter of the pattern at every place where the pattern has a
+letter. So `"cat"` and `"cut"` fit the pattern `"c?t"`, but `"cart"`,
+`"at"`, and `"bat"` do not.
+
+- `t` is a word tree that the given functions have made from words of one
+  small letter or more. It has at most 150 nodes, and no word has more than
+  5 letters.
+- A pattern has at most 6 characters, and at most 2 of them are question
+  marks. It may be the empty string.
+- Write `matches` with the given functions, and do not change them. The
+  hidden tests use them together with `matches`. Some of these tests
+  replace `node`, `letter`, `ends_word`, and `below` by another
+  representation of a node.
+
+**Restrictions**
+
+- Respect the abstraction barrier: only `node`, `letter`, `ends_word`, and `below` may use `tree`, `label`, `branches`, or `is_leaf`.
+
+```python
+from sicp import tree, label, branches
+
+
+# A node of a word tree: a letter, a mark, and the nodes below it. The root
+# has the letter "".
+
+def node(ch, ends, nodes):
+    """Return the node with the letter ch and with the list nodes below it. A word
+    ends at this node if ends is True. (Given.)"""
+    return tree((ch, ends), nodes)
+
+
+def letter(t):
+    """Return the letter of the node t. (Given.)"""
+    return label(t)[0]
+
+
+def ends_word(t):
+    """Return whether a word ends at the node t. (Given.)"""
+    return label(t)[1]
+
+
+def below(t):
+    """Return the list of the nodes below t, in the order of their letters. (Given.)"""
+    return branches(t)
+
+
+# Making a word tree. Small letters are compared in the order of the alphabet:
+# "a" < "b" is True.
+
+def empty():
+    """Return the word tree without words. (Given.)"""
+    return node("", False, [])
+
+
+def with_word(t, word):
+    """Return the word tree with the words of t and with word. (Given.)"""
+    if word == "":
+        return node(letter(t), True, below(t))
+    before = [b for b in below(t) if letter(b) < word[0]]
+    same = [b for b in below(t) if letter(b) == word[0]]
+    after = [b for b in below(t) if letter(b) > word[0]]
+    if same == []:
+        same = [node(word[0], False, [])]
+    return node(letter(t), ends_word(t),
+                before + [with_word(same[0], word[1:])] + after)
+
+
+def word_tree(items):
+    """Return the word tree with the words of the list items. (Given.)"""
+    t = empty()
+    for word in items:
+        t = with_word(t, word)
+    return t
+
+
+def merged(s, t):
+    """Return the word tree with the words of s and the words of t. (Given.)"""
+    for word in all_words(t):
+        s = with_word(s, word)
+    return s
+
+
+def without_word(t, word):
+    """Return the word tree with the words of t, but without word. (Given.)"""
+    return word_tree([w for w in all_words(t) if w != word])
+
+
+# Questions about a word tree.
+
+def holds(t, word):
+    """Return whether word is one of the words of t. (Given.)"""
+    if word == "":
+        return ends_word(t)
+    return any([holds(b, word[1:]) for b in below(t) if letter(b) == word[0]])
+
+
+def all_words(t):
+    """Return a list of the words of t in alphabetical order. Each of them begins
+    with the letter of t. (Given.)"""
+    found = [letter(t) + w for b in below(t) for w in all_words(b)]
+    if ends_word(t):
+        return [letter(t)] + found
+    return found
+
+
+def count_words(t):
+    """Return the number of words of t. (Given.)"""
+    return len(all_words(t))
+
+
+def longest(t):
+    """Return the number of letters of the longest word of t, or 0 if t has no
+    words. (Given.)"""
+    return max([0] + [len(w) for w in all_words(t)])
+
+
+def size(t):
+    """Return the number of nodes of t. (Given.)"""
+    return 1 + sum([size(b) for b in below(t)])
+
+
+def reached(t, start):
+    """Return a list of the node to which the letters of start lead from t: one
+    node, or none. (Given.)"""
+    if start == "":
+        return [t]
+    chosen = [b for b in below(t) if letter(b) == start[0]]
+    return [n for b in chosen for n in reached(b, start[1:])]
+
+
+def completions(t, start):
+    """Return a list of the words of t that begin with start. (Given.)"""
+    return [start[:-1] + w for n in reached(t, start) for w in all_words(n)]
+
+
+def common(s, t):
+    """Return the word tree with the words that s and t both hold. (Given.)"""
+    return word_tree([w for w in all_words(s) if holds(t, w)])
+
+
+def matches(t, pattern):
+    """Return a list of the words of the word tree t that fit the pattern, in
+    alphabetical order. A question mark in the pattern stands for any letter.
+
+    >>> t = word_tree(["cat", "cot", "cart", "dog", "cut", "do"])
+    >>> matches(t, "c?t")
+    ['cat', 'cot', 'cut']
+    >>> matches(t, "d?")
+    ['do']
+    >>> matches(t, "?o?")
+    ['cot', 'dog']
+    """
+    "*** YOUR CODE HERE ***"
+
+
+# The display of a word tree.
+
+def print_words(t, indent=0):
+    """Display the letters below t, one on a line, each two spaces further to the
+    right than the letter above it. A star marks the end of a word. (Given.)"""
+    for b in below(t):
+        if ends_word(b):
+            print("  " * indent + letter(b) + "*")
+        else:
+            print("  " * indent + letter(b))
+        print_words(b, indent + 1)
 ```

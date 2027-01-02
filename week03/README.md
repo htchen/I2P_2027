@@ -4,7 +4,7 @@ Part I · Elements of Programming
 
 - **Lecture notes:** [Week 3 Lecture Notes — Iteration](lectures/week03_lecture.md)
 - **Examples:** [examples/](examples/) — `digits_and_search.py`, `gcd_and_primes.py`, `loop_mistakes.py`, `newton_sqrt.py`, `state_table.py`, `while_loops.py`
-- **Practice:** [16 problems](practice/README.md)
+- **Practice:** [17 problems](practice/README.md)
 - **Lab:** to be announced
 - **Examination:** Exam 1 (covers Weeks 1–2)
 

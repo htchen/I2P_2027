@@ -19,7 +19,11 @@
   Problem 2; problems 11–14 are Intermediate, like Problem 3; and
   problems 15–16 are Challenging, like Problem 4. The minimum is
   problems 1–10. But Problems 3 and 4 of an examination carry 6 of its 10
-  points, so go on to problems 11–16 when you can. The
+  points, so go on to problems 11–16 when you can. Problems 17 and 18 do not
+  ask for a function from a specification. In problem 17 you write the tests
+  that tell a right interpreter from wrong ones (Intermediate). In
+  problem 18 you read a program in the small Lisp that does not say what it
+  computes, and you write it again in Python (Intermediate). The
   [examples](../examples/) are complete programs that you can run and
   change.
 - **Review:** solve two earlier problems again, without looking at your old

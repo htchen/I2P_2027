@@ -4,7 +4,7 @@ Part IV · Modularity and State
 
 - **Lecture notes:** [Week 12 Lecture Notes — Iterators and Generators](lectures/week12_lecture.md)
 - **Examples:** [examples/](examples/) — `endless_generators.py`, `generators.py`, `iterable_classes.py`, `iterators.py`, `lazy_builtins.py`, `pipelines.py`, `recursive_generators.py`
-- **Practice:** [16 problems](practice/README.md)
+- **Practice:** [19 problems](practice/README.md)
 - **Lab:** to be announced
 - **Examination:** Exam 8 (covers Weeks 10–11)
 

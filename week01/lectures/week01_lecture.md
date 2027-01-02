@@ -17,7 +17,10 @@
   problems 11–14 are Intermediate, like Problem 3; and problems 15–16 are
   Challenging, like Problem 4. The minimum is problems 1–10. But
   Problems 3 and 4 of an examination carry 6 of its 10 points, so go on to
-  problems 11–16 when you can. The [examples](../examples/) are complete
+  problems 11–16 when you can. Problems 5 and 10 give you code to judge: you
+  repair a given function, and you find an argument for which a given
+  function is wrong. Every examination has at least one problem in which you
+  judge given code or write tests. The [examples](../examples/) are complete
   programs that you can run and change.
 - **Supporting ideas:** the inexactness of floating-point numbers, the
   `operator` module, and the exact wording of error messages matter less this
@@ -108,6 +111,24 @@ The rules of the course follow from this. You may practise as much as you
 like, with any help you like. The ten examinations are written without AI, so
 that they show what *you* understand. The hackathon in Week 14 encourages AI,
 because by then you will know enough to direct it.
+
+"Any help" includes an AI system. Such help can train the three abilities,
+or it can replace them. Four habits decide which of the two happens.
+
+1. **Write first.** Try a problem yourself before you ask. You learn more
+   from an answer that you can compare with your own attempt.
+2. **Ask for a test, not for a solution.** "For which input is my program
+   wrong?" sends you back to your own program. "Write it for me" gives you
+   a program that you did not write and cannot yet judge.
+3. **Predict before you run.** When an AI system gives you a program, say
+   what it does for two inputs at the boundaries, and only then run it.
+   That is the second ability, practised in a minute.
+4. **Solve it again tomorrow.** A problem that you solved with help is
+   solved when you can do it again the next day, without help. On the
+   website, **Start over** gives the empty starter back.
+
+The examinations tell you whether the habits worked. You need not wait for
+Exam 1 to find out: the lab of Week 2 is a mock examination.
 
 ### 2. The interpreter
 

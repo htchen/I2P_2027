@@ -19,9 +19,12 @@
   Problem 2; problems 11–14 are Intermediate, like Problem 3; and
   problems 15–16 are Challenging, like Problem 4. The minimum is
   problems 1–10. But Problems 3 and 4 of an examination carry 6 of its 10
-  points, so go on to problems 11–16 when you can. The
-  [examples](../examples/) are complete programs that you can run and
-  change.
+  points, so go on to problems 11–16 when you can. Problems 17 and 18 do not
+  ask for a function from a specification. In problem 17 you write the tests
+  that tell a right function from wrong ones (Standard). In problem 18 you
+  read several functions that were written from one specification, and you
+  find the wrong ones (Standard). The [examples](../examples/) are complete
+  programs that you can run and change.
 - **Review:** solve two earlier problems again, without looking at your old
   solutions:
   [Trees of Arithmetic](../../week08/practice/README.md#p08-trees-of-arithmetic)
@@ -1889,6 +1892,23 @@ change of the second. A language of your own, the subject of the
 hackathon, begins with a choice in each row. The example program
 `calc.py` is the whole calculator in one file, about eighty lines of
 code, with the loop that reads from the keyboard.
+
+**What a team hands in.** The hackathon encourages AI, so a team need
+not write its interpreter itself. A team answers for two other things,
+the first two abilities of Week 1: saying exactly what the language
+should do, and judging whether the interpreter does it. With its
+presentation, each team hands in three things.
+
+1. **A specification on one page.** How a program looks and what each
+   kind of expression means, with at least five example programs and the
+   result of each.
+2. **The tests.** The programs with which the team judged the
+   interpreter, each with the result that the team expects. Good tests
+   also try the boundaries, and programs that must be refused with an
+   error.
+3. **One error that the team caught** in code that an AI system wrote:
+   the program that showed it, what came out, what should have come out,
+   and the repair.
 
 ---
 

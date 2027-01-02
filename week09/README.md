@@ -4,7 +4,7 @@ Part III · Abstraction with Data
 
 - **Lecture notes:** [Week 9 Lecture Notes — Symbolic Computation](lectures/week09_lecture.md)
 - **Examples:** [examples/](examples/) — `differentiation.py`, `expressions.py`, `huffman.py`, `notations.py`, `sets.py`, `symbols.py`; they import [`sicp.py`](../sicp.py), the library of the course, from a copy in the same folder
-- **Practice:** [16 problems](practice/README.md)
+- **Practice:** [18 problems](practice/README.md)
 - **Lab:** to be announced
 - **Examination:** Exam 6 (covers Week 8)
 

@@ -1,6 +1,6 @@
 # Week 10 Practice — State and Mutation
 
-16 ungraded problems. Work on as many as you can; the examinations use problems of the same style and the same four levels.
+19 ungraded problems. Work on as many as you can; the examinations use problems of the same style and the same four levels.
 
 ## How to work on a problem
 
@@ -42,6 +42,9 @@ Three rules hold for every problem, here and in the examinations:
 | 14 | [Counting Lists](#p14-counting-lists) | Intermediate | 20 | [`p14_counting_lists.py`](p14_counting_lists.py) |
 | 15 | [A Memo Table of Limited Size](#p15-a-memo-table-of-limited-size) | Challenging | 30 | [`p15_a_memo_table_of_limited_size.py`](p15_a_memo_table_of_limited_size.py) |
 | 16 | [Undo and Redo](#p16-undo-and-redo) | Challenging | 30 | [`p16_undo_and_redo.py`](p16_undo_and_redo.py) |
+| 17 | [Write the Tests: Move to the Front](#p17-write-the-tests-move-to-the-front) | Standard | 15 | [`p17_write_the_tests_move_to_the_front.py`](p17_write_the_tests_move_to_the_front.py) |
+| 18 | [Read and Review: The Rows in Order](#p18-read-and-review-the-rows-in-order) | Standard | 15 | [`p18_read_and_review_the_rows_in_order.py`](p18_read_and_review_the_rows_in_order.py) |
+| 19 | [Read and Extend: Passing a Book On](#p19-read-and-extend-passing-a-book-on) | Intermediate | 25 | [`p19_read_and_extend_passing_a_book_on.py`](p19_read_and_extend_passing_a_book_on.py) |
 
 ---
 
@@ -775,6 +778,369 @@ def make_document():
     >>> doc["add"]("z")
     >>> doc["redo"](), doc["items"]()
     (False, ['a', 'b', 'z'])
+    """
+    "*** YOUR CODE HERE ***"
+```
+
+---
+
+## P17. Write the Tests: Move to the Front
+
+*Standard · about 15 minutes · [`p17_write_the_tests_move_to_the_front.py`](p17_write_the_tests_move_to_the_front.py)*
+
+Somebody has written a function `move_to_front(items, x)`. It takes a list
+of integers and an integer `x`, and it should move `x` to the front of
+the list. The function changes the list `items` itself and returns
+`None`. The other items keep their order. If `x` stands in the list more
+than once, only the first `x` moves. If `x` is not in the list, the list
+stays as it is. You do not see this function, and you do not write it.
+You write the tests that decide whether it is right.
+
+One test is one call of the given function `expect`. The call
+`expect([3, 1, 2], 1, [1, 3, 2])` says: "after the call
+`move_to_front(items, 1)`, a list `items` that was `[3, 1, 2]` is
+`[1, 3, 2]`". Write your tests in the body of `my_tests`, at most 7 of
+them.
+
+The hidden tests try your tests on several versions of `move_to_front`.
+All of them are wrong: for at least one list and one integer, each leaves
+a wrong list behind or stops with an error. Every version works on a copy
+of your list. Your tests *catch* a wrong version if one of them asks for
+arguments at which the version is wrong. You earn points for every wrong
+version that your tests catch.
+
+So do not ask which arguments are typical. Ask where somebody who writes
+this function could make a mistake, and put your tests there. Think of
+the places at which `x` can stand, of how often it can stand in the list,
+and of the lists that the function must be able to take.
+
+- The first argument of `expect` is a list of at most 6 integers, which
+  may be empty. The second is an integer, and the third is the list after
+  the call. A test that expects a wrong list catches nothing and costs
+  points: it would reject a function that is right.
+- Only your first 7 tests count. Of two tests with the same list and the
+  same integer, only the first counts.
+
+```python
+def expect(items, x, result):
+    """Say that move_to_front(items, x) should turn the list items into result. (Given.)
+
+    Here the function only displays the test. The hidden tests replace it
+    by a function that collects your tests.
+
+    >>> expect([3, 1, 2], 1, [1, 3, 2])
+    [3, 1, 2] with 1 moved to the front should be [1, 3, 2]
+    >>> expect([5, 8, 6, 9], 8, [8, 5, 6, 9])
+    [5, 8, 6, 9] with 8 moved to the front should be [8, 5, 6, 9]
+    """
+    print(items, "with", x, "moved to the front should be", result)
+
+
+def my_tests():
+    """Test move_to_front: call expect once for each test, at most 7 times."""
+    "*** YOUR CODE HERE ***"
+```
+
+---
+
+## P18. Read and Review: The Rows in Order
+
+*Standard · about 15 minutes · [`p18_read_and_review_the_rows_in_order.py`](p18_read_and_review_the_rows_in_order.py)*
+
+A *table* is a list of rows, and a row is a list of integers. The function
+`sorted_rows` below returns a table with the rows of a table, each row in
+increasing order. It is right, and it is careful: the list that it
+returns and every row in it are new lists, and it does not change its
+argument.
+
+Six people have each changed `sorted_rows`, and the results are
+`sorted_rows_a` to `sorted_rows_f`. Each of them says: "my version returns
+the same results." In this problem a version *returns the same results*
+if all of this is true for every table:
+
+- the value that it returns is equal to the value that `sorted_rows`
+  returns;
+- after the call, the table is as it was before the call;
+- the list that it returns is a new list, and so is every row in it:
+  none of them is the table itself or a row of the table.
+
+Read the six versions and review them. Below the functions, replace each
+`"?"`:
+
+- by the string `"same"`, if the version returns the same results for
+  every table;
+- by a table for which it does not: for this table, one of the three
+  sentences above is false.
+
+`change_a` belongs to `sorted_rows_a`, `change_b` to `sorted_rows_b`, and
+so on. Do not change the functions.
+
+Decide by reading first. Ask of each version which lists it makes, which
+lists it changes, and to which lists it only gives another name. Then you
+may call the functions at the prompt, to test what you think: `==` tells
+whether two lists are equal, and `is` whether they are the same list.
+
+A table of yours has at most 3 rows, and a row has at most 3 integers. A
+table that shows the difference but is larger than it needs to be earns a
+part of the points. The size of a table is the number of its rows plus
+the number of its integers: the size of `[[2, 1], []]` is 4.
+
+```python
+def sorted_rows(table):
+    """Return a new table with new rows: the rows of table, each in increasing order.
+
+    >>> sorted_rows([[3, 1, 2], [5, 4]])
+    [[1, 2, 3], [4, 5]]
+    >>> sorted_rows([[2, 2, 1], [], [7]])
+    [[1, 2, 2], [], [7]]
+    """
+    result = []
+    for row in table:
+        result.append(sorted(row))
+    return result
+
+
+def sorted_rows_a(table):
+    """A changed version of sorted_rows: the method sort, and then a copy of the row."""
+    result = []
+    for row in table:
+        row.sort()
+        result.append(row[:])
+    return result
+
+
+def sorted_rows_b(table):
+    """A changed version of sorted_rows: a copy of the table, and then row by row."""
+    result = table[:]
+    for k in range(len(result)):
+        result[k] = sorted(result[k])
+    return result
+
+
+def sorted_rows_c(table):
+    """A changed version of sorted_rows: the integers of a row pass through a set."""
+    result = []
+    for row in table:
+        result.append(sorted(set(row)))
+    return result
+
+
+def sorted_rows_d(table):
+    """A changed version of sorted_rows: an empty table needs no work."""
+    if table == []:
+        return table
+    return [sorted(row) for row in table]
+
+
+def sorted_rows_e(table):
+    """A changed version of sorted_rows: a copy of the row, and then the method sort."""
+    result = []
+    for row in table:
+        new = row[:]
+        new.sort()
+        result.append(new)
+    return result
+
+
+def sorted_rows_f(table):
+    """A changed version of sorted_rows: a short row is in order already."""
+    result = []
+    for row in table:
+        if len(row) < 2:
+            result.append(row)
+        else:
+            result.append(sorted(row))
+    return result
+
+
+change_a = "?"
+change_b = "?"
+change_c = "?"
+change_d = "?"
+change_e = "?"
+change_f = "?"
+```
+
+---
+
+## P19. Read and Extend: Passing a Book On
+
+*Intermediate · about 25 minutes · [`p19_read_and_extend_passing_a_book_on.py`](p19_read_and_extend_passing_a_book_on.py)*
+
+The file below holds a small program for a library. It keeps the copies
+that are on the shelf, the books that each member holds, and a history
+of what has happened. Read it before you write anything: find out what
+each function returns, which rules a loan must follow, and what the
+history records.
+
+Add one function, `pass_on(library, giver, taker, title)`. The member
+`giver` hands a book straight to the member `taker`, and the book does
+not wait on the shelf in between.
+
+- For the library this is a return by `giver`, followed at once by a
+  loan to `taker`. Afterwards everything is as these two steps leave it,
+  the history too, and the function returns `True`.
+- It is possible only if `giver` holds the book, and if `taker` may hold
+  it by the rules that the program has for a loan. How many copies stand
+  on the shelf does not matter.
+- If it is not possible, the function returns `False` and nothing
+  changes: not the loans, not their order, not the shelf, and not the
+  history.
+
+Work with the given functions, and do not change them. Your function has
+no index, and it does not look into the library itself: many of the
+hidden tests replace the given functions by others, which store a
+library in another way.
+
+`giver` and `taker` are two different members. The names of the members
+and the titles are strings.
+
+**Restrictions**
+
+- Do not use indexing or slicing.
+
+```python
+LIMIT = 3          # a member may hold this many books, and no more
+
+
+def make_counter():
+    """Return a function that returns 1, 2, 3, and so on: at every call the
+    next number. (Given.)"""
+    count = 0
+
+    def next_number():
+        nonlocal count
+        count = count + 1
+        return count
+
+    return next_number
+
+
+def make_library():
+    """Return a new library: no books, no loans, and an empty history. (Given.)"""
+    return {"shelf": {}, "loans": {}, "events": [], "number": make_counter()}
+
+
+def add_copies(library, title, n):
+    """Put n more copies of the book title on the shelf. (Given.)"""
+    shelf = library["shelf"]
+    shelf[title] = shelf.get(title, 0) + n
+
+
+def on_shelf(library, title):
+    """Return the number of copies of the book title on the shelf. (Given.)"""
+    return library["shelf"].get(title, 0)
+
+
+def loans_of(library, member):
+    """Return a new list of the titles that the member holds, the earliest
+    loan first. (Given.)"""
+    return list(library["loans"].get(member, []))
+
+
+def holders(library, title):
+    """Return a new list of the members who hold the book title, in the order
+    of their names. (Given.)"""
+    result = []
+    for member in library["loans"]:
+        if title in library["loans"][member]:
+            result.append(member)
+    result.sort()
+    return result
+
+
+def copies(library, title):
+    """Return the number of copies of the book title that the library owns:
+    those on the shelf and those that members hold. (Given.)"""
+    return on_shelf(library, title) + len(holders(library, title))
+
+
+def may_borrow(library, member, title):
+    """Return True if the member may borrow the book title now. (Given.)"""
+    held = loans_of(library, member)
+    if title in held or len(held) >= LIMIT:
+        return False
+    return on_shelf(library, title) > 0
+
+
+def record(library, what, member, title):
+    """Write an event with the next number at the end of the history. (Given.)"""
+    number = library["number"]()
+    library["events"].append((number, what, member, title))
+
+
+def borrow(library, member, title):
+    """Lend the book title to the member, if the member may borrow it. Return
+    True if the book was lent, and False if not. (Given.)"""
+    if not may_borrow(library, member, title):
+        return False
+    library["shelf"][title] = library["shelf"][title] - 1
+    if member not in library["loans"]:
+        library["loans"][member] = []
+    library["loans"][member].append(title)
+    record(library, "borrow", member, title)
+    return True
+
+
+def give_back(library, member, title):
+    """Take the book title back from the member. Return True if the member
+    held it, and False if not. (Given.)"""
+    if title not in loans_of(library, member):
+        return False
+    library["loans"][member].remove(title)
+    if library["loans"][member] == []:
+        del library["loans"][member]
+    library["shelf"][title] = library["shelf"][title] + 1
+    record(library, "return", member, title)
+    return True
+
+
+def history(library):
+    """Return a new list of the events so far, the earliest first. An event is
+    a tuple (number, what, member, title). (Given.)"""
+    return list(library["events"])
+
+
+def members(library):
+    """Return a list of the members who hold a book, in the order of their
+    names. (Given.)"""
+    return sorted(library["loans"])
+
+
+def titles(library):
+    """Return a list of the titles of the library, in increasing order. (Given.)"""
+    return sorted(library["shelf"])
+
+
+def report(library):
+    """Return a list with one string for each member who holds a book: the
+    name and the number of books. (Given.)"""
+    lines = []
+    for member in members(library):
+        count = len(loans_of(library, member))
+        lines.append(f"{member}: {count}")
+    return lines
+
+
+def pass_on(library, giver, taker, title):
+    """Let the member giver hand the book title to the member taker. Return
+    True if the book was handed on, and False if that was not possible.
+
+    >>> library = make_library()
+    >>> add_copies(library, "Emma", 1)
+    >>> borrow(library, "ann", "Emma")
+    True
+    >>> pass_on(library, "ann", "bob", "Emma")
+    True
+    >>> loans_of(library, "ann"), loans_of(library, "bob"), on_shelf(library, "Emma")
+    ([], ['Emma'], 0)
+    >>> pass_on(library, "ann", "bob", "Emma")
+    False
+    >>> for event in history(library):
+    ...     print(event)
+    (1, 'borrow', 'ann', 'Emma')
+    (2, 'return', 'ann', 'Emma')
+    (3, 'borrow', 'bob', 'Emma')
     """
     "*** YOUR CODE HERE ***"
 ```

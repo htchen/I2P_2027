@@ -4,7 +4,7 @@ Part II · Abstraction with Functions
 
 - **Lecture notes:** [Week 4 Lecture Notes — Recursion](lectures/week04_lecture.md)
 - **Examples:** [examples/](examples/) — `orders_of_growth.py`, `processes.py`, `recursion_mistakes.py`, `recursion_trace.py`, `recursive_functions.py`
-- **Practice:** [19 problems](practice/README.md)
+- **Practice:** [20 problems](practice/README.md)
 - **Lab:** to be announced
 - **Examination:** Exam 2 (covers Week 3)
 

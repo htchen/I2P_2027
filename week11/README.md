@@ -4,7 +4,7 @@ Part IV · Modularity and State
 
 - **Lecture notes:** [Week 11 Lecture Notes — Objects and Closures](lectures/week11_lecture.md)
 - **Examples:** [examples/](examples/) — `account_classes.py`, `closures_and_objects.py`, `linked_lists.py`, `message_passing.py`, `queues.py`, `rational_numbers.py`, `table_of_operations.py`, `trees.py`
-- **Practice:** [18 problems](practice/README.md)
+- **Practice:** [20 problems](practice/README.md)
 - **Lab:** to be announced
 - **Examination:** none this week
 

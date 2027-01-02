@@ -21,9 +21,10 @@
   points, so go on to problems 11–16 when you can. Problems 17–19 ask
   you to read, not to write: you trace two given functions by hand
   (Fundamental), judge five given functions (Standard), and write a given
-  recursive process again as an iterative process (Intermediate). The
-  [examples](../examples/) are complete programs that you can run and
-  change.
+  recursive process again as an iterative process (Intermediate). Problem 20
+  asks for tests: you write the tests that tell a right function from wrong
+  ones (Standard). The [examples](../examples/) are complete programs that
+  you can run and change.
 - **Review:** solve two earlier problems again, without looking at your old
   solutions: [Clock Parts](../../week01/practice/README.md#p08-clock-parts)
   (Week 1, problem 8: floor division and remainder together) and

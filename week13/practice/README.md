@@ -1,6 +1,6 @@
 # Week 13 Practice — Lazy Evaluation
 
-17 ungraded problems. Work on as many as you can; the examinations use problems of the same style and the same four levels.
+20 ungraded problems. Work on as many as you can; the examinations use problems of the same style and the same four levels.
 
 ## How to work on a problem
 
@@ -45,6 +45,9 @@ Three rules hold for every problem, here and in the examinations:
 | 15 | [Two People, One Account](#p15-two-people-one-account) | Intermediate | 25 | [`p15_two_people_one_account.py`](p15_two_people_one_account.py) |
 | 16 | [Series without End](#p16-series-without-end) | Challenging | 30 | [`p16_series_without_end.py`](p16_series_without_end.py) |
 | 17 | [Two Cubes, Two Ways](#p17-two-cubes-two-ways) | Challenging | 35 | [`p17_two_cubes_two_ways.py`](p17_two_cubes_two_ways.py) |
+| 18 | [Write the Tests: The Common Start](#p18-write-the-tests-the-common-start) | Standard | 15 | [`p18_write_the_tests_the_common_start.py`](p18_write_the_tests_the_common_start.py) |
+| 19 | [Read and Review: A Stream without Repeats](#p19-read-and-review-a-stream-without-repeats) | Standard | 15 | [`p19_read_and_review_a_stream_without_repeats.py`](p19_read_and_review_a_stream_without_repeats.py) |
+| 20 | [Read and Extend: The Agenda](#p20-read-and-extend-the-agenda) | Intermediate | 25 | [`p20_read_and_extend_the_agenda.py`](p20_read_and_extend_the_agenda.py) |
 
 ---
 
@@ -1166,6 +1169,503 @@ def two_ways(weight):
     [1729, 4104, 13832]
     >>> take(two_ways(lambda i, j: i * i + j * j), 6)
     [50, 65, 85, 125, 130, 145]
+    """
+    "*** YOUR CODE HERE ***"
+```
+
+---
+
+## P18. Write the Tests: The Common Start
+
+*Standard · about 15 minutes · [`p18_write_the_tests_the_common_start.py`](p18_write_the_tests_the_common_start.py)*
+
+Somebody has written a function `common_start(s, t)`. It takes two streams
+of integers and should return the stream of the items with which both of
+them begin: the first item of `s` if `t` begins with an equal item, then
+the second item of `s` if the second item of `t` is equal to it, and so
+on. The result ends before the first position at which the two streams
+have different items, or at which one of them has no item. Each of the
+streams may be `empty_stream`, and one of them may have no end.
+
+You do not see this function, and you do not write it. You write the tests
+that decide whether it is right.
+
+One test is one call of the given function `expect`, and in a test a list
+stands for a stream. The call `expect([1, 2, 3], [1, 2, 5], [1, 2])` says:
+"for the stream of the items 1, 2, 3 and the stream of the items 1, 2, 5,
+the right result is the stream of the items 1 and 2". A stream without end
+has the string `"..."` as the last item of its list: `[4, 5, "..."]` is
+the stream 4, 5, 6, 7, and so on, which counts on from the last integer of
+the list. Write your tests in the body of `my_tests`, at most 7 of them.
+
+The hidden tests make the streams from your lists and try your tests on
+several versions of `common_start`. All of them are wrong: for at least
+one pair of streams, each of them returns a stream with other items than
+the right ones, stops with an error, or never finishes. Your tests *catch*
+a wrong version if one of them asks for a pair of streams for which the
+version is wrong. You earn points for every wrong version that your tests
+catch.
+
+So do not ask which streams are typical. Ask where somebody who writes
+this function could make a mistake. Think of the place where the two
+streams differ, of the stream that ends first, and of a stream without
+items or without end. Then put your tests there.
+
+- The first two arguments of `expect` are lists of at most 6 items. The
+  items are integers. The last item of one of the two lists, but not of
+  both, may be the string `"..."`, with at least one integer before it.
+- The third argument is the list of all the items of the right result,
+  which always has an end. A test that expects a wrong result catches
+  nothing and costs points: it would reject a function that is right.
+- Only your first 7 tests count. Of two tests for the same two streams,
+  only the first counts.
+
+```python
+def expect(s, t, result):
+    """Say that common_start should return the stream of the items of the
+    list result, for the two streams that the lists s and t stand for.
+    (Given.)
+
+    Here the function only displays the test. The hidden tests replace it
+    by a function that collects your tests.
+
+    >>> expect([1, 2, 3], [1, 2, 5], [1, 2])
+    [1, 2, 3] and [1, 2, 5] should give [1, 2]
+    >>> expect([4, 4, 6, 8], [4, 4, 7, 9], [4, 4])
+    [4, 4, 6, 8] and [4, 4, 7, 9] should give [4, 4]
+    """
+    print(s, "and", t, "should give", result)
+
+
+def my_tests():
+    """Test common_start: call expect once for each test, at most 7 times."""
+    "*** YOUR CODE HERE ***"
+```
+
+---
+
+## P19. Read and Review: A Stream without Repeats
+
+*Standard · about 15 minutes · [`p19_read_and_review_a_stream_without_repeats.py`](p19_read_and_review_a_stream_without_repeats.py)*
+
+The function `no_repeats` below takes a stream and returns the stream of
+its items without every item that is equal to the item before it: from 3,
+3, 5, 3, 3 it makes 3, 5, 3. It is right, and it is lazy: it asks for a
+rest of its argument only when somebody asks for a rest of its result.
+
+Six people have each changed `no_repeats`, and the results are
+`no_repeats_a` to `no_repeats_f`. Each of them says: "my version returns
+the same results." Read the six versions and review them.
+
+In your answers a list stands for a stream. The list `[3, 3, 5]` is the
+stream of the items 3, 3, and 5, which ends behind 5. The last item of a
+list may be the string `"stop"`: `[3, 5, "stop"]` is a stream that begins
+with 3 and 5 and cannot go on behind 5. Whoever asks for the rest behind 5
+is stopped by an error, as with `stream(5, lambda: 1 / 0)`. At least one
+integer stands before `"stop"`.
+
+Think of a reader who calls a function with a stream, takes the first
+item of the result, asks for the rest, takes its first item, and so on,
+until the result ends or an error stops the reader. Two functions return
+*the same results* for a stream if this reader gets the same items from
+both, and is stopped by an error behind the same number of items, or is
+not stopped by one at all. So the items are not all that counts: a version
+that asks for a rest of its argument earlier than `no_repeats` does can
+stop the reader earlier.
+
+Below the functions, replace each `"?"`:
+
+- by the string `"same"`, if the version returns the same results as
+  `no_repeats` for every stream that such a list stands for;
+- by a list that stands for a stream for which the version and
+  `no_repeats` return different results, if it does not.
+
+`change_a` belongs to `no_repeats_a`, `change_b` to `no_repeats_b`, and so
+on. Do not change the functions.
+
+Decide by reading first. Ask what each change does to a stream without
+items, to a stream with equal items, and to a rest that nobody has asked
+for. Then you may call the functions at the prompt, to test what you
+think.
+
+A list of yours has at most 5 items, and `"stop"` counts as one of them.
+A list that shows the difference but is longer than it needs to be earns a
+part of the points. The file gives you `take` and `stream_filter`.
+
+```python
+from sicp import stream, stream_first, stream_rest, empty_stream
+
+
+def take(s, n):
+    """Return the list of the first n items of the stream s, or of all its
+    items if it has fewer than n. (Given.)"""
+    items = []
+    while n > 0 and s is not empty_stream:
+        items.append(stream_first(s))
+        n = n - 1
+        if n > 0:
+            s = stream_rest(s)
+    return items
+
+
+def stream_filter(keep, s):
+    """Return the stream of the items x of the stream s for which keep(x)
+    is true. (Given.)"""
+    while s is not empty_stream and not keep(stream_first(s)):
+        s = stream_rest(s)
+    if s is empty_stream:
+        return empty_stream
+    return stream(stream_first(s), lambda: stream_filter(keep, stream_rest(s)))
+
+
+def no_repeats(s):
+    """Return the stream of the items of the stream s, without every item
+    that is equal to the item before it.
+
+    >>> s = stream(3, lambda: stream(3, lambda: stream(5, lambda: empty_stream)))
+    >>> take(no_repeats(s), 6)
+    [3, 5]
+    >>> stopped = stream(7, lambda: 1 / 0)
+    >>> stream_first(no_repeats(stopped))
+    7
+    """
+    if s is empty_stream:
+        return empty_stream
+    x = stream_first(s)
+
+    def others():
+        t = stream_rest(s)
+        while t is not empty_stream and stream_first(t) == x:
+            t = stream_rest(t)
+        return no_repeats(t)
+
+    return stream(x, others)
+
+
+def no_repeats_a(s):
+    """A changed version of no_repeats: the loop is in a function of its own."""
+    def skip(t):
+        while t is not empty_stream and stream_first(t) == x:
+            t = stream_rest(t)
+        return t
+
+    if s is empty_stream:
+        return empty_stream
+    x = stream_first(s)
+    return stream(x, lambda: no_repeats_a(skip(stream_rest(s))))
+
+
+def no_repeats_b(s):
+    """A changed version of no_repeats: the loop is before the return statement."""
+    if s is empty_stream:
+        return empty_stream
+    x = stream_first(s)
+    t = stream_rest(s)
+    while t is not empty_stream and stream_first(t) == x:
+        t = stream_rest(t)
+    return stream(x, lambda: no_repeats_b(t))
+
+
+def no_repeats_c(s):
+    """A changed version of no_repeats: an if statement for the loop."""
+    if s is empty_stream:
+        return empty_stream
+    x = stream_first(s)
+
+    def others():
+        t = stream_rest(s)
+        if t is not empty_stream and stream_first(t) == x:
+            t = stream_rest(t)
+        return no_repeats_c(t)
+
+    return stream(x, others)
+
+
+def no_repeats_d(s):
+    """A changed version of no_repeats: the end is looked for behind the loop."""
+    x = stream_first(s)
+
+    def others():
+        t = stream_rest(s)
+        while t is not empty_stream and stream_first(t) == x:
+            t = stream_rest(t)
+        if t is empty_stream:
+            return empty_stream
+        return no_repeats_d(t)
+
+    return stream(x, others)
+
+
+def no_repeats_e(s):
+    """A changed version of no_repeats: an item is compared with the one before."""
+    if s is empty_stream:
+        return empty_stream
+
+    def others():
+        before, t = s, stream_rest(s)
+        while t is not empty_stream and stream_first(t) == stream_first(before):
+            before, t = t, stream_rest(t)
+        return no_repeats_e(t)
+
+    return stream(stream_first(s), others)
+
+
+def no_repeats_f(s):
+    """A changed version of no_repeats: a filter for the loop."""
+    if s is empty_stream:
+        return empty_stream
+    x = stream_first(s)
+
+    def others():
+        return no_repeats_f(stream_filter(lambda y: y != x, stream_rest(s)))
+
+    return stream(x, others)
+
+
+change_a = "?"
+change_b = "?"
+change_c = "?"
+change_d = "?"
+change_e = "?"
+change_f = "?"
+```
+
+---
+
+## P20. Read and Extend: The Agenda
+
+*Intermediate · about 25 minutes · [`p20_read_and_extend_the_agenda.py`](p20_read_and_extend_the_agenda.py)*
+
+The program below is a calendar without end. A day has a date and a
+weekday, and `days_from` returns the stream of all the days from one day
+on. An event is a name with a test, which says on which days the event
+takes place, and the last part of the program answers questions about
+events.
+
+Read the program. Then add one function to it, `agenda(events, days)`,
+which belongs to the questions about events. `events` is a list of events,
+and `days` is a stream of days. The result is a stream of texts: one line
+for each day of `days` on which one or more of the events take place, in
+the order of `days`. A line is the day in full as `in_full` returns it,
+then a colon and a space, and then the names of the events that take place
+on that day, in the order of `events` and with a comma and a space between
+two names: `Monday 1 March 2027: bins, rent`.
+
+- `events` may be the empty list. `days` is any stream of days: it may
+  have an end or not, it may leave days out, and it may be `empty_stream`.
+  If no day of `days` has an event, the result is `empty_stream`. In a
+  test with a stream without end, one of the events takes place again and
+  again, so every search for the next line comes to an end.
+- `agenda` looks no further than it must. The call itself computes the
+  days of `days` up to the day of the first line, and not one day more. In
+  the same way, when line `n` of the result has been computed, no day
+  behind the day of line `n` has been computed.
+- Write `agenda` with the given functions, and do not change them. The
+  parts of a day and of an event are read with the given functions, not
+  with an index. The hidden tests use the given functions together with
+  `agenda`, and some of them replace `make_day`, `year`, `month`,
+  `day_of_month`, `weekday`, `make_event`, `name_of`, and `test_of` by
+  another representation of a day and of an event.
+
+**Restrictions**
+
+- Do not use indexing or slicing.
+
+```python
+from sicp import stream, stream_first, stream_rest, empty_stream
+
+
+# Functions of the lecture.
+
+def take(s, n):
+    """Return the list of the first n items of the stream s, or of all its
+    items if it has fewer than n. (Given.)"""
+    items = []
+    while n > 0 and s is not empty_stream:
+        items.append(stream_first(s))
+        n = n - 1
+        if n > 0:
+            s = stream_rest(s)
+    return items
+
+
+def stream_map(f, s):
+    """Return the stream of f(x) for the items x of the stream s. (Given.)"""
+    if s is empty_stream:
+        return empty_stream
+    return stream(f(stream_first(s)), lambda: stream_map(f, stream_rest(s)))
+
+
+def stream_filter(keep, s):
+    """Return the stream of the items x of the stream s for which keep(x)
+    is true. (Given.)"""
+    while s is not empty_stream and not keep(stream_first(s)):
+        s = stream_rest(s)
+    if s is empty_stream:
+        return empty_stream
+    return stream(stream_first(s), lambda: stream_filter(keep, stream_rest(s)))
+
+
+# A day: a year, a month, a day of the month, and a weekday.
+
+WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday",
+            "Sunday")
+MONTHS = ("January", "February", "March", "April", "May", "June", "July",
+          "August", "September", "October", "November", "December")
+
+
+def make_day(y, m, d, w):
+    """Return the day d of the month m of the year y. It is the weekday with
+    the number w: 0 is a Monday, and 6 is a Sunday. (Given.)"""
+    return (y, m, d, w)
+
+
+def year(day):
+    """Return the year of the day. (Given.)"""
+    return day[0]
+
+
+def month(day):
+    """Return the month of the day, a number from 1 to 12. (Given.)"""
+    return day[1]
+
+
+def day_of_month(day):
+    """Return the number of the day in its month, from 1 to 31. (Given.)"""
+    return day[2]
+
+
+def weekday(day):
+    """Return the number of the weekday of the day, from 0 to 6. (Given.)"""
+    return day[3]
+
+
+def date(day):
+    """Return a tuple of the year, the month, and the day of the month.
+    (Given.)"""
+    return (year(day), month(day), day_of_month(day))
+
+
+def in_full(day):
+    """Return the day in full as a text, such as 'Friday 1 January 2027'.
+    (Given.)"""
+    name, m = WEEKDAYS[weekday(day)], MONTHS[month(day) - 1]
+    return f"{name} {day_of_month(day)} {m} {year(day)}"
+
+
+# The calendar.
+
+def is_leap(y):
+    """Return whether the year y is a leap year. (Given.)"""
+    return y % 4 == 0 and (y % 100 != 0 or y % 400 == 0)
+
+
+def days_in(y, m):
+    """Return the number of days of the month m of the year y. (Given.)"""
+    if m == 2:
+        return 29 if is_leap(y) else 28
+    if m in (4, 6, 9, 11):
+        return 30
+    return 31
+
+
+def day_after(day):
+    """Return the day that follows the day. (Given.)"""
+    y, m, d = year(day), month(day), day_of_month(day) + 1
+    if d > days_in(y, m):
+        m, d = m + 1, 1
+    if m > 12:
+        y, m = y + 1, 1
+    return make_day(y, m, d, (weekday(day) + 1) % 7)
+
+
+def days_from(day):
+    """Return the stream of the day, the day after it, and so on, without
+    end. (Given.)"""
+    return stream(day, lambda: days_from(day_after(day)))
+
+
+def day_of(y, m, d):
+    """Return the day d of the month m of the year y, which is 2027 or a
+    later year. The calendar begins with Friday 1 January 2027. (Given.)"""
+    s = days_from(make_day(2027, 1, 1, 4))
+    while date(stream_first(s)) != (y, m, d):
+        s = stream_rest(s)
+    return stream_first(s)
+
+
+# An event: a name, and a test that says on which days the event takes place.
+
+def make_event(name, test):
+    """Return the event with this name that takes place on every day for
+    which test(day) is true. (Given.)"""
+    return (name, test)
+
+
+def name_of(event):
+    """Return the name of the event, a string. (Given.)"""
+    return event[0]
+
+
+def test_of(event):
+    """Return the test of the event, a function of one day. (Given.)"""
+    return event[1]
+
+
+# Tests for events. Each of these functions returns a test.
+
+def on_weekday(w):
+    """Return the test for the days that are the weekday with the number w.
+    (Given.)"""
+    return lambda day: weekday(day) == w
+
+
+def on_day(d):
+    """Return the test for the days that are day d of their month. (Given.)"""
+    return lambda day: day_of_month(day) == d
+
+
+def on_last_day():
+    """Return the test for the last day of every month. (Given.)"""
+    return lambda day: day_of_month(day) == days_in(year(day), month(day))
+
+
+def both(test, other):
+    """Return the test for the days that pass the two tests. (Given.)"""
+    return lambda day: test(day) and other(day)
+
+
+# Questions about events.
+
+def occurrences(event, days):
+    """Return the stream of the days of the stream days on which the event
+    takes place. (Given.)"""
+    return stream_filter(test_of(event), days)
+
+
+def next_time(event, day):
+    """Return the first day after the day on which the event takes place.
+    (Given.)"""
+    return stream_first(occurrences(event, days_from(day_after(day))))
+
+
+def agenda(events, days):
+    """Return the stream of the lines for the days of the stream days on
+    which one or more of the events of the list events take place.
+
+    >>> bins = make_event("bins", on_weekday(0))
+    >>> rent = make_event("rent", on_day(1))
+    >>> in_full(next_time(rent, day_of(2027, 2, 26)))
+    'Monday 1 March 2027'
+    >>> lines = agenda([bins, rent], days_from(day_of(2027, 2, 26)))
+    >>> for line in take(lines, 4):
+    ...     print(line)
+    Monday 1 March 2027: bins, rent
+    Monday 8 March 2027: bins
+    Monday 15 March 2027: bins
+    Monday 22 March 2027: bins
+    >>> agenda([rent], empty_stream)
+    empty_stream
     """
     "*** YOUR CODE HERE ***"
 ```

@@ -1,6 +1,6 @@
 # Week 4 Practice — Recursion
 
-19 ungraded problems. Work on as many as you can; the examinations use problems of the same style and the same four levels.
+20 ungraded problems. Work on as many as you can; the examinations use problems of the same style and the same four levels.
 
 ## How to work on a problem
 
@@ -45,6 +45,7 @@ Three rules hold for every problem, here and in the examinations:
 | 17 | [Read and Predict: Halving](#p17-read-and-predict-halving) | Fundamental | 8 | [`p17_read_and_predict_halving.py`](p17_read_and_predict_halving.py) |
 | 18 | [Read and Judge: Powers of Two](#p18-read-and-judge-powers-of-two) | Standard | 12 | [`p18_read_and_judge_powers_of_two.py`](p18_read_and_judge_powers_of_two.py) |
 | 19 | [Read and Rewrite: The Puzzle](#p19-read-and-rewrite-the-puzzle) | Intermediate | 20 | [`p19_read_and_rewrite_the_puzzle.py`](p19_read_and_rewrite_the_puzzle.py) |
+| 20 | [Write the Tests: The Digit at a Position](#p20-write-the-tests-the-digit-at-a-position) | Standard | 12 | [`p20_write_the_tests_the_digit_at_a_position.py`](p20_write_the_tests_the_digit_at_a_position.py) |
 
 ---
 
@@ -1038,5 +1039,66 @@ def puzzle_iter(n):
     >>> puzzle_iter(1234)
     2
     """
+    "*** YOUR CODE HERE ***"
+```
+
+---
+
+## P20. Write the Tests: The Digit at a Position
+
+*Standard · about 12 minutes · [`p20_write_the_tests_the_digit_at_a_position.py`](p20_write_the_tests_the_digit_at_a_position.py)*
+
+Somebody has written a recursive function `digit_at(n, k)`. It takes a
+non-negative integer `n` and a position `k`, which is a non-negative
+integer too. It should return the digit of `n` that stands at the position
+`k`. The positions are counted from the right and start at 0: the last
+digit of `n` stands at position 0, the digit to its left at position 1,
+and so on. If `n` has no digit at the position `k`, the result is `None`.
+The number 0 has one digit, the digit 0.
+
+You do not see this function, and you do not write it. You write the tests
+that decide whether it is right.
+
+One test is one call of the given function `expect`. The call
+`expect(7207, 0, 7)` says: "for the number 7207 and the position 0, the
+right result is 7". Write your tests in the body of `my_tests`, at most 6
+of them.
+
+The hidden tests try your tests on several versions of `digit_at`. All of
+them are wrong: each returns a wrong result for at least one number and
+one position. Your tests *catch* a wrong version if one of them asks for a
+number and a position for which the version is wrong. You earn points for
+every wrong version that your tests catch.
+
+So do not ask which numbers are typical. Ask where somebody who writes
+this function as a recursion could make a mistake: in a base case, in the
+order of two base cases, or in the step to the smaller problem. Think of
+the two ends of the number, of the positions that hold no digit, and of
+the smallest numbers. Then put your tests there.
+
+- The first argument of `expect` is an integer from 0 to 999999, the
+  second is an integer from 0 to 9, and the third is the right result for
+  the two: a digit, or `None`. A test that expects a wrong result catches
+  nothing and costs points: it would reject a function that is right.
+- Only your first 6 tests count. Of two tests for the same number and the
+  same position, only the first counts.
+
+```python
+def expect(n, k, result):
+    """Say that digit_at(n, k) should return result. (Given.)
+
+    Here the function only displays the test. The hidden tests replace it
+    by a function that collects your tests.
+
+    >>> expect(7207, 0, 7)
+    position 0 of 7207 should give 7
+    >>> expect(5385, 0, 5)
+    position 0 of 5385 should give 5
+    """
+    print("position", k, "of", n, "should give", result)
+
+
+def my_tests():
+    """Test digit_at: call expect once for each test, at most 6 times."""
     "*** YOUR CODE HERE ***"
 ```

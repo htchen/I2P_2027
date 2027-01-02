@@ -4,7 +4,7 @@ Part III · Abstraction with Data
 
 - **Lecture notes:** [Week 8 Lecture Notes — Tree Recursion](lectures/week08_lecture.md)
 - **Examples:** [examples/](examples/) — `counting.py`, `hanoi.py`, `listing.py`, `nested_lists.py`, `tree_recursion.py`, `trees.py`; they import [`sicp.py`](../sicp.py), the library of the course, from a copy in the same folder
-- **Practice:** [16 problems](practice/README.md)
+- **Practice:** [19 problems](practice/README.md)
 - **Lab:** to be announced
 - **Examination:** Exam 5 (covers Weeks 6–7)
 

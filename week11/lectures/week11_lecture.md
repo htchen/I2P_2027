@@ -19,9 +19,12 @@
   Problem 2; problems 12–16 are Intermediate, like Problem 3; and
   problems 17–18 are Challenging, like Problem 4. The minimum is
   problems 1–11. But Problems 3 and 4 of an examination carry 6 of its 10
-  points, so go on to problems 12–18 when you can. The
-  [examples](../examples/) are complete programs that you can run and
-  change.
+  points, so go on to problems 12–18 when you can. Problems 19 and 20 do not
+  ask for a function from a specification. In problem 19 you write the tests
+  that tell a right class from wrong ones (Standard). In problem 20 you read
+  several classes that were written from one specification, and you find the
+  wrong ones (Standard). The [examples](../examples/) are complete programs
+  that you can run and change.
 - **Review:** solve two earlier problems again, without looking at your old
   solutions:
   [A Triple Made of Functions](../../week06/practice/README.md#p09-a-triple-made-of-functions)

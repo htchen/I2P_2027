@@ -1,6 +1,6 @@
 # Week 11 Practice — Objects and Closures
 
-18 ungraded problems. Work on as many as you can; the examinations use problems of the same style and the same four levels.
+20 ungraded problems. Work on as many as you can; the examinations use problems of the same style and the same four levels.
 
 ## How to work on a problem
 
@@ -44,6 +44,8 @@ Three rules hold for every problem, here and in the examinations:
 | 16 | [Derivatives from a Table](#p16-derivatives-from-a-table) | Intermediate | 25 | [`p16_derivatives_from_a_table.py`](p16_derivatives_from_a_table.py) |
 | 17 | [Classes Made of Dictionaries](#p17-classes-made-of-dictionaries) | Challenging | 30 | [`p17_classes_made_of_dictionaries.py`](p17_classes_made_of_dictionaries.py) |
 | 18 | [A Deque](#p18-a-deque) | Challenging | 30 | [`p18_a_deque.py`](p18_a_deque.py) |
+| 19 | [Write the Tests: A Car Park](#p19-write-the-tests-a-car-park) | Standard | 15 | [`p19_write_the_tests_a_car_park.py`](p19_write_the_tests_a_car_park.py) |
+| 20 | [Read and Judge: Booking a Room](#p20-read-and-judge-booking-a-room) | Standard | 15 | [`p20_read_and_judge_booking_a_room.py`](p20_read_and_judge_booking_a_room.py) |
 
 ---
 
@@ -1771,4 +1773,258 @@ class Deque:
     def delete_rear(self):
         """Remove the item at the rear and return it."""
         "*** YOUR CODE HERE ***"
+```
+
+---
+
+## P19. Write the Tests: A Car Park
+
+*Standard · about 15 minutes · [`p19_write_the_tests_a_car_park.py`](p19_write_the_tests_a_car_park.py)*
+
+Somebody has written a class `CarPark`. It should work as follows.
+
+- `CarPark(places)` makes an empty car park with that many places. The
+  places are numbered from 1.
+- `park.enter(car)` lets a car in. The car gets the free place with the
+  lowest number, and the method returns that number. If no place is free,
+  or if the car is in the car park already, the method returns 0 and
+  nothing changes.
+- `park.leave(car)` lets a car out. Its place becomes free, and the method
+  returns the number of that place. If the car is not in the car park, the
+  method returns 0 and nothing changes.
+- `park.free()` returns the number of free places.
+
+A car is a string, such as `"a"`. Every car park has cars of its own.
+
+You do not see this class, and you do not write it. You write the tests
+that decide whether it is right.
+
+One test is one call of the given function `expect`. Its first argument is
+a *script*, a list of steps. Its second argument is a list of the right
+results, one for each step. The call
+`expect([("new", 3), ("enter", "a"), ("enter", "b")], [None, 1, 2])` says:
+"make a car park with 3 places, let the car a in, and let the car b in;
+the right results are `None`, 1, and 2". A step is one of these tuples.
+
+- `("new", places)` makes a new car park. Its result is `None`. Every
+  script begins with this step.
+- `("enter", car)`, `("leave", car)`, and `("free",)` call a method of the
+  car park that was made last. Mind the comma in `("free",)`.
+
+A script may hold more steps `("new", places)`. Each of them makes another
+car park, and the steps that follow are calls of that car park.
+
+Write your tests in the body of `my_tests`, at most 7 of them.
+
+The hidden tests try your tests on several versions of `CarPark`. All of
+them are wrong: each returns a wrong result, or stops with an error, for
+at least one script. Your tests *catch* a wrong version if one of them is
+a script for which the version is wrong. You earn points for every wrong
+version that your tests catch.
+
+So do not ask which scripts are typical. Ask where somebody who writes
+this class could make a mistake. Every sentence of the description
+promises something: what a method returns when nothing changes, which
+place a car gets after other cars have left, and that a car park has cars
+of its own. Then put your tests there.
+
+- A script has at most 6 steps, and `places` is an integer from 1 to 9.
+  The second argument of `expect` is a list with one result for each step.
+  A test that expects a wrong result catches nothing and costs points: it
+  would reject a class that is right.
+- Only your first 7 tests count. Of two tests with the same script, only
+  the first counts.
+
+```python
+def expect(script, results):
+    """Say that the steps of script should return results. (Given.)
+
+    Here the function only displays the test. The hidden tests replace it
+    by a function that collects your tests.
+
+    >>> expect([("new", 3), ("enter", "a"), ("enter", "b")], [None, 1, 2])
+    [('new', 3), ('enter', 'a'), ('enter', 'b')] should give [None, 1, 2]
+    >>> expect([("new", 3), ("enter", "a"), ("free",)], [None, 1, 2])
+    [('new', 3), ('enter', 'a'), ('free',)] should give [None, 1, 2]
+    """
+    print(script, "should give", results)
+
+
+def my_tests():
+    """Test CarPark: call expect once for each test, at most 7 times."""
+    "*** YOUR CODE HERE ***"
+```
+
+---
+
+## P20. Read and Judge: Booking a Room
+
+*Standard · about 15 minutes · [`p20_read_and_judge_booking_a_room.py`](p20_read_and_judge_booking_a_room.py)*
+
+A room is booked by the hour. A booking goes from the hour `start` to the
+hour `end`. Both are integers, and `0 <= start < end <= 24`. Two bookings
+*overlap* if some time belongs to both of them. Bookings that only touch
+do not overlap: a booking from 9 to 11 and a booking from 11 to 13 can
+stand side by side, because the first ends when the second begins.
+
+The file below defines six classes, `RoomA` to `RoomF`. Each of them is
+supposed to be a room that works as follows.
+
+- A new room has no bookings.
+- `room.book(start, end)` records the booking and returns `True`, if it
+  overlaps no booking that this room has recorded. Otherwise it returns
+  `False` and records nothing.
+- Every room has bookings of its own.
+
+Each class passes the examples in its docstring. But only some of the
+classes are right.
+
+Read the six classes and judge them. Below the classes, replace each
+`"?"`:
+
+- by `None`, if the class is right;
+- by a script for which the class returns a wrong result, if it is not.
+
+A *script* is a list of calls, and it is played on two new rooms of the
+class, room 1 and room 2. A call is a tuple `(room, start, end)`: the call
+`(2, 13, 15)` stands for `book(13, 15)` on room 2. For the script
+`[(1, 9, 11), (2, 13, 15), (1, 10, 12)]` the right results are `True`,
+`True`, and `False`. A script has at most 3 calls.
+
+`script_a` belongs to `RoomA`, `script_b` to `RoomB`, and so on. Do not
+change the classes.
+
+Decide by reading first. Ask what each class does with two bookings that
+touch, with a booking that lies inside another one or around it, after a
+booking that it has refused, and with two rooms. Then you may try the
+classes at the prompt, to test what you think.
+
+A script that shows a class to be wrong, but has more calls than it needs,
+earns a part of the points.
+
+```python
+class RoomA:
+    """A room that is booked by the hour.
+
+    >>> room = RoomA()
+    >>> room.book(9, 11), room.book(10, 12), room.book(13, 15)
+    (True, False, True)
+    """
+
+    def __init__(self):
+        self.bookings = []
+
+    def book(self, start, end):
+        """Record the booking and return True, or return False and record nothing."""
+        for first, last in self.bookings:
+            if not (end <= first or last <= start):
+                return False
+        self.bookings.append((start, end))
+        return True
+
+
+class RoomB:
+    """A room that is booked by the hour.
+
+    >>> room = RoomB()
+    >>> room.book(9, 11), room.book(10, 12), room.book(13, 15)
+    (True, False, True)
+    """
+
+    def __init__(self):
+        self.bookings = []
+
+    def book(self, start, end):
+        """Record the booking and return True, or return False and record nothing."""
+        for first, last in self.bookings:
+            if start <= last and first < end:
+                return False
+        self.bookings.append((start, end))
+        return True
+
+
+class RoomC:
+    """A room that is booked by the hour.
+
+    >>> room = RoomC()
+    >>> room.book(9, 11), room.book(10, 12), room.book(13, 15)
+    (True, False, True)
+    """
+    bookings = []
+
+    def book(self, start, end):
+        """Record the booking and return True, or return False and record nothing."""
+        for first, last in self.bookings:
+            if start < last and first < end:
+                return False
+        self.bookings.append((start, end))
+        return True
+
+
+class RoomD:
+    """A room that is booked by the hour.
+
+    >>> room = RoomD()
+    >>> room.book(9, 11), room.book(10, 12), room.book(13, 15)
+    (True, False, True)
+    """
+
+    def __init__(self):
+        self.hours = []
+
+    def book(self, start, end):
+        """Record the booking and return True, or return False and record nothing."""
+        wanted = list(range(start, end))
+        if [hour for hour in wanted if hour in self.hours]:
+            return False
+        self.hours.extend(wanted)
+        return True
+
+
+class RoomE:
+    """A room that is booked by the hour.
+
+    >>> room = RoomE()
+    >>> room.book(9, 11), room.book(10, 12), room.book(13, 15)
+    (True, False, True)
+    """
+
+    def __init__(self):
+        self.hours = []
+
+    def book(self, start, end):
+        """Record the booking and return True, or return False and record nothing."""
+        for hour in range(start, end):
+            if hour in self.hours:
+                return False
+            self.hours.append(hour)
+        return True
+
+
+class RoomF:
+    """A room that is booked by the hour.
+
+    >>> room = RoomF()
+    >>> room.book(9, 11), room.book(10, 12), room.book(13, 15)
+    (True, False, True)
+    """
+
+    def __init__(self):
+        self.bookings = []
+
+    def book(self, start, end):
+        """Record the booking and return True, or return False and record nothing."""
+        for first, last in self.bookings:
+            if start <= first < end or start < last <= end:
+                return False
+        self.bookings.append((start, end))
+        return True
+
+
+script_a = "?"
+script_b = "?"
+script_c = "?"
+script_d = "?"
+script_e = "?"
+script_f = "?"
 ```

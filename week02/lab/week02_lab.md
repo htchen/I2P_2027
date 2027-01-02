@@ -42,6 +42,12 @@ An examination has four problems, one of each level, and lasts 90 minutes.
 | 4 | Challenging | 3 | 30 minutes |
 | | reading and checking | | 10 minutes |
 
+- **Not every problem asks for a new function.** In every examination, at
+  least one problem gives you code to judge, or asks for tests: you repair
+  a given function, you find an argument for which it is wrong, or you
+  write the tests of a function that you do not see. Today's four problems
+  are not of these kinds. Problems 5, 10, and 21 of the Week 2 practice
+  problems are.
 - **Tests decide the score.** The online judge runs the hidden tests of a
   problem. They come in four groups: basic (20% of the points), general
   (30%), edge (30%), and advanced (20%). Every test counts: a solution that

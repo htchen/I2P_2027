@@ -4,7 +4,7 @@ Part IV · Modularity and State
 
 - **Lecture notes:** [Week 10 Lecture Notes — State and Mutation](lectures/week10_lecture.md)
 - **Examples:** [examples/](examples/) — `accounts.py`, `memoization.py`, `mutable_lists.py`, `random_numbers.py`, `sieve.py`, `tables.py`
-- **Practice:** [16 problems](practice/README.md)
+- **Practice:** [19 problems](practice/README.md)
 - **Lab:** to be announced
 - **Examination:** Exam 7 (covers Week 9)
 

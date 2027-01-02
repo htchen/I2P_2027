@@ -4,7 +4,7 @@ Part I · Elements of Programming
 
 - **Lecture notes:** [Week 2 Lecture Notes — Conditional Computation](lectures/week02_lecture.md)
 - **Examples:** [examples/](examples/) — `booleans.py`, `boundary_tests.py`, `conditionals.py`, `predicates.py`, `short_circuit.py`, `special_forms.py`
-- **Practice:** [20 problems](practice/README.md)
+- **Practice:** [21 problems](practice/README.md)
 - **Lab:** [Week 2 Lab — A Mock Examination](lab/week02_lab.md)
 - **Examination:** none this week
 

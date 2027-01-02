@@ -4,7 +4,7 @@ Part III · Abstraction with Data
 
 - **Lecture notes:** [Week 7 Lecture Notes — Sequence Processing](lectures/week07_lecture.md)
 - **Examples:** [examples/](examples/) — `comprehensions.py`, `linked_lists.py`, `pipelines.py`, `python_sequences.py`, `two_kinds_of_list.py`, `words_and_text.py`; they import [`sicp.py`](../sicp.py), the library of the course, from a copy in the same folder
-- **Practice:** [16 problems](practice/README.md)
+- **Practice:** [19 problems](practice/README.md)
 - **Lab:** to be announced
 - **Examination:** none this week
 

@@ -18,9 +18,10 @@
   Problem 2; problems 11–14 are Intermediate, like Problem 3; and
   problems 15–16 are Challenging, like Problem 4. The minimum is
   problems 1–10. But Problems 3 and 4 of an examination carry 6 of its 10
-  points, so go on to problems 11–16 when you can. The
-  [examples](../examples/) are complete programs that you can run and
-  change.
+  points, so go on to problems 11–16 when you can. Problem 21 asks for
+  tests, not for a function: you write the tests that tell a right function
+  from wrong ones (Standard). The [examples](../examples/) are complete
+  programs that you can run and change.
 - **Lab:** the [Week 2 lab](../lab/week02_lab.md) is a mock examination on
   the online judge: four new problems in 90 minutes, under the rules of an
   examination and without a grade. The same problems are problems 17–20 of

@@ -1,6 +1,6 @@
 # Week 2 Practice — Conditional Computation
 
-20 ungraded problems. Work on as many as you can; the examinations use problems of the same style and the same four levels.
+21 ungraded problems. Work on as many as you can; the examinations use problems of the same style and the same four levels.
 
 ## How to work on a problem
 
@@ -46,6 +46,7 @@ Three rules hold for every problem, here and in the examinations:
 | 18 | [Mock Exam, Problem 2: Which Time Is Earlier?](#p18-mock-exam-problem-2-which-time-is-earlier) | Standard | 15 | [`p18_mock_exam_problem_2_which_time_is_earlier.py`](p18_mock_exam_problem_2_which_time_is_earlier.py) |
 | 19 | [Mock Exam, Problem 3: The Order of Three Digits](#p19-mock-exam-problem-3-the-order-of-three-digits) | Intermediate | 25 | [`p19_mock_exam_problem_3_the_order_of_three_digits.py`](p19_mock_exam_problem_3_the_order_of_three_digits.py) |
 | 20 | [Mock Exam, Problem 4: Two Circles](#p20-mock-exam-problem-4-two-circles) | Challenging | 30 | [`p20_mock_exam_problem_4_two_circles.py`](p20_mock_exam_problem_4_two_circles.py) |
+| 21 | [Write the Tests: The 12-Hour Clock](#p21-write-the-tests-the-12-hour-clock) | Standard | 12 | [`p21_write_the_tests_the_12_hour_clock.py`](p21_write_the_tests_the_12_hour_clock.py) |
 
 ---
 
@@ -817,5 +818,60 @@ def common_points(x1, y1, r1, x2, y2, r2):
     >>> common_points(0, 0, 3, 0, 0, 3)
     -1
     """
+    "*** YOUR CODE HERE ***"
+```
+
+---
+
+## P21. Write the Tests: The 12-Hour Clock
+
+*Standard · about 12 minutes · [`p21_write_the_tests_the_12_hour_clock.py`](p21_write_the_tests_the_12_hour_clock.py)*
+
+A 24-hour clock numbers the hours of a day from 0 to 23. A 12-hour clock
+shows 12 for the hour 0 (midnight) and for the hour 12 (noon). It shows 1
+to 11 for the hours 1 to 11, and 1 to 11 again for the hours 13 to 23.
+
+Somebody has written a function `to_12_hour(hour)`. It takes an integer
+from 0 to 23 and should return the number that the 12-hour clock shows.
+You do not see this function, and you do not write it. You write the tests
+that decide whether it is right.
+
+One test is one call of the given function `expect`. The call
+`expect(9, 9)` says: "for the hour 9, the right result is 9". Write your
+tests in the body of `my_tests`, at most 8 of them.
+
+The hidden tests try your tests on several versions of `to_12_hour`. All
+of them are wrong: each returns a wrong result for at least one hour. Your
+tests *catch* a wrong version if one of them asks for an hour at which the
+version is wrong. You earn points for every wrong version that your tests
+catch.
+
+So do not ask which hours are typical. Ask where somebody who writes this
+function could make a mistake, and put your tests there.
+
+- The first argument of `expect` is an integer from 0 to 23, and the
+  second is the right result for that hour. A test that expects a wrong
+  result catches nothing and costs points: it would reject a function
+  that is right.
+- Only your first 8 tests count. Of two tests for the same hour, only the
+  first counts.
+
+```python
+def expect(hour, result):
+    """Say that to_12_hour(hour) should return result. (Given.)
+
+    Here the function only displays the test. The hidden tests replace it
+    by a function that collects your tests.
+
+    >>> expect(9, 9)
+    hour 9 should give 9
+    >>> expect(5, 5)
+    hour 5 should give 5
+    """
+    print("hour", hour, "should give", result)
+
+
+def my_tests():
+    """Test to_12_hour: call expect once for each test, at most 8 times."""
     "*** YOUR CODE HERE ***"
 ```

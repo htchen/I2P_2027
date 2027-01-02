@@ -1,6 +1,6 @@
 # Week 12 Practice — Iterators and Generators
 
-16 ungraded problems. Work on as many as you can; the examinations use problems of the same style and the same four levels.
+19 ungraded problems. Work on as many as you can; the examinations use problems of the same style and the same four levels.
 
 ## How to work on a problem
 
@@ -42,6 +42,9 @@ Three rules hold for every problem, here and in the examinations:
 | 14 | [A Search Tree in Order](#p14-a-search-tree-in-order) | Intermediate | 20 | [`p14_a_search_tree_in_order.py`](p14_a_search_tree_in_order.py) |
 | 15 | [The Same Fringe](#p15-the-same-fringe) | Challenging | 30 | [`p15_the_same_fringe.py`](p15_the_same_fringe.py) |
 | 16 | [Two Readers of One Iterator](#p16-two-readers-of-one-iterator) | Challenging | 30 | [`p16_two_readers_of_one_iterator.py`](p16_two_readers_of_one_iterator.py) |
+| 17 | [Write the Tests: Splitting at a Separator](#p17-write-the-tests-splitting-at-a-separator) | Standard | 12 | [`p17_write_the_tests_splitting_at_a_separator.py`](p17_write_the_tests_splitting_at_a_separator.py) |
+| 18 | [Read and Rewrite: A Lazy Puzzle](#p18-read-and-rewrite-a-lazy-puzzle) | Intermediate | 20 | [`p18_read_and_rewrite_a_lazy_puzzle.py`](p18_read_and_rewrite_a_lazy_puzzle.py) |
+| 19 | [Read and Extend: A Pipeline for Text](#p19-read-and-extend-a-pipeline-for-text) | Intermediate | 25 | [`p19_read_and_extend_a_pipeline_for_text.py`](p19_read_and_extend_a_pipeline_for_text.py) |
 
 ---
 
@@ -732,4 +735,288 @@ def split(iterable):
     [1, 3, 5, 7, 9]
     """
     "*** YOUR CODE HERE ***"
+```
+
+---
+
+## P17. Write the Tests: Splitting at a Separator
+
+*Standard · about 12 minutes · [`p17_write_the_tests_splitting_at_a_separator.py`](p17_write_the_tests_splitting_at_a_separator.py)*
+
+Somebody has written a generator function `split_at(iterable, separator)`.
+It should cut the series of items into pieces. Every item that is equal to
+`separator` ends a piece and begins the next one, and it belongs to no
+piece. The generator yields each piece as a list of its items, in order.
+So `split_at([1, 0, 2, 3], 0)` yields `[1]` and then `[2, 3]`.
+
+A series with `k` separators has `k + 1` pieces. A piece is empty if
+nothing stands before the first separator, between two separators, or
+after the last one, and the generator yields an empty list for it. A
+series without a separator is one piece.
+
+You do not see this function, and you do not write it. You write the tests
+that decide whether it is right.
+
+One test is one call of the given function `expect`. The call
+`expect([1, 0, 2, 3], 0, [[1], [2, 3]])` says: "for the series 1, 0, 2, 3
+and the separator 0, the right pieces are `[1]` and `[2, 3]`". You write
+the series as a list. The hidden tests hand an iterator over a copy of
+your list to the function, and they make a list of what it yields. Write
+your tests in the body of `my_tests`, at most 5 of them.
+
+The hidden tests try your tests on several versions of `split_at`. All of
+them are wrong: each yields wrong pieces, or stops with an error, for at
+least one series. Your tests *catch* a wrong version if one of them asks
+for a series for which the version is wrong. You earn points for every
+wrong version that your tests catch.
+
+So do not ask which series are typical. Ask where somebody who writes this
+generator could make a mistake. Think of the places where a separator can
+stand, of how many separators there are, and of the values of the items
+and of the separator. Then put your tests there.
+
+- The first argument of `expect` is a list of at most 8 items, and each
+  item is an integer or `None`. The second argument is an integer. The
+  third argument is a list of the right pieces. A test that expects a
+  wrong result catches nothing and costs points: it would reject a
+  function that is right.
+- Only your first 5 tests count. Of two tests with the same series and
+  the same separator, only the first counts.
+
+```python
+def expect(items, separator, pieces):
+    """Say that split_at(items, separator) should yield pieces. (Given.)
+
+    Here the function only displays the test. The hidden tests replace it
+    by a function that collects your tests.
+
+    >>> expect([1, 0, 2, 3], 0, [[1], [2, 3]])
+    [1, 0, 2, 3] cut at 0 should give [[1], [2, 3]]
+    >>> expect([4, 5, 0, 6], 0, [[4, 5], [6]])
+    [4, 5, 0, 6] cut at 0 should give [[4, 5], [6]]
+    """
+    print(items, "cut at", separator, "should give", pieces)
+
+
+def my_tests():
+    """Test split_at: call expect once for each test, at most 5 times."""
+    "*** YOUR CODE HERE ***"
+```
+
+---
+
+## P18. Read and Rewrite: A Lazy Puzzle
+
+*Intermediate · about 20 minutes · [`p18_read_and_rewrite_a_lazy_puzzle.py`](p18_read_and_rewrite_a_lazy_puzzle.py)*
+
+The file below defines a function `puzzle`. It is correct, but neither its
+name nor its docstring says what it computes. Its argument is a list of
+integers, and it builds its whole result as a list.
+
+Read it first. Trace `puzzle([3, 1, 4, 1])` by hand. Then say in one
+sentence which item comes last in the result, and in one more sentence in
+which order the other items come.
+
+Then write the generator function `lazy_puzzle(iterable)`. It yields the
+items of the list that `puzzle` returns for the same items, one after the
+other: `list(lazy_puzzle(iterable))` is equal to `puzzle(list(iterable))`.
+
+The generator is lazy. The iterable may be an iterator, and it may be a
+series without end. The generator asks for the next item only when it
+needs that item: when it has yielded `m` items, it has asked the iterable
+for no more than `m + 1` items. So a list of all the items is no way to
+begin. Decide first what the generator must remember between one `yield`
+and the next.
+
+The items are integers, and the series may be long.
+
+**Restrictions**
+
+- Do not use `puzzle`.
+- Do not use recursion; no function may call itself.
+- Do not import anything.
+
+```python
+def puzzle(items):
+    """Return a list that is made of the items of the list items.
+
+    >>> puzzle([3, 1, 4, 1, 5, 9, 2, 6])
+    [1, 3, 1, 4, 5, 2, 6, 9]
+    >>> puzzle([2, 7, 1])
+    [2, 1, 7]
+    """
+    if len(items) < 2:
+        return list(items)
+    if items[0] <= items[1]:
+        return [items[0]] + puzzle(items[1:])
+    return [items[1]] + puzzle([items[0]] + items[2:])
+
+
+def lazy_puzzle(iterable):
+    """Yield the items of puzzle(list(iterable)), one after the other.
+
+    >>> list(lazy_puzzle([3, 1, 4, 1, 5, 9, 2, 6]))
+    [1, 3, 1, 4, 5, 2, 6, 9]
+    >>> reader = lazy_puzzle(7 * k % 10 + 1 for k in range(10 ** 9))
+    >>> next(reader), next(reader), next(reader), next(reader)
+    (1, 5, 2, 8)
+    """
+    "*** YOUR CODE HERE ***"
+```
+
+---
+
+## P19. Read and Extend: A Pipeline for Text
+
+*Intermediate · about 25 minutes · [`p19_read_and_extend_a_pipeline_for_text.py`](p19_read_and_extend_a_pipeline_for_text.py)*
+
+The program below lays out a text. It takes a series of strings, finds the
+words and the paragraphs in them, fills lines of a given width with the
+words, and sets the lines in one of four styles, or side by side with
+other lines. Every stage is a generator that asks the stage before it for
+what it needs, so the series of strings may be an iterator, and it may
+have no end.
+
+One stage in the middle is missing: `lines_of(texts, width)`, which fills
+the lines. Read the program, and write that stage. The stages before it
+decide what it receives, and the stages after it use what it yields.
+
+- `lines_of` takes its tokens from `pieces(texts, width)`. Every token
+  that is not `BREAK` is a word here.
+- It yields the lines, as strings. A line holds as many of the next words
+  as fit into `width` characters. One space stands between two words of a
+  line, and no space stands at the beginning or at the end of a line.
+- Where a paragraph ends, its last line ends too. Before the first line
+  of the next paragraph, the generator yields one empty string.
+- The generator is lazy: to know that a line is complete, it needs one
+  token after the line at most. Let `n` be the number of words in the
+  strings that it has yielded so far, and one more for each empty string
+  among them. Then it has asked for no more than `n + 1` tokens.
+
+`texts` is an iterable of strings that hold letters, digits, and spaces,
+and nothing else. `width` is an integer that is at least 1. Some hidden
+tests put another generator in the place of `pieces`. It yields tokens of
+the same kind, and the tests count the tokens that it hands over.
+
+**Restrictions**
+
+- Your solution must use `pieces`.
+- Do not import anything.
+
+```python
+BREAK = ""     # the token between two paragraphs; no word is empty
+
+
+def tokens(texts):
+    """Yield the words of the strings of texts, and BREAK between two
+    paragraphs. A string without a word ends a paragraph. (Given.)"""
+    begun = False
+    ended = False
+    for text in texts:
+        words = text.split()
+        if not words:
+            ended = begun
+        for word in words:
+            if ended:
+                yield BREAK
+                ended = False
+            yield word
+            begun = True
+
+
+def pieces(texts, width):
+    """Yield the tokens of texts. A word of more than width characters is
+    cut into pieces of width characters and a rest. (Given.)"""
+    for token in tokens(texts):
+        while len(token) > width:
+            yield token[:width]
+            token = token[width:]
+        yield token
+
+
+def lines_of(texts, width):
+    """Yield the lines of the text: strings of at most width characters.
+
+    >>> list(lines_of(["to be or not to be"], 8))
+    ['to be or', 'not to', 'be']
+    >>> list(lines_of(["to be or", "", "not to be"], 7))
+    ['to be', 'or', '', 'not to', 'be']
+    >>> list(layout(["to be or not to be"], 8, "right"))
+    ['to be or', '  not to', '      be']
+    >>> list(layout(["to be or not to be"], 9, "full"))
+    ['to  be or', 'not to be']
+    >>> list(beside(lines_of(["to be"], 5), lines_of(["or not to be"], 6), 5))
+    ['to be | or not', '      | to be']
+    """
+    "*** YOUR CODE HERE ***"
+
+
+def stretched(words, width):
+    """Return a line of width characters that holds the words. The spaces
+    are shared out between the words, and the gaps on the left get those
+    that are left over. (Given.)"""
+    gaps = len(words) - 1
+    spaces = width - sum([len(word) for word in words])
+    line = words[0]
+    for k in range(1, len(words)):
+        if k <= spaces % gaps:
+            line = line + " "
+        line = line + " " * (spaces // gaps) + words[k]
+    return line
+
+
+def justified(lines, width):
+    """Yield the lines, each stretched to width characters. An empty line,
+    a line of one word, and the last line of a paragraph stay as they are.
+    (Given.)"""
+    done = ["no line is left"]
+    reader = iter(lines)
+    line = next(reader, done)
+    while line is not done:
+        after = next(reader, done)
+        words = line.split()
+        if after is done or after == "" or len(words) < 2:
+            yield line
+        else:
+            yield stretched(words, width)
+        line = after
+
+
+def shifted(line, spaces):
+    """Return the line with spaces in front of it. An empty line stays
+    empty. (Given.)"""
+    if line == "":
+        return line
+    return " " * spaces + line
+
+
+def layout(texts, width, style):
+    """Yield the lines of the text in one of the styles "left", "full",
+    "centre", and "right". (Given.)"""
+    lines = lines_of(texts, width)
+    if style == "full":
+        lines = justified(lines, width)
+    for line in lines:
+        if style == "centre":
+            yield shifted(line, (width - len(line)) // 2)
+        elif style == "right":
+            yield shifted(line, width - len(line))
+        else:
+            yield line
+
+
+def beside(left, right, width):
+    """Yield the lines of left and the lines of right side by side. A line
+    of left is filled with spaces to width characters; then come a bar and
+    the line of right. (Given.)"""
+    done = ["no line is left"]
+    left, right = iter(left), iter(right)
+    a, b = next(left, done), next(right, done)
+    while a is not done or b is not done:
+        if a is done:
+            a = ""
+        if b is done:
+            b = ""
+        yield a + " " * (width - len(a)) + " | " + b
+        a, b = next(left, done), next(right, done)
 ```

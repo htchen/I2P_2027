@@ -4,7 +4,7 @@ Part III · Abstraction with Data
 
 - **Lecture notes:** [Week 6 Lecture Notes — Data Abstraction](lectures/week06_lecture.md)
 - **Examples:** [examples/](examples/) — `interval_arithmetic.py`, `pairs.py`, `pairs_from_functions.py`, `points_and_segments.py`, `rational_numbers.py`, `time_of_day.py`; they import [`sicp.py`](../sicp.py), the library of the course, from a copy in the same folder
-- **Practice:** [16 problems](practice/README.md)
+- **Practice:** [18 problems](practice/README.md)
 - **Lab:** to be announced
 - **Examination:** Exam 4 (covers Week 5)
 

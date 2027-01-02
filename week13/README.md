@@ -4,7 +4,7 @@ Part V · Programs as Data
 
 - **Lecture notes:** [Week 13 Lecture Notes — Lazy Evaluation](lectures/week13_lecture.md)
 - **Examples:** [examples/](examples/) — `approximations.py`, `infinite_streams.py`, `primes.py`, `promises.py`, `streams.py`, `streams_and_generators.py`, `thunks.py`, `two_views_of_time.py`; they import [`sicp.py`](../sicp.py), the library of the course, from a copy in the same folder
-- **Practice:** [17 problems](practice/README.md)
+- **Practice:** [20 problems](practice/README.md)
 - **Lab:** to be announced
 - **Examination:** none this week
 
